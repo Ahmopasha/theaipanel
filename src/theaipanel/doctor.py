@@ -1,0 +1,145 @@
+"""Model çağırmadan CLI kurulumunu, sürümlerini ve rol hazırlığını denetler."""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess  # Doctor testleri zaman aşımı istisnasına buradan erişir.
+
+from . import conditions
+from .adapters import ADAPTERS, AdapterInfo, catalog
+from .adapters.base import AUTH_TIMEOUT, _auth_timeout_override
+from .dil import _
+
+
+def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_version: str | None, translate=_) -> dict:
+    cli = info.name
+    default_command = info.bin_name
+    command = bins.get(cli, default_command)
+    path = shutil.which(command) if command else None
+    version = conditions.cli_version(path)
+    if verified_version is None:
+        version_status = translate("hic dogrulanmadi", "never verified")
+    elif version is None:
+        version_status = translate("bilinmiyor", "unknown")
+    else:
+        version_status = translate("ayni", "matches") if version == verified_version else translate("farkli", "differs")
+
+    has_auth = info.auth_args is not None
+    logged_in = ADAPTERS[cli].login_status(path) if path and has_auth else None
+    if logged_in is None:
+        login_status = translate("bilinmiyor", "unknown")
+        if not has_auth:
+            login_status += translate(" (theaipanel preflight ile denetleyin)", " (check with theaipanel preflight)")
+    else:
+        login_status = translate("giris yapilmis", "signed in") if logged_in else translate("giris yapilmamis", "signed out")
+
+    return {
+        "installed": path is not None,
+        "path": path or (command if command != default_command else None),
+        "version": version,
+        "verified_version": verified_version,
+        "version_status": version_status,
+        "logged_in": logged_in,
+        "login_status": login_status,
+        "roles": roles,
+        "install_url": info.install_url if not path and roles else None,
+    }
+
+
+def _print_report(report: dict) -> None:
+    for cli, row in report["clis"].items():
+        installed = _("kurulu", "installed") if row["installed"] else _("kurulu degil", "not installed")
+        roles = ", ".join(row["roles"]) or _("yok", "none")
+        version = row["version"] or _("bilinmiyor", "unknown")
+        line = (f"{cli} | {installed} | {_('ikili', 'binary')} {row['path'] or '-'} | {_('surum', 'version')} {version} "
+                f"({row['version_status']}, {_('dogrulanmis', 'verified')} {row['verified_version'] or '-'}) "
+                f"| {row['login_status']} | {_('roller', 'roles')} {roles}")
+        if row["install_url"]:
+            line += f" | {_('kurulum', 'install')} {row['install_url']}"
+        print(line)
+    if report["sahte"]:
+        demo = report["sahte"]
+        print(f"{demo['status']} | {_('roller', 'roles')} {', '.join(demo['roles'])}")
+
+    config = report["config"]
+    path = config["path"] or _("yok, ", "missing, ") + config["init_hint"]
+    print(f"\n{_('Yapilandirma', 'Configuration')} {path}")
+    defined, undefined = _("tanimli", "defined"), _("tanimli degil", "not defined")
+    editor = defined if config["editor_defined"] else undefined
+    reviser = defined if config["reviser_defined"] else undefined
+    print(f"{_('Etkin hakem', 'Enabled reviewers')} {config['enabled_reviewers']} | editor {editor} "
+          f"| {_('revizor', 'reviser')} {reviser} "
+          f"| min_reviewers {config['min_reviewers']} | works_dir {config['works_dir']}")
+    for warning in report["warnings"]:
+        print(f"{_('UYARI', 'WARNING')} | {warning}")
+
+
+def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
+    # JSON'un mevcut değerleri arayüz dilinden bağımsız kalır.
+    translate = (lambda tr, en: tr) if as_json else _
+    infos = catalog()
+    reviewers = [r for r in cfg.get("reviewers") or [] if r.get("enabled")]
+    entries = [(r.get("id") or f"hakem-{r.get('adapter') or 'yok'}", r) for r in reviewers]
+    entries += [(role, cfg[role]) for role in ("editor", "reviser") if cfg.get(role)]
+    # Tanımlı son sınav hakemi çalışma bazında açılabilir.
+    holdout = cfg.get("holdout") or {}
+    if holdout.get("adapter"):
+        entries.append(("holdout", holdout))
+    roles = {}
+    for name, entry in entries:
+        roles.setdefault(entry.get("adapter"), []).append(name)
+
+    verified = conditions.load_verified()
+    bins = cfg.get("bins") or {}
+    # Doctor'ın zaman aşımı ayarını bu koşudaki giriş sorgularına uygula.
+    timeout_token = _auth_timeout_override.set(AUTH_TIMEOUT)
+    try:
+        clis = {
+            info.name: _inspect_cli(
+                info, bins, roles.get(info.name, []), (verified.get(info.name) or {}).get("version"), translate
+            )
+            for info in infos if info.bin_name is not None
+        }
+    finally:
+        _auth_timeout_override.reset(timeout_token)
+    unknown = roles.keys() - ADAPTERS.keys()
+    warnings = [translate(f"bilinmeyen adaptor {adapter or 'yok'} | roller {', '.join(names)}",
+                          f"unknown adapter {adapter or 'none'} | roles {', '.join(names)}")
+                for adapter, names in roles.items() if adapter in unknown]
+    raw_minimum = cfg.get("min_reviewers")
+    try:
+        minimum = 1 if raw_minimum is None else int(raw_minimum)
+    except (ValueError, TypeError, OverflowError):
+        minimum = 1
+        warnings.append(translate(f"min_reviewers sayi degil: {raw_minimum}",
+                                  f"min_reviewers is not a number: {raw_minimum}"))
+    if minimum > len(reviewers):
+        warnings.append(translate(f"min_reviewers ({minimum}) etkin hakem sayisindan ({len(reviewers)}) buyuk.",
+                                  f"min_reviewers ({minimum}) exceeds the enabled reviewer count ({len(reviewers)})."))
+    config_path = cfg.get("_config_path")
+    report = {
+        "clis": clis,
+        "config": {
+            "path": config_path,
+            "init_hint": None if config_path else "theaipanel init",
+            "enabled_reviewers": len(reviewers),
+            "editor_defined": bool(cfg.get("editor")),
+            "reviser_defined": bool(cfg.get("reviser")),
+            "min_reviewers": minimum,
+            "works_dir": cfg.get("works_dir") or "-",
+        },
+        "sahte": {"roles": roles["sahte"],
+                  "status": translate("sahte (demo), kurulum gerekmez", "fake (demo), no installation required")}
+        if "sahte" in roles else None,
+        "warnings": warnings,
+    }
+    if as_json:
+        print(json.dumps(report, indent=2))
+    else:
+        _print_report(report)
+
+    if not entries:
+        return 2
+    if unknown or any(row["roles"] and (not row["installed"] or row["logged_in"] is False) for row in clis.values()):
+        return 1
+    return 0

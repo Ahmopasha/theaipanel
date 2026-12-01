@@ -1,0 +1,13 @@
+# The AI Panel — sahte (demo) yapilandirma.
+# Butun roller "sahte" adaptorde: gercek model cagrilmaz, abonelik ve ag gerekmez.
+# Paneli uctan uca denemek icindir; gercek inceleme icin: theaipanel init --force (ornek yapilandirma).
+
+works_dir: ~/theaipanel-calismalar
+min_reviewers: 2
+
+reviewers:
+  - {id: hakem-1, adapter: sahte, model: sahte-1, enabled: true}
+  - {id: hakem-2, adapter: sahte, model: sahte-2, enabled: true}
+  - {id: hakem-3, adapter: sahte, model: sahte-3, enabled: true}
+editor: {adapter: sahte, model: sahte-editor}
+reviser: {adapter: sahte, model: sahte-revizor, edit: true}

@@ -1,0 +1,50 @@
+# The AI Panel — example configuration.
+# The panel provides no model: it calls the CLIs you installed and logged in to. It never touches your credentials.
+# Delete the line of any CLI you have not installed, or set enabled: false. Without a model the CLI's default model
+# is used. Check with: theaipanel doctor   (a guided alternative: theaipanel setup)
+#
+# Data warning: your text goes to the providers you choose here. Read each provider's data and usage terms yourself.
+
+works_dir: ~/theaipanel-calismalar
+ui_language: en
+report_language: en
+max_rounds: 5
+gate: manual
+min_reviewers: 2
+
+# CLIs are looked up on PATH; if one lives elsewhere, give its path:
+# bins:
+#   claude: /path/to/claude
+
+reviewers:                    # isolated reviewers (they never see each other and cannot write files)
+  - id: reviewer-claude
+    adapter: claude
+    # model: <model name>
+    # effort: high
+    enabled: true
+  - id: reviewer-codex
+    adapter: codex
+    # model: <model name>
+    # reasoning_effort: high
+    enabled: true
+  - id: reviewer-agy
+    adapter: agy
+    # model: <model name>
+    enabled: false
+
+editor:                       # merges the reviewer reports and writes the plan
+  adapter: claude
+  # model: <model name>
+
+reviser:                      # applies the approved plan to the draft (can only edit the draft file)
+  adapter: claude
+  edit: true
+
+# Holdout reviewer: optional, runs once when the panel finishes (theaipanel holdout <work> --on)
+# holdout:
+#   adapter: kimi
+#   enabled: false
+
+data_guard:
+  enabled: true
+  patterns: []                # e.g. [secret-project-name, customer-code]

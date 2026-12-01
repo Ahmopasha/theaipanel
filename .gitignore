@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.demo/
+.DS_Store
+yayin/
+ekip/calisma/
+ekip/kayitlar/

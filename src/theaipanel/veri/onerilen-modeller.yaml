@@ -1,0 +1,5 @@
+# Sihirbazin onerdigi modeller. Bakimcilar gunceller; kullanici setup'ta degistirebilir.
+claude: {model: claude-opus-5-5, effort: high}
+codex: {model: gpt-6.2-sol, effort: high}
+agy: {model: gemini-4-neon-high}        # efor model adinda
+kimi: {model: kimi-code/k3.1-pro, effort: high}

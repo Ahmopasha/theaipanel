@@ -1,0 +1,159 @@
+"""Çalışma koşulları ve CLI sürüm bekçisi (2026-11-27).
+
+- `snapshot(cfg)`: bir turun hangi koşullarda koştuğunu kaydeder (round.json → `conditions`): panel kodunun
+  commit'i ve kirli olup olmadığı, config/şema/istem şablonlarının sha256'sı, rollerin model/efor/süresi,
+  CLI sürümleri ve doğrulanmış sürümlerden sapma.
+- Sürüm bekçisi: gerçek CLI testlerinin (`PANEL_REAL=1`) geçtiği sürümler
+  paketle gelen `veri/dogrulanmis-surumler.json` ve kullanıcının kendi doğruladıkları
+  (`~/.config/theaipanel/dogrulanmis-surumler.json`) birleştirilerek okunur. Kurulu sürüm farklıysa `preflight`
+  ve her hakem turu uyarır; yalıtım bir CLI güncellemesiyle sessizce bozulabilir (ör. agy 1.5.12'de hakem çağrı klasörüne yazabiliyordu). `theaipanel dogrula` testleri çalıştırır,
+  geçerse kurulu sürümleri doğrulanmış olarak yazar.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+
+from . import __version__
+from .config import PACKAGE_DIR, PROMPTS_DIR, SCHEMAS_DIR, SHIPPED_VERIFIED_FILE, USER_VERIFIED_FILE
+from .dil import _
+
+VERIFIED_FILE = USER_VERIFIED_FILE      # theaipanel dogrula buraya yazar
+_VERSION = re.compile(r"\d+\.\d+\.\d+(?:[-+.][0-9A-Za-z.]+)?")
+_cache: dict[str, str | None] = {}
+
+
+def _sha(path: pathlib.Path) -> str | None:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def cli_version(bin_path: str | None) -> str | None:
+    """`<ikili> --version` çıktısındaki ilk sürüm (süreç başına bir kez sorulur)."""
+    if not bin_path:
+        return None
+    if bin_path not in _cache:
+        try:
+            out = subprocess.run([bin_path, "--version"], stdin=subprocess.DEVNULL, capture_output=True,
+                                 text=True, timeout=30)
+            m = _VERSION.search(out.stdout + " " + out.stderr) if out.returncode == 0 else None
+            _cache[bin_path] = m.group(0) if m else None
+        except (OSError, subprocess.TimeoutExpired, UnicodeError):
+            _cache[bin_path] = None
+    return _cache[bin_path]
+
+
+def roles(cfg: dict) -> dict[str, dict]:
+    """Etkin hakemler, editör, revizör ve (kuruluysa) son sınav hakemi."""
+    out = {r["id"]: r for r in cfg.get("reviewers", []) if r.get("enabled")}
+    out.update({role: cfg[role] for role in ("editor", "reviser") if cfg.get(role)})
+    holdout = cfg.get("holdout") or {}
+    if holdout.get("adapter") and (cfg.get("bins") or {}).get(holdout["adapter"]):
+        out["holdout"] = holdout
+    return out
+
+
+def used_clis(cfg: dict) -> list[str]:
+    """Gerçek CLI'lar (sahte adaptörün sürümü ve yalıtım doğrulaması yoktur)."""
+    return sorted({e["adapter"] for e in roles(cfg).values()
+                   if e["adapter"] != "sahte" and (cfg.get("bins") or {}).get(e["adapter"])})
+
+
+def installed_versions(cfg: dict) -> dict[str, str | None]:
+    return {cli: cli_version(cfg["bins"][cli]) for cli in used_clis(cfg)}
+
+
+def _read_json(path: pathlib.Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def load_verified(path: pathlib.Path | None = None) -> dict:
+    """Doğrulanmış sürümler: paketle gelen matris + kullanıcının kendi doğruladıkları (kullanıcınınki üstün).
+    path verilirse yalnızca o dosya."""
+    if path is not None:
+        return _read_json(path)
+    shipped = {k: v for k, v in _read_json(SHIPPED_VERIFIED_FILE).items() if not k.startswith("_")}
+    return {**shipped, **_read_json(VERIFIED_FILE)}
+
+
+def drift(cfg: dict, installed: dict | None = None, verified: dict | None = None) -> list[str]:
+    """Doğrulanmış sürümden farklı ya da hiç doğrulanmamış CLI'lar için uyarı satırları."""
+    installed = installed_versions(cfg) if installed is None else installed
+    verified = load_verified() if verified is None else verified
+    lines = []
+    for cli, ver in installed.items():
+        known = (verified.get(cli) or {}).get("version")
+        if ver is None:
+            lines.append(_(f"{cli}: surum okunamadi", f"{cli}: could not read the version"))
+        elif known is None:
+            lines.append(_(f"{cli} {ver}: gercek testlerle hic dogrulanmadi",
+                           f"{cli} {ver}: never verified with real CLI tests"))
+        elif known != ver:
+            lines.append(_(f"{cli}: {known} → {ver} (dogrulanmis surumden farkli)",
+                           f"{cli}: {known} → {ver} (differs from the verified version)"))
+    return lines
+
+
+def drift_warning(lines: list[str]) -> list[str]:
+    if not lines:
+        return []
+    return [_("UYARI: CLI surumu dogrulanmis surumden farkli; hakem yalitimi (yazma, okuma, ag) yeni surumde "
+              "sinanmadi:",
+              "WARNING: CLI version differs from the verified version. Reviewer isolation (write, read, network) "
+              "is untested on the installed version:"),
+            *[f"  - {ln}" for ln in lines],
+            _("  Yalitimi sinayip kaydetmek icin: theaipanel dogrula  (gercek CLI testleri, kota harcar)",
+              "  Run theaipanel verify to test and record isolation (real CLI tests, uses quota).")]
+
+
+def record_verified(cfg: dict, path: pathlib.Path | None = None) -> dict:
+    path = path or VERIFIED_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = load_verified(path)
+    today = datetime.date.today().isoformat()
+    for cli, ver in installed_versions(cfg).items():
+        if ver:
+            data[cli] = {"version": ver, "verified": today, "by": "PANEL_REAL=1 gercek CLI testleri"}
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return data
+
+
+def _git(*args: str) -> str | None:
+    try:
+        out = subprocess.run(["git", "-C", str(PACKAGE_DIR), *args], capture_output=True, text=True, timeout=30)
+        return out.stdout.strip() if out.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def snapshot(cfg: dict) -> dict:
+    """Turun koşulları: kod, yapılandırma, şemalar, istem şablonları, roller ve CLI sürümleri."""
+    installed = installed_versions(cfg)
+    dirty = _git("status", "--porcelain", "--", ".")   # yalnızca kaynak klasöründen kurulduysa
+    role_info = {}
+    for name, e in roles(cfg).items():
+        role_info[name] = {k: e[k] for k in ("adapter", "model", "effort", "reasoning_effort", "timeout",
+                                             "fallback_model", "fallback_effort") if e.get(k) is not None}
+    return {
+        "at": datetime.datetime.now().isoformat(timespec="seconds"),
+        "panel_version": __version__,
+        "panel_commit": _git("rev-parse", "HEAD"),
+        "panel_dirty": bool(dirty) if dirty is not None else None,
+        "config_sha256": _sha(pathlib.Path(cfg["_config_path"])) if cfg.get("_config_path") else None,
+        "schemas_sha256": {p.name: _sha(p) for p in sorted(SCHEMAS_DIR.glob("*.json"))},
+        "prompts_sha256": {p.relative_to(PROMPTS_DIR).as_posix(): _sha(p) for p in sorted(PROMPTS_DIR.rglob("*.md"))},
+        "roles": role_info,
+        "timeouts": cfg.get("timeouts"),
+        "retries": cfg.get("retries"),
+        "cli_versions": installed,
+        "version_drift": drift(cfg, installed),
+    }

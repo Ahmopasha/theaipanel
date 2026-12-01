@@ -1,0 +1,45 @@
+name: Hata bildirimi / Bug report
+description: Bir hata bildirin. Ham çıktı paylaşmayın. / Report a bug. Do not paste raw outputs.
+labels: [hata]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Lütfen metninizi, raporları, istemleri ya da `raw/` klasörünü paylaşmayın: metninizin parçalarını içerirler.**
+        Güvenlik ya da yalıtım açığı mı? Herkese açık issue yerine SECURITY.md'deki özel bildirim yolunu kullanın.
+        **Please do not paste your text, reports, prompts or the `raw/` folder: they contain parts of your text.**
+        Security or isolation issue? Use the private path in SECURITY.md instead of a public issue.
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu, ne bekliyordunuz? / What happened, what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Yeniden üretme adımları / Steps to reproduce
+      description: Mümkünse sahte adaptörle (`theaipanel init --sahte`) ya da yapay bir metinle. / Ideally with the fake adapter (`theaipanel init --fake`) or a made-up text.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: theaipanel doctor --json
+      description: Paylaşmadan önce içindeki yolları gözden geçirin. / Review the paths before sharing.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: kosullar
+    attributes:
+      label: Turun koşulları / Round conditions
+      description: İlgili turun `round.json` dosyasındaki `conditions` bölümü (sürümler, modeller, eforlar; metin içermez). / The `conditions` block of the round's `round.json` (versions, models, efforts; contains no text).
+      render: json
+  - type: input
+    id: platform
+    attributes:
+      label: İşletim sistemi ve Python / OS and Python
+      placeholder: macOS 26, Python 3.12
+    validations:
+      required: true

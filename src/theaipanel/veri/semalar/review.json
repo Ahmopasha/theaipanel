@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "review",
+  "type": "object",
+  "required": ["verdict", "summary", "strengths", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "verdict": {"enum": ["kabul", "kucuk_revizyon", "buyuk_revizyon", "ret"]},
+    "summary": {"type": "string", "minLength": 1},
+    "strengths": {"type": "array", "items": {"type": "string"}},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "category", "location", "quote", "problem", "suggestion", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "severity": {"enum": ["kritik", "major", "minor"]},
+          "category": {"type": "string"},
+          "location": {"type": "string"},
+          "quote": {"type": "string"},
+          "problem": {"type": "string", "minLength": 1},
+          "suggestion": {"type": "string"},
+          "confidence": {"enum": ["dusuk", "orta", "yuksek"]}
+        }
+      }
+    }
+  }
+}

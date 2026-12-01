@@ -1,0 +1,28 @@
+# The AI Panel — paket varsayilanlari.
+# Bu dosyayi degistirmeyin; kendi ayarlariniz ~/.config/theaipanel/config.yaml'a yazilir
+# (theaipanel init) ve buradaki degerlerin uzerine gecer.
+
+works_dir: ~/theaipanel-calismalar          # calismalarin durdugu klasor
+isolation_root: null                     # bos: platforma gore cagri klasoru varsayilani kullanilir
+ui_language: auto                        # arayuz dili: tr | en | auto (sistem dili)
+report_language: tr                      # hakem/editor rapor dili: tr | en
+max_rounds: 5
+gate: manual                             # manual: her turda onayiniz | auto: editor kararlari uygulanir
+min_reviewers: 2                         # bir tur icin gereken asgari hakem raporu
+retries: 1                               # cagri basina olagan yeniden deneme hakki
+timeouts:                                # saniye
+  reviewer: 1500
+  editor: 1500
+  reviser: 1500
+stop_rule:
+  blocking_severities: [kritik, major]
+git_commit: false                        # true: calisma klasoru bir git deposundaysa her adim commit edilir
+data_guard:
+  enabled: true
+  patterns: []                           # saglayicilara gitmemesi gereken adlar/desenler (buyuk-kucuk harf duyarsiz)
+bins: {}                                 # bos: CLI'lar PATH'te aranir
+reviewers: []
+editor: null
+reviser: null
+holdout: {}
+preflight: {}

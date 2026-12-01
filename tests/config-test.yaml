@@ -1,0 +1,26 @@
+# Cevrimdisi testlerin yapilandirmasi. Gercek CLI cagrilmaz (adaptorler testlerde sahteyle degistirilir);
+# ikili yollari yalnizca argv kurulumunu sinamak icindir.
+works_dir: /nonexistent/theaipanel-test-calismalar
+isolation_root: /tmp/theaipanel-test-calls
+report_language: tr
+max_rounds: 5
+gate: manual
+min_reviewers: 2
+retries: 1
+timeouts: {reviewer: 1500, editor: 1500, reviser: 1500}
+bins:
+  claude: panel-test-ikili-yok
+  codex: panel-test-ikili-yok
+  agy: panel-test-ikili-yok
+  kimi: panel-test-ikili-yok
+reviewers:
+  - {id: gemini, adapter: agy, model: gemini-4-neon-high, effort: high, enabled: true,
+     fallback_model: gemini-4-argon-medium, timeout: 900}
+  - {id: openai, adapter: codex, model: gpt-6.2-sol, reasoning_effort: max, enabled: true}
+  - {id: claude, adapter: claude, model: claude-opus-5-5, effort: xhigh, enabled: true}
+editor: {adapter: claude, model: claude-opus-5-5, effort: high}
+reviser: {adapter: claude, model: claude-opus-5-5, effort: high, edit: true}
+holdout: {}
+data_guard:
+  enabled: true
+  patterns: [ORNEK-KORUNAN-VERI]

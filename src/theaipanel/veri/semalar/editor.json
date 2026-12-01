@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "editor",
+  "type": "object",
+  "required": ["round_verdict", "items", "resolved", "notes_for_user"],
+  "additionalProperties": false,
+  "properties": {
+    "round_verdict": {"enum": ["kabul", "kucuk_revizyon", "buyuk_revizyon", "ret"]},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ledger_id", "is_new", "title", "severity", "category", "merged_from",
+                     "decision", "rationale", "oscillation", "plan"],
+        "additionalProperties": false,
+        "properties": {
+          "ledger_id": {"type": "string", "pattern": "^I-[0-9]{3,}$"},
+          "is_new": {"type": "boolean"},
+          "title": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["kritik", "major", "minor"]},
+          "category": {"type": "string"},
+          "merged_from": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z]-[0-9]+$"}},
+          "decision": {"enum": ["kabul", "ret", "kullaniciya_sor"]},
+          "rationale": {"type": "string"},
+          "oscillation": {"type": "boolean"},
+          "plan": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "required": ["action", "location", "author_input_needed"],
+                "additionalProperties": false,
+                "properties": {
+                  "action": {"type": "string", "minLength": 1},
+                  "location": {"type": "string"},
+                  "author_input_needed": {
+                    "description": "Plani uygulamak icin yalnizca yazarin bilebilecegi bir bilgi (gercek sayi, ad, olcum vb.) gerekiyorsa bu bilgiyi soran kisa bir soru; gerekmiyorsa null.",
+                    "type": ["string", "null"]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "resolved": {"type": "array", "items": {"type": "string", "pattern": "^I-[0-9]{3,}$"}},
+    "notes_for_user": {"type": "string"}
+  }
+}

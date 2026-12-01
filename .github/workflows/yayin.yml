@@ -1,0 +1,51 @@
+name: Yayin (PyPI)
+
+# Bir "v*" etiketi push edildiginde: derle, cevrimdisi testleri kos, PyPI'ya Trusted Publishing ile yukle.
+# Gizli anahtar kullanilmaz: PyPI'da projeye bu depo ve "pypi" ortami guvenilir yayinci olarak eklenir.
+# PyPI yuklenen dosyalar icin Sigstore tabanli dijital kanit (attestation) uretir.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      # Etiket paket surumuyle ayni olmali (v0.1.0 ↔ __version__ = "0.1.0"); gelistirme surumu yayimlanmaz.
+      - name: Etiket ve surum eslesmesi
+        run: |
+          surum=$(python -c "import re,pathlib;print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('src/theaipanel/__init__.py').read_text()).group(1))")
+          test "v$surum" = "$GITHUB_REF_NAME" || { echo "Etiket $GITHUB_REF_NAME, paket surumu $surum"; exit 1; }
+          case "$surum" in *dev*) echo "Gelistirme surumu yayimlanmaz: $surum"; exit 1;; esac
+      # Kurulum ag ister; testler istemez.
+      - run: python -m pip install "build==1.2.2.post1"
+      - run: python -m build
+      - run: python -m pip install dist/*.whl
+      - run: python -m unittest discover -s tests -t .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dagitim
+          path: dist/
+
+  yukle:
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dagitim
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3

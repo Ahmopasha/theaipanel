@@ -1,0 +1,50 @@
+# The AI Panel — ornek yapilandirma.
+# Panel model saglamaz: kendi kurdugunuz ve giris yaptiginiz CLI'lari cagirir. Kimlik bilgilerinize dokunmaz.
+# Kurulu olmayan bir CLI'in satirini silin ya da enabled: false yapin. Model yazilmazsa CLI'in varsayilan
+# modeli kullanilir. Kontrol icin: theaipanel preflight
+#
+# Veri uyarisi: metniniz burada sectiginiz saglayicilara gider. Her saglayicinin veri ve kullanim
+# kosullarini kendiniz okuyun.
+
+works_dir: ~/theaipanel-calismalar
+report_language: tr
+max_rounds: 5
+gate: manual
+min_reviewers: 2
+
+# CLI ikilileri PATH'te aranir; farkli bir yerdeyse yolunu yazin:
+# bins:
+#   claude: /path/to/claude
+
+reviewers:                    # yalitilmis hakemler (birbirlerini gormezler, dosya yazamazlar)
+  - id: hakem-claude
+    adapter: claude
+    # model: <model adi>
+    # effort: high
+    enabled: true
+  - id: hakem-codex
+    adapter: codex
+    # model: <model adi>
+    # reasoning_effort: high
+    enabled: true
+  - id: hakem-agy
+    adapter: agy
+    # model: <model adi>
+    enabled: false
+
+editor:                       # hakem raporlarini birlestirir, plani yazar
+  adapter: claude
+  # model: <model adi>
+
+reviser:                      # onaylanan plani taslaga uygular (yalnizca taslak dosyasini duzenleyebilir)
+  adapter: claude
+  edit: true
+
+# Son sinav hakemi: istege bagli, panelin bitisinde bir kez calisir (theaipanel holdout <calisma> --ac)
+# holdout:
+#   adapter: kimi
+#   enabled: false
+
+data_guard:
+  enabled: true
+  patterns: []                # ornek: [gizli-proje-adi, musteri-kodu]

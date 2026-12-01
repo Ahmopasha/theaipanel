@@ -1,0 +1,183 @@
+"""Yapılandırma: paket varsayılanları + kullanıcı yapılandırması.
+
+- Paket varsayılanları kodla gelir: `veri/varsayilanlar.yaml`.
+- Kullanıcı yapılandırması `$THEAIPANEL_HOME/config.yaml` ya da platformun yapılandırma dizinindedir.
+  Kullanıcının değerleri varsayılanların üzerine yazılır.
+- Çalışmalar kullanıcının seçtiği klasörde durur (`works_dir`).
+- CLI ikilileri (`bins`) yazılmamışsa PATH'te aranır.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import pathlib
+import re
+import shutil
+import sys
+
+import yaml
+
+from . import surec
+
+PACKAGE_DIR = pathlib.Path(__file__).resolve().parent
+DATA_DIR = PACKAGE_DIR / "veri"
+PROMPTS_DIR = DATA_DIR / "istemler"          # hakem, editör, revizör istemleri
+RUBRICS_DIR = DATA_DIR / "olcutler"           # değerlendirme ölçütleri (paketle gelen)
+TEMPLATES_DIR = DATA_DIR / "sablonlar"        # brief şablonu
+SCHEMAS_DIR = DATA_DIR / "semalar"            # JSON şemaları
+EXAMPLES_DIR = DATA_DIR / "ornekler"          # örnek yapılandırmalar ve örnek metin
+DEFAULTS_FILE = DATA_DIR / "varsayilanlar.yaml"
+RECOMMENDED_MODELS_FILE = DATA_DIR / "onerilen-modeller.yaml"
+SHIPPED_VERIFIED_FILE = DATA_DIR / "dogrulanmis-surumler.json"
+
+
+def user_config_dir() -> pathlib.Path:
+    if os.environ.get("THEAIPANEL_HOME"):
+        return pathlib.Path(os.environ["THEAIPANEL_HOME"]).expanduser()
+    if surec.is_windows():
+        base = os.environ.get("APPDATA") or "~/AppData/Roaming"
+    else:
+        base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
+    return pathlib.Path(base).expanduser() / "theaipanel"
+
+
+def default_isolation_root() -> str:
+    if surec.is_windows():
+        base = os.environ.get("LOCALAPPDATA") or "~/AppData/Local"
+        return str(pathlib.Path(base).expanduser() / "theaipanel" / "calls")
+    return "~/.cache/theaipanel/calls"
+
+
+USER_CONFIG_DIR = user_config_dir()
+DEFAULT_CONFIG = USER_CONFIG_DIR / "config.yaml"
+USER_RUBRICS_DIR = USER_CONFIG_DIR / "olcutler"         # kullanıcının kendi ölçütleri (paketinkini ezer)
+USER_VERIFIED_FILE = USER_CONFIG_DIR / "dogrulanmis-surumler.json"
+DEFAULT_WORKS_DIR = "~/theaipanel-calismalar"
+
+_LOGGER = logging.getLogger(__name__)
+_RECOMMENDATION_VALUE = re.compile(r"[A-Za-z0-9._/-]+")
+
+
+def _bin_names() -> dict[str, str]:
+    # Adaptör tabanı yapılandırma sabitlerini kullanır.
+    from .adapters import catalog
+
+    return {info.name: info.bin_name for info in catalog() if info.bin_name is not None}
+
+
+def __getattr__(name: str):
+    if name == "BIN_NAMES":
+        return _bin_names()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def expand(path: str | None) -> str | None:
+    return os.path.expanduser(path) if path else path
+
+
+def resolve_bin_path(bin_path: str | None) -> str | None:
+    """Windows'ta eksik ikili yolu için PATHEXT sırasıyla .exe ve .com dener."""
+    bin_path = expand(bin_path)
+    if not surec.is_windows() or not bin_path:
+        return bin_path
+    path = pathlib.Path(bin_path)
+    extensions = (os.environ.get("PATHEXT") or ".COM;.EXE;.BAT;.CMD").split(";")
+    suffix = path.suffix.lower()
+    if path.is_file() or (suffix and suffix in {extension.lower() for extension in extensions}):
+        return bin_path
+    for extension in extensions:
+        if extension.lower() in (".exe", ".com"):
+            candidate = bin_path + extension
+            if pathlib.Path(candidate).is_file():
+                return candidate
+    return bin_path
+
+
+def _valid_recommendation_value(value: object) -> bool:
+    return isinstance(value, str) and value != "-" and _RECOMMENDATION_VALUE.fullmatch(value) is not None
+
+
+def recommended_models() -> dict:
+    """Sihirbazın geçerli model önerilerini okur."""
+    try:
+        data = yaml.safe_load(RECOMMENDED_MODELS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError, yaml.YAMLError) as error:
+        _LOGGER.debug("Model önerileri okunamadı: %s (%r)", RECOMMENDED_MODELS_FILE, error)
+        return {}
+    if not isinstance(data, dict):
+        _LOGGER.debug("Model önerileri dosyasında marka eşlemesi yok: %s", RECOMMENDED_MODELS_FILE)
+        return {}
+    valid = {}
+    for name, entry in data.items():
+        if (isinstance(name, str) and isinstance(entry, dict)
+                and _valid_recommendation_value(entry.get("model"))
+                and ("effort" not in entry or _valid_recommendation_value(entry["effort"]))):
+            valid[name] = entry
+        else:
+            _LOGGER.debug("Geçersiz model önerisi atlandı: %r", name)
+    return valid
+
+
+def _merge(base: dict, over: dict) -> dict:
+    out = dict(base)
+    for k, v in (over or {}).items():
+        out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def _used_adapters(cfg: dict) -> set[str]:
+    entries = [r for r in cfg.get("reviewers") or []]
+    entries += [cfg[k] for k in ("editor", "reviser", "holdout") if isinstance(cfg.get(k), dict)]
+    return {e["adapter"] for e in entries if e.get("adapter")}
+
+
+def load_config(path: str | os.PathLike | None = None, *, allow_missing: bool = False) -> dict:
+    """Varsayılanlar + kullanıcı yapılandırması. Kullanıcı dosyası yoksa yalnızca varsayılanlar
+    (rol tanımı içermez; `theaipanel init` örnek yapılandırma yazar). Açıkça seçilen dosya yoksa
+    `allow_missing=True` verilmediği sürece hata verir."""
+    with open(DEFAULTS_FILE, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f) or {}
+    cfg_path = pathlib.Path(path).expanduser() if path else DEFAULT_CONFIG
+    if cfg_path.is_file():
+        with open(cfg_path, encoding="utf-8") as f:
+            cfg = _merge(cfg, yaml.safe_load(f) or {})
+        cfg["_config_path"] = str(cfg_path)   # çalışma koşulu kaydı (conditions.snapshot) için
+    else:
+        if path and not allow_missing:
+            raise FileNotFoundError(f"yapilandirma dosyasi yok: {cfg_path}")
+        cfg["_config_path"] = None
+    bins = {k: resolve_bin_path(v) for k, v in (cfg.get("bins") or {}).items()}
+    names = _bin_names()
+    for kind in _used_adapters(cfg):
+        if kind == "sahte":
+            bins.setdefault(kind, sys.executable)
+        elif kind in names and kind not in bins:
+            bins[kind] = shutil.which(names[kind])
+    cfg["bins"] = bins
+    cfg["isolation_root"] = expand(cfg.get("isolation_root") or default_isolation_root())
+    cfg["works_dir"] = expand(cfg.get("works_dir") or DEFAULT_WORKS_DIR)
+    return cfg
+
+
+def has_roles(cfg: dict) -> bool:
+    return bool([r for r in cfg.get("reviewers") or [] if r.get("enabled")]) and bool(cfg.get("editor")) \
+        and bool(cfg.get("reviser"))
+
+
+def rubric_dirs() -> list[pathlib.Path]:
+    """Ölçütlerin arandığı klasörler; önce kullanıcınınki."""
+    return [USER_RUBRICS_DIR, RUBRICS_DIR, RUBRICS_DIR / "en"]
+
+
+def find_rubric(name: str) -> pathlib.Path | None:
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        return None
+    for d in rubric_dirs():
+        p = d / f"{name}.md"
+        if p.is_file():
+            return p
+    return None
+
+
+def rubric_names() -> list[str]:
+    return sorted({p.stem for d in rubric_dirs() if d.is_dir() for p in d.glob("*.md")})
