@@ -1,30 +1,65 @@
 name: Cevrimdisi testler
 
-on: [push, pull_request]
+# Her push ve pull request'te Linux (destekleniyor) ve Windows (deneysel) testleri kosar.
+# macOS testleri ayri: GitHub'in macOS (arm64) makinelerinde kapasite sikintisi oldugunda isler hic baslamayip
+# 15 dakika sonra iptal ediliyor ve commit'ler kodla ilgisiz yere kirmizi gorunuyordu. Bu yuzden macOS haftada bir
+# ve elle (Actions → Run workflow) kosar; sonucu commit durumunu etkilemez.
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"   # pazartesi 06:00 UTC: macOS dahil tam tur
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  unittest:
-    runs-on: ${{ matrix.os }}
+  linux:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
     timeout-minutes: 20
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
-    env:
-      PANEL_REAL: "0"
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         python-version: ["3.10", "3.12"]
-        include:
-          - os: windows-latest
-            python-version: "3.12"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      # Kurulum (pip install .) ağ ister; testler istemez.
-      - run: pip install .
+      # Kurulum (pip install .) ag ister; testler istemez.
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -t .
+
+  windows:
+    # Deneysel: basarisizligi commit'i kirmiziya cevirmez.
+    if: github.event_name != 'schedule'
+    runs-on: windows-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -t .
+
+  macos:
+    # Yalnizca haftalik ve elle: makine bulunamazsa commit'ler etkilenmez.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install .
       - run: python -m unittest discover -s tests -t .
