@@ -27,7 +27,7 @@ import tempfile
 import zipfile
 
 # Yayına girmeyen yollar (depo köküne göre; klasörler "/" ile biter).
-DISLANANLAR = ("ekip/", ".demo/", "yayin/", ".venv/", "build/", "dist/")
+DISLANANLAR = ("ekip/", ".demo/", "yayin/", ".venv/", "build/", "dist/", ".claude/")
 _DISLANAN_PARCALAR = (".egg-info",)          # herhangi bir yol parçasının sonu
 
 # Yayına girmesine izin verilen e-posta alan adları / adresleri (araç ve örnek adresleri).
