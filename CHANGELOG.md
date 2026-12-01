@@ -2,7 +2,7 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
-## [0.1.0] - henüz yayımlanmadı / unreleased
+## [0.1.0] - 2026-12-01
 
 İlk yayın. / First release.
 
