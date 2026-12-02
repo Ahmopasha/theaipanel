@@ -25,7 +25,7 @@ theaipanel = "theaipanel.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-theaipanel = ["veri/**/*"]
+theaipanel = ["veri/**/*", "ui/static/*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "theaipanel.__version__"}

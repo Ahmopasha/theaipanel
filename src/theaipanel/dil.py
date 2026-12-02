@@ -76,9 +76,9 @@ def _(tr: str, en: str) -> str:
 
 def istem(tr: str, en: str) -> str:
     """İstem metnini arayüz dilinden bağımsız olarak şablon dilinde seçer."""
-    from .prompts import _template_language
+    from .prompts import _gecerli_dil
 
-    return tr if _template_language == "tr" else en
+    return tr if _gecerli_dil() == "tr" else en
 
 
 def deger(value) -> str:

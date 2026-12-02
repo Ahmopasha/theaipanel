@@ -2,6 +2,16 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.2.0] - 2026-12-02
+
+### Eklendi / Added
+- `theaipanel ui`: yerel web arayüzü — çalışmalar, düğmeli karar kapısı, canlı iş günlüğü, yeni çalışma, ayarlar.
+  / Local web interface: works, decision gate with buttons, live job log, new work, settings.
+- Çalışma kilidi: komut satırı ve arayüz aynı çalışmada aynı anda iş yapmaz. / Per-work lock shared by CLI and UI.
+
+### Değişti / Changed
+- CI: macOS testleri haftalık ve elle; push'ta Linux ve deneysel Windows. / macOS CI weekly and on demand.
+
 ## [0.1.0] - 2026-12-01
 
 İlk yayın. / First release.

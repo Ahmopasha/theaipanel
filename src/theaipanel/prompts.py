@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import threading
 
 from .config import PROMPTS_DIR
 
@@ -20,11 +21,23 @@ def set_template_language(code: str | None) -> str:
 _NAME = re.compile(r"[a-z_]+")
 
 
+_is_dili = threading.local()   # web arayüzündeki arka plan işi kendi istem dilini tutar (ayar değişse de)
+
+
+def is_dili_ayarla(code: str | None) -> None:
+    _is_dili.code = code if code in LANGUAGES else None
+
+
+def _gecerli_dil() -> str:
+    return getattr(_is_dili, "code", None) or _template_language
+
+
 def template_path(name: str):
     if not _NAME.fullmatch(name):
         raise ValueError(f"gecersiz istem adi: {name!r}")
-    if _template_language != "tr":
-        localized = PROMPTS_DIR / _template_language / f"{name}.md"
+    dil = _gecerli_dil()
+    if dil != "tr":
+        localized = PROMPTS_DIR / dil / f"{name}.md"
         if localized.is_file():
             return localized
     return PROMPTS_DIR / f"{name}.md"

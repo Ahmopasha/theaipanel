@@ -1,0 +1,162 @@
+"""Bir çalışmanın durumu: diskteki dosyalardan türetilir (tek doğruluk kaynağı disktir)."""
+from __future__ import annotations
+
+import datetime
+import json
+import pathlib
+
+import yaml
+
+from ..dil import _
+
+DURUMLAR = ("hazirlik", "kapida", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor", "kisaltma", "son_kabul",
+            "bitti", "calisiyor", "bilinmiyor")
+_BEKLEYEN = (("awaiting_final_acceptance", "son_kabul"), ("awaiting_decision", "karar_bekliyor"),
+             ("awaiting_author", "yazar_bilgisi"), ("awaiting_brief_review", "brief_bekliyor"),
+             ("awaiting_shortening", "kisaltma"), ("awaiting_final_length", "kisaltma"))
+
+
+def _json(p: pathlib.Path, default=None):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def _oku(p: pathlib.Path, kok: pathlib.Path | None = None) -> str | None:
+    """Dosyayı okur; `kok` verilirse çözümlenmiş yol kökün içinde olmalı (sembolik bağla dışarı kaçış yok)."""
+    try:
+        if kok is not None:
+            gercek = p.resolve()
+            if kok.resolve() not in gercek.parents:
+                return None
+        return p.read_text(encoding="utf-8")
+    except (OSError, RuntimeError):
+        return None
+
+
+def son_tur(run_dir: pathlib.Path) -> int:
+    turlar = []
+    for d in run_dir.glob("tur-*"):
+        try:
+            turlar.append(int(d.name.split("-")[1]))
+        except (IndexError, ValueError):
+            continue
+    return max(turlar, default=0)
+
+
+KARAR_DURUMLARI = ("kapida", "karar_bekliyor", "yazar_bilgisi")
+
+
+def karar_turu(run_dir: pathlib.Path, d: str) -> int | None:
+    """Kararların düzenlenebildiği turun numarası (kapı, karar bekleme ya da yazar bilgisi)."""
+    meta = _json(run_dir / "run.json", {}) or {}
+    if d == "karar_bekliyor":
+        return (meta.get("awaiting_decision") or {}).get("round")
+    if d == "yazar_bilgisi":
+        return (meta.get("awaiting_author") or {}).get("round")
+    if d == "kapida":
+        return son_tur(run_dir)
+    return None
+
+
+def son_rapor_turu(run_dir: pathlib.Path) -> int:
+    """editor.md'si olan en son tur (son kabulde son taslak bir sonraki tur klasöründedir)."""
+    n = son_tur(run_dir)
+    while n > 0 and not (run_dir / f"tur-{n:02d}" / "editor.md").is_file():
+        n -= 1
+    return n
+
+
+def durum(run_dir: pathlib.Path, is_calisiyor: bool = False) -> str:
+    if is_calisiyor:
+        return "calisiyor"
+    meta = _json(run_dir / "run.json")
+    if meta is None:
+        return "hazirlik"
+    if meta.get("finished"):
+        return "bitti"
+    for anahtar, ad in _BEKLEYEN:
+        if meta.get(anahtar):
+            return ad
+    n = son_tur(run_dir)
+    rd = run_dir / f"tur-{n:02d}"
+    if n and (rd / "editor.json").is_file() and (rd / "decisions.yaml").is_file() and not (rd / "revision.md").exists():
+        return "kapida"
+    return "bilinmiyor"
+
+
+def mesaj(d: str, run_dir: pathlib.Path) -> str:
+    n = son_tur(run_dir)
+    metinler = {
+        "hazirlik": _("Calisma henuz baslatilmadi. Olcutu secip 1. turu baslatin.",
+                      "The work has not started yet. Pick a rubric and start round 1."),
+        "kapida": _(f"Tur {n} bitti. Editorun raporunu okuyun, maddelere karar verin ve devam edin.",
+                    f"Round {n} is done. Read the editor's report, decide on the items and continue."),
+        "karar_bekliyor": _("Durma kurali saglanamadi. Bir tur daha calistirabilir ya da acik kayitlarla bitirebilirsiniz.",
+                            "The stopping rule was not met. Run another round or finish with open items."),
+        "yazar_bilgisi": _("Acik maddeler yalnizca sizin bilebileceginiz bilgiyi bekliyor. Karar dosyasina yazip devam edin.",
+                           "Open items wait for information only you know. Add it to the decisions and continue."),
+        "brief_bekliyor": _("Brief'in yeni surumu henuz incelenmedi. Yeni bir tur acabilir ya da bitirebilirsiniz.",
+                            "The new brief version has not been reviewed. Open a new round or finish."),
+        "kisaltma": _("Metin uzunluk sinirini asiyor; kisaltma bekleniyor.", "The text exceeds the word limit; shortening is pending."),
+        "son_kabul": _("Durma kurali saglandi. Son metni okuyup son kabulu verin.",
+                       "The stopping rule was met. Read the final text and give final acceptance."),
+        "bitti": _("Calisma bitti. Son metin hazir.", "The work is finished. The final text is ready."),
+        "calisiyor": _("Arka planda calisiyor...", "Running in the background..."),
+        "bilinmiyor": _("Durum belirlenemedi; komut satirindan `theaipanel status` ile bakin.",
+                        "The state could not be determined; check with `theaipanel status`."),
+    }
+    return metinler[d]
+
+
+def ozet(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
+    meta = _json(run_dir / "run.json", {}) or {}
+    d = durum(run_dir, bool(is_bilgisi and is_bilgisi.get("durum") == "calisiyor"))
+    try:
+        degisim = max((p.stat().st_mtime for p in [run_dir, *run_dir.glob("tur-*"), *run_dir.glob("*.json")]),
+                      default=run_dir.stat().st_mtime)
+    except OSError:
+        degisim = 0
+    return {"ad": run_dir.name, "durum": d, "tur": son_tur(run_dir), "max_tur": meta.get("max_rounds"),
+            "guncelleme": datetime.datetime.fromtimestamp(degisim).isoformat(timespec="seconds"),
+            "is": is_bilgisi}
+
+
+def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
+    bilgi = ozet(run_dir, is_bilgisi)
+    d = bilgi["durum"]
+    n = bilgi["tur"]
+    rd = run_dir / f"tur-{n:02d}"
+    meta = _json(run_dir / "run.json", {}) or {}
+    sonek = str(meta.get("draft_suffix", ".md"))
+    if (rd / f"draft{sonek}").is_file():
+        metin = _oku(rd / f"draft{sonek}", run_dir)
+    else:
+        taslaklar = sorted(run_dir.glob("metin.*"))
+        metin = _oku(taslaklar[0], run_dir) if taslaklar else None
+    kararlar = None
+    kt = karar_turu(run_dir, d) if d in KARAR_DURUMLARI else None
+    if kt:
+        try:
+            kararlar = yaml.safe_load(_oku(run_dir / f"tur-{kt:02d}" / "decisions.yaml", run_dir) or "") or None
+        except yaml.YAMLError:
+            kararlar = None
+        if isinstance(kararlar, dict):
+            kararlar["round"] = kt
+        else:
+            kararlar = None
+    son_ad = meta.get("final_text")
+    son_metin = _oku(run_dir / son_ad, run_dir) if isinstance(son_ad, str) and "/" not in son_ad else None
+    rn = son_rapor_turu(run_dir)
+    bilgi.update({
+        "mesaj": mesaj(d, run_dir),
+        "editor_md": _oku(run_dir / f"tur-{rn:02d}" / "editor.md", run_dir) if rn else None,
+        "ozet_md": _oku(run_dir / "summary.md", run_dir),
+        "son_kabul_md": _oku(run_dir / "son-kabul.md", run_dir),
+        "son_metin": son_metin,
+        "metin": metin,
+        "brief": _oku(run_dir / "brief.md", run_dir),
+        "kararlar": kararlar,
+    })
+    return bilgi

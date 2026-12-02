@@ -1,0 +1,286 @@
+"""HTTP katmanı: güvenlik denetimleri, yönlendirme, statik dosyalar. Yalnızca 127.0.0.1.
+
+Güvenlik (ekip/gorevler/012-013-web-arayuzu.md, "Ek" bölümü dahil):
+- çerez yok: belirteç adresin # parçasıyla verilir, istemci her /api isteğinde `X-Theaipanel-Belirtec` başlığıyla
+  gönderir (sabit zamanlı karşılaştırma); başlıksız /api isteği 403,
+- Host yalnızca 127.0.0.1:<port> / localhost:<port> (DNS rebinding),
+- POST/PUT/DELETE: Origin == http://<Host> (CSRF), CORS başlığı yok,
+- sıkı CSP, nosniff, no-referrer, no-store; statik dosyalar yalnızca paketteki ui/static/ altından.
+"""
+from __future__ import annotations
+
+import hmac
+import http.server
+import json
+import mimetypes
+import pathlib
+import secrets
+import socket
+import urllib.parse
+
+from ..dil import _
+from . import api
+from .isler import IsYoneticisi
+
+STATIK = pathlib.Path(__file__).resolve().parent / "static"
+BELIRTEC_BASLIGI = "X-Theaipanel-Belirtec"
+GUVENLIK_BASLIKLARI = {
+    "Content-Security-Policy": ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+                                "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "X-Frame-Options": "DENY",
+}
+_STATIK_TURLER = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+                  ".css": "text/css; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon"}
+
+
+class Uygulama:
+    """Sunucunun paylaşılan durumu: yapılandırma, belirteç, iş yöneticisi."""
+
+    def __init__(self, cfg: dict, belirtec: str | None = None, config_yolu=None):
+        self.cfg = cfg
+        self.config_yolu = config_yolu
+        self.belirtec = belirtec or secrets.token_urlsafe(32)
+        self.isler = IsYoneticisi()
+        self.port = 0
+
+    def yapilandirmayi_yenile(self, yol) -> None:
+        """Ayarlar kaydedilince yeni yapılandırma yüklenir; çalışan işler eski yapılandırmayla biter."""
+        from ..config import load_config
+        from ..prompts import set_template_language
+        self.cfg = load_config(yol)
+        self.config_yolu = yol
+        set_template_language(self.cfg.get("report_language"))   # yeni işler için; çalışan işler kendi dilini tutar
+
+    def izinli_hostlar(self) -> set[str]:
+        return {f"127.0.0.1:{self.port}", f"localhost:{self.port}"}
+
+    def belirtec_gecerli(self, aday: str | None) -> bool:
+        if not aday:
+            return False
+        try:
+            return hmac.compare_digest(aday.encode("utf-8"), self.belirtec.encode("utf-8"))
+        except (UnicodeEncodeError, TypeError):
+            return False
+
+
+class Isleyici(http.server.BaseHTTPRequestHandler):
+    server_version = "theaipanel"
+    sys_version = ""
+    uyg: Uygulama   # sunucu kurulurken atanır
+
+    # --- yanıt yardımcıları ----------------------------------------------------------------
+    def _basliklar(self):
+        for k, v in GUVENLIK_BASLIKLARI.items():
+            self.send_header(k, v)
+
+    def _json(self, kod: int, veri: dict, ek: dict | None = None):
+        govde = json.dumps(veri, ensure_ascii=False).encode("utf-8")
+        self.send_response(kod)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(govde)))
+        for k, v in (ek or {}).items():
+            self.send_header(k, v)
+        self._basliklar()
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(govde)
+
+    def _hata(self, kod: int, mesaj: str):
+        self._json(kod, {"hata": mesaj})
+
+    def log_message(self, fmt, *args):   # istek günlüğü yok (yollar çalışma adları içerir; terminal sade kalsın)
+        pass
+
+    # --- güvenlik ----------------------------------------------------------------------------
+    def _host_gecerli(self) -> bool:
+        return (self.headers.get("Host") or "") in self.uyg.izinli_hostlar()
+
+    def _belirtec_gecerli(self) -> bool:
+        return self.uyg.belirtec_gecerli(self.headers.get(BELIRTEC_BASLIGI))
+
+    def _degistiren_istek_gecerli(self) -> bool:
+        return (self.headers.get("Origin") or "") == f"http://{self.headers.get('Host') or ''}"
+
+    def _govde(self) -> dict:
+        try:
+            uzunluk = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            raise api.ApiHatasi(400, _("gecersiz uzunluk", "invalid length")) from None
+        if uzunluk < 0:
+            raise api.ApiHatasi(400, _("gecersiz uzunluk", "invalid length"))
+        if uzunluk > api.MAX_GOVDE:
+            raise api.ApiHatasi(413, _("istek cok buyuk", "request too large"))
+        if uzunluk == 0:
+            return {}
+        if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            raise api.ApiHatasi(415, _("JSON bekleniyor", "JSON expected"))
+        ham = self.rfile.read(uzunluk)
+        try:
+            veri = json.loads(ham.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            raise api.ApiHatasi(400, _("gecersiz JSON", "invalid JSON")) from None
+        if not isinstance(veri, dict):
+            raise api.ApiHatasi(400, _("JSON nesnesi bekleniyor", "a JSON object is expected"))
+        return veri
+
+    # --- yönlendirme -------------------------------------------------------------------------
+    def do_GET(self):
+        self._isle("GET")
+
+    def do_HEAD(self):
+        self._isle("GET")
+
+    def do_POST(self):
+        self._isle("POST")
+
+    def do_PUT(self):
+        self._isle("PUT")
+
+    def do_DELETE(self):
+        self._isle("DELETE")
+
+    def send_error(self, code, message=None, explain=None):   # desteklenmeyen yöntem vb.: JSON + güvenlik başlıkları
+        try:
+            self._hata(code, message or _("istek islenemedi", "request could not be handled"))
+        except OSError:
+            pass
+
+    def _isle(self, yontem: str):
+        if not self._host_gecerli():
+            return self._hata(403, _("gecersiz Host", "invalid Host"))
+        url = urllib.parse.urlsplit(self.path)
+        yol = urllib.parse.unquote(url.path)
+        try:
+            if yol.startswith("/api/") or yol == "/api":
+                if not self._belirtec_gecerli():
+                    return self._hata(403, _("oturum yok: terminalde yazan adresi acin",
+                                             "no session: open the address printed in the terminal"))
+                if yontem in ("POST", "PUT", "DELETE") and not self._degistiren_istek_gecerli():
+                    return self._hata(403, _("istek reddedildi (Origin)", "request refused (Origin)"))
+                kod, veri = self._api(yontem, yol[len("/api/"):].strip("/").split("/"))
+                return self._json(kod, veri)
+            if yontem != "GET":
+                return self._hata(405, _("izin verilmeyen yontem", "method not allowed"))
+            return self._statik(yol)
+        except api.ApiHatasi as e:
+            return self._json(e.kod, e.sozluk())
+        except Exception as e:   # sunucu çökmez; ayrıntı yalnızca terminale
+            print(f"theaipanel ui: beklenmeyen hata: {type(e).__name__}: {e}")
+            return self._hata(500, _("beklenmeyen hata", "unexpected error"))
+
+    def _api(self, yontem: str, p: list[str]) -> tuple[int, dict]:
+        cfg, isler = self.uyg.cfg, self.uyg.isler
+        from . import ayarlar
+        if p == ["ayarlar"]:
+            if yontem == "GET":
+                return 200, ayarlar.ayarlar_bilgisi(cfg, self.uyg)
+            if yontem == "PUT":
+                return 200, ayarlar.ayarlari_kaydet(self._govde(), self.uyg)
+        if yontem == "GET":
+            if p == ["durum"]:
+                return 200, api.durum_bilgisi(cfg)
+            if p == ["olcutler"]:
+                return 200, api.olcutler()
+            if p == ["sablon", "brief"]:
+                return 200, api.brief_sablonu()
+            if p == ["calismalar"]:
+                return 200, api.calismalar(isler)
+            if len(p) == 2 and p[0] == "calisma":
+                return 200, api.calisma(p[1], isler)
+            if len(p) == 2 and p[0] == "is":
+                i = isler.al(p[1])
+                if i is None:
+                    raise api.ApiHatasi(404, _("is bulunamadi", "job not found"))
+                return 200, i.sozluk()
+        if yontem == "PUT" and len(p) == 3 and p[0] == "calisma" and p[2] == "kararlar":
+            return 200, api.kararlari_kaydet(p[1], self._govde(), cfg, isler)
+        if yontem == "POST":
+            if p == ["calismalar"]:
+                return api.yeni_calisma(self._govde(), cfg, isler)
+            if len(p) == 3 and p[0] == "calisma":
+                govde = self._govde()
+                if p[2] == "devam":
+                    return 202, api.devam(p[1], govde, cfg, isler)
+                if p[2] == "bitir":
+                    return 202, api.bitir(p[1], cfg, isler)
+                if p[2] == "baslat":
+                    return 202, api.baslat(p[1], govde, cfg, isler)
+        raise api.ApiHatasi(404, _("bilinmeyen adres", "unknown address"))
+
+    def _statik(self, yol: str):
+        ad = "index.html" if yol in ("/", "") else yol.lstrip("/")
+        hedef = (STATIK / ad).resolve()
+        if STATIK.resolve() not in hedef.parents or not hedef.is_file() or hedef.suffix not in _STATIK_TURLER:
+            return self._hata(404, _("bulunamadi", "not found"))
+        veri = hedef.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", _STATIK_TURLER.get(hedef.suffix) or mimetypes.guess_type(ad)[0]
+                         or "application/octet-stream")
+        self.send_header("Content-Length", str(len(veri)))
+        self._basliklar()
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(veri)
+
+
+class _Sunucu(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = False
+    address_family = socket.AF_INET
+
+
+def kur(cfg: dict, port: int = 0, belirtec: str | None = None, config_yolu=None) -> tuple[_Sunucu, Uygulama]:
+    """Sunucuyu yalnızca 127.0.0.1'e bağlar (port 0 → işletim sistemi seçer)."""
+    uyg = Uygulama(cfg, belirtec, config_yolu)
+    isleyici = type("BagliIsleyici", (Isleyici,), {"uyg": uyg})
+    sunucu = _Sunucu(("127.0.0.1", port), isleyici)
+    uyg.port = sunucu.server_address[1]
+    return sunucu, uyg
+
+
+def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_yolu=None) -> int:
+    import webbrowser
+    try:
+        sunucu, uyg = kur(cfg, port, config_yolu=config_yolu)
+    except OSError as e:
+        out(_(f"Sunucu acilamadi (port {port}): {e}", f"Could not start the server (port {port}): {e}"))
+        return 2
+    adres = f"http://127.0.0.1:{uyg.port}/#t={uyg.belirtec}"   # # parçası sunucuya ve günlüklere gitmez
+    out(_("The AI Panel arayuzu calisiyor (yalnizca bu bilgisayardan erisilebilir).",
+          "The AI Panel interface is running (reachable from this computer only)."))
+    out(_(f"Adres: {adres}", f"Address: {adres}"))
+    out(_("Bu adresi paylasmayin: icindeki anahtar oturumunuzu acar. Durdurmak icin Ctrl+C.",
+          "Do not share this address: its key opens your session. Press Ctrl+C to stop."))
+    if tarayici:
+        webbrowser.open(adres)
+    import threading
+    t = threading.Thread(target=sunucu.serve_forever, name="theaipanel-ui", daemon=True)
+    t.start()
+    try:
+        while True:
+            try:
+                t.join(0.5)
+                if not t.is_alive():
+                    break
+            except KeyboardInterrupt:
+                suren = uyg.isler.suren()
+                if suren:
+                    out(_(f"\nArka planda {len(suren)} is suruyor ({', '.join(suren)}). Kapatirsaniz hakem cagrilari "
+                          f"yarida kalabilir; daha sonra 'theaipanel continue <calisma>' ile surdurebilirsiniz. "
+                          f"Yine de kapatmak icin Ctrl+C'ye tekrar basin.",
+                          f"\n{len(suren)} job(s) still running ({', '.join(suren)}). Stopping now may interrupt reviewer "
+                          f"calls; you can resume later with 'theaipanel continue <work>'. Press Ctrl+C again to stop anyway."))
+                    try:
+                        while uyg.isler.suren():
+                            t.join(0.5)
+                    except KeyboardInterrupt:
+                        pass
+                out(_("\nKapatiliyor...", "\nShutting down..."))
+                break
+    finally:
+        sunucu.shutdown()
+        sunucu.server_close()
+    return 0

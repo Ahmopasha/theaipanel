@@ -157,6 +157,12 @@ def main(argv: list[str] | None = None) -> int:
         "adaptor katalogunu ve kurulum durumunu listeler", "lists the adapter catalog and install status"))
     p.add_argument("--json", action="store_true", help=_("katalogu JSON listesi olarak basar", "prints the catalog as a JSON list"))
 
+    p = sub.add_parser("ui", help=_("yerel web arayuzunu acar (yalnizca bu bilgisayardan erisilebilir)",
+                                    "opens the local web interface (reachable from this computer only)"))
+    p.add_argument("--port", type=int, default=0, help=_("port (varsayilan: bos bir port)", "port (default: a free port)"))
+    p.add_argument("--tarayici-yok", "--no-browser", dest="tarayici_yok", action="store_true",
+                   help=_("tarayiciyi acma, yalnizca adresi yaz", "do not open the browser, only print the address"))
+
     p = sub.add_parser("preflight", help=_("her CLI kurulu, giris yapmis ve calisiyor mu", "is each CLI installed, logged in and working (uses quota)"))
     p.add_argument("--timeout", type=float, default=600)
 
@@ -198,6 +204,41 @@ def main(argv: list[str] | None = None) -> int:
     apply_config(cfg)
     if args.command == "new":
         return cmd_new(args)
+    if args.command == "ui":
+        from .ui.sunucu import calistir
+        return calistir(cfg, port=args.port, tarayici=not args.tarayici_yok,
+                        config_yolu=pathlib.Path(args.config).expanduser() if args.config else None)
+    if args.command in ("review", "continue", "finish", "brief", "holdout"):
+        return _kilitle(args, cfg)
+    return _komut(args, cfg)
+
+
+def _kilitle(args, cfg) -> int:
+    """Aynı çalışmada web arayüzüyle ya da başka bir komutla çakışmamak için çalışma kilidi."""
+    from .kilit import Kilitli, calisma_kilidi
+    from .loop import resolve_run
+    from . import round as rnd
+    hedef = getattr(args, "run", None) or getattr(args, "hedef", None)
+    if not hedef:
+        return _komut(args, cfg)
+    try:
+        run_dir = resolve_run(hedef)
+    except FileNotFoundError:
+        p = pathlib.Path(hedef).expanduser()
+        cand = p if p.is_dir() else rnd.RUNS_DIR / hedef
+        run_dir = cand if cand.is_dir() else None
+    if run_dir is None:
+        return _komut(args, cfg)
+    try:
+        with calisma_kilidi(run_dir):
+            return _komut(args, cfg)
+    except Kilitli:
+        print(_(f"Bu calisma su an baska bir yerde (or. web arayuzunde) calisiyor: {run_dir.name}",
+                f"This work is running elsewhere right now (e.g. in the web interface): {run_dir.name}"))
+        return 2
+
+
+def _komut(args, cfg) -> int:
     if args.command in ("review", "continue", "preflight", "dogrula", "holdout") and not has_roles(cfg):
         where = cfg.get("_config_path") or _rel(DEFAULT_CONFIG)
         print(_(f"Roller tanimli degil ({where}): en az bir etkin hakem, editor ve revizor gerekli.\n"

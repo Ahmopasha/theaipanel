@@ -35,6 +35,18 @@ için aynı örneği gerçek CLI'larla çalıştırıp `tur-01/editor.md`'yi `ce
 Gerçek CLI'larla: `theaipanel doctor` → `theaipanel setup --force` → `theaipanel preflight`.
 Adım adım: [docs/hizli-baslangic.md](docs/hizli-baslangic.md).
 
+## Web arayüzü
+
+```bash
+theaipanel ui
+```
+
+Tarayıcınızda yerel bir arayüz açar: çalışmaları listeler, karar kapısında her maddeye düğmeyle kabul/ret verirsiniz
+(YAML düzenlemeden), işleri canlı izlersiniz, yeni çalışma açarsınız ve rolleri **Ayarlar** ekranından seçersiniz.
+İnternette bir site değildir: sunucu yalnızca bu bilgisayardan (`127.0.0.1`) erişilebilir, her açılışta tek kullanımlık
+bir anahtar üretir ve terminalde yazan adresi açmanızı ister. Komut satırı aynen çalışır; ikisi aynı dosyaları kullanır
+ve aynı çalışmada aynı anda iş yapmaz (çalışma kilidi). Ayrıntı: [docs/web-arayuzu.md](docs/web-arayuzu.md).
+
 ## Komutlar
 
 | Komut | Ne yapar |
@@ -50,6 +62,7 @@ Adım adım: [docs/hizli-baslangic.md](docs/hizli-baslangic.md).
 | `theaipanel holdout <çalışma> --ac/--kapat/--simdi` | son sınav hakemini yönetir |
 | `theaipanel doctor [--json]` | model çağırmadan CLI kurulumunu, sürümleri, giriş durumunu ve rollerin hazırlığını denetler |
 | `theaipanel adaptorler [--json]` | desteklenen CLI'ları, eforları ve veri notlarını listeler |
+| `theaipanel ui [--port N] [--tarayici-yok]` | yerel web arayüzünü açar |
 | `theaipanel preflight` | her rol için kısa bir deneme çağrısı yapar (kota harcar) |
 | `theaipanel dogrula` | gerçek yalıtım testlerini çalıştırır (kaynak deposundan; kota harcar) |
 
@@ -103,7 +116,7 @@ theaipanel review <date>_backup --rubric general
 The fake adapter only shows the flow (it produces one made-up finding); run the same sample with real CLIs and compare
 `tur-01/editor.md` with `cevap-anahtari.md` to see how many of the 7 planted errors the panel finds.
 
-With real CLIs: `theaipanel doctor` → `theaipanel setup --force` → `theaipanel preflight`. Set `THEAIPANEL_LANG=en` (or
+Prefer a browser? `theaipanel ui` opens a local web interface (reachable from this computer only) for the decision gate, live progress and settings. With real CLIs: `theaipanel doctor` → `theaipanel setup --force` → `theaipanel preflight`. Set `THEAIPANEL_LANG=en` (or
 `ui_language: en`) for an English interface and `report_language: en` for English prompts and reports.
 English aliases: `verify` (`dogrula`), `adapters` (`adaptorler`), `--text`, `--example`, `--showcase`, `--fake`,
 `--preset economy|balanced|thorough`, `--reason`, `--confirm`, `--on/--off/--now`, `--verify-round`,
