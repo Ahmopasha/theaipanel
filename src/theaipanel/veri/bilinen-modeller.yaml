@@ -1,0 +1,13 @@
+# Model listesi komutu olmayan CLI'lar icin bilinen modeller (Ayarlar ekranindaki acilir liste).
+# Bakimcilar gunceller; kullanici listede olmayan bir modeli "Diger" ile elle yazabilir.
+# Bicim: adaptor: [[model, aciklama], ...]
+claude:
+  - [claude-opus-5-5, Claude Opus 5.5]
+  - [claude-sonnet-5-5, Claude Sonnet 5.5]
+  - [claude-haiku-5-5, Claude Haiku 5.5]
+  - [claude-fable-5-2, Claude Fable 5.2]
+codex:
+  - [gpt-6.2-sol, GPT-6.2 Sol]
+  - [gpt-6.1-sol, GPT-6.1 Sol]
+kimi:
+  - [kimi-code/k3.1-pro, Kimi K3.1 Pro]

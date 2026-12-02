@@ -271,9 +271,33 @@ button:disabled {
   margin-top: .55rem;
 }
 
-.calisma-icerigi {
+.calisma-icerigi, .rehber-icerigi {
   display: grid;
   gap: 1rem;
+}
+
+.rehber-icerigi {
+  margin-top: 1.25rem;
+}
+
+.rehber-icerigi dl, .rehber-icerigi ol, .rehber-icerigi .uyari {
+  margin: 0;
+}
+
+.rehber-icerigi ol {
+  padding-inline-start: 1.5rem;
+}
+
+.rehber-icerigi dt {
+  font-weight: 650;
+}
+
+.rehber-icerigi dd {
+  margin-inline-start: 0;
+}
+
+.rehber-icerigi dd + dt, .rehber-icerigi li + li {
+  margin-top: .5rem;
 }
 
 .panel {
@@ -350,6 +374,22 @@ fieldset {
 .ayar-yolu {
   margin: -.75rem 0 1.25rem;
   font-size: .875rem;
+}
+
+.ayar-ust-bildirimleri {
+  display: flow-root;
+  position: sticky;
+  top: .75rem;
+  z-index: 1;
+}
+
+.ayar-kayit-eylemleri > .ayar-dugme-bildirimi:not(:empty) {
+  min-width: 0;
+  margin: 0;
+}
+
+.ayar-dugme-bildirimi:empty {
+  display: none;
 }
 
 .ayar-duzeni, .ayar-hakemleri, .ayar-rolu, .ayar-alani {

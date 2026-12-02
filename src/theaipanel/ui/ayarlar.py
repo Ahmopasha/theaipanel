@@ -41,6 +41,39 @@ def _kurulu(info, bins: dict) -> str | None:
     return bulunan if bulunan and pathlib.Path(bulunan).is_file() else None
 
 
+def _bilinen_modeller() -> dict:
+    try:
+        veri = yaml.safe_load((config.DATA_DIR / "bilinen-modeller.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+    return veri if isinstance(veri, dict) else {}
+
+
+def _model_eforu(adaptor: str, model: str) -> str | None:
+    """Modelin adına gömülü efor (yalnızca agy: gemini-4-neon-high → high)."""
+    if adaptor != "agy":
+        return None
+    from ..adapters.agy import model_effort
+    return model_effort(model)
+
+
+def model_listesi(cls, yol: str | None, onerilen: dict | None) -> tuple[list, str]:
+    """[[ad, açıklama, efor|None], ...] ve kaynak ("cli" | "paket"). Önerilen model listede yoksa başa eklenir."""
+    ad = cls.info.name
+    cli = _modeller(cls, yol)
+    if cli:
+        liste, kaynak = [[m[0], m[1] if len(m) > 1 else m[0]] for m in cli], "cli"
+    else:
+        ham = _bilinen_modeller().get(ad) or []
+        liste = [[str(m[0]), str(m[1]) if len(m) > 1 else str(m[0])] for m in ham
+                 if isinstance(m, (list, tuple)) and m and DEGER.fullmatch(str(m[0]))]
+        kaynak = "paket"
+    oneri = (onerilen or {}).get("model")
+    if oneri and oneri not in [m[0] for m in liste]:
+        liste.insert(0, [oneri, oneri])
+    return [[m, aciklama, _model_eforu(ad, m)] for m, aciklama in liste], kaynak
+
+
 def _modeller(cls, yol: str | None) -> list | None:
     if not yol or not getattr(cls.info, "models_args", None):
         return None
@@ -81,10 +114,11 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
     for info in catalog():
         cls = ADAPTERS[info.name]
         yol = _kurulu(info, bins)
+        liste, kaynak = model_listesi(cls, yol, onerilen.get(info.name))
         adaptorler.append({
             "ad": info.name, "marka": info.brand, "kurulu": yol is not None, "eforlar": list(info.efforts),
             "efor_anahtari": info.effort_key, "yasak_eforlar": sorted(info.forbidden_efforts),
-            "revizor_olabilir": info.can_edit, "modeller": _modeller(cls, yol),
+            "revizor_olabilir": info.can_edit, "modeller": liste, "model_listesi_kaynagi": kaynak,
             "onerilen": onerilen.get(info.name), "veri_notu": info.note(), "kurulum": info.install_url})
     hakemler = []
     for r in cfg.get("reviewers") or []:
@@ -254,4 +288,6 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
         print(f"theaipanel ui: yeni yapilandirma yuklenemedi: {e}")
         raise ApiHatasi(409, _("yeni yapilandirma yuklenemedi; onceki surum geri yuklendi",
                                "the new configuration could not be loaded; the previous version was restored")) from None
+    print(_(f"Ayarlar kaydedildi: {hedef}" + (f" (yedek: {hedef.name}.bak)" if eski_bayt is not None else ""),
+            f"Settings saved: {hedef}" + (f" (backup: {hedef.name}.bak)" if eski_bayt is not None else "")))
     return ayarlar_bilgisi(uyg.cfg, uyg)

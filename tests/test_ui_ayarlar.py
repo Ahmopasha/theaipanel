@@ -146,3 +146,28 @@ class TestIsDili(__import__("unittest").TestCase):
         finally:
             prompts.set_template_language(onceki)
 
+
+class TestModelListeleri(SunucuTabani):
+    def test_every_adapter_has_model_list_and_embedded_effort(self):
+        from unittest import mock
+        from theaipanel.adapters.agy import AgyAdapter
+        from theaipanel.ui import ayarlar
+        ayarlar._model_onbellek.clear()
+        self.uyg.cfg["bins"] = dict(self.uyg.cfg.get("bins") or {}, agy=sys.executable)
+        with mock.patch.object(AgyAdapter, "list_models", return_value=[("gemini-4-neon-high", "Gemini 4 Neon (High)"),
+                                                                        ("gemini-4-x", "Gemini 4 X")]):
+            v = self.istek("GET", "/api/ayarlar")[1]
+        adlar = {a["ad"]: a for a in v["adaptorler"]}
+        for ad in ("claude", "codex", "kimi", "agy"):
+            with self.subTest(ad=ad):
+                self.assertIsInstance(adlar[ad]["modeller"], list)
+                self.assertTrue(adlar[ad]["modeller"], "her adaptorde en az bir model")
+        self.assertEqual(adlar["agy"]["model_listesi_kaynagi"], "cli")
+        self.assertEqual(adlar["codex"]["model_listesi_kaynagi"], "paket")
+        agy = {m[0]: m[2] for m in adlar["agy"]["modeller"]}
+        self.assertEqual(agy["gemini-4-neon-high"], "high")
+        self.assertIsNone(agy["gemini-4-x"])
+        self.assertIn("gpt-6.2-sol", [m[0] for m in adlar["codex"]["modeller"]])
+        self.assertTrue(all(m[2] is None for m in adlar["claude"]["modeller"]))
+        ayarlar._model_onbellek.clear()
+

@@ -2,6 +2,28 @@
 
 const T = {
   tr: {
+    nasil: "Nasil calisir?",
+    rehber_giris: "The AI Panel, metninizi kurulu yapay zeka CLI'larinizla birden cok modele inceletir ve onayladiginiz duzeltmeleri uygulatir.",
+    rehber_roller: "Roller",
+    rehber_hakem: "Taslagi brief ve olcute gore inceler, bulgularini bildirir.",
+    rehber_editor: "Hakem raporlarini birlestirip bir duzeltme plani onerir.",
+    rehber_revizor: "Onaylanan plani taslaga uygular.",
+    rehber_son_sinav: "Etkinse son taslagi onceki raporlari gormeden bagimsiz olarak inceler.",
+    rehber_tur: "Bir tur nasil ilerler?",
+    rehber_tur_hakem: "Hakemler birbirlerinin istem ve raporlarini gormeden taslagi inceler.",
+    rehber_tur_editor: "Editor bulgulari birlestirir ve karar kapisina bir plan getirir.",
+    rehber_tur_kapi: "Elle onay modunda karar kapisinda maddeleri kabul eder, reddeder veya duzenlersiniz. Kendi maddenizi de ekleyebilirsiniz.",
+    rehber_tur_revizor: "Revizor kabul edilen degisiklikleri uygular.",
+    rehber_tur_durma: "Acik veya yeni kritik ya da onemli bulgu ve kararsiz kalan celiskili madde kalmadiginda durma kurali saglanir. Azami tur sayisi da turlari sinirlar.",
+    rehber_tur_son: "Son taslagi ve varsa son sinav raporunu inceleyin. Elle onay modunda son kabulu siz verirsiniz.",
+    rehber_ilk_adimlar: "Ilk adimlar",
+    rehber_ilk_ayarlar: "Rolleri ve modelleri secip kaydedin.",
+    rehber_ilk_calisma: "Metni ekleyin, brief'i doldurun ve olcutu secin.",
+    rehber_ilk_tur: "Calismayi olustururken ilk turu baslatin veya calisma sayfasinda 1. turu baslatin.",
+    rehber_ilk_kapi: "Karar kapisinda maddeleri inceleyip Kaydet ve devam et dugmesine basin.",
+    rehber_veri: "Yalitim ve veri",
+    rehber_veri_notu: "Her model cagrisi ayri bir gecici klasorde calisir ve rolunun gerektirdigi icerigi alir. Bu icerik secilen saglayicilara gonderilir. Veri koruma desenleriyle eslesen satirlar icin gonderimden once onayiniz istenir.",
+    rehber_kota: "Her tur birden cok model cagrisi yapar ve CLI aboneliklerinizin kotalarini kullanir.",
     calismalar: "Calismalar",
     yeni_calisma: "Yeni calisma",
     kurulum: "Calismaya baslamak icin rolleri tanimlayin.",
@@ -11,6 +33,7 @@ const T = {
     hakem_ekle: "Hakem ekle",
     hakem_sil: "Hakemi sil",
     id: "Hakem kimligi",
+    hakem_kimlik_ornegi: "or. hakem-claude",
     enabled: "Etkin",
     editor: "Editor",
     reviser: "Revizor",
@@ -21,10 +44,11 @@ const T = {
     kurulu_degil: "Kurulu olmayan adaptorler",
     kullanilamiyor: "Kullanilamiyor",
     model: "Model",
-    ozel_model: "Ozel model",
+    ozel_model: "Diger (elle yaz)",
+    ozel_model_adi: "Model adi",
     cli_varsayilani: "CLI varsayilani",
-    onerilen: "Onerilen",
     effort: "Efor",
+    modeldeki_efor: "Modelin icinde",
     kapali: "Kapali",
     max_rounds: "Azami tur sayisi",
     min_reviewers: "Asgari hakem sayisi",
@@ -35,12 +59,13 @@ const T = {
     ui_language: "Arayuz dili",
     tr: "Turkce",
     en: "Ingilizce",
-    ayarlar_kaydedildi: "Ayarlar kaydedildi.",
+    ayarlar_kaydedildi: "Ayarlar kaydedildi",
     yukleniyor: "Yukleniyor...",
     calisma_yok: "Henuz calisma yok.",
     bulunamadi: "Sayfa bulunamadi.",
     baglanti_hatasi: "Sunucudan yanit alinamadi.",
-    belirtec_yok: "Terminaldeki adresi acin.",
+    oturum_yok: "Oturum anahtari bulunamadi: sayfayi terminalde yazan adresle yeniden acin (sunucu yeniden baslatildiysa adres degismistir).",
+    origin: "Istek bu sayfadan gelmiyor gibi gorunuyor. Sayfayi terminaldeki adresle yeniden acin.",
     tekrar_dene: "Tekrar dene",
     durum: "Durum",
     tur: "Tur",
@@ -112,6 +137,28 @@ const T = {
     veri_onay: "Onayla ve yeniden gonder",
   },
   en: {
+    nasil: "How does it work?",
+    rehber_giris: "The AI Panel uses your installed AI CLIs to review your text with several models and apply the changes you approve.",
+    rehber_roller: "Roles",
+    rehber_hakem: "Reviews the draft against the brief and rubric and reports findings.",
+    rehber_editor: "Combines the reviewers' reports and proposes a revision plan.",
+    rehber_revizor: "Applies the approved plan to the draft.",
+    rehber_son_sinav: "When enabled, independently reviews the final draft without seeing earlier reports.",
+    rehber_tur: "How does a round work?",
+    rehber_tur_hakem: "Reviewers examine the draft without seeing each other's prompts or reports.",
+    rehber_tur_editor: "The editor combines the findings and brings a plan to the decision gate.",
+    rehber_tur_kapi: "In manual approval mode, accept, reject or edit items at the decision gate. You can add your own items too.",
+    rehber_tur_revizor: "The reviser applies the accepted changes.",
+    rehber_tur_durma: "The stopping rule is met when no open or new critical or major findings remain and any conflicting items have been decided. The round limit also bounds the review.",
+    rehber_tur_son: "Read the final draft and any holdout report. In manual approval mode, you give final acceptance.",
+    rehber_ilk_adimlar: "First steps",
+    rehber_ilk_ayarlar: "Choose roles and models, then save.",
+    rehber_ilk_calisma: "Add your text, fill in the brief and choose a rubric.",
+    rehber_ilk_tur: "Start round 1 when creating the work or start it from the work page.",
+    rehber_ilk_kapi: "Review the items at the decision gate and select Save and continue.",
+    rehber_veri: "Isolation and data",
+    rehber_veri_notu: "Each model call runs in a separate temporary directory and receives the content its role needs. That content goes to the selected providers. The panel asks for your approval before sending lines that match your data protection patterns.",
+    rehber_kota: "Each round makes several model calls and uses your CLI subscription quotas.",
     calismalar: "Works",
     yeni_calisma: "New work",
     kurulum: "Configure roles to start a work.",
@@ -121,6 +168,7 @@ const T = {
     hakem_ekle: "Add reviewer",
     hakem_sil: "Remove reviewer",
     id: "Reviewer ID",
+    hakem_kimlik_ornegi: "e.g. reviewer-claude",
     enabled: "Enabled",
     editor: "Editor",
     reviser: "Reviser",
@@ -131,10 +179,11 @@ const T = {
     kurulu_degil: "Adapters that are not installed",
     kullanilamiyor: "Unavailable",
     model: "Model",
-    ozel_model: "Custom model",
+    ozel_model: "Other (enter manually)",
+    ozel_model_adi: "Model name",
     cli_varsayilani: "CLI default",
-    onerilen: "Recommended",
     effort: "Effort",
+    modeldeki_efor: "Built into the model",
     kapali: "Off",
     max_rounds: "Maximum rounds",
     min_reviewers: "Minimum reviewers",
@@ -145,12 +194,13 @@ const T = {
     ui_language: "Interface language",
     tr: "Turkish",
     en: "English",
-    ayarlar_kaydedildi: "Settings saved.",
+    ayarlar_kaydedildi: "Settings saved",
     yukleniyor: "Loading...",
     calisma_yok: "No works yet.",
     bulunamadi: "Page not found.",
     baglanti_hatasi: "No response from the server.",
-    belirtec_yok: "Open the address shown in the terminal to start your session.",
+    oturum_yok: "No session key was found. Reopen the page using the address shown in the terminal. The address changed if the server was restarted.",
+    origin: "The request does not appear to come from this page. Reopen the page using the address shown in the terminal.",
     tekrar_dene: "Try again",
     durum: "Status",
     tur: "Round",
@@ -224,6 +274,7 @@ const T = {
 };
 
 const kok = document.getElementById("uygulama");
+const nasilBaglantisi = document.getElementById("nasil-baglanti");
 const anaBaglanti = document.getElementById("calismalar-baglanti");
 const ayarlarBaglantisi = document.getElementById("ayarlar-baglanti");
 const durumlar = [
@@ -279,9 +330,11 @@ async function istek(url, {method = "GET", body, signal} = {}) {
   });
   const veri = await yanit.json().catch(() => null);
   if (!yanit.ok || !veri) {
-    const mesaj = yanit.status === 403 ? yazi("belirtec_yok") : veri?.hata || yazi("baglanti_hatasi");
+    const kod = veri?.kod;
+    const oturumHatasi = yanit.status === 403 && (kod === "oturum_yok" || kod === "origin");
+    const mesaj = oturumHatasi ? yazi(kod) : veri?.hata || yazi("baglanti_hatasi");
     throw Object.assign(new Error(mesaj), {
-      durum: yanit.status, kod: veri?.kod, satirlar: veri?.satirlar, alan: veri?.alan,
+      durum: yanit.status, kod, satirlar: veri?.satirlar, alan: veri?.alan,
     });
   }
   return veri;
@@ -307,6 +360,46 @@ function tarih(iso) {
   const sonuc = oge("time", bicim.format(tarih));
   sonuc.dateTime = iso;
   return sonuc;
+}
+
+function nasilSayfasi() {
+  const sayfa = oge("div");
+  const giris = oge("p", yazi("rehber_giris"));
+  const icerik = oge("div", null, "rehber-icerigi");
+  const roller = oge("dl");
+  for (const [rol, aciklama] of [
+    ["reviewer", "rehber_hakem"], ["editor", "rehber_editor"],
+    ["reviser", "rehber_revizor"], ["holdout", "rehber_son_sinav"],
+  ]) {
+    roller.append(oge("dt", yazi(rol)), oge("dd", yazi(aciklama)));
+  }
+
+  const tur = oge("ol");
+  for (const adim of [
+    "rehber_tur_hakem", "rehber_tur_editor", "rehber_tur_kapi",
+    "rehber_tur_revizor", "rehber_tur_durma", "rehber_tur_son",
+  ]) {
+    tur.append(oge("li", yazi(adim)));
+  }
+
+  const ilkAdimlar = oge("ol");
+  const ayarlar = oge("li");
+  ayarlar.append(baglanti(yazi("ayarlar"), "#/ayarlar"), " — ", yazi("rehber_ilk_ayarlar"));
+  const calisma = oge("li");
+  calisma.append(baglanti(yazi("yeni_calisma"), "#/yeni"), " — ", yazi("rehber_ilk_calisma"));
+  ilkAdimlar.append(ayarlar, calisma, oge("li", yazi("rehber_ilk_tur")), oge("li", yazi("rehber_ilk_kapi")));
+
+  for (const [baslik, govde] of [
+    ["rehber_roller", roller], ["rehber_tur", tur], ["rehber_ilk_adimlar", ilkAdimlar],
+    ["rehber_veri", oge("p", yazi("rehber_veri_notu"))],
+  ]) {
+    const bolum = oge("section", null, "panel");
+    bolum.append(oge("h2", yazi(baslik)), govde);
+    icerik.append(bolum);
+  }
+  icerik.append(oge("p", yazi("rehber_kota"), "uyari"));
+  sayfa.append(oge("h1", yazi("nasil")), giris, icerik);
+  return sayfa;
 }
 
 async function listeSayfasi(signal, rolTanimli) {
@@ -1068,25 +1161,15 @@ function ayarSecici(degerler, deger, etiketle, kullanilamiyor) {
 
 function ayarModeli(adaptor, deger) {
   const metin = oge("input");
-  const modeller = new Map(adaptor?.modeller ?? []);
-  if (!modeller.size) {
-    metin.value = deger ?? "";
-    metin.placeholder = yazi("cli_varsayilani");
-    const kutu = ayarAlani("model", metin);
-    if (adaptor?.onerilen?.model) {
-      kutu.append(oge("small", yazi("onerilen") + ": " + adaptor.onerilen.model, "ikincil-metin"));
-    }
-    return {kutu, oku: () => metin.value || null};
-  }
-
+  const modeller = new Map((adaptor?.modeller ?? []).map(([ad, aciklama, efor]) => [ad, {aciklama, efor}]));
   const ozel = "*"; // Geçerli model adlarında yıldız bulunmaz.
   const secim = deger && !modeller.has(deger) ? ozel : deger ?? "";
   const giris = secici(["", ...modeller.keys(), ozel], secim, (v) => {
     if (!v) return yazi("cli_varsayilani");
-    return v === ozel ? yazi("ozel_model") : modeller.get(v) || v;
+    return v === ozel ? yazi("ozel_model") : modeller.get(v)?.aciklama || v;
   });
   const kutu = ayarAlani("model", giris);
-  const ozelAlan = alan("ozel_model", metin);
+  const ozelAlan = alan("ozel_model_adi", metin);
   metin.value = secim === ozel ? deger : "";
   ozelAlan.hidden = secim !== ozel;
   giris.addEventListener("change", () => {
@@ -1094,7 +1177,8 @@ function ayarModeli(adaptor, deger) {
     if (!ozelAlan.hidden) metin.focus();
   });
   kutu.append(ozelAlan);
-  return {kutu, oku: () => (giris.value === ozel ? metin.value : giris.value) || null};
+  const oku = () => (giris.value === ozel ? metin.value : giris.value) || null;
+  return {kutu, oku, gomuluEfor: () => modeller.get(oku())?.efor || null};
 }
 
 const BOS_AYAR_ROLU = {adapter: "", model: null, effort: null};
@@ -1126,15 +1210,56 @@ function ayarRolu(rol, katalog, secenekler) {
       efor.value = eforDegeri;
       efor.placeholder = yazi("cli_varsayilani");
     }
-    ayrinti.append(model.kutu, ayarAlani("effort", efor));
+    const eforAlani = ayarAlani("effort", efor);
+    const eforNotu = oge("small", null, "ikincil-metin");
+    eforNotu.hidden = true;
+    eforAlani.append(eforNotu);
+    let serbestEfor = efor.value;
+    let gomuluSecenek;
+
+    function eforuGuncelle() {
+      const gomulu = model.gomuluEfor();
+      if (gomulu === (efor.disabled ? efor.value : null)) return;
+      if (!efor.disabled) serbestEfor = efor.value;
+      // Modeldeki efor, ayrı olarak seçilebilen eforlar arasında olmayabilir.
+      gomuluSecenek?.remove();
+      gomuluSecenek = null;
+      if (gomulu && efor.options && !Array.from(efor.options).some((secenek) => secenek.value === gomulu)) {
+        gomuluSecenek = oge("option", gomulu);
+        gomuluSecenek.value = gomulu;
+        efor.append(gomuluSecenek);
+      }
+      efor.value = gomulu || serbestEfor;
+      efor.disabled = Boolean(gomulu);
+      eforNotu.hidden = !gomulu;
+      eforNotu.textContent = gomulu ? yazi("modeldeki_efor") + ": " + gomulu : "";
+    }
+
+    model.kutu.addEventListener("input", eforuGuncelle);
+    model.kutu.addEventListener("change", eforuGuncelle);
+    eforuGuncelle();
+    ayrinti.append(model.kutu, eforAlani);
     if (bilgi?.veri_notu) ayrinti.append(oge("small", bilgi.veri_notu, "ikincil-metin tam-genislik"));
   }
 
   adaptor.addEventListener("change", () => goster(null));
   goster(rol);
   return {kutu, oku: () => adaptor.value ? {
-    adapter: adaptor.value, model: model.oku(), effort: efor.value || null,
+    adapter: adaptor.value, model: model.oku(), effort: efor.disabled ? null : efor.value || null,
   } : null};
+}
+
+function hakemKimlikleriniTamamla(hakemler) {
+  const kimlikler = new Set(hakemler.map((hakem) => hakem.id));
+  for (const hakem of hakemler) {
+    if (hakem.id.trim() || !hakem.adapter) continue;
+    const taban = "hakem-" + hakem.adapter;
+    let id = taban;
+    for (let sira = 2; kimlikler.has(id); sira++) id = taban + "-" + sira;
+    hakem.id = id;
+    kimlikler.add(id);
+  }
+  return hakemler;
 }
 
 function ayarBolumu(anahtar) {
@@ -1144,12 +1269,12 @@ function ayarBolumu(anahtar) {
   return bolum;
 }
 
-function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
+function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji) {
   const form = oge("form");
   form.noValidate = true; // Doğrulama mesajları API'den ilgili alanla birlikte gelir.
   const denetimler = oge("fieldset");
   const duzen = oge("div", null, "ayar-duzeni");
-  const hataKutusu = bildirim();
+  const dugmeBildirimi = oge("p", basariMesaji, "bildirim ayar-dugme-bildirimi");
   const alanHatasi = oge("p", null, "ayar-alan-hatasi");
   alanHatasi.id = "ayar-alan-hatasi";
   alanHatasi.tabIndex = -1;
@@ -1162,7 +1287,6 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
   let hataliKontrol;
 
   function hatayiTemizle() {
-    hataKutusu.textContent = "";
     alanHatasi.remove();
     hataliKontrol?.removeAttribute("aria-invalid");
     hataliKontrol?.removeAttribute("aria-describedby");
@@ -1171,16 +1295,13 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
 
   function degisti() {
     hatayiTemizle();
-    bildirimiTemizle();
+    dugmeBildirimi.textContent = "";
+    bildir("");
   }
 
   const ekle = dugme("hakem_ekle", () => {
     const adapter = kurulu[0]?.ad ?? "";
-    const taban = adapter ? "hakem-" + adapter : "hakem";
-    const kimlikler = new Set(hakemler.map((hakem) => hakem.oku().id));
-    let id = taban;
-    for (let sira = 2; kimlikler.has(id); sira++) id = taban + "-" + sira;
-    hakemEkle({id, adapter, enabled: true}).focus();
+    hakemEkle({adapter, enabled: true}).focus();
     degisti();
   });
 
@@ -1190,6 +1311,7 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
     const ust = oge("div", null, "ayar-alanlari");
     const kimlik = oge("input");
     kimlik.value = hakem.id ?? "";
+    kimlik.placeholder = yazi("hakem_kimlik_ornegi");
     const etkin = oge("input");
     etkin.type = "checkbox";
     etkin.checked = hakem.enabled;
@@ -1271,10 +1393,10 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
   }
 
   function hatayiGoster(hata) {
-    if (hata.durum !== 422 || typeof hata.alan !== "string") {
-      hataKutusu.textContent = hata.message;
-      return;
-    }
+    dugmeBildirimi.classList.replace("bildirim", "hata");
+    dugmeBildirimi.textContent = hata.message;
+    bildir(hata.message, true);
+    if (hata.durum !== 422 || typeof hata.alan !== "string") return;
     const yol = hata.alan.replace(/\[(\d+)\]/g, ".$1").replace(/^ayarlar\./, "").split(".");
     let hedef = form;
     for (const parca of yol) {
@@ -1285,10 +1407,7 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
       if (!sonraki) break;
       hedef = sonraki;
     }
-    if (hedef === form) {
-      hataKutusu.textContent = hata.message;
-      return;
-    }
+    if (hedef === form) return;
     if (hedef.classList.contains("ayar-alani")) {
       hataliKontrol = hedef.querySelector("label:not([hidden]) input") ?? hedef.querySelector("select");
       hataliKontrol.setAttribute("aria-invalid", "true");
@@ -1301,12 +1420,13 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
 
   const tus = dugme("kaydet", null, "birincil");
   tus.type = "submit";
-  const eylemler = oge("div", null, "eylemler");
-  eylemler.append(tus);
+  const eylemler = oge("div", null, "eylemler ayar-kayit-eylemleri");
+  eylemler.append(tus, dugmeBildirimi);
   duzen.append(eylemler);
   denetimler.append(duzen);
-  form.append(denetimler, hataKutusu);
+  form.append(denetimler);
   form.addEventListener("input", degisti);
+  form.addEventListener("change", degisti);
   form.addEventListener("submit", async (olay) => {
     olay.preventDefault();
     if (denetimler.disabled || signal.aborted) return;
@@ -1314,7 +1434,7 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
     const holdout = roller.holdout.oku();
     const sonSinavAcik = sonSinavDurumu.value === "on";
     const body = {
-      reviewers: hakemler.map((hakem) => hakem.oku()),
+      reviewers: hakemKimlikleriniTamamla(hakemler.map((hakem) => hakem.oku())),
       editor: roller.editor.oku(), reviser: roller.reviser.oku(),
       holdout: holdout || sonSinavAcik ? {...(holdout ?? BOS_AYAR_ROLU), enabled: sonSinavAcik} : null,
     };
@@ -1338,14 +1458,26 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildirimiTemizle) {
 async function ayarlarSayfasi(signal) {
   const veri = await istek("/api/ayarlar", {signal});
   const sayfa = oge("div");
+  const baslik = oge("h1");
+  const ayarYolu = oge("p", null, "ikincil-metin ayar-yolu");
+  const ustBildirimler = oge("div", null, "ayar-ust-bildirimleri");
+  const basariKutusu = bildirim("status");
+  const hataKutusu = bildirim();
+  ustBildirimler.append(basariKutusu, hataKutusu);
   const icerik = oge("div");
-  const durumKutusu = bildirim("status");
-  sayfa.append(icerik, durumKutusu);
+  sayfa.append(baslik, ayarYolu, ustBildirimler, icerik);
 
-  function goster(guncel) {
-    const baslik = oge("h1", yazi("ayarlar"));
+  function bildir(mesaj, hata = false) {
+    basariKutusu.textContent = hata ? "" : mesaj;
+    hataKutusu.textContent = hata ? mesaj : "";
+  }
+
+  function goster(guncel, basariMesaji) {
+    baslik.textContent = yazi("ayarlar");
+    ayarYolu.textContent = guncel.yol ?? "";
+    ayarYolu.hidden = !guncel.yol;
     const form = ayarFormu(guncel, signal, async (ayarlar) => {
-      const yanit = await istek("/api/ayarlar", {method: "PUT", body: {ayarlar}});
+      const yanit = await istek("/api/ayarlar", {method: "PUT", body: {ayarlar}, signal});
       if (signal.aborted) return;
       if (yanit.ayarlar.ui_language !== guncel.ayarlar.ui_language) {
         // Etkin dili, otomatik seçim ve ortam değişkeni de hesaba katılarak sunucu belirler.
@@ -1353,13 +1485,13 @@ async function ayarlarSayfasi(signal) {
         if (signal.aborted) return;
         if (durum) arayuzDiliniGoster(durum.dil, "#/ayarlar");
       }
-      const yeniForm = goster(yanit);
-      durumKutusu.textContent = yazi("ayarlar_kaydedildi");
+      const yol = yanit.yol || guncel.yol;
+      const mesaj = yazi("ayarlar_kaydedildi") + (yol ? " — " + yol : ".");
+      const yeniForm = goster(yanit, mesaj);
+      bildir(mesaj);
       yeniForm.querySelector("button[type=submit]").focus();
-    }, () => { durumKutusu.textContent = ""; });
-    icerik.replaceChildren(baslik);
-    if (guncel.yol) icerik.append(oge("p", guncel.yol, "ikincil-metin ayar-yolu"));
-    icerik.append(form);
+    }, bildir, basariMesaji);
+    icerik.replaceChildren(form);
     return form;
   }
 
@@ -1399,6 +1531,7 @@ function arayuzDiliniGoster(etkinDil, yol) {
   dil = etkinDil === "en" ? "en" : "tr";
   document.documentElement.lang = dil;
   for (const [dugum, anahtar, hedef] of [
+    [nasilBaglantisi, "nasil", "#/nasil"],
     [anaBaglanti, "calismalar", "#/"], [ayarlarBaglantisi, "ayarlar", "#/ayarlar"],
   ]) {
     dugum.textContent = yazi(anahtar);
@@ -1416,7 +1549,7 @@ async function sayfayiAc() {
   try {
     belirteciAl();
     if (!belirtec) {
-      kok.replaceChildren(oge("p", yazi("belirtec_yok"), "uyari"));
+      kok.replaceChildren(oge("p", yazi("oturum_yok"), "uyari"));
       return;
     }
     const yol = location.hash || "#/";
@@ -1426,6 +1559,7 @@ async function sayfayiAc() {
     const ad = calismaAdi(yol);
     let sayfa;
     if (yol === "#/") sayfa = await listeSayfasi(signal, durum.rol_tanimli);
+    else if (yol === "#/nasil") sayfa = nasilSayfasi();
     else if (yol === "#/ayarlar") sayfa = await ayarlarSayfasi(signal);
     else if (yol === "#/yeni") sayfa = await yeniSayfasi(signal);
     else if (ad) sayfa = await calismaSayfasi(ad, signal);

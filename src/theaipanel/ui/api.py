@@ -231,9 +231,33 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
 
 
 # --- işler -----------------------------------------------------------------------------------
+# Komut satırı için yazılmış yönerge satırları (arayüzde karşılığı düğmeler); iş günlüğüne alınmaz.
+_CLI_YONERGE = re.compile(r"theaipanel (continue|finish|holdout|brief)\b|decisions\.yaml|editor\.md'yi okuyun|"
+                          r"son-kabul\.md'yi okuyun|then edit .*decisions|read .*editor\.md|read .*son-kabul\.md",
+                          re.IGNORECASE)
+
+
+def _arayuz_cikisi(run_dir: pathlib.Path, fonksiyon):
+    """İşin çıktısından komut satırı yönergelerini ayıklar; iş bitince durumun arayüzdeki karşılığını ekler."""
+    def calistir(out):
+        def suz(*parcalar):
+            metin = " ".join(str(p) for p in parcalar)
+            kalan = [x for x in metin.splitlines() if not _CLI_YONERGE.search(x)]
+            if kalan or not metin.strip():
+                out("\n".join(kalan))
+        kod = fonksiyon(suz)
+        try:
+            out("")
+            out("→ " + drm.mesaj(drm.durum(run_dir), run_dir))
+        except Exception:
+            pass
+        return kod
+    return calistir
+
+
 def _is_baslat(run_dir, tur, fonksiyon, isler, cfg: dict | None = None) -> dict:
     try:
-        return {"is": isler.baslat(run_dir, tur, fonksiyon,
+        return {"is": isler.baslat(run_dir, tur, _arayuz_cikisi(run_dir, fonksiyon),
                                    istem_dili=(cfg or {}).get("report_language")).sozluk()}
     except Kilitli:
         raise ApiHatasi(409, _("calisma su an baska bir iste", "the work is busy with another job")) from None

@@ -2,6 +2,16 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.2.1] - 2026-12-02
+
+### Değişti / Changed
+- Ayarlar: her rolde ve her CLI'da model açılır listesi; modelin adındaki efor (Gemini) efor seçicisini kilitler;
+  hakem kimliği silik örnek; kaydetme sonucu sayfanın üstünde ve terminalde. / Settings: model lists for every role,
+  model-embedded effort locks the selector, placeholder reviewer id, visible save result.
+- "Nasıl çalışır?" rehberi. / "How it works" guide.
+- Erişim reddinde gerçek neden (oturum anahtarı / Origin) gösterilir ve terminale yazılır; iş günlüğünde komut satırı
+  yönergeleri gösterilmez. / Clear 403 reasons; CLI instructions hidden from the job log.
+
 ## [0.2.0] - 2026-12-02
 
 ### Eklendi / Added

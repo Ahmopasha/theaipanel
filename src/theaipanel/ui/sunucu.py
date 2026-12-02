@@ -156,10 +156,21 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
         try:
             if yol.startswith("/api/") or yol == "/api":
                 if not self._belirtec_gecerli():
-                    return self._hata(403, _("oturum yok: terminalde yazan adresi acin",
-                                             "no session: open the address printed in the terminal"))
+                    neden = _("anahtar yok" if not self.headers.get(BELIRTEC_BASLIGI) else "anahtar eslesmiyor",
+                              "no key" if not self.headers.get(BELIRTEC_BASLIGI) else "key does not match")
+                    print(_(f"theaipanel ui: istek reddedildi ({yontem} {yol}): oturum {neden}. Sayfayi terminalde yazan "
+                            f"adresle yeniden acin.",
+                            f"theaipanel ui: request refused ({yontem} {yol}): session {neden}. Reopen the page with "
+                            f"the address printed in the terminal."))
+                    return self._json(403, {"hata": _("oturum anahtari yok ya da gecersiz", "session key missing or invalid"),
+                                            "kod": "oturum_yok"})
                 if yontem in ("POST", "PUT", "DELETE") and not self._degistiren_istek_gecerli():
-                    return self._hata(403, _("istek reddedildi (Origin)", "request refused (Origin)"))
+                    print(_(f"theaipanel ui: istek reddedildi ({yontem} {yol}): Origin uyusmuyor "
+                            f"(Origin={self.headers.get('Origin')!r}, Host={self.headers.get('Host')!r}).",
+                            f"theaipanel ui: request refused ({yontem} {yol}): Origin mismatch "
+                            f"(Origin={self.headers.get('Origin')!r}, Host={self.headers.get('Host')!r})."))
+                    return self._json(403, {"hata": _("istek reddedildi (Origin)", "request refused (Origin)"),
+                                            "kod": "origin"})
                 kod, veri = self._api(yontem, yol[len("/api/"):].strip("/").split("/"))
                 return self._json(kod, veri)
             if yontem != "GET":

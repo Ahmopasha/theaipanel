@@ -80,6 +80,8 @@ class TestGuvenlik(SunucuTabani):
         self.assertEqual(self.istek("GET", "/api/durum", belirtec="yanlis")[0], 403)
         self.assertEqual(self.istek("GET", "/api/durum", belirtec="hé")[0], 403, "ASCII disi belirtec cokertmez")
         self.assertEqual(self.istek("GET", "/api/durum")[0], 200)
+        self.assertEqual(self.istek("GET", "/api/durum", belirtec="yanlis")[1].get("kod"), "oturum_yok")
+        self.assertEqual(self.istek("POST", "/api/calismalar", {}, origin=False)[1].get("kod"), "origin")
 
     def test_dns_rebinding_host_rejected(self):
         for host in ("evil.example:80", f"evil.example:{self.port}", "127.0.0.1:1", "0.0.0.0"):
@@ -195,6 +197,10 @@ class TestUctanUca(SunucuTabani):
         ad = r["ad"]
         i = self.bekle(r["is"])
         self.assertEqual(i["cikis_kodu"], 0, i["satirlar"])
+        gunluk = "\n".join(i["satirlar"])
+        for yonerge in ("theaipanel continue", "decisions.yaml"):
+            self.assertNotIn(yonerge, gunluk, "komut satiri yonergeleri arayuz gunlugune girmez")
+        self.assertIn("→ ", gunluk)
         kod, c, _ = self.istek("GET", f"/api/calisma/{ad}")
         self.assertEqual(c["durum"], "kapida")
         self.assertTrue(c["editor_md"])
