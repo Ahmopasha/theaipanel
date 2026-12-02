@@ -353,7 +353,7 @@ class TestSetup(unittest.TestCase):
     def test_hanging_cli_probes_time_out(self):
         self.write_cli("claude", "printf '%s\\n' '{\"loggedIn\":true}'\nexec /bin/sleep 5")
         self.write_cli("agy", "printf 'zaman-asimi-modeli\\tModel\\n'\nexec /bin/sleep 5")
-        with mock.patch.multiple(base, AUTH_TIMEOUT=0.2, MODELS_TIMEOUT=0.2):
+        with mock.patch.multiple(base, AUTH_TIMEOUT=1.0, MODELS_TIMEOUT=1.0):   # yuk altinda kabuk acilisi icin pay
             output, prompts = self.run_setup(["2", "ozel-model", "", "", "-", "", "", "", "", "", ""],
                                              preset="dengeli")
         self.assertIn("Claude Code | giris durumu bilinmiyor", output)

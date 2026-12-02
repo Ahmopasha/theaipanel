@@ -9,6 +9,8 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
   hakem kimliği silik örnek; kaydetme sonucu sayfanın üstünde ve terminalde. / Settings: model lists for every role,
   model-embedded effort locks the selector, placeholder reviewer id, visible save result.
 - "Nasıl çalışır?" rehberi. / "How it works" guide.
+- Tasarım turu: `DESIGN.md` (tasarım kuralları) ve arayüzün buna göre cilalanması — okunaklılık, boşluk ritmi, odak ve
+  seçim renkleri, durum rozetleri, telefon genişliği. / Design pass: `DESIGN.md` and a polished interface.
 - Erişim reddinde gerçek neden (oturum anahtarı / Origin) gösterilir ve terminale yazılır; iş günlüğünde komut satırı
   yönergeleri gösterilmez. / Clear 403 reasons; CLI instructions hidden from the job log.
 

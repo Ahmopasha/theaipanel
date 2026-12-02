@@ -41,6 +41,11 @@ class Dugum {
     for (const dugum of dugumler) if (typeof dugum !== "string") dugum.ebeveyn = this;
     this.children.push(...dugumler);
   }
+  prepend(dugum) {
+    dugum.remove();
+    dugum.ebeveyn = this;
+    this.children.unshift(dugum);
+  }
   replaceChildren(...dugumler) { this.children = []; this.append(...dugumler); }
   remove() {
     if (this.ebeveyn) this.ebeveyn.children = this.ebeveyn.children.filter((dugum) => dugum !== this);
@@ -70,6 +75,7 @@ const alaniBul = (dugum, ad) => dugumBul(dugum, (cocuk) => cocuk.name === ad);
 const idler = new Map();
 const document = {
   createElement: (tur) => new Dugum(tur),
+  createDocumentFragment: () => new Dugum(),
   getElementById(id) {
     if (!idler.has(id)) idler.set(id, new Dugum());
     return idler.get(id);
@@ -139,6 +145,81 @@ class TestUiIstemci(unittest.TestCase):
         for dosya in DOSYALAR:
             with self.subTest(dosya=dosya):
                 self.assertNotRegex(self.oku(dosya), r"(?i)https?://|(?:[=(:]\s*['\"]|url\(\s*)//")
+
+    def css_kaynagi(self):
+        return re.sub(r"/\*.*?\*/", "", self.oku("style.css"), flags=re.S)
+
+    def test_css_tarayici_yuzeyleri_ve_tasarim_yasaklari(self):
+        kaynak = self.css_kaynagi()
+        for kalip in (
+            r"::selection\s*\{",
+            r"\bcaret-color\s*:\s*var\(",
+            r":focus-visible\s*\{",
+            r"\bscrollbar-color\s*:\s*var\(",
+            r"\(prefers-reduced-motion\s*:\s*no-preference\)",
+            r"\bfont-variant-numeric\s*:\s*tabular-nums\b",
+        ):
+            with self.subTest(kalip=kalip):
+                self.assertRegex(kaynak, kalip)
+        self.assertNotRegex(
+            kaynak,
+            r"(?i)(?<![\w-])(?:-webkit-)?(?:background-clip\s*:\s*text\b|backdrop-filter\s*:)"
+            r"|\bborder-(?:left|right|(?:inline|block)-(?:start|end)|image)(?:-[a-z]+)?\s*:",
+        )
+
+    def test_css_belirtecler_rozetler_ve_karar_kartlari(self):
+        kaynak = self.css_kaynagi()
+        kok = re.search(r"^\s*:root\s*\{([^}]*)\}", kaynak)
+        self.assertIsNotNone(kok)
+        for ad, deger in {
+            "kose-sm": "6px", "kose-md": "8px", "kose-lg": "12px", "kose-hap": "999px",
+            "bosluk-xs": "4px", "bosluk-sm": "8px", "bosluk-md": "16px",
+            "bosluk-lg": "24px", "bosluk-xl": "40px",
+        }.items():
+            with self.subTest(ad=ad):
+                self.assertRegex(kok[1], rf"--{ad}\s*:\s*{deger}\b")
+        self.assertRegex(kok[1], r"--okuma-genisligi\s*:\s*(?:6[5-9]|7[0-5])ch\b")
+
+        for secici, zemin in {
+            ".rozet": "zemin", ".durum-bitti": "vurgu-zemin", ".durum-hata": "hata-zemin",
+            ".durum-kapida": "uyari-zemin", ".durum-karar_bekliyor": "uyari-zemin",
+            ".durum-son_kabul": "uyari-zemin",
+        }.items():
+            with self.subTest(secici=secici):
+                self.assertRegex(kaynak, rf"{re.escape(secici)}\b[^{{]*\{{[^}}]*background:\s*var\(--{zemin}\)")
+        self.assertNotRegex(kaynak, r"\.durum-calisiyor\b[^{]*\{[^}]*--(?:vurgu|uyari|hata)\b")
+        self.assertRegex(kaynak, r'\.madde\[data-karar="kabul"\]\s*\{[^}]*border-color:\s*var\(--vurgu\)')
+        self.assertRegex(kaynak, r'\.madde\[data-karar="ret"\]\s*\{[^}]*color:\s*var\(--soluk\)')
+
+    def test_css_etkin_birincil_hover_ve_dar_ekran_hedefleri(self):
+        kaynak = self.css_kaynagi()
+        seciciler = [
+            secici.strip()
+            for secici_listesi in re.findall(r"([^{}]+)\{", kaynak)
+            for secici in secici_listesi.split(",")
+        ]
+        self.assertEqual(
+            {secici for secici in seciciler if ".birincil" in secici and ":hover" in secici},
+            {"a.birincil:hover", "button.birincil:enabled:hover"},
+        )
+        self.assertRegex(kaynak, r"main:focus\s*\{[^}]*outline:\s*none\b")
+
+        dar = re.search(r"@media\s*\(\s*max-width\s*:\s*40rem\s*\)\s*\{(.*?)^\}", kaynak, flags=re.S | re.M)
+        self.assertIsNotNone(dar)
+        kurallar = re.findall(r"([^{}]+)\{([^{}]*)\}", dar[1])
+
+        def bildirimler(secici):
+            return "\n".join(govde for liste, govde in kurallar if secici in (s.strip() for s in liste.split(",")))
+
+        self.assertNotRegex(bildirimler("a"), r"display\s*:\s*inline-flex\b|min-height\s*:\s*44px\b")
+        baglantilar = ("header a", "nav a", "a.birincil", ".calisma-satiri a")
+        for secici in baglantilar:
+            with self.subTest(secici=secici):
+                self.assertRegex(bildirimler(secici), r"display\s*:\s*inline-flex\b")
+        for secici in ("button", *baglantilar):
+            with self.subTest(secici=secici):
+                self.assertRegex(bildirimler(secici), r"min-height\s*:\s*44px\b")
+                self.assertRegex(bildirimler(secici), r"min-width\s*:\s*44px\b")
 
     def sozluk_anahtarlari(self, kaynak):
         sozluk = re.search(r"(?ms)^const T = \{\n(.*?)^\};", kaynak)
@@ -212,6 +293,7 @@ class TestUiIstemci(unittest.TestCase):
             self.skipTest("JavaScript davranis denetimi icin Node.js gerekli")
         kaynak = '"use strict";\n' + SAHTE_TARAYICI + self.oku("app.js")
         kaynak += "\n(async () => {\n" + senaryo + "\n})().catch((hata) => { console.error(hata); process.exitCode = 1; });"
+        # Her senaryo ayrı bir Node.js sürecinde çalışır, sahte globaller paylaşılmaz.
         sonuc = subprocess.run([NODE, "-"], input=kaynak, text=True, capture_output=True, timeout=10)
         self.assertEqual(sonuc.returncode, 0, sonuc.stderr)
 
@@ -272,6 +354,261 @@ class TestUiIstemci(unittest.TestCase):
           assert.equal(rol.oku().effort, null);
         """)
 
+    def test_karar_karti_secimi_kabul_ret_ve_tekrarla_esler(self):
+        self.javascript_calistir("""
+          const madde = {id: "P-1", decision: "kabul", severity: "major"};
+          const kart = kararKarti(madde);
+          const tus = (anahtar) => dugumBul(kart, (dugum) =>
+            dugum.tur === "button" && dugum.textContent === yazi(anahtar));
+          const kabul = tus("kabul");
+          const ret = tus("ret");
+          const tekrar = alaniBul(kart, "duplicate_of");
+          const secim = () => [kart.dataset.karar, kabul.nitelikler.get("aria-pressed"),
+            ret.nitelikler.get("aria-pressed")];
+          assert.deepEqual(secim(), ["kabul", "true", "false"]);
+
+          await ret.tetikle("click");
+          assert.deepEqual(secim(), ["ret", "false", "true"]);
+          assert.equal(madde.decision, "ret");
+
+          tekrar.value = "P-2";
+          await tekrar.tetikle("input");
+          assert.deepEqual(secim(), ["", "false", "false"]);
+          assert.equal(madde.decision, null);
+
+          await kabul.tetikle("click");
+          assert.deepEqual(secim(), ["kabul", "true", "false"]);
+          assert.equal(madde.duplicate_of, "");
+          assert.equal(tekrar.value, "");
+        """)
+
+    def test_eylem_calistir_yukleniyor_ve_hata_sonrasi_dugmeyi_geri_alir(self):
+        self.javascript_calistir("""
+          const alanlar = oge("fieldset");
+          const hataKutusu = bildirim();
+          const tus = dugme("kaydet");
+          let reddet;
+          const islem = eylemCalistir(alanlar, hataKutusu, tus, "kaydediliyor",
+            () => new Promise((_, hata) => { reddet = hata; }));
+
+          assert.equal(alanlar.disabled, true);
+          assert.equal(tus.textContent, yazi("kaydediliyor"));
+          assert.equal(tus.nitelikler.get("aria-busy"), "true");
+
+          let ikinciCalisti = false;
+          await eylemCalistir(alanlar, hataKutusu, tus, "bitiriliyor", () => { ikinciCalisti = true; });
+          assert.equal(ikinciCalisti, false);
+          assert.equal(tus.textContent, yazi("kaydediliyor"));
+
+          reddet(new Error("Sunucu hatasi"));
+          await islem;
+          assert.equal(alanlar.disabled, false);
+          assert.equal(tus.textContent, yazi("kaydet"));
+          assert.equal(tus.nitelikler.has("aria-busy"), false);
+          assert.equal(hataKutusu.textContent, "Sunucu hatasi");
+        """)
+
+    def test_calisma_sayfasi_yenileme_ve_eylem_hatalarini_ustte_gosterir(self):
+        self.javascript_calistir("""
+          const sorgular = [];
+          globalThis.setTimeout = (islev) => sorgular.push(islev);
+          globalThis.requestAnimationFrame = () => {};
+          const basarili = (veri) => ({ok: true, json: async () => veri});
+          const basarisiz = (hata) => ({ok: false, status: 500, json: async () => ({hata})});
+          let calisma = {ad: "ornek", durum: "calisiyor", is: {id: "ornek", durum: "calisiyor"}};
+          let yenilemeHatasi = false;
+          let eylemYolu;
+          globalThis.fetch = async (url, {method}) => {
+            if (url === "/api/is/ornek") return basarili({durum: "bitti"});
+            if (method === "POST") {
+              eylemYolu = url;
+              return basarisiz("Eylem basarisiz");
+            }
+            assert.equal(url, "/api/calisma/ornek");
+            return yenilemeHatasi ? basarisiz("Yenileme basarisiz") : basarili(calisma);
+          };
+
+          const sayfa = await calismaSayfasi("ornek", new AbortController().signal);
+          const bildirimler = dugumBul(sayfa, (dugum) => dugum.className === "ust-bildirimler");
+          const [yenilemeBildirimi, eylemBildirimi, tekrarDene] = bildirimler.children;
+          assert.equal(yenilemeBildirimi.nitelikler.get("role"), "alert");
+          assert.equal(eylemBildirimi.nitelikler.get("role"), "alert");
+          yenilemeHatasi = true;
+          await sorgular.shift()();
+          assert.equal(yenilemeBildirimi.textContent, "Yenileme basarisiz");
+          assert.equal(tekrarDene.hidden, false);
+
+          yenilemeHatasi = false;
+          calisma = {ad: "ornek", durum: "brief_bekliyor"};
+          await tekrarDene.tetikle("click");
+          assert.equal(yenilemeBildirimi.textContent, "");
+          assert.equal(tekrarDene.hidden, true);
+
+          for (const [etiket, bekleme, eylem] of [
+            ["brief_turu_ac", "baslatiliyor", "devam"], ["bitir", "bitiriliyor", "bitir"],
+          ]) {
+            const tus = dugumBul(sayfa, (dugum) => dugum.tur === "button" && dugum.textContent === yazi(etiket));
+            const islem = tus.tetikle("click");
+            assert.equal(tus.textContent, yazi(bekleme));
+            assert.equal(eylemYolu, `/api/calisma/ornek/${eylem}`);
+            await islem;
+            assert.equal(tus.textContent, yazi(etiket));
+            assert.equal(eylemBildirimi.textContent, "Eylem basarisiz");
+          }
+        """)
+
+    def test_nasil_sayfasi_paralel_adimlar_ve_tek_birincil_eylem_gosterir(self):
+        self.javascript_calistir("""
+          for (const etkinDil of ["tr", "en"]) {
+            dil = etkinDil;
+            const sayfa = nasilSayfasi();
+            const birinciller = [];
+            dugumBul(sayfa, (dugum) => {
+              if (dugum.className.split(" ").includes("birincil")) birinciller.push(dugum);
+              return false;
+            });
+            assert.deepEqual(birinciller.map((dugum) => dugum.href), ["#/ayarlar"]);
+            const ilkAdimlar = birinciller[0].ebeveyn.children[0];
+            const [ayarlar, calisma] = ilkAdimlar.children;
+            assert.equal(ayarlar.textContent, yazi("ayarlar") + " — " + yazi("rehber_ilk_ayarlar"));
+            assert.equal(calisma.children[0].textContent, yazi("yeni_calisma"));
+            assert.equal(calisma.children[0].href, "#/yeni");
+            assert.deepEqual(calisma.children.slice(1), [" — ", yazi("rehber_ilk_calisma")]);
+          }
+        """)
+
+    def test_yeni_calisma_dosya_okunurken_ve_gonderilirken_yeniden_gonderilmez(self):
+        self.javascript_calistir("""
+          let okuma;
+          globalThis.FileReader = class extends EventTarget {
+            readAsText() { okuma = this; }
+          };
+          const gonderimler = [];
+          let yanitla;
+          globalThis.fetch = async (url, {method, body}) => {
+            if (url === "/api/sablon/brief") return {ok: true, json: async () => ({brief: "Brief"})};
+            if (url === "/api/olcutler") return {ok: true, json: async () => ({olcutler: ["genel"]})};
+            assert.equal(url, "/api/calismalar");
+            assert.equal(method, "POST");
+            gonderimler.push(JSON.parse(body));
+            return new Promise((coz) => { yanitla = coz; });
+          };
+          const sayfa = await yeniSayfasi(new AbortController().signal);
+          const form = dugumBul(sayfa, (dugum) => dugum.tur === "form");
+          const alanlar = dugumBul(form, (dugum) => dugum.tur === "fieldset");
+          const olustur = form.querySelector("button[type=submit]");
+          const dosya = alaniBul(form, "dosya");
+          alaniBul(form, "ad").value = "ornek";
+          alaniBul(form, "metin").value = "Eski metin";
+          dosya.files = [{name: "ornek.TXT"}];
+          await dosya.tetikle("change");
+          assert.equal(olustur.disabled, true);
+          assert.equal(olustur.textContent, yazi("dosya_okunuyor"));
+          assert.equal(olustur.nitelikler.get("aria-busy"), "true");
+          assert.equal(alanlar.disabled, false);
+
+          const okurkenGonder = form.tetikle("submit");
+          assert.deepEqual(gonderimler, []);
+          await okurkenGonder;
+          assert.equal(olustur.textContent, yazi("dosya_okunuyor"));
+
+          okuma.result = "Dosyadan gelen metin";
+          okuma.dispatchEvent(new Event("load"));
+          okuma.dispatchEvent(new Event("loadend"));
+          assert.equal(olustur.disabled, false);
+          assert.equal(olustur.textContent, yazi("olustur"));
+          assert.equal(olustur.nitelikler.has("aria-busy"), false);
+
+          const gonderim = form.tetikle("submit");
+          assert.equal(alanlar.disabled, true);
+          assert.equal(olustur.textContent, yazi("olusturuluyor"));
+          const ikinciGonderim = form.tetikle("submit");
+          assert.deepEqual(gonderimler, [{ad: "ornek", metin: "Dosyadan gelen metin", uzanti: "txt",
+            brief: "Brief", olcut: "genel", baslat: true}]);
+          await ikinciGonderim;
+          yanitla({ok: true, json: async () => ({ad: "ornek"})});
+          await gonderim;
+          assert.equal(alanlar.disabled, false);
+          assert.equal(olustur.textContent, yazi("olustur"));
+          assert.equal(olustur.nitelikler.has("aria-busy"), false);
+          assert.equal(location.hash, "#/calisma/ornek");
+        """)
+
+    def test_is_gunlugu_yeni_satiri_izler_ve_hata_rozetini_gosterir(self):
+        self.javascript_calistir("""
+          const kutu = oge("section");
+          const denetim = new AbortController();
+          const sorgular = [];
+          const kareler = [];
+          globalThis.setTimeout = (islev) => sorgular.push(islev);
+          globalThis.clearTimeout = () => {};
+          globalThis.requestAnimationFrame = (islev) => kareler.push(islev);
+          const ilkSatirlar = Array.from({length: 30}, (_, sira) => `Satir ${sira + 1}`);
+          let is;
+          globalThis.fetch = async (url) => {
+            assert.equal(url, "/api/is/ornek");
+            return {ok: true, json: async () => is};
+          };
+          isiIzle(kutu, {id: "ornek", durum: "calisiyor", satirlar: ilkSatirlar}, denetim.signal);
+          const [, durum, gunluk] = kutu.children;
+          const [rozet] = durum.children;
+          assert.equal(rozet.className, "rozet durum-calisiyor");
+          assert.equal(gunluk.textContent, ilkSatirlar.join("\\n"));
+
+          // Kutu belgeye eklendikten sonra kaydırma yüksekliği ölçülebilir.
+          Object.assign(gunluk, {scrollHeight: 480, scrollTop: 0, clientHeight: 80});
+          kareler.shift()();
+          assert.equal(gunluk.scrollTop, 480);
+
+          gunluk.scrollTop = 30;
+          gunluk.scrollHeight = 540;
+          is = {durum: "calisiyor", satirlar: [...ilkSatirlar, "→ Son satir"]};
+          await sorgular.shift()();
+          assert.ok(gunluk.textContent.endsWith("\\n→ Son satir"));
+          kareler.shift()();
+          assert.equal(gunluk.scrollTop, 540);
+
+          gunluk.scrollTop = 30;
+          is = {...is, durum: "hata", cikis_kodu: 1};
+          await sorgular.shift()();
+          assert.equal(gunluk.scrollTop, 30);
+          assert.equal(rozet.className, "rozet durum-hata");
+          assert.match(rozet.textContent, /1$/);
+          assert.equal(sorgular.length, 0);
+          assert.equal(kareler.length, 0);
+        """)
+
+    def test_is_gunlugu_ve_calisma_listesi_bilinmeyen_durumda_guvenli_rozet_gosterir(self):
+        self.javascript_calistir("""
+          const denetim = new AbortController();
+          const sorgular = [];
+          const durumlar = ["beklenmeyen durum-bitti", undefined];
+          globalThis.setTimeout = (islev) => sorgular.push(islev);
+          globalThis.requestAnimationFrame = () => {};
+          const bilinmeyenRozetiDogrula = (rozet) => {
+            assert.equal(rozet.className, "rozet durum-bilinmiyor");
+            assert.equal(rozet.textContent, yazi("bilinmiyor"));
+          };
+
+          for (const durum of durumlar) {
+            globalThis.fetch = async () => ({ok: true, json: async () => ({durum, satirlar: []})});
+            const kutu = oge("section");
+            isiIzle(kutu, {id: "ornek", durum: "calisiyor"}, denetim.signal);
+            const [, durumKutusu, gunluk] = kutu.children;
+            assert.equal(gunluk.textContent, yazi("gunluk_bos"));
+            await sorgular.shift()();
+            bilinmeyenRozetiDogrula(durumKutusu.children[0]);
+            assert.equal(sorgular.length, 0);
+          }
+
+          const calismalar = durumlar.map((durum, sira) => ({ad: `calisma-${sira}`, durum}));
+          globalThis.fetch = async () => ({ok: true, json: async () => ({calismalar})});
+          const sayfa = await listeSayfasi(denetim.signal, true);
+          const liste = dugumBul(sayfa, (dugum) => dugum.tur === "ul");
+          assert.equal(liste.children.length, durumlar.length);
+          for (const satir of liste.children) bilinmeyenRozetiDogrula(satir.children[1]);
+        """)
+
     def test_ayar_formu_kayit_sonucunu_ustte_ve_dugmenin_yaninda_gosterir(self):
         self.javascript_calistir("""
           const yol = "/ayar/config.yaml";
@@ -302,7 +639,13 @@ class TestUiIstemci(unittest.TestCase):
           const ust = sayfa.children[2];
           const [basari, hata] = ust.children;
           const dugmeBildirimi = (form) => form.querySelector("button[type=submit]").ebeveyn.children[1];
-          await form.tetikle("submit");
+          const kaydet = form.querySelector("button[type=submit]");
+          const kayit = form.tetikle("submit");
+          assert.equal(kaydet.textContent, yazi("kaydediliyor"));
+          assert.equal(form.children[0].disabled, true);
+          await kayit;
+          assert.equal(kaydet.textContent, yazi("kaydet"));
+          assert.equal(form.children[0].disabled, false);
           assert.equal(hata.textContent, yazi("origin"));
           assert.equal(dugmeBildirimi(form).textContent, hata.textContent);
           assert.equal(kimlik.value, "");
