@@ -112,6 +112,7 @@ const T = {
     belgeler: "Calisma belgeleri",
     editor_md: "Editor raporu",
     ozet_md: "Ozet",
+    gunluk_md: "Karar gunlugu",
     metin: "Metin",
     son_kabul_md: "Son kabul",
     son_metin: "Son metin",
@@ -255,6 +256,7 @@ const T = {
     belgeler: "Work documents",
     editor_md: "Editor's report",
     ozet_md: "Summary",
+    gunluk_md: "Decision log",
     metin: "Draft",
     son_kabul_md: "Final acceptance",
     son_metin: "Final text",
@@ -613,7 +615,7 @@ function sekmeler(veri, secili, degisti) {
   icerik.id = "belge-icerigi";
   icerik.tabIndex = 0;
   icerik.setAttribute("role", "tabpanel");
-  const tuslar = ["editor_md", "ozet_md", "metin", "son_kabul_md"].map((anahtar) => {
+  const tuslar = ["editor_md", "ozet_md", "metin", "son_kabul_md", "gunluk_md"].map((anahtar) => {
     const tus = dugme(anahtar, () => sec(anahtar));
     tus.id = "belge-" + anahtar;
     tus.setAttribute("role", "tab");
@@ -1308,7 +1310,11 @@ function ayarRolu(rol, katalog, secenekler) {
     model.kutu.addEventListener("change", eforuGuncelle);
     eforuGuncelle();
     ayrinti.append(model.kutu, eforAlani);
-    if (bilgi?.veri_notu) ayrinti.append(oge("small", bilgi.veri_notu, "ikincil-metin tam-genislik"));
+    if (bilgi?.veri_notu) {
+      // Ortamda sağlayıcı adresi değiştirilmişse (ör. ANTHROPIC_BASE_URL) not uyarı olarak gösterilir.
+      ayrinti.append(oge(bilgi.uc_nokta ? "p" : "small", bilgi.veri_notu,
+        bilgi.uc_nokta ? "uyari tam-genislik" : "ikincil-metin tam-genislik"));
+    }
   }
 
   adaptor.addEventListener("change", () => goster(null));

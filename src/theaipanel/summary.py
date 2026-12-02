@@ -193,6 +193,10 @@ def write_summary(run_dir: pathlib.Path) -> str:
     lines += [_('## Defter', '## Ledger'), "", " · ".join(f"{schema_value(k)}: {v}" for k, v in counts.items()), ""]
     if meta.get("holdout_note"):
         lines += [f"**{_('Son sinav', 'Holdout review')}:** {meta['holdout_note']}", ""]
+    from .kullanim import satirlar as kullanim_satirlari
+    kullanim = kullanim_satirlari(run_dir)
+    if kullanim:
+        lines += kullanim + [""]
     text = "\n".join(lines)
     (run_dir / "summary.md").write_text(text, encoding="utf-8")
     return text

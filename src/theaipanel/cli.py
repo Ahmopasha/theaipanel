@@ -112,6 +112,9 @@ def main(argv: list[str] | None = None) -> int:
                    help=_("son kabul beklenirken son taslak icin bir dogrulama turu acar (max_rounds bir artar)",
                           "while awaiting final acceptance, opens a verification round for the final draft "
                           "(max_rounds grows by one)"))
+    p.add_argument("--sinir-asimi", "--over-limit", dest="sinir_asimi", action="store_true",
+                   help=_("yapilandirmadaki kullanim sinirlarini (limits) bu calistirma icin yok sayar",
+                          "ignores the configured usage limits (limits) for this run"))
     p.add_argument("--eksik-hakemle", "--partial-reviewers", dest="eksik_hakemle", action="store_true",
                    help=_("gelen hakem raporu min_reviewers'in altindayken turu gelen raporlarla surdurur",
                           "continues the round with the reports received when below min_reviewers"))
@@ -229,8 +232,9 @@ def _kilitle(args, cfg) -> int:
         run_dir = cand if cand.is_dir() else None
     if run_dir is None:
         return _komut(args, cfg)
+    from . import kullanim
     try:
-        with calisma_kilidi(run_dir):
+        with calisma_kilidi(run_dir), kullanim.calisma(run_dir, cfg, asim_onayli=getattr(args, "sinir_asimi", False)):
             return _komut(args, cfg)
     except Kilitli:
         print(_(f"Bu calisma su an baska bir yerde (or. web arayuzunde) calisiyor: {run_dir.name}",
@@ -266,15 +270,37 @@ def _komut(args, cfg) -> int:
             print(e)
             return 2
         if args.command == "continue":
-            return continue_run(run_dir, cfg, retry_reviewers=args.retry_reviewers,
+            # --sinir-asimi: sınır yüzünden çağrılmamış hakemler de yeniden çağrılır.
+            return continue_run(run_dir, cfg, retry_reviewers=args.retry_reviewers or args.sinir_asimi,
                                 brief_round=args.brief_turu, verify_round=args.dogrulama_turu,
                                 partial_reviewers=args.eksik_hakemle)
         if args.command == "finish":
             return finish_run(run_dir, cfg)
         from .summary import write_summary
         print(write_summary(run_dir))
+        _gunluk_ozeti(run_dir)
+        from . import kullanim
+        for d in kullanim.durum(run_dir, kullanim.limitler(cfg)):
+            ad = kullanim.sinir_adi(d["ad"])
+            print(_(f"Kullanim siniri: {ad} {d['kullanilan']}/{d['sinir']} (%{int(d['oran'] * 100)})",
+                    f"Usage limit: {ad} {d['kullanilan']}/{d['sinir']} ({int(d['oran'] * 100)}%)"))
         return 0
     return 2
+
+
+def _gunluk_ozeti(run_dir: pathlib.Path, son: int = 10) -> None:
+    from . import gunluk
+    kayitlar = gunluk.oku(run_dir, son)
+    z = gunluk.dogrula(run_dir)
+    if not kayitlar and z["saglam"]:
+        return
+    print(_(f"\nKarar gunlugu (son {len(kayitlar)} / {z['kayit']} kayit, {gunluk.DOSYA}):",
+            f"\nDecision log (last {len(kayitlar)} of {z['kayit']} records, {gunluk.DOSYA}):"))
+    for k in kayitlar:
+        print("  " + gunluk.satir(k))
+    if not z["saglam"]:
+        print(_(f"UYARI: karar gunlugunun zinciri {z['kirik']}. kayitta kirik (kayit silinmis ya da degistirilmis).",
+                f"WARNING: the decision log chain breaks at record {z['kirik']} (a record was removed or changed)."))
 
 
 def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
@@ -292,6 +318,7 @@ def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
             "can_edit": info.can_edit,
             "prompt_channel": info.prompt_channel,
             "data_note": info.data_note if as_json else info.note(),
+            "endpoint": info.endpoint(),
         })
 
     if as_json:
@@ -410,6 +437,8 @@ def cmd_holdout(args, cfg) -> int:
     if args.simdi:
         final_draft = ho.current_final_draft(run_dir)
         rec = ho.run_holdout(run_dir, final_draft, cfg)
+        if rec is None:          # kullanım sınırı yüzünden çağrı yapılmadı
+            return 1
         meta = load_run(run_dir)
         accept = meta.get("awaiting_final_acceptance")
         if accept and (run_dir / accept["final_draft"]) == final_draft:
@@ -549,6 +578,22 @@ def cmd_review(args, cfg) -> int:
         print(e)
         return 2
     print(_(f"Calisma: {_rel(run_dir)}", f"Work: {_rel(run_dir)}"))
+    from . import kullanim
+    from .kilit import Kilitli, calisma_kilidi
+    if work is not None:            # klasör hedefi: _kilitle bu çalışmayı zaten kilitledi
+        with kullanim.calisma(run_dir, cfg):
+            return _ilk_tur(run_dir, cfg)
+    try:                            # dosya + --brief: yeni klasör burada açıldı; ilk tur da kilit altında
+        with calisma_kilidi(run_dir), kullanim.calisma(run_dir, cfg):
+            return _ilk_tur(run_dir, cfg)
+    except Kilitli:
+        print(_(f"Bu calisma su an baska bir yerde calisiyor: {run_dir.name}",
+                f"This work is running elsewhere right now: {run_dir.name}"))
+        return 2
+
+
+def _ilk_tur(run_dir: pathlib.Path, cfg: dict) -> int:
+    from . import round as rnd
     rnd.run_reviews(run_dir, 1, cfg)
     editor = rnd.run_editor(run_dir, 1, cfg)
     if editor is None:

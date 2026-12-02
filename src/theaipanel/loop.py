@@ -9,6 +9,7 @@ import shutil
 
 import yaml
 
+from . import gunluk
 from .adapters import call_with_retry, make_adapter
 from .brief import brief_path, pending_version, sync_brief_copies, word_limit_for_round
 from .dil import _, deger, istem
@@ -356,6 +357,8 @@ def resume_author_input(run_dir: pathlib.Path, cfg: dict, out=print) -> bool:
         ledger = load_json(run_dir / "ledger.json", [])
         apply_user(ledger, n, [{"ledger_id": lid, "decision": "ret"} for lid in rejected])
         write_json(run_dir / "ledger.json", ledger)
+        _kararlar_gunlugu(run_dir, rd, n, [{"ledger_id": lid, "decision": "ret"} for lid in rejected], [],
+                          adim="yazar_bilgisi")
     k = info.get("resumes", 0) + 1
     tag = f"-yazar{k}"
     if filled:
@@ -374,6 +377,9 @@ def resume_author_input(run_dir: pathlib.Path, cfg: dict, out=print) -> bool:
                 h = next(h for h in e["history"] if h["round"] == n)
                 h.update(author_input=a["author_input"], applied=True, awaiting_author=False)
     write_json(run_dir / "ledger.json", ledger)
+    if filled:
+        _kararlar_gunlugu(run_dir, rd, n, [{"ledger_id": a["ledger_id"], "decision": "kabul"} for a in filled], [],
+                          adim="yazar_bilgisi")
     if remaining:
         meta["awaiting_author"] = dict(info, items=remaining, resumes=k)
     else:
@@ -386,6 +392,18 @@ def resume_author_input(run_dir: pathlib.Path, cfg: dict, out=print) -> bool:
         awaiting_message(run_dir, remaining, n, out)
         return False
     return True
+
+
+def _kararlar_gunlugu(run_dir: pathlib.Path, rd: pathlib.Path, n: int, user: list[dict], new_items: list[dict], *,
+                      otomatik: bool = False, adim: str | None = None) -> None:
+    """Deftere işlenen kullanıcı kararlarını karar günlüğüne ekler (defter yazıldıktan sonra)."""
+    karar = rd / "decisions.yaml"
+    gunluk.ekle(run_dir, "kararlar_uygulandi", tur=n, adim=adim,
+                kabul=sorted({u["ledger_id"] for u in user if u.get("decision") == "kabul"}),
+                ret=sorted({u["ledger_id"] for u in user if u.get("decision") == "ret"}),
+                kendi_maddeler=[m["ledger_id"] for m in new_items] or None,
+                otomatik=True if otomatik else None,
+                decisions_sha256=sha256(karar) if karar.is_file() else None)
 
 
 # --- kısaltma ---------------------------------------------------------------------
@@ -465,6 +483,8 @@ def resume_shortening(run_dir: pathlib.Path, cfg: dict, out=print) -> int | None
     if item is None:  # kullanıcı reddetti
         apply_user(ledger, n, [u for u in user if u["ledger_id"] == info["ledger_id"]])
         write_json(run_dir / "ledger.json", ledger)
+        _kararlar_gunlugu(run_dir, rd, n, [u for u in user if u["ledger_id"] == info["ledger_id"]], [],
+                          adim="kisaltma")
         out(_(f"Kisaltma reddedildi ({info['plan_id']}); dongu devam ediyor.",
               f"Shortening rejected ({info['plan_id']}). Continuing the review loop."))
     else:
@@ -479,6 +499,7 @@ def resume_shortening(run_dir: pathlib.Path, cfg: dict, out=print) -> int | None
                 e["status"] = "acik"
                 next(h for h in e["history"] if h["round"] == n).update(applied=True)
         write_json(run_dir / "ledger.json", ledger)
+        _kararlar_gunlugu(run_dir, rd, n, [{"ledger_id": info["ledger_id"], "decision": "kabul"}], [], adim="kisaltma")
     meta = load_run(run_dir)
     meta.pop("awaiting_shortening")
     write_json(run_dir / "run.json", meta)
@@ -506,6 +527,7 @@ def finish_run(run_dir: pathlib.Path, cfg: dict, out=print) -> int:
                   f"INFO: {accept['final_draft']} changed after son-kabul.md was written. Accepting the updated draft."))
         meta["final_accepted"] = datetime.datetime.now().isoformat(timespec="seconds")
         write_json(run_dir / "run.json", meta)
+        gunluk.ekle(run_dir, "son_kabul_verildi", taslak=accept["final_draft"], sha256=sha256(final_draft))
         out(_("Son kabul verildi.", "Final draft accepted."))
         finish(run_dir, final_draft, accept["reason"], cfg, out, show_diffs=False)
         return 0
@@ -569,9 +591,19 @@ def final_length_gate(run_dir: pathlib.Path, n: int, final_draft: pathlib.Path, 
     item = {"id": "P-SON", "ledger_id": rec["id"], "severity": rec["severity"], "title": rec["title"],
             "action": "", "location": istem("Tüm metin", "Entire draft"), "author_question": None, "author_input": ""}
     rd = round_dir(run_dir, n)
-    res = shorten(run_dir, n, text, item, limit,
-                  lambda items, draft, tag: revise(run_dir, n, items, cfg, out=out, draft=draft, tag=tag), out,
-                  target=limit, tag="-bitis")
+    try:
+        res = shorten(run_dir, n, text, item, limit,
+                      lambda items, draft, tag: revise(run_dir, n, items, cfg, out=out, draft=draft, tag=tag), out,
+                      target=limit, tag="-bitis")
+    except RuntimeError as e:   # revizör çağrısı başarısız (ör. kullanım sınırı): bitiş kısaltması yeniden denenir
+        meta = load_run(run_dir)
+        meta["awaiting_final_length"] = {"round": n, "final_draft": final_draft.relative_to(run_dir).as_posix(),
+                                         "reason": reason, "status": "cagri_hatasi", "words": words, "missing": []}
+        write_json(run_dir / "run.json", meta)
+        write_summary(run_dir)
+        out(_(f"{e}\nBitis kisaltmasi yapilamadi. Tekrar denemek icin: theaipanel continue {run_dir.name}",
+              f"{e}\nFinal shortening could not run. To retry: theaipanel continue {run_dir.name}"))
+        return 1
     update_round_meta(rd, final_shortening={**{k: res[k] for k in ("status", "missing", "calls", "words")},
                                             "before": words,
                                             "dropped_before": [e["sentence"] for e in res.get("dropped", [])]})
@@ -771,6 +803,7 @@ def request_final_acceptance(run_dir: pathlib.Path, final_draft: pathlib.Path, r
                                          "unverified": unverified_changes(run_dir, final_draft),
                                          "requested": datetime.datetime.now().isoformat(timespec="seconds")}
     write_json(run_dir / "run.json", meta)
+    gunluk.ekle(run_dir, "son_kabul_istendi", tur=round_no(final_draft.parent), neden=reason)
     write_summary(run_dir)
     commit_path(run_dir, _(f"{run_dir.name}: son kabul bekleniyor ({reason})",
                            f"{run_dir.name}: awaiting final acceptance ({reason})"))
@@ -821,6 +854,7 @@ def finish(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg: d
     shutil.copyfile(final_draft, final_text)
     meta["final_text"] = final_text.name
     write_json(run_dir / "run.json", meta)
+    gunluk.ekle(run_dir, "bitti", neden=reason, son_metin=final_text.name, sha256=sha256(final_text))
     write_summary(run_dir)
     commit_path(run_dir, _(f"{run_dir.name}: bitti ({reason})", f"{run_dir.name}: finished ({reason})"))
     for diff in last_revision_diffs(run_dir, final_draft) if show_diffs else []:
@@ -855,6 +889,7 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
         meta["max_rounds"] = max(meta["max_rounds"], k)
         meta.setdefault("revoked_final_acceptance", []).append(dict(accept, revoked_by="dogrulama-turu"))
         write_json(run_dir / "run.json", meta)
+        gunluk.ekle(run_dir, "dogrulama_turu", tur=k, max_rounds=meta["max_rounds"])
         if (run_dir / "son-kabul.md").exists():
             (run_dir / "son-kabul.md").replace(run_dir / f"son-kabul.iptal-dogrulama-tur{k:02d}.md")
         commit_path(run_dir, _(f"{run_dir.name}: dogrulama turu (tur {k}, max_rounds {meta['max_rounds']})",
@@ -873,6 +908,8 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
         meta.pop("awaiting_brief_review")
         meta["max_rounds"] = max(meta["max_rounds"], info["round"] + 1)
         write_json(run_dir / "run.json", meta)
+        gunluk.ekle(run_dir, "brief_ek_tur", tur=info["round"] + 1, surum=info["version"],
+                    max_rounds=meta["max_rounds"])
         commit_path(run_dir, _(f"{run_dir.name}: brief v{info['version']} icin ek tur (max_rounds {meta['max_rounds']})",
                                f"{run_dir.name}: extra round for brief v{info['version']} (max_rounds {meta['max_rounds']})"))
         out(_(f"max_rounds {meta['max_rounds']} oldu; tur {info['round'] + 1} brief v{info['version']} ile calisiyor.",
@@ -954,6 +991,7 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
         apply_user(ledger, n, user)
         add_user_items(ledger, n, new_items)
         write_json(run_dir / "ledger.json", ledger)
+        _kararlar_gunlugu(run_dir, rd, n, user, new_items, otomatik=auto)
         state = stop_state(ledger, n, editor, blocking_severities(cfg))
         # İncelenmemiş brief sürümü varsa durma kuralı tur n'i son tur yapmaz (sonraki tur onu inceler).
         brief_next = bool(pending_version(meta, n)) and n < meta["max_rounds"]

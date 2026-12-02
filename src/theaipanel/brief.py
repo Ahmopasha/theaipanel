@@ -156,6 +156,9 @@ def update_brief(run_dir: pathlib.Path, new_file: pathlib.Path, reason: str, con
     meta["word_limit"] = new_limit                  # en son sürümün sınırı (yalnızca özet; turlar sürüme bakar)
     meta.setdefault("inputs", {})[f"brief.v{no}.md"] = _sha(new_text)
     write_json(run_dir / "run.json", meta)          # 2. sürümü etkinleştiren tek kayıt
+    from . import gunluk
+    gunluk.ekle(run_dir, "brief_guncellendi", surum=no, ilk_tur=from_round, neden=reason.strip(),
+                sha256=_sha(new_text), son_kabul_iptal=True if accept else None)
     review = run_dir / "son-kabul.md"
     if accept and review.exists():
         review.replace(run_dir / f"son-kabul.iptal-v{no}.md")

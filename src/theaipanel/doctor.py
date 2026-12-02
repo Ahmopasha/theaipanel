@@ -43,6 +43,7 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
         "login_status": login_status,
         "roles": roles,
         "install_url": info.install_url if not path and roles else None,
+        "endpoint": info.endpoint(),
     }
 
 
@@ -56,6 +57,8 @@ def _print_report(report: dict) -> None:
                 f"| {row['login_status']} | {_('roller', 'roles')} {roles}")
         if row["install_url"]:
             line += f" | {_('kurulum', 'install')} {row['install_url']}"
+        if row.get("endpoint"):
+            line += f" | {_('adres', 'endpoint')} {row['endpoint']['host']} ({row['endpoint']['env']})"
         print(line)
     if report["sahte"]:
         demo = report["sahte"]
@@ -106,6 +109,14 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
     warnings = [translate(f"bilinmeyen adaptor {adapter or 'yok'} | roller {', '.join(names)}",
                           f"unknown adapter {adapter or 'none'} | roles {', '.join(names)}")
                 for adapter, names in roles.items() if adapter in unknown]
+    for cli, row in clis.items():
+        ep = row["endpoint"]
+        if ep and row["roles"]:
+            warnings.append(translate(
+                f"{cli}: {ep['env']} tanimli; metin varsayilan saglayiciya degil {ep['host']} adresine gider "
+                f"| roller {', '.join(row['roles'])}",
+                f"{cli}: {ep['env']} is set; text goes to {ep['host']}, not the default provider "
+                f"| roles {', '.join(row['roles'])}"))
     raw_minimum = cfg.get("min_reviewers")
     try:
         minimum = 1 if raw_minimum is None else int(raw_minimum)

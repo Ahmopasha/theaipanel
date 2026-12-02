@@ -419,6 +419,8 @@ def run_setup(path: str | pathlib.Path | None = None, *, preset: str | None = No
                 guard = None
         if guard is not None:
             result["data_guard"] = guard
+    if isinstance(old.get("limits"), dict):          # kullanım sınırları (Y3) yeniden kurulumda korunur
+        result["limits"] = old["limits"]
     content = _(*_HEADER) + yaml.safe_dump(result, allow_unicode=True, sort_keys=False)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)

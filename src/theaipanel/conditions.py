@@ -135,6 +135,24 @@ def _git(*args: str) -> str | None:
         return None
 
 
+def endpoints(cfg: dict) -> dict[str, dict]:
+    """Ortamda sağlayıcı adresi değiştirilmiş kullanılan CLI'lar: {cli: {"env", "host"}}."""
+    from .adapters import ADAPTERS
+    out = {}
+    for cli in sorted({e.get("adapter") for e in roles(cfg).values() if e.get("adapter")}):
+        cls = ADAPTERS.get(cli)
+        ep = cls.info.endpoint() if cls is not None else None
+        if ep:
+            out[cli] = ep
+    return out
+
+
+def endpoint_notice(eps: dict) -> list[str]:
+    return [_(f"Not: {cli} metni varsayilan saglayiciya degil {ep['host']} adresine gonderiyor ({ep['env']} tanimli).",
+              f"Note: {cli} sends text to {ep['host']}, not the default provider ({ep['env']} is set).")
+            for cli, ep in eps.items()]
+
+
 def snapshot(cfg: dict) -> dict:
     """Turun koşulları: kod, yapılandırma, şemalar, istem şablonları, roller ve CLI sürümleri."""
     installed = installed_versions(cfg)
@@ -156,4 +174,5 @@ def snapshot(cfg: dict) -> dict:
         "retries": cfg.get("retries"),
         "cli_versions": installed,
         "version_drift": drift(cfg, installed),
+        "endpoints": endpoints(cfg),
     }

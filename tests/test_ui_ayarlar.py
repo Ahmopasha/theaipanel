@@ -1,5 +1,6 @@
 """Ayarlar API'si: rolleri tarayıcıdan düzenleme; doğrulama, yedek, diğer anahtarların korunması."""
 import copy
+import json
 import pathlib
 import sys
 
@@ -62,6 +63,10 @@ class TestAyarlar(SunucuTabani):
         self.assertEqual(self.uyg.cfg["max_rounds"], 4, "sunucu yapilandirmayi yeniden yukler")
         self.assertEqual(r["ayarlar"]["report_language"], "en")
         self.assertEqual(oct(self.cfg_path.stat().st_mode & 0o777), "0o600")
+        kayit = json.loads((self.tmp / "ayar-gunlugu.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual((kayit["olay"], kayit["kaynak"]), ("ayarlar_kaydedildi", "arayuz"))
+        self.assertIn("max_rounds", kayit["degisen"])
+        self.assertNotIn("works_dir", kayit["degisen"])
 
     def test_invalid_settings_are_rejected_with_field(self):
         temel = self.gecerli()["ayarlar"]

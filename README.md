@@ -90,7 +90,7 @@ testleri Windows'ta henüz çalıştırılmadı. Windows'ta `agy` ve `kimi` iste
 ## Belgeler
 
 - [Hızlı başlangıç](docs/hizli-baslangic.md) · [Yalıtım modeli](docs/yalitim.md) · [Veri uyarısı](docs/veri-uyarisi.md) ·
-  [Yeni bir CLI eklemek](docs/yeni-cli.md)
+  [Karar günlüğü ve kullanım](docs/kayitlar.md) · [Yeni bir CLI eklemek](docs/yeni-cli.md)
 - [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Sürüm notları](CHANGELOG.md)
 
 ## Lisans
@@ -123,7 +123,7 @@ English aliases: `verify` (`dogrula`), `adapters` (`adaptorler`), `--text`, `--e
 `--partial-reviewers`, `--brief-round`.
 
 Docs: [Quickstart](docs/en/quickstart.md) · [Isolation model](docs/en/isolation.md) ·
-[Data warning](docs/en/data-warning.md) · [Adding a CLI](docs/en/adding-a-cli.md) ·
+[Data warning](docs/en/data-warning.md) · [Decision log and usage](docs/en/records.md) · [Adding a CLI](docs/en/adding-a-cli.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 Brand names are used only to say which CLIs are supported; this project is not affiliated with those companies.

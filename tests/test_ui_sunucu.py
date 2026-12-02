@@ -242,6 +242,16 @@ class TestUctanUca(SunucuTabani):
         c = self.istek("GET", f"/api/calisma/{ad}")[1]
         self.assertEqual(c["durum"], "bitti")
         self.assertTrue(c["son_metin"])
+        # Karar günlüğü: arayüzden yapılan her adım "arayuz" kaynağıyla, zincir sağlam (Y2).
+        kayitlar = list(reversed(c["gunluk"]["kayitlar"]))
+        olaylar = [k["olay"] for k in kayitlar]
+        self.assertEqual(olaylar[0], "calisma_basladi")
+        self.assertEqual(olaylar[-1], "bitti")
+        self.assertIn("kararlar_kaydedildi", olaylar)
+        self.assertIn("kararlar_uygulandi", olaylar)
+        self.assertEqual({k["kaynak"] for k in kayitlar}, {"arayuz"})
+        self.assertTrue(c["gunluk"]["zincir"]["saglam"])
+        self.assertIn("Karar gunlugu", c["gunluk_md"])
         liste = self.istek("GET", "/api/calismalar")[1]["calismalar"]
         self.assertEqual([x["ad"] for x in liste], [ad])
 

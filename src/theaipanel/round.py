@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import concurrent.futures
+import contextvars
 import datetime
 import hashlib
 import json
@@ -16,6 +17,7 @@ from .adapters import call_with_retry, make_adapter
 from .brief import brief_path, word_limit_for_round
 from .config import DEFAULT_WORKS_DIR, expand, find_rubric
 from .dil import _, istem
+from . import gunluk
 from .gitops import commit_path
 from .jsonx import load_schema, write_json
 from .prompts import language, render, render_with_section
@@ -125,6 +127,7 @@ def create_run(draft: pathlib.Path, brief: pathlib.Path, rubric: str, cfg: dict,
         "inputs": {p.name: sha256(p) for p in sorted(inp.iterdir())},
     })
     write_json(run_dir / "ledger.json", [])
+    gunluk.ekle(run_dir, "calisma_basladi", olcut=rubric, kapi=gate, max_rounds=max_rounds)
     return run_dir
 
 
@@ -157,11 +160,15 @@ def run_reviews(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict:
         "report_language": language(cfg), **inputs}, "working_rules", rules)
 
     # Turun koşulları (kod, config, şema, istem, roller, CLI sürümleri) ve sürüm bekçisi (2026-11-27).
-    from .conditions import drift_warning, snapshot
+    from .conditions import drift_warning, endpoint_notice, snapshot
     cond = snapshot(cfg)
     update_round_meta(rd, conditions=cond)
-    for line in drift_warning(cond["version_drift"]):
+    from .kullanim import uyarilar
+    for line in drift_warning(cond["version_drift"]) + endpoint_notice(cond["endpoints"]) + uyarilar(run_dir, cfg):
         out(line)
+    if not (rd / "mapping.json").exists():
+        gunluk.ekle(run_dir, "tur_basladi", tur=n, adresler=cond["endpoints"] or None,
+                    yarim_kalan=True if (rd / "assignment.json").exists() else None)
 
     reviewers = [r for r in cfg["reviewers"] if r.get("enabled")]
     assigned, reuse = _assignment(rd, reviewers, hashlib.sha256(inputs["brief"].encode("utf-8")).hexdigest(), out)
@@ -266,7 +273,9 @@ def _call_reviewers(rd: pathlib.Path, assigned: dict, prompts: dict, document: s
 
     mapping = {}
     with concurrent.futures.ThreadPoolExecutor(len(assigned)) as pool:
-        for fut in concurrent.futures.as_completed([pool.submit(one, lb) for lb in assigned]):
+        # Her hakem kendi bağlam kopyasıyla: kullanım kaydı ve sınırlar (kullanim.py) iş parçacığına geçsin.
+        futures = [pool.submit(contextvars.copy_context().run, one, lb) for lb in assigned]
+        for fut in concurrent.futures.as_completed(futures):
             label, res = fut.result()
             entry = assigned[label]
             mapping[label] = {

@@ -2,6 +2,17 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.2.2] - 2026-12-03
+
+### Eklendi / Added
+- Metnin gittiği adres: `ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL` tanımlıysa `doctor`, `adaptorler`, kurulum, web
+  arayüzü ve tur kaydı metnin o adrese gittiğini söyler (yalnızca ana makine; anahtar asla). / Endpoint visibility
+  when the provider address is overridden.
+- Karar günlüğü: her çalışmada yalnızca ekleme yapılan `gunluk.jsonl` (kaynak: komut satırı / arayüz, sha256 zinciri);
+  `status` ve arayüzde "Karar günlüğü" sekmesi. / Append-only decision log with a hash chain.
+- Kullanım özeti (`kullanim.jsonl`, `summary.md`) ve isteğe bağlı `limits` (çalışma başına çağrı/token; %80 uyarı,
+  aşımda durur; `continue --sinir-asimi`). / Usage summary and optional per-work limits.
+
 ## [0.2.1] - 2026-12-02
 
 ### Değişti / Changed

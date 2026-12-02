@@ -10,7 +10,7 @@ import tempfile
 
 import yaml
 
-from .. import __version__, dil
+from .. import __version__, dil, gunluk
 from .. import round as rnd
 from ..config import TEMPLATES_DIR, has_roles, rubric_names
 from ..dil import _
@@ -88,6 +88,12 @@ def calisma(ad: str, isler) -> dict:
     run_dir = calisma_yolu(ad)
     i = isler.calisma_isi(ad)
     bilgi = drm.ayrinti(run_dir, i.sozluk() if i else None)
+    kayitlar = gunluk.oku(run_dir, 50)
+    bilgi["gunluk"] = {"kayitlar": [{"at": k.get("at"), "olay": k.get("olay"), "kaynak": k.get("kaynak"),
+                                     "tur": k.get("tur"), "ozet": gunluk.satir(k)} for k in reversed(kayitlar)],
+                       "zincir": gunluk.dogrula(run_dir)}
+    zincir = bilgi["gunluk"]["zincir"]
+    bilgi["gunluk_md"] = gunluk.markdown(kayitlar, zincir) if kayitlar or not zincir["saglam"] else None
     if bilgi["durum"] != "calisiyor" and kilitli_mi(run_dir):
         bilgi["durum"] = "calisiyor"
         bilgi["kararlar"] = None
@@ -223,6 +229,12 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
             gecici = yol.with_name(f".decisions.{os.getpid()}.yaml")
             gecici.write_text(yeni, encoding="utf-8")
             os.replace(gecici, yol)                          # atomik: okuyucu yarım dosya görmez
+            with gunluk.kaynak("arayuz"):
+                gunluk.ekle(run_dir, "kararlar_kaydedildi", tur=n,
+                            plan={str(m.get("id")): m.get("decision") for m in doc["plan"]} or None,
+                            sorular={str(m.get("ledger_id")): m.get("decision") for m in doc["ask"]} or None,
+                            kendi_maddeler=len(doc.get("user_items") or []) or None,
+                            decisions_sha256=hashlib.sha256(yeni.encode("utf-8")).hexdigest())
     except Kilitli:
         raise ApiHatasi(409, _("calisma su an calisiyor", "the work is running")) from None
     kararlar = yaml.safe_load(yeni)
@@ -237,7 +249,7 @@ _CLI_YONERGE = re.compile(r"theaipanel (continue|finish|holdout|brief)\b|decisio
                           re.IGNORECASE)
 
 
-def _arayuz_cikisi(run_dir: pathlib.Path, fonksiyon):
+def _arayuz_cikisi(run_dir: pathlib.Path, fonksiyon, cfg: dict):
     """İşin çıktısından komut satırı yönergelerini ayıklar; iş bitince durumun arayüzdeki karşılığını ekler."""
     def calistir(out):
         def suz(*parcalar):
@@ -245,7 +257,9 @@ def _arayuz_cikisi(run_dir: pathlib.Path, fonksiyon):
             kalan = [x for x in metin.splitlines() if not _CLI_YONERGE.search(x)]
             if kalan or not metin.strip():
                 out("\n".join(kalan))
-        kod = fonksiyon(suz)
+        from .. import kullanim
+        with gunluk.kaynak("arayuz"), kullanim.calisma(run_dir, cfg):
+            kod = fonksiyon(suz)
         try:
             out("")
             out("→ " + drm.mesaj(drm.durum(run_dir), run_dir))
@@ -255,10 +269,10 @@ def _arayuz_cikisi(run_dir: pathlib.Path, fonksiyon):
     return calistir
 
 
-def _is_baslat(run_dir, tur, fonksiyon, isler, cfg: dict | None = None) -> dict:
+def _is_baslat(run_dir, tur, fonksiyon, isler, cfg: dict) -> dict:
     try:
-        return {"is": isler.baslat(run_dir, tur, _arayuz_cikisi(run_dir, fonksiyon),
-                                   istem_dili=(cfg or {}).get("report_language")).sozluk()}
+        return {"is": isler.baslat(run_dir, tur, _arayuz_cikisi(run_dir, fonksiyon, cfg),
+                                   istem_dili=cfg.get("report_language")).sozluk()}
     except Kilitli:
         raise ApiHatasi(409, _("calisma su an baska bir iste", "the work is busy with another job")) from None
 

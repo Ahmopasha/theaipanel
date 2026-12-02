@@ -13,6 +13,13 @@ brief ve ölçüt, yapılandırmada seçtiğiniz her CLI aracılığıyla o CLI'
 | Kimi Code | Moonshot AI |
 | sahte | hiçbir yere (makineden çıkmaz) |
 
+**Sağlayıcı adresi değiştirilmişse tablo geçerli değildir.** CLI'lar kabuğunuzdaki ortam değişkenlerini görür:
+`ANTHROPIC_BASE_URL` (Claude Code) ya da `OPENAI_BASE_URL` (Codex) tanımlıysa metin o adrese gider (ör. bir kurum ağ
+geçidi ya da EVREN gibi bir platform). Panel bu durumda `doctor`, `adaptorler`, kurulum sihirbazı ve web arayüzünde
+"Metin `<adres>` adresine gönderilir" yazar ve her turun başında bir not basar; turun `round.json` dosyasındaki
+`conditions.endpoints` alanına da kaydeder. Yalnızca adresin ana makinesi gösterilir; adresteki kullanıcı bilgisi, yol
+ve anahtar okunmaz ve yazılmaz. Antigravity ve Kimi Code için adres değişikliği algılanmaz.
+
 - Her sağlayıcının veri saklama, eğitimde kullanma ve otomatik (başsız) kullanım koşulları farklıdır ve aboneliğinize
   göre değişir. Bunları kendiniz okuyun. Panel bu koşullar hakkında bir güvence vermez.
 - **Gönderilmemesi gereken veriler** (hasta verisi, müşteri bilgisi, gizli proje adları) için yapılandırmada

@@ -43,6 +43,8 @@ def set_enabled(run_dir: pathlib.Path, on: bool) -> dict:
     meta = load_run(run_dir)
     meta["holdout"] = {"enabled": on, "set": datetime.datetime.now().isoformat(timespec="seconds")}
     write_json(run_dir / "run.json", meta)
+    from . import gunluk
+    gunluk.ekle(run_dir, "son_sinav", acik=on)
     commit_path(run_dir, _(f"{run_dir.name}: son sinav hakemi {'acildi' if on else 'kapatildi'}",
                            f"{run_dir.name}: holdout reviewer {'enabled' if on else 'disabled'}"))
     return meta
@@ -84,7 +86,7 @@ def build_prompt(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict) ->
     }, "working_rules", rules)
 
 
-def run_holdout(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out=print) -> dict:
+def run_holdout(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out=print) -> dict | None:
     """Son taslağı bir kez inceletir; holdout/ altına yazar, run.json → holdout_runs'a ekler."""
     entry = holdout_cfg(cfg)
     if not entry.get("adapter"):
@@ -101,6 +103,9 @@ def run_holdout(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out
         res = call_with_retry(make_adapter(entry, cfg), prompt, entry.get("timeout") or cfg["timeouts"]["reviewer"],
                               schema=load_schema("review"), retries=cfg.get("retries", 1),
                               raw_dir=hd / "raw", label=f"{LABEL}-{stamp}")
+        if res.attempts == 0:   # kullanım sınırı: çağrı yapılmadı; sonuç sayılmaz, sonra yeniden denenebilir
+            out(_("  son sinav calismadi: ", "  holdout did not run: ") + (res.error or ""))
+            return None
         ok, error, model, effort = res.ok, res.error, res.model, res.effort
         record_extra = {"attempts": res.attempts, "duration_s": res.duration_s, "attempt_log": res.attempt_log}
     except (ValueError, RuntimeError, OSError) as e:   # ör. istem argüman sınırını aşıyor

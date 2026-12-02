@@ -30,6 +30,7 @@ class CodexAdapter(Adapter):
         name="codex", brand="Codex", bin_name="codex", install_url="https://github.com/openai/codex",
         data_note="Metin OpenAI'a gonderilir.",
         data_note_en="Text is sent to OpenAI.",
+        endpoint_env=("OPENAI_BASE_URL",), default_hosts=("api.openai.com", "api.openai.com:443"),
         efforts=(), effort_key="reasoning_effort",
         forbidden_efforts={"ultra": "ultra alt ajan (otomatik görev devri) başlatır; hakem yalıtımını bozar"},
         prompt_channel="stdin", can_edit=False,

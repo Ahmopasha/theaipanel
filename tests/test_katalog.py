@@ -220,7 +220,8 @@ class TestKatalog(unittest.TestCase):
         self.assertEqual(set(by_name), set(ADAPTERS))
         self.assertEqual(by_name["agy"], {"name": "agy", "brand": "Antigravity (Gemini)", "installed": True,
                                          "efforts": ["low", "medium", "high", "xhigh", "max"], "can_edit": False,
-                                         "prompt_channel": "arguman+prompt.md", "data_note": "Metin Google'a gonderilir."})
+                                         "prompt_channel": "arguman+prompt.md", "data_note": "Metin Google'a gonderilir.",
+                                         "endpoint": None})
         self.assertIs(by_name["claude"]["installed"], False)
         self.assertIs(by_name["claude"]["can_edit"], True)
         self.assertIs(by_name["kimi"]["installed"], False)

@@ -119,7 +119,8 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
             "ad": info.name, "marka": info.brand, "kurulu": yol is not None, "eforlar": list(info.efforts),
             "efor_anahtari": info.effort_key, "yasak_eforlar": sorted(info.forbidden_efforts),
             "revizor_olabilir": info.can_edit, "modeller": liste, "model_listesi_kaynagi": kaynak,
-            "onerilen": onerilen.get(info.name), "veri_notu": info.note(), "kurulum": info.install_url})
+            "onerilen": onerilen.get(info.name), "veri_notu": info.note(), "kurulum": info.install_url,
+            "uc_nokta": info.endpoint()})
     hakemler = []
     for r in cfg.get("reviewers") or []:
         d = _rol_disari(r)
@@ -268,6 +269,7 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
             from None
     if not isinstance(eski, dict):
         raise ApiHatasi(409, _("yapilandirma dosyasi bozuk; elle duzeltin", "the configuration file is broken; fix it by hand"))
+    onceki_degerler = {k: eski.get(k) for k in ROL_ANAHTARLARI + GENEL}
     for k in ROL_ANAHTARLARI + GENEL:
         if yeni.get(k) is None:
             eski.pop(k, None)
@@ -288,6 +290,10 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
         print(f"theaipanel ui: yeni yapilandirma yuklenemedi: {e}")
         raise ApiHatasi(409, _("yeni yapilandirma yuklenemedi; onceki surum geri yuklendi",
                                "the new configuration could not be loaded; the previous version was restored")) from None
+    from .. import gunluk
+    with gunluk.kaynak("arayuz"):
+        gunluk.ekle(hedef.parent, "ayarlar_kaydedildi", dosya=gunluk.AYAR_DOSYASI, yapilandirma=hedef.name,
+                    degisen=[k for k in ROL_ANAHTARLARI + GENEL if onceki_degerler.get(k) != eski.get(k)])
     print(_(f"Ayarlar kaydedildi: {hedef}" + (f" (yedek: {hedef.name}.bak)" if eski_bayt is not None else ""),
             f"Settings saved: {hedef}" + (f" (backup: {hedef.name}.bak)" if eski_bayt is not None else "")))
     return ayarlar_bilgisi(uyg.cfg, uyg)

@@ -10,6 +10,9 @@ max_rounds: 5
 gate: manual                             # manual: her turda onayiniz | auto: editor kararlari uygulanir
 min_reviewers: 2                         # bir tur icin gereken asgari hakem raporu
 retries: 1                               # cagri basina olagan yeniden deneme hakki
+limits:                                  # calisma basina kullanim sinirlari (null: kapali); %80'de uyarir,
+  calls_per_work: null                   # asilinca sonraki cagriyi yapmaz (continue --sinir-asimi ile bir kez gecilir)
+  tokens_per_work: null                  # girdi + cikti token'i (CLI'in bildirdigi)
 timeouts:                                # saniye
   reviewer: 1500
   editor: 1500

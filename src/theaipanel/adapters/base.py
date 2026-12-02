@@ -46,11 +46,70 @@ class AdapterInfo:
     auth_args: tuple[str, ...] | None
     models_args: tuple[str, ...] | None
     data_note_en: str = ""          # veri notunun İngilizcesi (boşsa Türkçesi gösterilir)
+    # CLI'ın varsayılan sağlayıcı adresini değiştiren ortam değişkenleri (ör. ANTHROPIC_BASE_URL). Alt süreç
+    # kullanıcının ortamını devraldığı için bunlar tanımlıysa metin veri notundaki sağlayıcıya değil o adrese gider.
+    endpoint_env: tuple[str, ...] = ()
+    default_hosts: tuple[str, ...] = ()   # bu adreslerden biri yazılıysa sağlayıcı değişmemiştir
 
-    def note(self) -> str:
-        """Arayüz dilinde veri notu."""
+    def endpoint(self, env=None) -> dict | None:
+        """Ortamdan gelen sağlayıcı adresi: {"env": değişken adı, "host": ana makine[:port]} ya da None.
+        Yalnızca ana makine döner; adresteki kullanıcı bilgisi, yol ve sorgu (anahtar içerebilir) asla."""
+        env = os.environ if env is None else env
+        for key in self.endpoint_env:
+            host = endpoint_host(env.get(key))
+            if host and host not in self.default_hosts:
+                return {"env": key, "host": host}
+        return None
+
+    def note(self, env=None) -> str:
+        """Arayüz dilinde veri notu; ortamda sağlayıcı adresi değiştirilmişse o adresi söyler."""
         from ..dil import _
+        ep = self.endpoint(env)
+        if ep:
+            return _(f"Metin {ep['host']} adresine gonderilir ({ep['env']} tanimli; varsayilan saglayici degil).",
+                     f"Text is sent to {ep['host']} ({ep['env']} is set; not the default provider).")
         return _(self.data_note, self.data_note_en or self.data_note)
+
+
+_URL_KIMLIK = re.compile(r"([A-Za-z][A-Za-z0-9+.-]*://)[^/\s@]+@")
+_URL_SORGU = re.compile(r"([?&](?:key|api[_-]?key|apikey|token|access[_-]?token|auth|secret|password)=)[^&\s\"']+",
+                        re.I)
+_SIR_DEGISKEN = re.compile(r"(?:API_KEY|AUTH_TOKEN|ACCESS_TOKEN|_TOKEN|_SECRET|_KEY)$")
+
+
+def maskele(metin: str, env=None) -> str:
+    """Hata metninde sağlayıcı adresinin kullanıcı bilgisi/anahtarı ve ortamdaki sır değerleri görünmesin.
+    CLI'lar hata çıktısında tam adresi basabilir; bu metin kayıtlara ve ekrana gider."""
+    env = os.environ if env is None else env
+    for ad, deger in env.items():
+        if deger and len(deger) >= 8 and deger in metin and (_SIR_DEGISKEN.search(ad) or ad.endswith("_BASE_URL")):
+            yerine = endpoint_host(deger) if ad.endswith("_BASE_URL") else "***"
+            metin = metin.replace(deger, yerine or "***")
+    metin = _URL_KIMLIK.sub(r"\1***@", metin)
+    return _URL_SORGU.sub(r"\1***", metin)
+
+
+def endpoint_host(value: str | None) -> str | None:
+    """Bir adresin yalnızca ana makinesi (ve varsa portu); boşsa None, çözülemezse "?"."""
+    from urllib.parse import urlsplit
+    value = (value or "").strip()
+    if not value:
+        return None
+    try:
+        semali = re.match(r"[A-Za-z][A-Za-z0-9+.-]*://", value) or value.startswith("//")
+        parts = urlsplit(value if semali else "//" + value)
+        host = (parts.hostname or "").lower()
+    except ValueError:
+        return "?"
+    if not host or not re.fullmatch(r"[a-z0-9.\-:\[\]]+", host):
+        return "?"
+    try:
+        port = parts.port
+    except ValueError:
+        port = None
+    if ":" in host:
+        host = f"[{host}]"
+    return f"{host}:{port}" if port else host
 
 
 @dataclasses.dataclass
@@ -196,9 +255,11 @@ class Adapter:
                 error = f"beklenmeyen cikti zarfi ({type(e).__name__}: {e})"[:300]
             model = model or self.model
             if error is None and exit_code != 0:
-                error = f"cikis kodu {exit_code}: {_tail(stderr)}"
+                error = f"cikis kodu {exit_code}: {_tail(maskele(stderr))}"
             if error is None and not text.strip():
-                error = f"bos cikti {_tail(stderr)}".strip()
+                error = f"bos cikti {_tail(maskele(stderr))}".strip()
+        if error:
+            error = maskele(error)
         return CallResult(
             ok=error is None, text=text, stdout_path=str(stdout_path), stderr_path=str(stderr_path),
             duration_s=round(duration, 2), exit_code=exit_code, model=model, usage=usage,
@@ -263,23 +324,40 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
     `fallback` adaptör ya da onu kuran argümansız işlevdir; yalnızca gerekince çağrılır. Yedeğe geçilince
     sonraki denemeler de yedekle yapılır. Sonuç yine başarısızsa ok=False döner; çağıran onu "eksik"
     sayar. duration_s bütün denemelerin toplamıdır, attempt_log deneme başına kayıttır."""
+    from .. import kullanim
     result, durations, log, note = None, [], [], ""
     current, fallback_tried, limit = adapter, False, retries + 1
     attempt = 0
     while True:
+        # Kullanım sınırı (Y3) her denemeden önce: aşıldıysa çağrı yapılmaz, çağıran başarısız sayar.
+        engel = kullanim.ayir()
+        if engel:
+            if result is None:
+                return CallResult(ok=False, text="", stdout_path="", stderr_path="", duration_s=0.0, exit_code=None,
+                                  model=adapter.model, usage=None, error=engel, effort=adapter.effort, attempts=0)
+            result.ok, result.data, result.error = False, None, engel
+            break
         attempt += 1
         had_note = bool(note)
-        result = current.run(prompt_text + note, timeout, raw_dir=raw_dir, label=f"{label}.try{attempt}",
-                             files=files, keep_workdir=keep_workdir)
+        try:
+            result = current.run(prompt_text + note, timeout, raw_dir=raw_dir, label=f"{label}.try{attempt}",
+                                 files=files, keep_workdir=keep_workdir)
+        except BaseException:
+            kullanim.kaydet(current.name, f"{label}.try{attempt}", raw_dir, None)
+            raise
         result.attempts = attempt
         result.fallback_used = current is not adapter
         fallback_tried = fallback_tried or result.fallback_used
         durations.append(result.duration_s)
         note, outcome = "", OK
         if result.ok and schema is not None:
-            data, err = parse_and_validate(result.text, schema)
-            if err is None and validate is not None:
-                err = validate(data)
+            try:
+                data, err = parse_and_validate(result.text, schema)
+                if err is None and validate is not None:
+                    err = validate(data)
+            except BaseException:
+                kullanim.kaydet(current.name, f"{label}.try{attempt}", raw_dir, result, ok=False)
+                raise
             if err:
                 result.ok, result.error, outcome = False, err, FORMAT
                 note = RETRY_NOTE.format(err=err)
@@ -288,6 +366,7 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
         elif not result.ok:
             outcome = classify_failure(result.error)
         log.append(_log_entry(result, result.duration_s, outcome))
+        kullanim.kaydet(current.name, f"{label}.try{attempt}", raw_dir, result, ok=outcome == OK)
         if outcome in (OK, QUOTA, AUTH) or retries < 1:
             break
         can_switch = fallback is not None and not fallback_tried

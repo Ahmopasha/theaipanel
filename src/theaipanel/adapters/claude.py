@@ -23,6 +23,7 @@ class ClaudeAdapter(Adapter):
         install_url="https://docs.anthropic.com/en/docs/claude-code",
         data_note="Metin Anthropic'e gonderilir.",
         data_note_en="Text is sent to Anthropic.",
+        endpoint_env=("ANTHROPIC_BASE_URL",), default_hosts=("api.anthropic.com", "api.anthropic.com:443"),
         efforts=("low", "medium", "high", "xhigh", "max"), effort_key="effort", forbidden_efforts={},
         prompt_channel="stdin", can_edit=True,
         isolation=("--safe-mode ile CLAUDE.md, skill, plugin, hook, MCP ve otomatik bellek kapali.",
@@ -87,4 +88,7 @@ class ClaudeAdapter(Adapter):
             model = max(usage_by_model, key=lambda m: usage_by_model[m].get("outputTokens") or 0)
         else:
             model = None
-        return text, model, data.get("usage"), error
+        usage = data.get("usage")
+        if isinstance(usage, dict) and isinstance(data.get("total_cost_usd"), (int, float)):
+            usage = {**usage, "total_cost_usd": data["total_cost_usd"]}   # CLI'ın tahmini; abonelikte fatura değil
+        return text, model, usage, error
