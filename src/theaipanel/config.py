@@ -65,6 +65,12 @@ def _bin_names() -> dict[str, str]:
     return {info.name: info.bin_name for info in catalog() if info.bin_name is not None}
 
 
+def _yerlesik() -> set[str]:
+    from .adapters import catalog
+
+    return {info.name for info in catalog() if info.yerlesik}
+
+
 def __getattr__(name: str):
     if name == "BIN_NAMES":
         return _bin_names()
@@ -149,11 +155,16 @@ def load_config(path: str | os.PathLike | None = None, *, allow_missing: bool = 
     bins = {k: resolve_bin_path(v) for k, v in (cfg.get("bins") or {}).items()}
     names = _bin_names()
     for kind in _used_adapters(cfg):
-        if kind == "sahte":
+        if kind in _yerlesik():
+            bins[kind] = sys.executable               # CLI değil: panelin kendi Python'u (bins'te verilse de)
+        elif kind == "sahte":
             bins.setdefault(kind, sys.executable)
         elif kind in names and kind not in bins:
             bins[kind] = shutil.which(names[kind])
     cfg["bins"] = bins
+    from .adapters.base import gizli_degisken_ekle
+    evren = cfg.get("evren") if isinstance(cfg.get("evren"), dict) else {}
+    gizli_degisken_ekle(evren.get("api_key_env"))       # EVREN anahtarı öteki CLI süreçlerine geçmesin
     cfg["isolation_root"] = expand(cfg.get("isolation_root") or default_isolation_root())
     cfg["works_dir"] = expand(cfg.get("works_dir") or DEFAULT_WORKS_DIR)
     return cfg
@@ -177,6 +188,18 @@ def find_rubric(name: str) -> pathlib.Path | None:
         if p.is_file():
             return p
     return None
+
+
+def user_rubric_text(name: str) -> dict[str, str]:
+    """Kullanıcının kendi ölçütü seçildiyse {etiket: içerik} (veri koruması taraması için); paketle gelen ölçüt
+    taranmaz, o bizim metnimizdir."""
+    p = find_rubric(name)
+    if p is None or p.parent != USER_RUBRICS_DIR:
+        return {}
+    try:
+        return {f"olcut {p.name}": p.read_text(encoding="utf-8")}
+    except (OSError, UnicodeDecodeError):
+        return {}
 
 
 def rubric_names() -> list[str]:

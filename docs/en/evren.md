@@ -1,0 +1,87 @@
+# Using EVREN as a reviewer
+
+(Türkçe: [../evren.md](../evren.md))
+
+[EVREN](https://evren.ssyz.org.tr) is the AI platform of Türkiye's Secretariat of Defence Industries. Sign-in is
+through e-Devlet; with a personal API key the platform offers an LLM API compatible with the OpenAI format. In the
+panel EVREN appears as a separate adapter called `evren` and can be assigned as a reviewer, editor or holdout reviewer.
+
+## How it works
+
+There is no CLI in between. The panel sends only the prompt to the `/chat/completions` endpoint of the EVREN API and
+reads the answer. The model cannot see your files, use tools or run commands; every call stands alone and no session
+is kept. This is the strictest reviewer isolation in the panel (see [isolation.md](isolation.md)).
+
+- **Key:** read only from an environment variable (default `EVREN_API_KEY`). The configuration holds only the
+  variable's **name**, which must start with `EVREN` (e.g. `EVREN_API_KEY`,
+  `EVREN_WORK`) so that no other secret can be sent to the EVREN address. The panel never writes the key anywhere outside the request and masks it if it comes back in
+  an answer or error text. The key variable is not passed to the other CLIs (Claude Code, Codex, Antigravity, Kimi).
+- **Address:** default `https://evren-llmapi.ssyz.org.tr/v1`. Only `https://` is accepted (except `http://localhost`
+  for a gateway on this machine); the address may not hold user info, a query or `#`. Redirects are not followed,
+  so the key is never carried to another address.
+- **Cannot be the reviser:** EVREN cannot edit files; the reviser role stays with a CLI that can (Claude Code).
+- **The models are not Claude.** EVREN serves open models (e.g. GLM, DeepSeek). This adds a different model family
+  next to the Claude and Codex reviewers; check the round results to see whether its view really differs.
+
+## Setup
+
+1. Sign in to EVREN with e-Devlet and create your API key.
+2. Set the key in your shell (do **not** put it in the configuration file):
+
+   ```bash
+   export EVREN_API_KEY='...'
+   ```
+
+   Add it to your shell start-up file (e.g. `~/.zshrc`) to keep it. If you use the web interface, start
+   `theaipanel ui` from a shell where this variable is set.
+3. Enable the reviewer. The example configuration written by `theaipanel init` has `reviewer-evren` ready and disabled:
+
+   ```yaml
+   reviewers:
+     - id: reviewer-evren
+       adapter: evren
+       model: glm-5.3          # example; see below for valid names
+       enabled: true
+
+   evren:
+     base_url: https://evren-llmapi.ssyz.org.tr/v1
+     api_key_env: EVREN_API_KEY   # the NAME of the variable holding the key
+   ```
+
+   In the web interface, pick the `EVREN` adapter for a reviewer on the **Settings** screen. While the key is set,
+   the model list comes straight from EVREN. The address and variable name are under **Settings → EVREN**.
+4. Before you can use the API, EVREN asks you to accept the current version of its terms. Until then requests fail
+   with `HTTP 403 ... terms/accept`. Reading and accepting the terms is your decision; the panel does not do it for
+   you. To read them (in the shell where the key is set):
+
+   ```bash
+   curl -s -H "Authorization: Bearer $EVREN_API_KEY" https://evren-llmapi.ssyz.org.tr/v1/terms/text
+   ```
+
+   If you accept, with the version number from the error (e.g. 1):
+
+   ```bash
+   curl -s -X POST -H "Authorization: Bearer $EVREN_API_KEY" -H "Content-Type: application/json" \
+     -d '{"version": 1}' https://evren-llmapi.ssyz.org.tr/v1/terms/accept
+   ```
+
+5. Check:
+
+   ```bash
+   theaipanel doctor      # is the evren row "ready" (sends no request)
+   theaipanel preflight   # a short trial request for each role
+   ```
+
+If the address, key or model is missing, the panel sends no chat request to EVREN for that role; `doctor` and the
+round output say what is missing. (When the address and key are set, the Settings screen asks `/models` for the model
+list.)
+
+## Good to know
+
+- **Data:** your text goes to EVREN. Check EVREN's written terms for where data is processed; the panel does not
+  verify this. See [data-warning.md](data-warning.md).
+- **Sources:** the address and model names come from community guides, not from EVREN's (non-public) guide. If EVREN
+  changes them, update `evren.base_url` and the role's `model`; the list on the Settings screen comes from EVREN's
+  `/models` answer (cached for 10 minutes).
+- **Quota:** EVREN's daily token limit and free period can change; check the platform. The panel's own per-work
+  limits (`limits`) count EVREN calls too.

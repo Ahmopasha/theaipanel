@@ -440,7 +440,7 @@ class TestSetup(unittest.TestCase):
         self.assertIn("Kurulu CLI bulunamadi", output)
         self.assertIn("theaipanel init --sahte", output)
         for info in catalog():
-            if info.install_url:
+            if info.install_url and info.bin_name:          # evren bir CLI degil (API); sihirbazda listelenmez
                 self.assertIn(info.install_url, output)
         self.assertNotIn("Sahte (demo)", output)
         self.assertFalse(self.target.exists())

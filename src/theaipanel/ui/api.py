@@ -12,7 +12,7 @@ import yaml
 
 from .. import __version__, dil, gunluk
 from .. import round as rnd
-from ..config import TEMPLATES_DIR, has_roles, rubric_names
+from ..config import TEMPLATES_DIR, has_roles, rubric_names, user_rubric_text
 from ..dil import _
 from ..kilit import Kilitli, calisma_kilidi, kilitli_mi
 from . import durum as drm
@@ -334,7 +334,7 @@ def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
     if not has_roles(cfg):
         raise ApiHatasi(409, _("roller tanimli degil: once theaipanel setup", "no roles defined: run theaipanel setup"))
     _t, metin, brief, imza = _ozet(run_dir)
-    veri_korumasi(cfg, {"metin": metin, "brief": brief}, (govde or {}).get("onay"))
+    veri_korumasi(cfg, {"metin": metin, "brief": brief, **user_rubric_text(olcut)}, (govde or {}).get("onay"))
     return _is_baslat(run_dir, "review", lambda out: _ilk_tur(run_dir, olcut, imza, cfg, out), isler, cfg)
 
 
@@ -358,7 +358,8 @@ def yeni_calisma(govde: dict, cfg: dict, isler) -> tuple[int, dict]:
         if not has_roles(cfg):
             raise ApiHatasi(409, _("roller tanimli degil: once theaipanel setup",
                                    "no roles defined: run theaipanel setup"))
-    veri_korumasi(cfg, {"metin": metin, "brief": brief}, govde.get("onay"))
+    veri_korumasi(cfg, {"metin": metin, "brief": brief, **(user_rubric_text(olcut) if baslat_mi else {})},
+                  govde.get("onay"))
     for _deneme in range(5):                    # aynı ada eşzamanlı iki istek: mkdir atomiktir, çakışan yeniden dener
         work = rnd.new_work_dir(ad.strip())
         try:

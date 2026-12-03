@@ -28,6 +28,17 @@ _auth_timeout_override: ContextVar[float] = ContextVar("auth_timeout_override")
 # Bu oturumun (ör. Claude Code) alt süreçlere sızdırdığı değişkenler.
 _ENV_DROP_PREFIXES = ("CLAUDE_CODE_",)
 _ENV_DROP_KEYS = {"CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT"}
+# Kullanıcının bilerek koyduğu ayarlar önekle silinmesin: yan trafiği (hata raporu, istatistik) kapatır.
+_ENV_KEEP_KEYS = {"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"}
+# Panelin doğrudan API çağrılarının anahtarları (ör. EVREN): yalnızca kendi isteklerine verilir, CLI'lara geçmez.
+_GIZLI_DEGISKENLER = {"EVREN_API_KEY"}
+_GIZLI_ONEKLER = ("EVREN_ISTEK_",)
+
+
+def gizli_degisken_ekle(ad) -> None:
+    """Yapılandırmada adı verilen anahtar değişkeni (evren.api_key_env) alt süreç ortamından düşürülür."""
+    if isinstance(ad, str) and re.fullmatch(r"[A-Z_][A-Z0-9_]{0,63}", ad):
+        _GIZLI_DEGISKENLER.add(ad)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -50,6 +61,10 @@ class AdapterInfo:
     # kullanıcının ortamını devraldığı için bunlar tanımlıysa metin veri notundaki sağlayıcıya değil o adrese gider.
     endpoint_env: tuple[str, ...] = ()
     default_hosts: tuple[str, ...] = ()   # bu adreslerden biri yazılıysa sağlayıcı değişmemiştir
+    # CLI gerektirmeyen, panelin kendi Python'uyla çalışan adaptör (ör. evren: sağlayıcının API'sine doğrudan istek).
+    yerlesik: bool = False
+    # efforts boşken (CLI eforu kendisi doğrular) Ayarlar ekranında açılır menüde önerilecek eforlar; zorunlu değil.
+    effort_choices: tuple[str, ...] = ()
 
     def endpoint(self, env=None) -> dict | None:
         """Ortamdan gelen sağlayıcı adresi: {"env": değişken adı, "host": ana makine[:port]} ya da None.
@@ -173,9 +188,33 @@ class Adapter:
         return None
 
     @classmethod
+    def config_options(cls, entry: dict, cfg: dict) -> dict:
+        """Yapılandırmanın adaptöre özgü bölümünden gelen seçenekler (ör. evren: base_url, api_key_env)."""
+        return {}
+
+    @classmethod
+    def configured_endpoint(cls, cfg: dict, env=None) -> dict | None:
+        """Metnin gittiği adres (yalnızca ana makine); varsayılan: ortamdaki *_BASE_URL."""
+        return cls.info.endpoint(env)
+
+    @classmethod
+    def config_status(cls, cfg: dict, env=None) -> dict | None:
+        """CLI girişi yerine yapılandırmayla hazırlanan adaptörler için {"ready": bool, "problems": [...]}."""
+        return None
+
+    @classmethod
+    def model_list_note(cls, cfg: dict) -> str | None:
+        """Model listesi sağlayıcıdan alınamadığında Ayarlar'da gösterilecek neden (yerleşik adaptörler)."""
+        return None
+
+    def precheck(self) -> str | None:
+        """Çağrıdan önce yapılandırma denetimi; sorun varsa hata metni (çağrı yapılmaz)."""
+        return None
+
+    @classmethod
     def _run_auth_status(cls, bin_path: str, *, stderr: int) -> subprocess.CompletedProcess | None:
         try:
-            return subprocess.run([bin_path, *cls.info.auth_args], stdin=subprocess.DEVNULL,
+            return subprocess.run([bin_path, *cls.info.auth_args], stdin=subprocess.DEVNULL, env=sirsiz_env(),
                                   stdout=subprocess.PIPE, stderr=stderr,
                                   timeout=_auth_timeout_override.get(AUTH_TIMEOUT))
         except (OSError, subprocess.TimeoutExpired):
@@ -187,7 +226,7 @@ class Adapter:
         if info is None or info.models_args is None:
             return None
         try:
-            result = subprocess.run([bin_path, *info.models_args], stdin=subprocess.DEVNULL,
+            result = subprocess.run([bin_path, *info.models_args], stdin=subprocess.DEVNULL, env=sirsiz_env(),
                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                     encoding="utf-8", errors="replace", timeout=MODELS_TIMEOUT)
         except (OSError, subprocess.TimeoutExpired):
@@ -215,7 +254,11 @@ class Adapter:
             label: str = "call", files: dict[str, str] | None = None,
             keep_workdir: bool = False) -> CallResult:
         """Verilen raw_dir, çağrı anındaki çalışma dizinine (cwd) göre mutlak yola çevrilir."""
+        sorun = self.precheck()
+        if sorun:
+            return CallResult(False, "", "", "", 0.0, None, self.model, None, sorun, effort=self.effort)
         call_dir = self.make_call_dir()
+        inv = None
         raw = pathlib.Path(raw_dir).resolve() if raw_dir else pathlib.Path(
             tempfile.mkdtemp(prefix="raw-", dir=self.isolation_root.parent))
         raw.mkdir(parents=True, exist_ok=True)
@@ -241,6 +284,7 @@ class Adapter:
         stdout = stdout_path.read_text(encoding="utf-8", errors="replace")
         stderr = stderr_path.read_text(encoding="utf-8", errors="replace")
         text, model, usage, error = "", self.model, None, None
+        sirlar = {**os.environ, **((inv.env if inv else None) or {})}   # adaptörün eklediği anahtar da maskelensin
         if spawn_error:
             error = spawn_error
         elif timed_out:
@@ -255,11 +299,11 @@ class Adapter:
                 error = f"beklenmeyen cikti zarfi ({type(e).__name__}: {e})"[:300]
             model = model or self.model
             if error is None and exit_code != 0:
-                error = f"cikis kodu {exit_code}: {_tail(maskele(stderr))}"
+                error = f"cikis kodu {exit_code}: {_tail(maskele(stderr, sirlar))}"
             if error is None and not text.strip():
-                error = f"bos cikti {_tail(maskele(stderr))}".strip()
+                error = f"bos cikti {_tail(maskele(stderr, sirlar))}".strip()
         if error:
-            error = maskele(error)
+            error = maskele(error, sirlar)
         return CallResult(
             ok=error is None, text=text, stdout_path=str(stdout_path), stderr_path=str(stderr_path),
             duration_s=round(duration, 2), exit_code=exit_code, model=model, usage=usage,
@@ -387,9 +431,15 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
     return result
 
 
+def sirsiz_env() -> dict[str, str]:
+    """Kullanıcının ortamı, EVREN anahtarı gibi panele özgü sırlar çıkarılmış (sürüm/oturum/model sorguları için)."""
+    return {k: v for k, v in os.environ.items() if k not in _GIZLI_DEGISKENLER and not k.startswith(_GIZLI_ONEKLER)}
+
+
 def child_env(call_dir: pathlib.Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items()
-           if k not in _ENV_DROP_KEYS and not k.startswith(_ENV_DROP_PREFIXES)}
+           if k not in _GIZLI_DEGISKENLER and not k.startswith(_GIZLI_ONEKLER)
+           and (k in _ENV_KEEP_KEYS or (k not in _ENV_DROP_KEYS and not k.startswith(_ENV_DROP_PREFIXES)))}
     env["PWD"] = str(call_dir)
     return env
 
@@ -423,6 +473,9 @@ def _spawn(argv, cwd, stdin_path, stdout_path, stderr_path, timeout, extra_env=N
             except subprocess.TimeoutExpired:
                 kill_tree(proc)
                 return proc.returncode, True, time.monotonic() - t0, None
+            except BaseException:                 # Ctrl+C vb.: alt süreç ağacı geride kalmasın
+                kill_tree(proc)
+                raise
     finally:
         if stdin_path:
             stdin.close()

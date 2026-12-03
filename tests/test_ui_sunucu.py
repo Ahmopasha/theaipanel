@@ -105,6 +105,28 @@ class TestGuvenlik(SunucuTabani):
         self.assertEqual(self.istek("PUT", "/api/calisma/x/kararlar", {}, origin=False)[0], 403)
         self.assertEqual(list(self.works.iterdir()), [])
 
+    def test_safari_null_origin_accepted_only_with_same_origin_fetch_site(self):
+        """Safari aynı sayfadan gelen istekte Origin: null gönderebilir; Sec-Fetch-Site: same-origin ile kabul edilir."""
+        durumlar = ((None, 403), ("cross-site", 403), ("same-site", 403), ("same-origin", 200))
+        for site, beklenen in durumlar:
+            with self.subTest(site=site):
+                basliklar = {"Host": f"127.0.0.1:{self.port}", sunucu.BELIRTEC_BASLIGI: self.belirtec,
+                             "Origin": "null", "Content-Type": "application/json"}
+                if site:
+                    basliklar["Sec-Fetch-Site"] = site
+                c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+                c.request("PUT", "/api/calisma/yok/kararlar", body="{}", headers=basliklar)
+                durum = c.getresponse().status
+                c.close()
+                self.assertEqual(durum == 403, beklenen == 403, (site, durum))
+        # belirteç olmadan null + same-origin yine reddedilir
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("PUT", "/api/calisma/yok/kararlar", body="{}", headers={
+            "Host": f"127.0.0.1:{self.port}", "Origin": "null", "Sec-Fetch-Site": "same-origin",
+            "Content-Type": "application/json"})
+        self.assertEqual(c.getresponse().status, 403)
+        c.close()
+
     def test_unsupported_method_returns_json_with_headers(self):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
         c.request("PATCH", "/api/durum", headers={"Host": f"127.0.0.1:{self.port}"})
@@ -146,7 +168,7 @@ class TestGuvenlik(SunucuTabani):
             self.assertIn("default-src 'none'", b.get("Content-Security-Policy", ""))
             self.assertEqual(b.get("X-Content-Type-Options"), "nosniff")
             self.assertEqual(b.get("Cache-Control"), "no-store")
-            self.assertEqual(b.get("Referrer-Policy"), "no-referrer")
+            self.assertEqual(b.get("Referrer-Policy"), "same-origin")
             self.assertNotIn("Access-Control-Allow-Origin", b)
 
     def test_path_traversal_rejected(self):

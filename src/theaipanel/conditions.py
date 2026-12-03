@@ -40,7 +40,8 @@ def cli_version(bin_path: str | None) -> str | None:
         return None
     if bin_path not in _cache:
         try:
-            out = subprocess.run([bin_path, "--version"], stdin=subprocess.DEVNULL, capture_output=True,
+            from .adapters.base import sirsiz_env
+            out = subprocess.run([bin_path, "--version"], stdin=subprocess.DEVNULL, capture_output=True, env=sirsiz_env(),
                                  text=True, timeout=30)
             m = _VERSION.search(out.stdout + " " + out.stderr) if out.returncode == 0 else None
             _cache[bin_path] = m.group(0) if m else None
@@ -61,8 +62,10 @@ def roles(cfg: dict) -> dict[str, dict]:
 
 def used_clis(cfg: dict) -> list[str]:
     """Gerçek CLI'lar (sahte adaptörün sürümü ve yalıtım doğrulaması yoktur)."""
+    from .adapters import ADAPTERS
     return sorted({e["adapter"] for e in roles(cfg).values()
-                   if e["adapter"] != "sahte" and (cfg.get("bins") or {}).get(e["adapter"])})
+                   if e["adapter"] != "sahte" and (cfg.get("bins") or {}).get(e["adapter"])
+                   and not getattr(getattr(ADAPTERS.get(e["adapter"]), "info", None), "yerlesik", False)})
 
 
 def installed_versions(cfg: dict) -> dict[str, str | None]:
@@ -141,16 +144,23 @@ def endpoints(cfg: dict) -> dict[str, dict]:
     out = {}
     for cli in sorted({e.get("adapter") for e in roles(cfg).values() if e.get("adapter")}):
         cls = ADAPTERS.get(cli)
-        ep = cls.info.endpoint() if cls is not None else None
+        ep = cls.configured_endpoint(cfg) if cls is not None else None
         if ep:
             out[cli] = ep
     return out
 
 
 def endpoint_notice(eps: dict) -> list[str]:
-    return [_(f"Not: {cli} metni varsayilan saglayiciya degil {ep['host']} adresine gonderiyor ({ep['env']} tanimli).",
-              f"Note: {cli} sends text to {ep['host']}, not the default provider ({ep['env']} is set).")
-            for cli, ep in eps.items()]
+    notlar = []
+    for cli, ep in eps.items():
+        if "." in ep["env"]:                 # yapılandırmadan gelen adres (ör. evren.base_url): adaptörün kendi yeri
+            notlar.append(_(f"Not: {cli} metni {ep['host']} adresine gonderiyor ({ep['env']}).",
+                            f"Note: {cli} sends text to {ep['host']} ({ep['env']})."))
+        else:
+            notlar.append(_(f"Not: {cli} metni varsayilan saglayiciya degil {ep['host']} adresine gonderiyor "
+                            f"({ep['env']} tanimli).",
+                            f"Note: {cli} sends text to {ep['host']}, not the default provider ({ep['env']} is set)."))
+    return notlar
 
 
 def snapshot(cfg: dict) -> dict:

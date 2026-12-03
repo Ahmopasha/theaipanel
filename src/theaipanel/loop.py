@@ -10,7 +10,7 @@ import shutil
 import yaml
 
 from . import gunluk
-from .adapters import call_with_retry, make_adapter
+from .adapters import ADAPTERS, call_with_retry, make_adapter
 from .brief import brief_path, pending_version, sync_brief_copies, word_limit_for_round
 from .dil import _, deger, istem
 from .gitops import commit_path
@@ -265,7 +265,11 @@ def revise(run_dir: pathlib.Path, n: int, approved: list[dict], cfg: dict, out=p
     (rd / "prompts").mkdir(exist_ok=True)
     (rd / "prompts" / f"reviser{tag}.md").write_text(prompt, encoding="utf-8")
     out(_(f"Revizor calisiyor ({len(approved)} madde)...", f"Running reviser ({len(approved)} item(s))..."))
-    res = call_with_retry(make_adapter(cfg["reviser"], cfg), prompt, cfg["timeouts"]["reviser"],
+    reviser = cfg["reviser"]
+    if getattr(ADAPTERS.get(reviser.get("adapter")), "info", None) is not None \
+            and ADAPTERS[reviser["adapter"]].info.yerlesik:
+        reviser = {**reviser, "edit": True}      # dosya düzenleyemeyen API adaptörü: precheck çağrıyı reddeder
+    res = call_with_retry(make_adapter(reviser, cfg), prompt, cfg["timeouts"]["reviser"],
                           retries=cfg.get("retries", 1), raw_dir=rd / "raw", label=f"reviser{tag}",
                           files={name: draft}, keep_workdir=True)
     prev = (load_json(rd / "round.json", {}).get("reviser_s") or 0) if tag else 0

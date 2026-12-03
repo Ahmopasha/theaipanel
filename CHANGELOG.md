@@ -2,6 +2,43 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.3.0] - 2026-12-03
+
+### Düzeltildi / Fixed
+- Ayarlar: Safari'de Kaydet "istek bu sayfadan gelmiyor" diye reddediliyordu (Safari, `Referrer-Policy: no-referrer`
+  altında Origin'i `null` gönderiyor). Politika `same-origin` yapıldı; `null` Origin yalnızca tarayıcının
+  `Sec-Fetch-Site: same-origin` başlığıyla ve oturum belirteciyle kabul edilir. / Settings: Save was refused in Safari.
+- Ayarlar: Codex efor alanı serbest metin yerine açılır menü (low, medium, high, xhigh, max). / Codex effort is a dropdown.
+- Ayarlar: yeni seçilen ve kurulu olan bir CLI (ör. editör olarak Kimi) "bulunamadı" diye kaydedilemiyordu; kaydetme
+  hatası artık nedeni söyler. / Settings: a newly chosen installed CLI could not be saved; the error now says why.
+- Ayarlar (EVREN): değişken adı kutusuna anahtarın kendisi yapıştırılırsa uyarı verilir, kutu temizlenir ve
+  gönderilmez; model listesi EVREN'den alınamazsa nedeni yazılır ve örnek modeller gösterilir; EVREN için efor alanı
+  yok. / Settings (EVREN): pasting the key into the variable-name box is caught; the model list explains failures.
+- Testler kullanıcının gerçek yapılandırmasından (ör. `ui_language: en`) etkilenmiyor. / Tests ignore the user's config.
+
+### Eklendi / Added
+- `evren` adaptörü: EVREN platformu (Savunma Sanayii Başkanlığı) hakem, editör ya da son sınav hakemi olarak
+  atanabilir. Panel EVREN'in OpenAI uyumlu API'sine doğrudan istek atar, arada CLI yoktur: model yalnızca istemi görür.
+  Anahtar yalnızca ortam değişkeninden okunur (`evren.api_key_env`, varsayılan `EVREN_API_KEY`), yapılandırmaya ve
+  kayıtlara yazılmaz; yönlendirme izlenmez. Model listesi EVREN'in `/models` ucundan gelir. `doctor`, `adaptorler`,
+  Ayarlar ekranında EVREN bölümü; örnek yapılandırmada kapalı `hakem-evren`. Bkz. `docs/evren.md`. / `evren` adapter:
+  direct calls to the EVREN API, no CLI in between.
+- EVREN anahtarını tutan değişken öteki CLI süreçlerine (çağrılar, sürüm ve oturum sorguları) aktarılmaz; değişken adı
+  `EVREN` ile başlamalıdır. Bir çağrı Ctrl+C ile kesildiğinde alt süreç ağacı da kapatılır. / The EVREN key variable
+  is not passed to other CLI processes; its name must start with `EVREN`. Ctrl+C also stops the child process tree.
+- Kabukta `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` tanımlıysa artık Claude Code çağrılarına aktarılır. / The
+  traffic opt-out is now passed through to Claude Code calls.
+
+### Değişti / Changed
+- Brief şablonuna "Kalite çıtası" ve "Teslim" başlıkları; hakem, editör ve revizör istemleri bunları kullanır
+  (hakem çıtadan uzak tutan sorunları önce bulur, çözümleri teslim biçiminde önerir; editör uymayan çözümü uyarlar).
+  `new` yönergesi ve hızlı başlangıçta "brief'i iyi yazmak", "her bilgi tek yerde" notu. / Brief gains "Quality bar"
+  and "Delivery"; prompts use them.
+- Veri koruması kullanıcının kendi ölçütünü de tarar (ölçüt de sağlayıcıya gider). / The data guard also scans your
+  own rubric.
+- Veri uyarısında "metin nereye gider" tablosu: sağlayıcı, şirketin merkezi, EVREN ve kurum ağ geçidi; metin yurt
+  dışına çıkmamalıysa ne yapılır. / "Where does the text go" table in the data warning.
+
 ## [0.2.2] - 2026-12-03
 
 ### Eklendi / Added

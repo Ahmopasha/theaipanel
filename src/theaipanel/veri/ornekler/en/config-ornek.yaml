@@ -31,6 +31,10 @@ reviewers:                    # isolated reviewers (they never see each other an
     adapter: agy
     # model: <model name>
     enabled: false
+  - id: reviewer-evren          # EVREN platform (the panel calls the EVREN API directly, no CLI in between);
+    adapter: evren              # set your key in the shell as EVREN_API_KEY and pick a model
+    model: glm-5.3              # example; valid names: the list in Settings or EVREN's /models endpoint
+    enabled: false
 
 editor:                       # merges the reviewer reports and writes the plan
   adapter: claude
@@ -44,6 +48,12 @@ reviser:                      # applies the approved plan to the draft (can only
 # holdout:
 #   adapter: kimi
 #   enabled: false
+
+# EVREN (adapter: evren). The key is NOT written here: set it in your shell with `export EVREN_API_KEY=...`;
+# the panel only knows the variable's name and passes its value only to EVREN requests. Check with: theaipanel doctor
+evren:
+  base_url: https://evren-llmapi.ssyz.org.tr/v1
+  api_key_env: EVREN_API_KEY
 
 data_guard:
   enabled: true

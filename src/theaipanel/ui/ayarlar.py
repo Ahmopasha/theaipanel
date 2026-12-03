@@ -10,15 +10,17 @@ import pathlib
 import re
 import shutil
 import threading
+import time
 
 import yaml
 
 from .. import config
 from ..adapters import ADAPTERS, catalog, make_adapter
+from ..adapters.base import endpoint_host
 from ..dil import _
 from .api import ApiHatasi
 
-DEGER = re.compile(r"^[A-Za-z0-9._][A-Za-z0-9._/-]*$")     # baştaki '-' yok: CLI bayrağı gibi okunamaz
+DEGER = re.compile(r"^[A-Za-z0-9._][A-Za-z0-9._/-]{0,199}$")     # baştaki '-' yok: CLI bayrağı gibi okunamaz
 KIMLIK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$")
 ROL_ANAHTARLARI = ("reviewers", "editor", "reviser", "holdout")
 GENEL = ("max_rounds", "min_reviewers", "gate", "report_language", "ui_language")
@@ -34,6 +36,8 @@ def _hata(mesaj_tr: str, mesaj_en: str, alan: str):
 def _kurulu(info, bins: dict) -> str | None:
     if info.name == "sahte":
         return "sahte"
+    if info.yerlesik:
+        return "yerlesik"
     yol = bins.get(info.name) if info.name in bins else info.bin_name
     if not isinstance(yol, str) or not yol:
         return None
@@ -57,10 +61,10 @@ def _model_eforu(adaptor: str, model: str) -> str | None:
     return model_effort(model)
 
 
-def model_listesi(cls, yol: str | None, onerilen: dict | None) -> tuple[list, str]:
+def model_listesi(cls, yol: str | None, onerilen: dict | None, cfg: dict | None = None) -> tuple[list, str]:
     """[[ad, açıklama, efor|None], ...] ve kaynak ("cli" | "paket"). Önerilen model listede yoksa başa eklenir."""
     ad = cls.info.name
-    cli = _modeller(cls, yol)
+    cli = _api_modelleri(cls, cfg or {}) if cls.info.yerlesik else _modeller(cls, yol)
     if cli:
         liste, kaynak = [[m[0], m[1] if len(m) > 1 else m[0]] for m in cli], "cli"
     else:
@@ -72,6 +76,40 @@ def model_listesi(cls, yol: str | None, onerilen: dict | None) -> tuple[list, st
     if oneri and oneri not in [m[0] for m in liste]:
         liste.insert(0, [oneri, oneri])
     return [[m, aciklama, _model_eforu(ad, m)] for m, aciklama in liste], kaynak
+
+
+_api_onbellek: dict = {}
+API_BASARI_SURESI, API_HATA_SURESI, API_TOPLAM_SURE = 600, 60, 8
+
+
+def _api_modelleri(cls, cfg: dict) -> list | None:
+    """Yerleşik (API) adaptörlerin model listesi; sonuç süreli önbellekte (başarı 10 dk, başarısızlık 1 dk) tutulur,
+    böylece Ayarlar her açılışta ağ isteği beklemez."""
+    getir = getattr(cls, "list_models_cfg", None)
+    if getir is None:
+        return None
+    bolum = cfg.get(cls.info.name) if isinstance(cfg.get(cls.info.name), dict) else {}
+    anahtar = (cls.info.name, str(bolum.get("base_url")), str(bolum.get("api_key_env")))
+    simdi = time.monotonic()
+    with _kilit:
+        kayit = _api_onbellek.get(anahtar)
+        if kayit and simdi - kayit[0] < (API_BASARI_SURESI if kayit[1] else API_HATA_SURESI):
+            return kayit[1]
+    sonuc: list = []
+
+    def _getir():
+        try:
+            sonuc.append([list(m) for m in (getir(cfg) or [])] or None)
+        except Exception:
+            sonuc.append(None)
+
+    is_parcacigi = threading.Thread(target=_getir, daemon=True)
+    is_parcacigi.start()
+    is_parcacigi.join(API_TOPLAM_SURE)            # yavaş sunucu Ayarlar'ı toplam süreden uzun bekletmesin
+    liste = sonuc[0] if sonuc else None
+    with _kilit:
+        _api_onbellek[anahtar] = (time.monotonic(), liste)
+    return liste
 
 
 def _modeller(cls, yol: str | None) -> list | None:
@@ -114,13 +152,16 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
     for info in catalog():
         cls = ADAPTERS[info.name]
         yol = _kurulu(info, bins)
-        liste, kaynak = model_listesi(cls, yol, onerilen.get(info.name))
+        liste, kaynak = model_listesi(cls, yol, onerilen.get(info.name), cfg)
         adaptorler.append({
-            "ad": info.name, "marka": info.brand, "kurulu": yol is not None, "eforlar": list(info.efforts),
+            "ad": info.name, "marka": info.brand, "kurulu": yol is not None, "eforlar": list(info.efforts or info.effort_choices),
             "efor_anahtari": info.effort_key, "yasak_eforlar": sorted(info.forbidden_efforts),
             "revizor_olabilir": info.can_edit, "modeller": liste, "model_listesi_kaynagi": kaynak,
             "onerilen": onerilen.get(info.name), "veri_notu": info.note(), "kurulum": info.install_url,
-            "uc_nokta": info.endpoint()})
+            "uc_nokta": cls.configured_endpoint(cfg),
+            "efor_var": not info.yerlesik,
+            "model_listesi_notu": cls.model_list_note(cfg) if info.yerlesik and kaynak != "cli" else None,
+            "yapilandirma": cls.config_status(cfg)})
     hakemler = []
     for r in cfg.get("reviewers") or []:
         d = _rol_disari(r)
@@ -133,7 +174,41 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
                         "holdout": _rol_disari(cfg.get("holdout"), holdout=True),
                         "max_rounds": cfg.get("max_rounds"), "min_reviewers": cfg.get("min_reviewers"),
                         "gate": cfg.get("gate"), "report_language": cfg.get("report_language"),
-                        "ui_language": cfg.get("ui_language")}}
+                        "ui_language": cfg.get("ui_language"), "evren": _evren_disari(cfg)}}
+
+
+def _evren_disari(cfg: dict) -> dict:
+    """EVREN bölümü: adres ve anahtar DEĞİŞKENİNİN ADI. Anahtarın değeri asla okunmaz/gönderilmez."""
+    from ..adapters.evren import _ayarlar, _guvenli_adres, degisken_adi_gecerli
+    adres, degisken = _ayarlar(cfg)
+    # Geçersiz değerler geri gösterilmez (adreste kullanıcı bilgisi, değişken alanında anahtarın kendisi olabilir);
+    # sorun listesi neyin yanlış olduğunu söyler.
+    return {"base_url": adres if adres and _guvenli_adres(adres) else "",
+            "api_key_env": degisken if degisken_adi_gecerli(degisken) else ""}
+
+
+def _evren(gelen) -> dict | None:
+    """None: istemci göndermedi (dosyadaki değer korunur)."""
+    from ..adapters.evren import VARSAYILAN_ADRES, VARSAYILAN_ANAHTAR_DEGISKENI, _DEGISKEN_ADI, _guvenli_adres
+    if gelen is None:
+        return None
+    if not isinstance(gelen, dict):
+        _hata("evren nesne olmali", "evren must be an object", "evren")
+    adres = gelen.get("base_url")
+    if adres in (None, ""):
+        adres = VARSAYILAN_ADRES                       # boş: EVREN'in bilinen API adresi
+    elif not isinstance(adres, str) or len(adres) > 500 or not _guvenli_adres(adres.strip()) \
+            or endpoint_host(adres.strip()) in (None, "?") or any(c.isspace() for c in adres.strip()):
+        _hata("EVREN adresi https:// ile baslayan gecerli bir adres olmali (http yalnizca localhost icin)",
+              "the EVREN address must be a valid https:// address (http only for localhost)", "evren.base_url")
+    else:
+        adres = adres.strip()
+    degisken = gelen.get("api_key_env")
+    degisken = VARSAYILAN_ANAHTAR_DEGISKENI if degisken in (None, "") else degisken
+    if not isinstance(degisken, str) or not _DEGISKEN_ADI.fullmatch(degisken):
+        _hata("anahtar degiskeninin adi gecersiz (ornek: EVREN_API_KEY)",
+              "invalid key variable name (example: EVREN_API_KEY)", "evren.api_key_env")
+    return {"base_url": adres, "api_key_env": degisken}
 
 
 def _rol(gelen, alan: str, bins: dict, *, revizor=False, holdout=False) -> dict:
@@ -219,8 +294,15 @@ def _dogrula(gelen: dict, cfg: dict) -> dict:
     if gelen.get("ui_language") not in ("tr", "en", "auto"):
         _hata("gecersiz arayuz dili", "invalid interface language", "ui_language")
     sonuc.update({k: gelen.get(k) for k in GENEL})
+    sonuc["evren"] = _evren(gelen.get("evren"))
     # Son adım: her rol için gerçek adaptör kurulabilmeli (efor/model kuralları adaptörün kendisinde de denetlenir).
     deneme = dict(cfg, **{k: v for k, v in sonuc.items() if k in ROL_ANAHTARLARI})
+    # Yapılandırma yüklenirken yalnızca o an kullanılan CLI'ların yolu çözülür; Ayarlar'da yeni seçilen (ör. editör
+    # olarak Kimi) bir CLI'ın yolu da burada bulunur, yoksa kurulu olduğu halde "bulunamadi" denirdi.
+    deneme["bins"] = dict(bins)
+    for info in catalog():
+        if info.name not in deneme["bins"] and info.bin_name and _kurulu(info, bins):
+            deneme["bins"][info.name] = _kurulu(info, bins)
     roller = [*((f"reviewers.{i}", h) for i, h in enumerate(yeni_hakemler)),
               *((k, sonuc[k]) for k in ("editor", "reviser", "holdout") if sonuc[k])]
     for alan, e in roller:
@@ -230,8 +312,7 @@ def _dogrula(gelen: dict, cfg: dict) -> dict:
             make_adapter(e, deneme)
         except (ValueError, KeyError) as ex:
             print(f"theaipanel ui: ayar dogrulama ({alan}): {ex}")      # ayrıntı yalnızca terminale
-            _hata("bu rol bu ayarlarla kurulamadi (model ya da efor)", "this role cannot be set up with these settings "
-                  "(model or effort)", alan)
+            _hata(f"bu rol bu ayarlarla kurulamadi: {ex}", f"this role cannot be set up with these settings: {ex}", alan)
     return sonuc
 
 
@@ -275,6 +356,9 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
             eski.pop(k, None)
         else:
             eski[k] = yeni[k]
+    onceki_degerler["evren"] = eski.get("evren")
+    if yeni.get("evren") is not None:
+        eski["evren"] = {**(eski.get("evren") if isinstance(eski.get("evren"), dict) else {}), **yeni["evren"]}
     baslik = _(f"# The AI Panel yapilandirmasi (web arayuzunden kaydedildi; onceki surum: {hedef.name}.bak).\n",
                f"# The AI Panel configuration (saved from the web interface; previous version: {hedef.name}.bak).\n")
     icerik = (baslik + yaml.safe_dump(eski, allow_unicode=True, sort_keys=False)).encode("utf-8")
@@ -293,7 +377,7 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
     from .. import gunluk
     with gunluk.kaynak("arayuz"):
         gunluk.ekle(hedef.parent, "ayarlar_kaydedildi", dosya=gunluk.AYAR_DOSYASI, yapilandirma=hedef.name,
-                    degisen=[k for k in ROL_ANAHTARLARI + GENEL if onceki_degerler.get(k) != eski.get(k)])
+                    degisen=[k for k in (*ROL_ANAHTARLARI, *GENEL, "evren") if onceki_degerler.get(k) != eski.get(k)])
     print(_(f"Ayarlar kaydedildi: {hedef}" + (f" (yedek: {hedef.name}.bak)" if eski_bayt is not None else ""),
             f"Settings saved: {hedef}" + (f" (backup: {hedef.name}.bak)" if eski_bayt is not None else "")))
     return ayarlar_bilgisi(uyg.cfg, uyg)

@@ -20,6 +20,9 @@ timeouts:                                # saniye
 stop_rule:
   blocking_severities: [kritik, major]
 git_commit: false                        # true: calisma klasoru bir git deposundaysa her adim commit edilir
+evren:                                   # EVREN platformu (adapter: evren): panel EVREN API'sine dogrudan istek atar
+  base_url: https://evren-llmapi.ssyz.org.tr/v1   # OpenAI uyumlu API adresi
+  api_key_env: EVREN_API_KEY             # anahtari tutan ORTAM DEGISKENININ ADI; anahtarin kendisi buraya yazilmaz
 data_guard:
   enabled: true
   patterns: []                           # saglayicilara gitmemesi gereken adlar/desenler (buyuk-kucuk harf duyarsiz)

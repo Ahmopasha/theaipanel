@@ -38,6 +38,8 @@ class CodexAdapter(Adapter):
                    "Kabuk, dosya, tarayici, eklenti ve alt ajan ozellikleri kapali.",
                    "Kullanici yapilandirmasi ve execpolicy kurallari yuklenmez."),
         auth_args=("login", "status"), models_args=None,
+        # Codex'in güncel modellerinin desteklediği düzeyler (ultra yasak); yapılandırmada başka değer de yazılabilir.
+        effort_choices=("low", "medium", "high", "xhigh", "max"),
     )
     name = info.name
 

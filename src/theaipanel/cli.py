@@ -11,7 +11,7 @@ import sys
 import yaml
 
 from . import __version__, config
-from .config import DEFAULT_CONFIG, EXAMPLES_DIR, TEMPLATES_DIR, has_roles, load_config, rubric_names
+from .config import DEFAULT_CONFIG, EXAMPLES_DIR, TEMPLATES_DIR, has_roles, load_config, rubric_names, user_rubric_text
 from .dil import _
 from .setup import PRESETS, run_setup
 
@@ -304,7 +304,7 @@ def _gunluk_ozeti(run_dir: pathlib.Path, son: int = 10) -> None:
 
 
 def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
-    from .adapters import catalog
+    from .adapters import ADAPTERS, catalog
 
     bins = cfg.get("bins") or {}
     rows = []
@@ -318,7 +318,7 @@ def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
             "can_edit": info.can_edit,
             "prompt_channel": info.prompt_channel,
             "data_note": info.data_note if as_json else info.note(),
-            "endpoint": info.endpoint(),
+            "endpoint": ADAPTERS[info.name].configured_endpoint(cfg),
         })
 
     if as_json:
@@ -497,7 +497,7 @@ def cmd_new(args) -> int:
                 f"  {step}. theaipanel review {rel} --rubric general; then compare {rel}/tur-01/editor.md with "
                 f"{rel}/cevap-anahtari.md (the fake adapter only shows the flow)."))
         return 0
-    print(_(f"  {step}. {rel}/brief.md'yi doldurun (amac, okur, basarisizlik olcutleri, uzunluk siniri).", f"  {step}. Fill in {rel}/brief.md (purpose, reader, failure criteria, length limit)."))
+    print(_(f"  {step}. {rel}/brief.md'yi doldurun (amac, okur, kalite citasi, basarisizlik olcutleri, teslim, uzunluk siniri).", f"  {step}. Fill in {rel}/brief.md (purpose, reader, quality bar, failure criteria, delivery, length limit)."))
     print(_(f"  {step + 1}. theaipanel review {rel} --rubric <olcut>   (olcutler: {rubrics})", f"  {step + 1}. theaipanel review {rel} --rubric <rubric>   (rubrics: {rubrics})"))
     return 0
 
@@ -568,6 +568,10 @@ def cmd_review(args, cfg) -> int:
         return 2
 
     texts = {draft.name: draft.read_text(encoding="utf-8"), brief.name: brief.read_text(encoding="utf-8")}
+    for etiket, icerik in user_rubric_text(args.rubric).items():
+        while etiket in texts:                  # aynı adlı taslak ölçütü ezmesin, ölçüt taslağı ezmesin
+            etiket += "'"
+        texts[etiket] = icerik
     if not check_inputs(texts, cfg, assume_yes=args.yes):
         print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
         return 3

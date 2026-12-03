@@ -11,13 +11,16 @@ from .adapters.base import AUTH_TIMEOUT, _auth_timeout_override
 from .dil import _
 
 
-def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_version: str | None, translate=_) -> dict:
+def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_version: str | None, translate=_,
+                 cfg: dict | None = None) -> dict:
     cli = info.name
     default_command = info.bin_name
     command = bins.get(cli, default_command)
-    path = shutil.which(command) if command else None
-    version = conditions.cli_version(path)
-    if verified_version is None:
+    path = "yerlesik" if info.yerlesik else (shutil.which(command) if command else None)
+    version = None if info.yerlesik else conditions.cli_version(path)
+    if info.yerlesik:
+        version_status = translate("CLI yok, dogrudan API", "no CLI, direct API")
+    elif verified_version is None:
         version_status = translate("hic dogrulanmadi", "never verified")
     elif version is None:
         version_status = translate("bilinmiyor", "unknown")
@@ -26,7 +29,13 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
 
     has_auth = info.auth_args is not None
     logged_in = ADAPTERS[cli].login_status(path) if path and has_auth else None
-    if logged_in is None:
+    durum = ADAPTERS[cli].config_status(cfg or {})
+    problems = []
+    if durum is not None:                    # giriş yerine yapılandırma + ortam değişkeni (ör. evren)
+        logged_in, problems = durum["ready"], durum["problems"]
+        login_status = (translate(f"hazir ({durum['api_key_env']} tanimli)", f"ready ({durum['api_key_env']} is set)")
+                        if logged_in else translate("hazir degil", "not ready"))
+    elif logged_in is None:
         login_status = translate("bilinmiyor", "unknown")
         if not has_auth:
             login_status += translate(" (theaipanel preflight ile denetleyin)", " (check with theaipanel preflight)")
@@ -43,7 +52,8 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
         "login_status": login_status,
         "roles": roles,
         "install_url": info.install_url if not path and roles else None,
-        "endpoint": info.endpoint(),
+        "endpoint": ADAPTERS[cli].configured_endpoint(cfg or {}),
+        "problems": problems,
     }
 
 
@@ -52,9 +62,12 @@ def _print_report(report: dict) -> None:
         installed = _("kurulu", "installed") if row["installed"] else _("kurulu degil", "not installed")
         roles = ", ".join(row["roles"]) or _("yok", "none")
         version = row["version"] or _("bilinmiyor", "unknown")
-        line = (f"{cli} | {installed} | {_('ikili', 'binary')} {row['path'] or '-'} | {_('surum', 'version')} {version} "
-                f"({row['version_status']}, {_('dogrulanmis', 'verified')} {row['verified_version'] or '-'}) "
-                f"| {row['login_status']} | {_('roller', 'roles')} {roles}")
+        if row["path"] == "yerlesik":                  # CLI değil (ör. evren): sürüm sorulmaz
+            surum = row["version_status"]
+        else:
+            surum = (f"{_('ikili', 'binary')} {row['path'] or '-'} | {_('surum', 'version')} {version} "
+                     f"({row['version_status']}, {_('dogrulanmis', 'verified')} {row['verified_version'] or '-'})")
+        line = f"{cli} | {installed} | {surum} | {row['login_status']} | {_('roller', 'roles')} {roles}"
         if row["install_url"]:
             line += f" | {_('kurulum', 'install')} {row['install_url']}"
         if row.get("endpoint"):
@@ -99,9 +112,9 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
     try:
         clis = {
             info.name: _inspect_cli(
-                info, bins, roles.get(info.name, []), (verified.get(info.name) or {}).get("version"), translate
+                info, bins, roles.get(info.name, []), (verified.get(info.name) or {}).get("version"), translate, cfg
             )
-            for info in infos if info.bin_name is not None
+            for info in infos if info.bin_name is not None or info.yerlesik
         }
     finally:
         _auth_timeout_override.reset(timeout_token)
@@ -110,8 +123,10 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
                           f"unknown adapter {adapter or 'none'} | roles {', '.join(names)}")
                 for adapter, names in roles.items() if adapter in unknown]
     for cli, row in clis.items():
+        if row["roles"]:
+            warnings += [f"{cli}: {p} | {translate('roller', 'roles')} {', '.join(row['roles'])}" for p in row["problems"]]
         ep = row["endpoint"]
-        if ep and row["roles"]:
+        if ep and row["roles"] and "." not in ep["env"]:
             warnings.append(translate(
                 f"{cli}: {ep['env']} tanimli; metin varsayilan saglayiciya degil {ep['host']} adresine gider "
                 f"| roller {', '.join(row['roles'])}",

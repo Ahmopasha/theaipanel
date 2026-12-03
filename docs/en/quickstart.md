@@ -47,9 +47,23 @@ Then with your own text:
 
 ```bash
 theaipanel new report --text draft.md
-# fill in brief.md: purpose, reader, failure criteria, optional word limit
+# fill in brief.md: purpose, reader, quality bar, failure criteria, delivery, optional word limit
 theaipanel review <date>_report --rubric general
 ```
+
+### Writing a good brief
+
+- The **quality bar** is the heading that helps most: instead of "make it good", write what an excellent result looks
+  like in observable terms ("the reader finishes the install without asking"). Reviewers first look for what keeps the
+  text from that bar.
+- **Delivery** says where the text goes and in what format (README, LaTeX journal template, email). Reviewers write
+  their suggested fixes in that format, and the editor adapts a fix that does not fit.
+- **Every fact in one place:** the brief covers only what is specific to this text. Rules that apply to every text
+  (a style guide, house writing rules) belong in a rubric: instead of copying them into the brief, write your own rubric
+  at `~/.config/theaipanel/olcutler/<name>.md` and pick it with `--rubric <name>`. A rule written in two places drifts
+  apart over time and reviewers see two conflicting instructions. Reviewers cannot read files, so "see DESIGN.md" in a
+  brief does nothing; the rule has to be in the rubric. Your own rubric is sent to the provider with the
+  text and is checked by the data guard.
 
 ## Good to know
 

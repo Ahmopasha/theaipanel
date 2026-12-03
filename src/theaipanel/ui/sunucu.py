@@ -28,7 +28,9 @@ GUVENLIK_BASLIKLARI = {
     "Content-Security-Policy": ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
                                 "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
     "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
+    # same-origin: dışarıya yönlendiren adres gitmez. no-referrer, Safari'nin aynı sayfadan gelen PUT/POST
+    # isteklerinde Origin'i "null" göndermesine yol açıyordu (kaydetme reddediliyordu).
+    "Referrer-Policy": "same-origin",
     "Cache-Control": "no-store",
     "X-Frame-Options": "DENY",
 }
@@ -102,7 +104,12 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
         return self.uyg.belirtec_gecerli(self.headers.get(BELIRTEC_BASLIGI))
 
     def _degistiren_istek_gecerli(self) -> bool:
-        return (self.headers.get("Origin") or "") == f"http://{self.headers.get('Host') or ''}"
+        origin = self.headers.get("Origin") or ""
+        if origin == f"http://{self.headers.get('Host') or ''}":
+            return True
+        # Bazı tarayıcılar (Safari) aynı kaynaklı istekte Origin'i "null" yazar. Tarayıcının kendisinin koyduğu
+        # Sec-Fetch-Site başlığı aynı kaynağı söylüyorsa kabul edilir (belirteç denetimi ayrıca yapılır).
+        return origin == "null" and self.headers.get("Sec-Fetch-Site") == "same-origin"
 
     def _govde(self) -> dict:
         try:

@@ -45,9 +45,21 @@ Sonra kendi metninizle:
 
 ```bash
 theaipanel new rapor --metin taslak.md
-# brief.md'yi doldurun: amaç, okur, başarısızlık ölçütleri, isteğe bağlı uzunluk sınırı
+# brief.md'yi doldurun: amaç, okur, kalite çıtası, başarısızlık ölçütleri, teslim, isteğe bağlı uzunluk sınırı
 theaipanel review <tarih>_rapor --rubric genel
 ```
+
+### Brief'i iyi yazmak
+
+- **Kalite çıtası** en çok işe yarayan başlıktır: "iyi olsun" yerine mükemmel sonucun gözlenebilir hâlini yazın
+  ("okur soru sormadan kurulumu bitirir"). Hakemler önce metni bu çıtadan uzak tutan sorunları arar.
+- **Teslim** başlığı metnin nereye ve hangi biçimde gideceğini söyler (README, LaTeX dergi şablonu, e-posta). Hakemler
+  çözüm önerilerini bu biçimde yapar; editör uymayan bir çözümü bu biçime uyarlar.
+- **Her bilgi tek yerde:** brief yalnızca bu metne özgü olanı anlatır. Her metinde geçerli kurallar (üslup kılavuzu,
+  kurum yazım kuralları) ölçüte aittir: bunları brief'e kopyalamak yerine `~/.config/theaipanel/olcutler/<ad>.md`
+  olarak kendi ölçütünüzü yazın ve `--rubric <ad>` ile seçin. Aynı kural iki yerde yazılırsa zamanla ikisi ayrışır ve
+  hakemler çelişen iki talimat görür. Hakemler dosya okuyamaz; brief'te "bkz. DESIGN.md" yazmak işe yaramaz, gereken
+  kural ölçütte olmalıdır. Kendi ölçütünüz de metinle birlikte sağlayıcıya gider ve veri korumasıyla taranır.
 
 ## Bilmeniz gerekenler
 

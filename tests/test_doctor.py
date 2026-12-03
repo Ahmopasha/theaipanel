@@ -79,7 +79,7 @@ class TestDoctor(unittest.TestCase):
         self.assertEqual(code, 0)
         report = json.loads(output)
         rows = report["clis"]
-        self.assertEqual(set(rows), {"claude", "codex", "agy", "kimi"})
+        self.assertEqual(set(rows), {"claude", "codex", "agy", "evren", "kimi"})
         self.assertTrue(all(row["installed"] for row in rows.values()))
         self.assertEqual(rows["claude"]["path"], str(claude))
         self.assertEqual(rows["claude"]["version"], "1.2.3")

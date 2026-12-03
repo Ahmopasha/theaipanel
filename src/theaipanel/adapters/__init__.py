@@ -43,6 +43,7 @@ def make_adapter(entry: dict, cfg: dict) -> Adapter:
     if not bin_path and cls.info.bin_name is not None:
         raise ValueError(f"{kind} bulunamadi: PATH'te yok ve config.yaml → bins.{kind} tanimli degil")
     options = {k: entry[k] for k in _OPTION_KEYS if entry.get(k) is not None}
+    options.update(cls.config_options(entry, cfg))
     return cls(bin_path, model=entry.get("model"), isolation_root=cfg["isolation_root"], **options)
 
 
