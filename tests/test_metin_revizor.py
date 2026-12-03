@@ -13,7 +13,8 @@ from theaipanel.adapters.base import Adapter, Invocation
 # Sahte "model": istemdeki işaret bloklarını bulur, 3000'i 1200 yapar ve rapordan sonra geri yazar.
 MODEL = textwrap.dedent(r'''
     import re, sys
-    istem = sys.stdin.read()
+    istem = sys.stdin.buffer.read().decode("utf-8")      # Windows'ta da UTF-8, satır sonu çevirisi yok
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     davranis = sys.argv[1]
     bloklar = list(re.finditer(r"(=====THEAIPANEL-DOSYA-BASI (\S+) (\S+)=====)\n(.*?)\n(=====THEAIPANEL-DOSYA-SONU \2 \3=====)",
                                istem, re.S))

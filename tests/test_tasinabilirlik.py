@@ -4,6 +4,7 @@ import os
 import pathlib
 import signal
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -261,8 +262,10 @@ class TestIstem(unittest.TestCase):
             root = pathlib.Path(directory)
             gemini = agy.AgyAdapter("panel-cli.EXE", isolation_root=str(root))
             moonshot = kimi.KimiAdapter("panel-cli.EXE", isolation_root=str(root))
-            for windows, limit in ((True, 30_000), (False, 700_000)):
-                with self.subTest(windows=windows), mock.patch.object(surec, "is_windows", return_value=windows):
+            for windows, platform, limit in ((True, "win32", 30_000), (False, "darwin", 700_000),
+                                             (False, "linux", 120_000)):
+                with self.subTest(platform=platform), mock.patch.object(surec, "is_windows", return_value=windows), \
+                        mock.patch.object(sys, "platform", platform):
                     self.assertEqual(surec.default_max_arg_bytes(), limit)
                     at_limit = "ş" * (limit // 2)
                     oversized = at_limit + "x"

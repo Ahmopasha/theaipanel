@@ -293,7 +293,9 @@ class Adapter:
                 stdin_path = None
                 if inv.stdin_text is not None:
                     stdin_path = raw / f"{label}.stdin"
-                    stdin_path.write_text(inv.stdin_text, encoding="utf-8")
+                    # newline="": Windows'ta \n → \r\n çevrilmesin (CRLF taslak \r\r\n olurdu).
+                    with open(stdin_path, "w", encoding="utf-8", newline="") as f:
+                        f.write(inv.stdin_text)
                 exit_code, timed_out, duration, spawn_error = _spawn(
                     inv.argv, call_dir, stdin_path, stdout_path, stderr_path, timeout, inv.env)
             workdir_files = sorted(str(p.relative_to(call_dir)) for p in call_dir.rglob("*"))

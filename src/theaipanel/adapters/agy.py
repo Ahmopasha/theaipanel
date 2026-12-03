@@ -72,7 +72,8 @@ class AgyAdapter(Adapter):
             max_bytes = surec.default_max_arg_bytes()
         env_bytes = sum(len(k) + len(v) + 2 for k, v in os.environ.items())
         if surec.is_windows_batch(self.bin) or len(prompt_text.encode("utf-8")) + env_bytes > max_bytes:
-            (call_dir / "prompt.md").write_text(prompt_text, encoding="utf-8")
+            with open(call_dir / "prompt.md", "w", encoding="utf-8", newline="") as f:   # Windows'ta \r\n eklenmesin
+                f.write(prompt_text)
             prompt_text = POINTER_PROMPT
         # -p değer alır; istemi hemen arkasına koy (aksi hâlde sonraki bayrağı istem sanıyor).
         argv = [self.bin, "-p", prompt_text, "--output-format", "json", "--sandbox",

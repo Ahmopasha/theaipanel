@@ -2,6 +2,17 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.4.1] - 2026-12-03
+
+0.4.0 etiketlendi ama PyPI'ye çıkmadı (Linux ve Windows testleri düştü); 0.4.0'ın bütün değişiklikleri bu sürümdedir.
+/ 0.4.0 was tagged but never reached PyPI; this release carries all of its changes.
+
+### Düzeltildi / Fixed
+- Argüman sınırı testi platformu açıkça seçer (Linux'ta 120 000 bayt beklenir). / The argument-limit test pins the
+  platform.
+- Windows: istem dosyaları (stdin, `prompt.md`) satır sonu çevrilmeden yazılır; CRLF taslak metin revizörüne bozulmadan
+  gider. / Windows: prompt files are written without newline translation.
+
 ## [0.4.0] - 2026-12-03
 
 ### Eklendi / Added
