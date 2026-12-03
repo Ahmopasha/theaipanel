@@ -4,6 +4,8 @@ agy stdin'den istem okumuyor; istem -p argümanıyla verilir. Argüman sınırı
 (macOS ARG_MAX ~1 MB, ortam değişkenleri dahil) aşılacaksa veya Windows'ta ikili
 bir .cmd/.bat betiğiyse istem yalıtılmış klasöre prompt.md olarak yazılır ve
 agy'den onu okuması istenir.
+Revizör olarak metin kipindedir (text_edit): --mode plan ile dosya yazamaz, düzeltilmiş metni yanıtta
+verir, dosyayı panel yazar. Taslak istemin içindedir; uzun istemde agy yalnızca panelin yazdığı prompt.md'yi okur.
 Headless modda onay gerektiren araçlar (dosya yazma, klasör dışı okuma)
 kendiliğinden reddedilir; --sandbox terminal kısıtlarını açar.
 2026-11-19 (agy 1.5.12): varsayılan modda headless çağrı çalışma klasörüne write_file ile onaysız
@@ -49,9 +51,10 @@ class AgyAdapter(Adapter):
         data_note="Metin Google'a gonderilir.",
         data_note_en="Text is sent to Google.",
         efforts=("low", "medium", "high", "xhigh", "max"), effort_key="effort", forbidden_efforts={},
-        prompt_channel="arguman+prompt.md", can_edit=False,
+        prompt_channel="arguman+prompt.md", can_edit=True, text_edit=True,
         isolation=("--sandbox ile terminal kisitli.", "--mode plan ile dosya yazma kapali.",
-                   "Onay gerektiren araclar basiz modda reddedilir."),
+                   "Onay gerektiren araclar basiz modda reddedilir.",
+                   "Revizorde de arac yok: duzeltilmis metni yanitinda verir, dosyayi panel yazar."),
         auth_args=None, models_args=("models",),
     )
     name = info.name

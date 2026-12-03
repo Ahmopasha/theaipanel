@@ -23,7 +23,7 @@ the country column only shows the organisation offering the service, not where t
 to learn which model runs behind them and whether the text is passed on to another provider.
 
 **If the text must not leave the country:** the default providers of all four CLIs are abroad (seen from Türkiye).
-Candidate routes are the `evren` adapter (for every role except the reviser, which needs a CLI that edits files) or pointing Claude Code at an in-country gateway of your organisation, but the panel
+Candidate routes are the `evren` adapter (every role) or pointing Claude Code at an in-country gateway of your organisation, but the panel
 cannot call that a guarantee:
 
 - `theaipanel doctor` only shows the address written in the environment variable or the configuration (`evren.base_url`); it does not observe the connection.

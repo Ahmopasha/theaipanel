@@ -15,8 +15,12 @@ def is_windows_batch(bin_path: str | None) -> bool:
 
 
 def default_max_arg_bytes() -> int:
-    # Windows'un 32 767 karakterlik komut satırında diğer argümanlara pay bırakılır.
-    return 30_000 if is_windows() else 700_000
+    # Windows'un 32 767 karakterlik komut satırında diğer argümanlara pay bırakılır. Linux'ta tek argüman
+    # MAX_ARG_STRLEN (32 sayfa, 4 KiB sayfada 128 KiB) ile sınırlı; macOS'ta yalnızca toplam ARG_MAX (~1 MB) var.
+    if is_windows():
+        return 30_000
+    import sys
+    return 120_000 if sys.platform.startswith("linux") else 700_000
 
 
 def popen_kwargs() -> dict[str, bool | int]:

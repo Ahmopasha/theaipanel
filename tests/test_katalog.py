@@ -198,7 +198,7 @@ class TestKatalog(unittest.TestCase):
         self.write_cli("agy", "exit 99")
         output = self.run_catalog_command()
         self.assertTrue(output.startswith("Ad | Marka | Kurulu | Eforlar | Revizor | Istem kanali | Veri notu\n"))
-        self.assertIn("agy | Antigravity (Gemini) | evet | low, medium, high, xhigh, max | hayir | "
+        self.assertIn("agy | Antigravity (Gemini) | evet | low, medium, high, xhigh, max | evet | "
                       "arguman+prompt.md | Metin Google'a gonderilir.", output)
         self.assertIn("claude | Claude Code | hayir | low, medium, high, xhigh, max | evet | stdin | "
                       "Metin Anthropic'e gonderilir.", output)
@@ -219,7 +219,7 @@ class TestKatalog(unittest.TestCase):
         by_name = {row["name"]: row for row in rows}
         self.assertEqual(set(by_name), set(ADAPTERS))
         self.assertEqual(by_name["agy"], {"name": "agy", "brand": "Antigravity (Gemini)", "installed": True,
-                                         "efforts": ["low", "medium", "high", "xhigh", "max"], "can_edit": False,
+                                         "efforts": ["low", "medium", "high", "xhigh", "max"], "can_edit": True,
                                          "prompt_channel": "arguman+prompt.md", "data_note": "Metin Google'a gonderilir.",
                                          "endpoint": None})
         self.assertIs(by_name["claude"]["installed"], False)

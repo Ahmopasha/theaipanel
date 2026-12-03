@@ -2,6 +2,24 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.4.0] - 2026-12-03
+
+### Eklendi / Added
+- Codex revizör olabilir (Y12). Codex'e dosya aracı verilmez: panel taslağı isteme koyar, Codex düzeltilmiş tam metni
+  yanıtında işaret satırları arasında verir, dosyayı panel yazar. Codex hakemle aynı yalıtımda kalır; çalışma
+  klasörünün dışına (okumak için bile) çıkamaz. Ayarlar'da revizörde Codex ve efor menüsü. / Codex can be the
+  reviser: no file tool; it returns the revised text and the panel writes the file.
+- Antigravity, Kimi ve EVREN de aynı metin kipiyle revizör olabilir; yalıtımları hakemdekiyle aynı kalır. Kurulum
+  sihirbazı varsayılan olarak yine Claude Code'u önerir. / Antigravity, Kimi and EVREN can be the reviser in the same
+  text mode.
+
+### Düzeltildi / Fixed
+- Linux'ta tek argüman sınırı (128 KiB) hesaba katılır: Antigravity uzun istemi dosyadan okutur, Kimi anlaşılır hata
+  verir. Kurulamayan bir çağrı artık iz dökümü değil, başarısız çağrı olarak kaydedilir. / The Linux single-argument
+  limit is respected; a call that cannot be built is recorded as a failed call.
+- `doctor`, Codex'in genel `AGENTS.md` / `AGENTS.override.md` dosyası doluysa uyarır (içerik hakem ve revizör
+  çağrılarına girebilir). / `doctor` warns about a non-empty global Codex AGENTS file.
+
 ## [0.3.0] - 2026-12-03
 
 ### Düzeltildi / Fixed

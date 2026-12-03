@@ -288,7 +288,7 @@ class TestSetup(unittest.TestCase):
             "yeni-model", "8", "2",             # Listede olmayan model ve medium eforu
             "codex-hakem", "ultra", "xhigh",    # Serbest model ve yasak efor
             "0", "4", "", "",                  # Kimi editör, varsayılan model ve high eforu
-            "4", "", "claude-revizor", "1",     # Claude revizör, low eforu
+            "9", "", "claude-revizor", "1",     # Claude revizör (varsayilan), low eforu
             "e", "2", "codex-son", "high", "",  # Yapılandırılmış fakat kapalı son sınav
         ])
         cfg = self.read_config()
@@ -447,12 +447,13 @@ class TestSetup(unittest.TestCase):
         self.assertFalse((self.bin_dir / "sahte.calls").exists())
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
-    def test_no_eligible_reviser_does_not_write(self):
+    def test_text_reviser_is_chosen_when_no_file_editing_cli(self):
         self.write_cli("agy")
         self.write_cli("kimi")
-        output, _ = self.run_setup(code=2)
-        self.assertIn("Revizor olabilecek kurulu CLI yok", output)
-        self.assertFalse(self.target.exists())
+        self.run_setup(yes=True)
+        cfg = self.read_config()
+        self.assertIn(cfg["reviser"]["adapter"], ("agy", "kimi"))
+        self.assertTrue(cfg["reviser"]["edit"])
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_existing_config_requires_force_then_is_backed_up(self):

@@ -7,7 +7,8 @@ model dosya, araç ya da komut erişimi görmez, oturum tutulmaz. İstek, paneli
 Anahtar yapılandırmaya yazılmaz: panel yalnızca anahtarı tutan ortam değişkeninin ADINI bilir (`evren.api_key_env`,
 varsayılan EVREN_API_KEY) ve değeri yalnızca istek sürecine aktarır. Hata metinlerinde maskelenir.
 
-Dosya düzenleyemediği için revizör olamaz (can_edit=False); hakem, editör ve son sınav hakemi olabilir.
+Bütün rolleri alabilir. Revizörde metin kipindedir (text_edit): taslak istemde gider, düzeltilmiş metin yanıtta
+gelir, dosyayı panel yazar.
 """
 from __future__ import annotations
 
@@ -84,10 +85,10 @@ class EvrenAdapter(Adapter):
         data_note="Metin EVREN platformuna (Savunma Sanayii Baskanligi) gonderilir.",
         data_note_en="Text is sent to the EVREN platform (Secretariat of Defence Industries, Türkiye).",
         efforts=(), effort_key="effort", forbidden_efforts={},
-        prompt_channel="stdin", can_edit=False,
+        prompt_channel="stdin", can_edit=True, text_edit=True,
         isolation=("Arada CLI yok: panel EVREN API'sine yalnizca istemi gonderir.",
                    "Model dosya, arac ya da komut erisimi gormez; oturum tutulmaz.",
-                   "Revizor olamaz (dosya duzenleyemez)."),
+                   "Revizorde de dosya erisimi yok: duzeltilmis metni yanitinda verir, dosyayi panel yazar."),
         auth_args=None, models_args=None, yerlesik=True,
     )
     name = info.name
@@ -112,9 +113,6 @@ class EvrenAdapter(Adapter):
         for e in rollerde:
             sorunlar += [s for s in _sorunlar(adres, degisken, {degisken: "x"}, e.get("model"), model_gerekli=True)
                          if s not in sorunlar]
-        if isinstance(cfg.get("reviser"), dict) and cfg["reviser"].get("adapter") == "evren":
-            sorunlar.append(("EVREN revizor olamaz (dosya duzenleyemez); reviser icin baska bir adaptor secin",
-                             "EVREN cannot be the reviser (it cannot edit files); pick another adapter for reviser"))
         return {"ready": not sorunlar, "api_key_env": degisken if degisken_adi_gecerli(degisken) else None, "problems": [_(*s) for s in sorunlar]}
 
     @classmethod
@@ -159,8 +157,6 @@ class EvrenAdapter(Adapter):
 
     def precheck(self) -> str | None:
         from ..dil import _
-        if self.options.get("edit"):
-            return _("evren: revizor olamaz (dosya duzenleyemez)", "evren: cannot be the reviser (cannot edit files)")
         sorunlar = _sorunlar(self.options.get("base_url"),
                              self.options.get("api_key_env") or VARSAYILAN_ANAHTAR_DEGISKENI, os.environ,
                              self.model, model_gerekli=True)

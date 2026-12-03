@@ -163,6 +163,20 @@ class TestDoctor(unittest.TestCase):
                 self.assertEqual(row["install_url"], "https://docs.anthropic.com/en/docs/claude-code")
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
+    @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
+    def test_warns_when_codex_global_agents_md_exists(self):
+        from unittest import mock
+        self.write_cli("codex")
+        self.write_config(reviewers=[{"id": "hakem-codex", "adapter": "codex", "enabled": True}])
+        ev = self.tmp / "codex-ev"
+        ev.mkdir()
+        with mock.patch.dict(os.environ, {"CODEX_HOME": str(ev)}):
+            _, cikti = self.run_command("--json")
+            self.assertFalse(any("AGENTS.md" in u for u in json.loads(cikti)["warnings"]))
+            (ev / "AGENTS.md").write_text("kisisel talimat\n", encoding="utf-8")
+            _, cikti = self.run_command("--json")
+        self.assertTrue(any("AGENTS.md" in u for u in json.loads(cikti)["warnings"]))
+
     def test_unknown_adapter_warns_and_returns_one(self):
         self.write_cli("claude", status=("auth status", """echo '{"loggedIn":true}'"""))
         self.write_config(

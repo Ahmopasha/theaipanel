@@ -33,10 +33,11 @@ class CodexAdapter(Adapter):
         endpoint_env=("OPENAI_BASE_URL",), default_hosts=("api.openai.com", "api.openai.com:443"),
         efforts=(), effort_key="reasoning_effort",
         forbidden_efforts={"ultra": "ultra alt ajan (otomatik görev devri) başlatır; hakem yalıtımını bozar"},
-        prompt_channel="stdin", can_edit=False,
+        prompt_channel="stdin", can_edit=True, text_edit=True,
         isolation=("Salt okunur ve gecici oturum.",
                    "Kabuk, dosya, tarayici, eklenti ve alt ajan ozellikleri kapali.",
-                   "Kullanici yapilandirmasi ve execpolicy kurallari yuklenmez."),
+                   "Kullanici yapilandirmasi ve execpolicy kurallari yuklenmez.",
+                   "Revizorde de arac yok: duzeltilmis metni yanitinda verir, dosyayi panel yazar."),
         auth_args=("login", "status"), models_args=None,
         # Codex'in güncel modellerinin desteklediği düzeyler (ultra yasak); yapılandırmada başka değer de yazılabilir.
         effort_choices=("low", "medium", "high", "xhigh", "max"),
@@ -60,6 +61,8 @@ class CodexAdapter(Adapter):
         (out_dir / f"{label}.last.txt").unlink(missing_ok=True)  # aynı etiketin eski çıktısı okunmasın
         argv = [self.bin, "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config",
                 "--ignore-rules", "-s", "read-only", "--color", "never", "--json",
+                # Web araması (varsayılan "cached") ve proje AGENTS.md talimatları da kapalı.
+                "-c", 'web_search="disabled"', "-c", "project_doc_max_bytes=0",
                 "-o", str(out_dir / f"{label}.last.txt")]
         for feature in DISABLED_FEATURES:
             argv += ["--disable", feature]

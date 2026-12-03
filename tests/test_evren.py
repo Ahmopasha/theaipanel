@@ -73,6 +73,13 @@ class SahteEvren(http.server.BaseHTTPRequestHandler):
         elif davranis == "yanki":                  # istemi aynen geri döndürür (UTF-8 gidiş-dönüş)
             self._json(200, {"model": govde["model"], "choices": [{"message": {
                 "content": govde["messages"][0]["content"]}, "finish_reason": "stop"}]})
+        elif davranis == "revize":                 # metin revizörü: işaret bloklarını 3000→1200 ile geri verir
+            import re
+            bloklar = re.findall(r"^(=====THEAIPANEL-DOSYA-BASI .+=====)\n(.*?)\n(=====THEAIPANEL-DOSYA-SONU .+=====)$",
+                                 govde["messages"][0]["content"], re.S | re.M)
+            icerik = "P-01: uygulandi\n" + "".join(f"{b}\n{i.replace('3000', '1200')}\n{e}\n" for b, i, e in bloklar)
+            self._json(200, {"model": govde["model"], "choices": [{"message": {"content": icerik},
+                                                                   "finish_reason": "stop"}]})
         elif davranis == "nesne":
             self._json(200, {"model": govde["model"], "choices": [{"message": {"content": {"a": 1}}}],
                              "usage": {"prompt_tokens": 1e400}})
@@ -202,15 +209,27 @@ class TestEvrenIstegi(EvrenTabani):
         with mock.patch.dict(os.environ, {"EVREN_API_KEY": ""}):
             self.assertIsNone(ADAPTERS["evren"].list_models_cfg(self.cfg))
 
-    def test_cannot_be_reviser(self):
-        self.assertFalse(ADAPTERS["evren"].info.can_edit)
-        res = self.adaptor(edit=True).run("x", 30, raw_dir=self.tmp / "raw", label="rev")
-        self.assertFalse(res.ok)
-        self.assertIn("revizor", res.error)
-        self.assertEqual(self.sunucu.istekler, [])
+    def test_is_a_text_reviser(self):
+        info = ADAPTERS["evren"].info
+        self.assertTrue(info.can_edit and info.text_edit)
         durum = ADAPTERS["evren"].config_status(dict(self.cfg, reviser={"adapter": "evren", "model": "glm-5.3"}))
-        self.assertFalse(durum["ready"])
-        self.assertTrue(any("revizor" in p for p in durum["problems"]))
+        self.assertTrue(durum["ready"], durum)
+        self.sunucu.davranis = "revize"
+        res = self.adaptor(edit=True).run("Plan: 3000'i 1200 yap.", 30, raw_dir=self.tmp / "raw", label="rev",
+                                          files={"taslak.md": "Hat 3000.\n"}, keep_workdir=True)
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual((pathlib.Path(res.workdir_copy) / "taslak.md").read_text(encoding="utf-8"), "Hat 1200.\n")
+        self.assertEqual(res.text.strip(), "P-01: uygulandi")
+        istem = self.sunucu.istekler[-1][3]["messages"][0]["content"]
+        self.assertIn("Hat 3000.", istem, "taslak istemle gider")
+
+    def test_cut_off_reviser_answer_writes_nothing(self):
+        self.sunucu.davranis = "kesik"
+        res = self.adaptor(edit=True).run("Plan", 30, raw_dir=self.tmp / "raw", label="rev",
+                                          files={"taslak.md": "Hat 3000.\n"}, keep_workdir=True)
+        self.assertFalse(res.ok)
+        self.assertIn("kesildi", res.error)
+        self.assertFalse((pathlib.Path(res.workdir_copy) / "taslak.md").exists())
 
     def test_non_json_200_echoing_key_is_masked(self):
         self.sunucu.davranis = "yansit_ham"
@@ -358,7 +377,7 @@ class TestEvrenGorunurluk(EvrenTabani):
                  if r.get("name") == "evren"]
         self.assertEqual(len(evren), 1)
         self.assertTrue(evren[0]["installed"])
-        self.assertFalse(evren[0]["can_edit"])
+        self.assertTrue(evren[0]["can_edit"])
 
     def test_child_env_keeps_user_traffic_opt_out(self):
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "CLAUDE_CODE_ENTRYPOINT": "x"}):

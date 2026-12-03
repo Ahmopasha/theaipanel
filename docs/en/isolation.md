@@ -32,10 +32,16 @@ No model ever sees another model's prompt (input); it only receives the outputs 
 - **Claude Code:** `--safe-mode` (CLAUDE.md, skills, plugins, hooks, MCP and auto-memory off); reviewers have no tools
   at all (`--tools ""`); the reviser may only Read/Edit, and only the files in its call folder; no session is saved.
 - **Codex:** read-only, ephemeral session; shell, file, browser, plugin and sub-agent features off; user config and
-  execpolicy rules are not loaded; the `ultra` effort (which starts sub-agents) is forbidden.
+  execpolicy rules are not loaded; the `ultra` effort (which starts sub-agents) is forbidden. As the reviser it keeps
+  the same isolation: it gets no file tool; the panel puts the draft in the prompt, Codex returns the full revised text
+  in its answer and the panel writes the file. Codex never touches even its call folder.
 - **Antigravity (agy):** `--sandbox` (restricted terminal), `--mode plan` (no file writes); tools that need approval are
   refused in headless mode. Long prompts are passed via `prompt.md` in the call folder.
 - **Kimi Code:** a per-call agent file disables every tool and sub-agent; AGENTS.md is not added to the system prompt.
+- **EVREN:** no CLI in between; the panel sends only the prompt to the API.
+- **Text-mode reviser (Codex, Antigravity, Kimi, EVREN):** as the reviser these four keep the reviewer isolation. The
+  panel puts the draft in the prompt, the model returns the full revised text and the panel writes the file. Only the
+  Claude Code reviser edits the file itself (and only the file in its call folder). Text mode is slower on long drafts.
 
 ## Prompt injection
 

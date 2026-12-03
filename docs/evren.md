@@ -4,7 +4,7 @@
 
 [EVREN](https://evren.ssyz.org.tr), Savunma Sanayii Başkanlığı'nın yapay zekâ platformudur. Giriş e-Devlet ile yapılır;
 platform kişisel bir API anahtarıyla, OpenAI biçimiyle uyumlu bir LLM API'si sunar. Panelde EVREN, `evren` adlı ayrı
-bir adaptör olarak görünür ve hakem, editör ya da son sınav hakemi olarak atanabilir.
+bir adaptör olarak görünür ve hakem, editör, revizör ya da son sınav hakemi olarak atanabilir.
 
 ## Nasıl çalışır?
 
@@ -19,7 +19,9 @@ paneldeki en sıkı hakem yalıtımıdır (bkz. [yalitim.md](yalitim.md)).
 - **Adres:** varsayılan `https://evren-llmapi.ssyz.org.tr/v1`. Yalnızca `https://` kabul edilir (bu makinedeki bir ağ
   geçidi için `http://localhost` hariç); adreste kullanıcı bilgisi, sorgu ya da `#` olamaz. Yönlendirmeler izlenmez:
   anahtar başka bir adrese taşınmaz.
-- **Revizör olamaz:** EVREN dosya düzenleyemez; revizör rolü dosya düzenleyebilen bir CLI'da (Claude Code) kalır.
+- **Revizör olabilir (metin kipi):** EVREN dosyaya erişmez; panel taslağı isteme koyar, EVREN düzeltilmiş tam metni
+  yanıtında verir, dosyayı panel yazar. Uzun taslakta yanıt uzun sürer; EVREN modelinin yanıt uzunluğu sınırı taslağın
+  tamamını yazmaya yetmezse panel "yanıt kesildi" hatası verir ve dosyaya dokunmaz; o durumda revizörü değiştirin.
 - **Modeller Claude değildir.** EVREN açık modeller sunar (ör. GLM, DeepSeek). Bu, Claude ve Codex hakemlerinin
   yanına farklı bir model ailesi ekler; görüşün gerçekten farklı olup olmadığını turların sonuçlarından izleyin.
 

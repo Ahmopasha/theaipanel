@@ -34,7 +34,8 @@ class TestAyarlar(SunucuTabani):
         self.assertTrue(adlar["sahte"]["kurulu"])
         self.assertTrue(adlar["claude"]["kurulu"])
         self.assertTrue(adlar["claude"]["revizor_olabilir"])
-        self.assertFalse(adlar["codex"]["revizor_olabilir"])
+        self.assertTrue(adlar["codex"]["revizor_olabilir"])      # metin çıktılı revizör (Y12)
+        self.assertTrue(adlar["evren"]["revizor_olabilir"])     # metin çıktılı revizör
         self.assertEqual(adlar["codex"]["efor_anahtari"], "reasoning_effort")
         self.assertIn("ultra", adlar["codex"]["yasak_eforlar"])
         self.assertEqual(len(v["ayarlar"]["reviewers"]), 3)
@@ -124,6 +125,14 @@ class TestAyarlar(SunucuTabani):
         self.assertEqual(kod, 200, r)
         self.assertEqual(yaml.safe_load(self.cfg_path.read_text(encoding="utf-8"))["editor"]["adapter"], "kimi")
 
+    def test_codex_reviser_with_effort_is_saved(self):
+        v = self.gecerli()["ayarlar"]
+        v["reviser"] = {"adapter": "codex", "model": None, "effort": "high"}
+        kod, r, _ = self.istek("PUT", "/api/ayarlar", {"ayarlar": v})
+        self.assertEqual(kod, 200, r)
+        yazilan = yaml.safe_load(self.cfg_path.read_text(encoding="utf-8"))
+        self.assertEqual(yazilan["reviser"], {"adapter": "codex", "reasoning_effort": "high", "edit": True})
+
     def test_codex_effort_offered_as_dropdown_choices(self):
         kod, veri, _ = self.istek("GET", "/api/ayarlar")
         codex = {a["ad"]: a for a in veri["adaptorler"]}["codex"]
@@ -136,7 +145,7 @@ class TestAyarlar(SunucuTabani):
             ("reviewers", lambda v: v.update(reviewers=[])),
             ("reviewers.0.adapter", lambda v: v["reviewers"][0].update(adapter="xyz")),
             ("reviewers.0.adapter", lambda v: v["reviewers"][0].update(adapter="agy")),          # kurulu degil
-            ("reviser.adapter", lambda v: v.update(reviser={"adapter": "codex"})),                # revizor olamaz
+            ("reviser.adapter", lambda v: v.update(reviser={"adapter": "agy"})),                     # kurulu degil
             ("reviewers.1.id", lambda v: v["reviewers"][1].update(id=v["reviewers"][0]["id"])),
             ("reviewers.0.id", lambda v: v["reviewers"][0].update(id="../x")),
             ("reviewers.0.model", lambda v: v["reviewers"][0].update(model="kotu model; rm")),

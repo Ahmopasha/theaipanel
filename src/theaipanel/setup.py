@@ -364,7 +364,11 @@ def run_setup(path: str | pathlib.Path | None = None, *, preset: str | None = No
     installed = _detect(bins if isinstance(bins, dict) else {}, out)
     if not installed:
         return 2
-    revisers = [cli for cli in installed if cli.info.can_edit]
+    # Dosya araçlı revizörler (Claude Code) önce gelir: metin kipindekiler (Codex, Antigravity, Kimi, EVREN) tam
+    # metni yanıtta yeniden yazar; uzun taslakta daha yavaştır.
+    revisers = sorted((cli for cli in installed if cli.info.can_edit
+                       and not (cli.info.prompt_channel == "arguman" and surec.is_windows_batch(cli.path))),
+                      key=lambda cli: cli.info.text_edit)
     if not revisers:
         out(_("Revizor olabilecek kurulu CLI yok. Panel bir revizor gerektirir.",
               "No installed CLI can edit files. The panel requires a reviser."))

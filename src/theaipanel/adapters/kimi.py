@@ -1,4 +1,6 @@
-"""kimi (Kimi Code CLI, Moonshot) adaptörü — son sınav (holdout) hakemi için.
+"""kimi (Kimi Code CLI, Moonshot) adaptörü.
+
+Revizör olarak metin kipindedir (text_edit): araçsız kalır, düzeltilmiş metni yanıtta verir, dosyayı panel yazar.
 
 `kimi -p` başsız modda varsayılan olarak "auto" izinle çalışır: dosya yazma ve kabuk komutları
 onaysız yapılır (belge: kimi-command). Bu yüzden her çağrıya özel bir --agent-file verilir:
@@ -38,9 +40,10 @@ class KimiAdapter(Adapter):
         data_note="Metin Moonshot AI'a gonderilir.",
         data_note_en="Text is sent to Moonshot AI.",
         efforts=("low", "high", "max"), effort_key="effort", forbidden_efforts={},
-        prompt_channel="arguman", can_edit=False,
+        prompt_channel="arguman", can_edit=True, text_edit=True,
         isolation=("Cagriya ozel ajan dosyasi araclari ve alt ajanlari kapatir.",
-                   "Sistem istemine AGENTS.md eklenmez."),
+                   "Sistem istemine AGENTS.md eklenmez.",
+                   "Revizorde de arac yok: duzeltilmis metni yanitinda verir, dosyayi panel yazar."),
         auth_args=None, models_args=None,
     )
     name = info.name

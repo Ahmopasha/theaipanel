@@ -4,7 +4,7 @@
 
 [EVREN](https://evren.ssyz.org.tr) is the AI platform of Türkiye's Secretariat of Defence Industries. Sign-in is
 through e-Devlet; with a personal API key the platform offers an LLM API compatible with the OpenAI format. In the
-panel EVREN appears as a separate adapter called `evren` and can be assigned as a reviewer, editor or holdout reviewer.
+panel EVREN appears as a separate adapter called `evren` and can be assigned as a reviewer, editor, reviser or holdout reviewer.
 
 ## How it works
 
@@ -19,7 +19,9 @@ is kept. This is the strictest reviewer isolation in the panel (see [isolation.m
 - **Address:** default `https://evren-llmapi.ssyz.org.tr/v1`. Only `https://` is accepted (except `http://localhost`
   for a gateway on this machine); the address may not hold user info, a query or `#`. Redirects are not followed,
   so the key is never carried to another address.
-- **Cannot be the reviser:** EVREN cannot edit files; the reviser role stays with a CLI that can (Claude Code).
+- **Can be the reviser (text mode):** EVREN never touches files; the panel puts the draft in the prompt, EVREN returns
+  the full revised text and the panel writes the file. Long drafts take longer; if the model's output limit is too
+  short for the whole draft the panel reports a cut-off answer and leaves the file alone; then pick another reviser.
 - **The models are not Claude.** EVREN serves open models (e.g. GLM, DeepSeek). This adds a different model family
   next to the Claude and Codex reviewers; check the round results to see whether its view really differs.
 

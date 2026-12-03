@@ -10,6 +10,7 @@ import dataclasses
 import os
 import pathlib
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -65,6 +66,9 @@ class AdapterInfo:
     yerlesik: bool = False
     # efforts boşken (CLI eforu kendisi doğrular) Ayarlar ekranında açılır menüde önerilecek eforlar; zorunlu değil.
     effort_choices: tuple[str, ...] = ()
+    # Revizörde dosya aracı yok: panel dosyayı isteme koyar, model düzeltilmiş tam metni yanıtında verir, dosyayı
+    # panel yazar. Model çalışma klasörüne bile dokunmaz (hakemle aynı yalıtım). can_edit=True ile birlikte kullanılır.
+    text_edit: bool = False
 
     def endpoint(self, env=None) -> dict | None:
         """Ortamdan gelen sağlayıcı adresi: {"env": değişken adı, "host": ana makine[:port]} ya da None.
@@ -259,20 +263,39 @@ class Adapter:
             return CallResult(False, "", "", "", 0.0, None, self.model, None, sorun, effort=self.effort)
         call_dir = self.make_call_dir()
         inv = None
+        metin_kipi, isaret = False, ""
         raw = pathlib.Path(raw_dir).resolve() if raw_dir else pathlib.Path(
             tempfile.mkdtemp(prefix="raw-", dir=self.isolation_root.parent))
         raw.mkdir(parents=True, exist_ok=True)
         stdout_path, stderr_path = raw / f"{label}.stdout", raw / f"{label}.stderr"
         try:
-            for name, content in (files or {}).items():
+            for name in files or {}:
+                if not isinstance(name, str) or name in ("", ".", "..") or pathlib.PurePath(name).name != name \
+                        or "/" in name or "\\" in name:
+                    raise ValueError(f"gecersiz calisma dosyasi adi: {name!r}")
+            metin_kipi = (bool(self.options.get("edit")) and getattr(getattr(self, "info", None), "text_edit", False)
+                          and bool(files))
+            # Metin çıktılı revizörde çalışma klasörü boş kalır: dosyalar yalnızca istemde gider.
+            for name, content in ({} if metin_kipi else files or {}).items():
                 (call_dir / name).write_text(content, encoding="utf-8")
-            inv = self.build(prompt_text, timeout, call_dir, raw, label)
-            stdin_path = None
-            if inv.stdin_text is not None:
-                stdin_path = raw / f"{label}.stdin"
-                stdin_path.write_text(inv.stdin_text, encoding="utf-8")
-            exit_code, timed_out, duration, spawn_error = _spawn(
-                inv.argv, call_dir, stdin_path, stdout_path, stderr_path, timeout, inv.env)
+            if metin_kipi:
+                isaret = secrets.token_hex(8)
+                prompt_text = prompt_text + metin_revizyon_eki(files, isaret)
+            try:
+                inv = self.build(prompt_text, timeout, call_dir, raw, label)
+            except ValueError as e:
+                # Kurulamayan çağrı (ör. argüman sınırını aşan istem) başarısız sonuç olur, iz sürümü değil.
+                inv = None
+                stdout_path.write_text("", encoding="utf-8")
+                stderr_path.write_text("", encoding="utf-8")
+                exit_code, timed_out, duration, spawn_error = None, False, 0.0, f"cagri kurulamadi: {e}"
+            if inv is not None:
+                stdin_path = None
+                if inv.stdin_text is not None:
+                    stdin_path = raw / f"{label}.stdin"
+                    stdin_path.write_text(inv.stdin_text, encoding="utf-8")
+                exit_code, timed_out, duration, spawn_error = _spawn(
+                    inv.argv, call_dir, stdin_path, stdout_path, stderr_path, timeout, inv.env)
             workdir_files = sorted(str(p.relative_to(call_dir)) for p in call_dir.rglob("*"))
             workdir_copy = None
             if keep_workdir:
@@ -302,12 +325,92 @@ class Adapter:
                 error = f"cikis kodu {exit_code}: {_tail(maskele(stderr, sirlar))}"
             if error is None and not text.strip():
                 error = f"bos cikti {_tail(maskele(stderr, sirlar))}".strip()
+        if error is None and inv is not None and metin_kipi:
+            text, error = _metin_revizyonunu_uygula(text, files, isaret, workdir_copy)
+            if error is None:
+                # Çağrı klasöründe gerçekten oluşan dosyalar (fazlası loop'ta uyarılır) + panelin yazdıkları;
+                # agy'nin uzun istem için panelin kendi yazdığı prompt.md dosyası sayılmaz.
+                panelin = {"prompt.md"} if self.info.prompt_channel == "arguman+prompt.md" else set()
+                workdir_files = sorted((set(workdir_files) - panelin) | set(files))
         if error:
             error = maskele(error, sirlar)
         return CallResult(
             ok=error is None, text=text, stdout_path=str(stdout_path), stderr_path=str(stderr_path),
             duration_s=round(duration, 2), exit_code=exit_code, model=model, usage=usage,
             error=error, effort=self.effort, workdir_files=workdir_files, workdir_copy=workdir_copy)
+
+
+def _isaretler(ad: str, isaret: str) -> tuple[str, str]:
+    return f"=====THEAIPANEL-DOSYA-BASI {isaret} {ad}=====", f"=====THEAIPANEL-DOSYA-SONU {isaret} {ad}====="
+
+
+METIN_ISARET_HATASI = "revizor duzeltilmis metni isaretler arasinda vermedi"
+
+
+def metin_revizyon_eki(files: dict[str, str], isaret: str) -> str:
+    """Metin çıktılı revizör (text_edit) için istemin sonuna eklenen bölüm: dosyalar ve yanıt biçimi."""
+    from ..dil import istem
+    parcalar = [istem(
+        "\n\n## Bu çağrıda dosya aracın yok\n\nYukarıda sözü edilen dosyaları okuyamaz ve düzenleyemezsin; araç, kabuk "
+        "ya da komut kullanma. Dosyaların içeriği aşağıdadır. Düzenlemeyi zihninde yap; yanıtında önce raporu yaz, "
+        "sonra her dosyanın düzeltilmiş TAM metnini aşağıdaki işaret satırları arasında, her dosya için yalnızca bir "
+        "kez ver. İşaret satırlarını aynen, kendi satırlarında kopyala; aralarına yalnızca dosyanın yeni içeriğini koy "
+        "(kod çiti, açıklama ekleme). Değişmeyen kısımları da eksiksiz yaz. Raporda işaret satırlarını başka yerde "
+        "tekrarlama.\n",
+        "\n\n## You have no file tools in this call\n\nYou cannot read or edit the files mentioned above; do not use "
+        "tools, a shell or commands. The files' content is below. Make the edits in your head; in your answer write "
+        "the report first, then give each file's full revised text between the marker lines below, once per file. "
+        "Copy the marker lines exactly, each on its own line; put only the new file content between them (no code "
+        "fences, no commentary). Write the unchanged parts in full too. Do not repeat the marker lines anywhere "
+        "else.\n")]
+    for ad, icerik in files.items():
+        bas, son = _isaretler(ad, isaret)
+        parcalar.append(istem(f"\n### Şu anki `{ad}`\n\n", f"\n### Current `{ad}`\n\n")
+                        + f"{bas}\n{icerik.rstrip(chr(13) + chr(10))}\n{son}\n")
+    return "".join(parcalar)
+
+
+def _metin_revizyonunu_uygula(text: str, files: dict[str, str], isaret: str,
+                              workdir_copy: str | None) -> tuple[str, str | None]:
+    """Yanıttan düzeltilmiş dosyaları çıkarır; (rapor, hata). Bütün bloklar doğrulanmadan hiçbir dosya yazılmaz.
+
+    Kurallar: bu çağrının işaretleri tam satır olmalı; her dosya için tam bir BASI ve bir SONU; içerik boş olamaz
+    ve bu çağrının işaretini içeremez; blokların dışında bir rapor bulunmalı. Taslağın sonundaki satır sonları ve
+    CRLF biçimi korunur (model metni gövde olarak verir; dosya biçimini panel belirler)."""
+    satirlar = text.replace("\r\n", "\n").split("\n")
+    bu_cagri = f"THEAIPANEL-DOSYA-BASI {isaret}", f"THEAIPANEL-DOSYA-SONU {isaret}"
+    yeni, silinecek = {}, set()
+    for ad, eski in files.items():
+        bas, son = _isaretler(ad, isaret)
+        b = [i for i, satir in enumerate(satirlar) if satir == bas]
+        e = [i for i, satir in enumerate(satirlar) if satir == son]
+        if len(b) != 1 or len(e) != 1 or e[0] <= b[0]:
+            return text, f"{METIN_ISARET_HATASI} ({ad})"
+        govde = "\n".join(satirlar[b[0] + 1:e[0]]).rstrip("\n")
+        if not govde.strip() or any(k in govde for k in bu_cagri):
+            return text, f"{METIN_ISARET_HATASI} ({ad}: bos ya da gecersiz blok)"
+        govde_eski = eski.rstrip("\r\n")
+        son_ek = eski[len(govde_eski):]
+        if "\r\n" in eski:
+            govde = govde.replace("\n", "\r\n")
+        yeni[ad] = govde + son_ek
+        silinecek.update(range(b[0], e[0] + 1))
+    kalan = [satir for i, satir in enumerate(satirlar) if i not in silinecek]
+    if any(k in satir for satir in kalan for k in bu_cagri):
+        return text, f"{METIN_ISARET_HATASI} (fazladan isaret satiri)"
+    rapor = "\n".join(kalan).strip()
+    if not rapor:
+        return text, f"{METIN_ISARET_HATASI}: rapor yok (once rapor, sonra dosya bloklari)"
+    if not workdir_copy:
+        return text, "metin revizoru icin calisma kopyasi yok (keep_workdir gerekli)"
+    kok = pathlib.Path(workdir_copy).resolve()
+    for ad in yeni:
+        if (kok / ad).resolve().parent != kok:
+            return text, f"gecersiz dosya adi: {ad}"
+    for ad, icerik in yeni.items():
+        with open(kok / ad, "w", encoding="utf-8", newline="") as f:   # satır sonları olduğu gibi
+            f.write(icerik)
+    return rapor, None
 
 
 def parse_model_list(text: str) -> list[tuple[str, str]]:
@@ -324,6 +427,7 @@ _RATE_LIMIT = re.compile(r"\b429\b|rate.?limit|session limit|usage limit|quota|o
 # Kimlik doğrulama: kullanıcı giriş yapmadan hiçbir deneme başarılı olamaz.
 _AUTH = re.compile(r"\b401\b|not logged in|authenticat|unauthori[sz]ed|invalid api key|oauth|please (run .*)?log ?in",
                    re.I)
+_BICIM_HATASI = re.compile(r"isaretler arasinda vermedi")
 _INTERRUPTED = re.compile(r"zaman asimi|print timeout|stream was interrupted", re.I)
 
 RETRY_NOTE = ("\n\n---\nÖNCEKİ DENEME GEÇERSİZDİ. Yanıtın şu nedenle reddedildi: {err}\n"
@@ -336,6 +440,8 @@ OK, FORMAT, INTERRUPTED, QUOTA, AUTH, OTHER = "tamam", "bicim", "kesinti", "kota
 def classify_failure(error: str | None) -> str:
     """Şema/doğrulama dışındaki bir hatanın türü."""
     error = error or ""
+    if _BICIM_HATASI.search(error):
+        return FORMAT
     if _RATE_LIMIT.search(error):
         return QUOTA
     if _AUTH.search(error):
@@ -409,6 +515,8 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
                 result.data = data
         elif not result.ok:
             outcome = classify_failure(result.error)
+            if outcome == FORMAT:            # metin revizörü: yeni denemede yeni işaretler gelir, not onları söyler
+                note = RETRY_NOTE.format(err=result.error + " (bu denemedeki yeni isaret satirlarini kullan)")
         log.append(_log_entry(result, result.duration_s, outcome))
         kullanim.kaydet(current.name, f"{label}.try{attempt}", raw_dir, result, ok=outcome == OK)
         if outcome in (OK, QUOTA, AUTH) or retries < 1:

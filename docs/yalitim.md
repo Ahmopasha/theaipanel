@@ -32,10 +32,16 @@ Hiçbir model başka bir modelin istemini (girdisini) görmez; yalnızca kendi g
 - **Claude Code:** `--safe-mode` (CLAUDE.md, skill, plugin, hook, MCP ve otomatik bellek kapalı); hakemde araçlar
   tamamen kapalı (`--tools ""`); revizörde yalnızca Read/Edit, yalnızca çağrı klasöründeki dosyalar için; oturum kaydedilmez.
 - **Codex:** salt okunur ve geçici oturum; kabuk, dosya, tarayıcı, eklenti ve alt ajan özellikleri kapalı; kullanıcı
-  yapılandırması ve execpolicy kuralları yüklenmez; alt ajan başlatan `ultra` eforu yasak.
+  yapılandırması ve execpolicy kuralları yüklenmez; alt ajan başlatan `ultra` eforu yasak. Revizör olarak da aynı
+  yalıtımda çalışır: dosya aracı verilmez; panel taslağı isteme koyar, Codex düzeltilmiş tam metni yanıtında verir ve
+  dosyayı panel yazar. Böylece Codex çalışma klasörüne bile dokunmaz.
 - **Antigravity (agy):** `--sandbox` (terminal kısıtlı), `--mode plan` (dosya yazma kapalı); onay gerektiren araçlar
   başsız modda reddedilir. Uzun istem çağrı klasöründeki `prompt.md` üzerinden verilir.
 - **Kimi Code:** her çağrıya özel ajan dosyası bütün araçları ve alt ajanları kapatır; AGENTS.md sistem istemine girmez.
+- **EVREN:** arada CLI yok; panel API'ye yalnızca istemi gönderir.
+- **Revizörde metin kipi (Codex, Antigravity, Kimi, EVREN):** bu dördü revizörken de hakemle aynı yalıtımda kalır.
+  Panel taslağı isteme koyar, model düzeltilmiş tam metni yanıtında verir, dosyayı panel yazar. Yalnızca Claude Code
+  revizörü dosyayı kendisi düzenler (yalnızca çağrı klasöründeki dosyayı). Metin kipi uzun taslakta daha yavaştır.
 
 ## İstem enjeksiyonu
 

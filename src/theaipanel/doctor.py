@@ -132,6 +132,25 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
                 f"| roller {', '.join(row['roles'])}",
                 f"{cli}: {ep['env']} is set; text goes to {ep['host']}, not the default provider "
                 f"| roles {', '.join(row['roles'])}"))
+    codex_satiri = clis.get("codex") or {}
+    if codex_satiri.get("roles"):
+        # Codex, CODEX_HOME'daki genel AGENTS.md'yi (kullanıcının kendi talimatları) her çağrıya ekleyebilir.
+        import os
+        import pathlib
+        ev = pathlib.Path(os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
+        for ad in ("AGENTS.override.md", "AGENTS.md"):
+            yol = ev / ad
+            try:
+                dolu = yol.is_file() and bool(yol.read_bytes().strip())
+            except OSError:
+                dolu = False
+            if dolu:
+                warnings.append(translate(
+                    f"codex: {yol} var; Codex bu genel talimatlari hakem ve revizor cagrilarina da ekleyebilir "
+                    f"(icerik saglayiciya gider, yalitimi zayiflatir). Panelle kullanirken kaldirin ya da bosaltin.",
+                    f"codex: {yol} exists; Codex may add these global instructions to reviewer and reviser calls "
+                    f"(the content goes to the provider and weakens isolation). Remove or empty it while using the "
+                    f"panel."))
     raw_minimum = cfg.get("min_reviewers")
     try:
         minimum = 1 if raw_minimum is None else int(raw_minimum)

@@ -23,7 +23,7 @@ tablodaki ülke sütunu yalnızca hizmeti sunan kuruluşu gösterir, verinin kon
 hangi modelin çalıştığını ve metnin başka bir sağlayıcıya iletilip iletilmediğini onların koşullarından kendiniz okuyun.
 
 **Metin yurt dışına çıkmamalıysa:** Paneldeki dört CLI'ın varsayılan sağlayıcılarının hepsi yurt dışındadır (Türkiye'den
-bakıldığında). Aday yollar, `evren` adaptörü (bütün roller için revizör hariç; revizör dosya düzenleyen bir CLI gerektirir) ya da Claude Code'u kurumunuzun yurt içindeki bir ağ geçidine yönlendirmektir; ama
+bakıldığında). Aday yollar, `evren` adaptörü (bütün roller) ya da Claude Code'u kurumunuzun yurt içindeki bir ağ geçidine yönlendirmektir; ama
 panel bunun bir güvence olduğunu söyleyemez:
 
 - `theaipanel doctor` yalnızca ortam değişkeninde ya da yapılandırmada (`evren.base_url`) yazan adresi gösterir; bağlantıyı gözlemlemez. Ağ geçidinin metni
