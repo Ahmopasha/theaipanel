@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -16,7 +17,7 @@ from .dil import _
 from .setup import PRESETS, run_setup
 
 # İngilizce eşanlamlılar: alt komutlar ve ön ayar adları.
-COMMAND_ALIASES = {"verify": "dogrula", "adapters": "adaptorler"}
+COMMAND_ALIASES = {"verify": "dogrula", "adapters": "adaptorler", "beceri": "skill", "integrate": "entegre"}
 PRESET_ALIASES = {"economy": "ekonomik", "balanced": "dengeli", "thorough": "titiz"}
 
 
@@ -51,6 +52,29 @@ def _choose_language(argv: list[str] | None) -> None:
         ns = argparse.Namespace(config=None)
     dil.set_language(dil.resolve(dil.peek_config_language(ns.config or DEFAULT_CONFIG)))
     dil.install_argparse()
+
+
+def cmd_skill(args) -> int:
+    """Beceri dosyası: ajan paneli çalıştırır, kapı kararı kullanıcıda kalır (ajan yalnızca özetler ve sorar)."""
+    kaynak = config.DATA_DIR / "beceri" / "SKILL.md"
+    icerik = kaynak.read_text(encoding="utf-8")
+    if not args.yaz:
+        print(icerik, end="")
+        return 0
+    from .entegre import beceri_yaz
+    hedef = pathlib.Path(args.yaz).expanduser() / "theaipanel" / "SKILL.md"
+    durum, mesaj = beceri_yaz(pathlib.Path(args.yaz).expanduser(), args.force)
+    if durum == "hata":
+        print(_(f"Beceri: {mesaj}", f"Skill: {mesaj}"))
+        return 2
+    if durum == "guncel":
+        print(_(f"Beceri zaten guncel: {_rel(hedef)}", f"The skill is already up to date: {_rel(hedef)}"))
+        return 0
+    print(_(f"Beceri yazildi: {_rel(hedef)}\nYeni bir ajan oturumunda \"bu metni panele inceletelim\" gibi bir "
+            f"istekle calisir. Kapi kararlari yine sizdedir. Butun araclar icin: theaipanel entegre",
+            f"Skill written: {_rel(hedef)}\nIn a new agent session it runs on a request like \"have the panel review this "
+            f"text\". Gate decisions stay with you. For every tool: theaipanel integrate"))
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -166,6 +190,35 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tarayici-yok", "--no-browser", dest="tarayici_yok", action="store_true",
                    help=_("tarayiciyi acma, yalnizca adresi yaz", "do not open the browser, only print the address"))
 
+    p = sub.add_parser("skill", aliases=["beceri"], help=_(
+        "Claude Code icin beceri dosyasini (SKILL.md) basar ya da bir beceri klasorune yazar",
+        "prints the Claude Code skill file (SKILL.md) or writes it into a skills folder"))
+    p.add_argument("--yaz", "--write", dest="yaz", metavar="KLASOR", help=_(
+        "beceri klasoru (or. ~/.claude/skills ya da <proje>/.claude/skills); icine theaipanel/SKILL.md yazilir",
+        "skills folder (e.g. ~/.claude/skills or <project>/.claude/skills); theaipanel/SKILL.md is written inside"))
+    p.add_argument("--force", action="store_true", help=_("farkli bir SKILL.md varsa uzerine yaz",
+                                                          "overwrite a different existing SKILL.md"))
+
+    p = sub.add_parser("entegre", aliases=["integrate"], help=_(
+        "paneli ajan araclarina baglar: beceri dosyasi ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code)",
+        "connects the panel to agent tools: skill file and MCP server (Claude Code, Codex, Antigravity, Kimi Code)"))
+    p.add_argument("--araclar", "--tools", dest="araclar", help=_(
+        "virgulle: claude,codex,agy,kimi (varsayilan: kurulu olanlar)",
+        "comma-separated: claude,codex,agy,kimi (default: the installed ones)"))
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--yalniz-beceri", "--skill-only", dest="yalniz_beceri", action="store_true",
+                   help=_("yalnizca beceri dosyasi", "only the skill file"))
+    g.add_argument("--yalniz-mcp", "--mcp-only", dest="yalniz_mcp", action="store_true",
+                   help=_("yalnizca MCP kaydi", "only the MCP registration"))
+    p.add_argument("--goster", "--dry-run", dest="goster", action="store_true",
+                   help=_("yapilacaklari yaz, hicbir seyi degistirme", "print what would be done, change nothing"))
+    p.add_argument("--force", action="store_true", help=_("var olan kaydi ve beceri dosyasini yenile",
+                                                          "renew an existing registration and skill file"))
+
+    sub.add_parser("mcp", help=_(
+        "paneli MCP sunucusu olarak stdio uzerinden acar (Claude Code, Codex, Antigravity, Kimi Code icin)",
+        "serves the panel as an MCP server over stdio (for Claude Code, Codex, Antigravity, Kimi Code)"))
+
     p = sub.add_parser("preflight", help=_("her CLI kurulu, giris yapmis ve calisiyor mu", "is each CLI installed, logged in and working (uses quota)"))
     p.add_argument("--timeout", type=float, default=600)
 
@@ -175,8 +228,23 @@ def main(argv: list[str] | None = None) -> int:
         args.on_ayar = PRESET_ALIASES.get(args.on_ayar, args.on_ayar)
     if args.command == "init":
         return cmd_init(args)
+    if args.command == "skill":
+        return cmd_skill(args)
     if args.command == "setup":
         return run_setup(args.config, preset=args.on_ayar, yes=args.yes, force=args.force)
+    if args.command == "entegre":
+        from .entegre import ARAC_SIRASI, calistir as entegre_calistir
+        araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
+        if araclar and any(a not in ARAC_SIRASI for a in araclar):
+            print(_(f"Gecersiz arac; secenekler: {', '.join(ARAC_SIRASI)}",
+                    f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
+            return 2
+        try:
+            cfg = load_config(args.config, allow_missing=True)
+        except (OSError, UnicodeError, yaml.YAMLError):
+            cfg = {}
+        return entegre_calistir(cfg, araclar, beceri=not args.yalniz_mcp, mcp=not args.yalniz_beceri,
+                                force=args.force, goster=args.goster)
     if args.command in ("doctor", "adaptorler"):
         try:
             cfg = load_config(args.config, allow_missing=True)
@@ -205,6 +273,9 @@ def main(argv: list[str] | None = None) -> int:
         print(e)
         return 2
     apply_config(cfg)
+    if args.command == "mcp":
+        from .mcp_sunucu import calistir as mcp_calistir
+        return mcp_calistir(cfg)
     if args.command == "new":
         return cmd_new(args)
     if args.command == "ui":

@@ -195,7 +195,12 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
             yol = rd / "decisions.yaml"
             if yol.is_symlink():
                 raise ApiHatasi(409, _("karar dosyasi gecersiz", "the decisions file is invalid"))
-            metin = yol.read_text(encoding="utf-8")
+            ham = yol.read_bytes()
+            beklenen = govde.get("beklenen_sha256")
+            if beklenen is not None and hashlib.sha256(ham).hexdigest() != beklenen:   # MCP: form açıkken değişti
+                raise ApiHatasi(409, _("kararlar soru acikken degisti; kaydedilmedi",
+                                       "the decisions changed while the question was open; not saved"), kod="degisti")
+            metin = ham.decode("utf-8")
             baslik = "".join(x for x in metin.splitlines(keepends=True) if x.startswith("#"))
             try:
                 doc = yaml.safe_load(metin) or {}
@@ -227,7 +232,7 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
                 except GateError as e:
                     raise ApiHatasi(422, str(e)) from e
             gecici = yol.with_name(f".decisions.{os.getpid()}.yaml")
-            gecici.write_text(yeni, encoding="utf-8")
+            gecici.write_text(yeni, encoding="utf-8", newline="")   # satır sonu çevrilmez: özet diskle aynı
             os.replace(gecici, yol)                          # atomik: okuyucu yarım dosya görmez
             with gunluk.kaynak("arayuz"):
                 gunluk.ekle(run_dir, "kararlar_kaydedildi", tur=n,
@@ -239,7 +244,7 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
         raise ApiHatasi(409, _("calisma su an calisiyor", "the work is running")) from None
     kararlar = yaml.safe_load(yeni)
     kararlar["round"] = n
-    return {"kararlar": kararlar}
+    return {"kararlar": kararlar, "sha256": hashlib.sha256(yeni.encode("utf-8")).hexdigest()}
 
 
 # --- işler -----------------------------------------------------------------------------------
@@ -269,6 +274,20 @@ def _arayuz_cikisi(run_dir: pathlib.Path, fonksiyon, cfg: dict):
     return calistir
 
 
+def _on_kosullu(fonksiyon, on_kosul):
+    """on_kosul() iş kilidi alındıktan sonra çalışır; metin döndürürse iş yapılmadan biter (MCP onayı içeriğe bağlı)."""
+    if on_kosul is None:
+        return fonksiyon
+
+    def f(out):
+        engel = on_kosul()
+        if engel:
+            out(engel)
+            return 3
+        return fonksiyon(out)
+    return f
+
+
 def _is_baslat(run_dir, tur, fonksiyon, isler, cfg: dict) -> dict:
     try:
         return {"is": isler.baslat(run_dir, tur, _arayuz_cikisi(run_dir, fonksiyon, cfg),
@@ -277,22 +296,24 @@ def _is_baslat(run_dir, tur, fonksiyon, isler, cfg: dict) -> dict:
         raise ApiHatasi(409, _("calisma su an baska bir iste", "the work is busy with another job")) from None
 
 
-def devam(ad: str, govde: dict, cfg: dict, isler) -> dict:
+def devam(ad: str, govde: dict, cfg: dict, isler, on_kosul=None) -> dict:
     from ..loop import continue_run
     run_dir = calisma_yolu(ad)
     if not (run_dir / "run.json").exists():
         raise ApiHatasi(409, _("calisma henuz baslatilmadi", "the work has not started"))
     secenek = {k: (govde or {}).get(k) is True for k in ("retry_reviewers", "verify_round", "brief_round",
                                                           "partial_reviewers")}
-    return _is_baslat(run_dir, "devam", lambda out: continue_run(run_dir, cfg, out=out, **secenek), isler, cfg)
+    return _is_baslat(run_dir, "devam", _on_kosullu(lambda out: continue_run(run_dir, cfg, out=out, **secenek), on_kosul),
+                      isler, cfg)
 
 
-def bitir(ad: str, cfg: dict, isler) -> dict:
+def bitir(ad: str, cfg: dict, isler, on_kosul=None) -> dict:
     from ..loop import finish_run
     run_dir = calisma_yolu(ad)
     if not (run_dir / "run.json").exists():
         raise ApiHatasi(409, _("calisma henuz baslatilmadi", "the work has not started"))
-    return _is_baslat(run_dir, "bitir", lambda out: finish_run(run_dir, cfg, out=out), isler, cfg)
+    return _is_baslat(run_dir, "bitir", _on_kosullu(lambda out: finish_run(run_dir, cfg, out=out), on_kosul),
+                      isler, cfg)
 
 
 def _ozet(run_dir: pathlib.Path) -> tuple[pathlib.Path, str, str, str]:
@@ -334,6 +355,10 @@ def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
     if not has_roles(cfg):
         raise ApiHatasi(409, _("roller tanimli degil: once theaipanel setup", "no roles defined: run theaipanel setup"))
     _t, metin, brief, imza = _ozet(run_dir)
+    beklenen = (govde or {}).get("imza")
+    if beklenen is not None and beklenen != imza:     # onay, gösterilen içeriğe bağlı (MCP)
+        raise ApiHatasi(409, _("metin ya da brief onaydan sonra degisti; baslatilmadi",
+                               "the text or brief changed after it was confirmed; not started"), kod="degisti")
     veri_korumasi(cfg, {"metin": metin, "brief": brief, **user_rubric_text(olcut)}, (govde or {}).get("onay"))
     return _is_baslat(run_dir, "review", lambda out: _ilk_tur(run_dir, olcut, imza, cfg, out), isler, cfg)
 

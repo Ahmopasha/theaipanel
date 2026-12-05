@@ -2,6 +2,23 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.4.2] - 2026-12-06
+
+### Eklendi / Added
+- Panel dört ajan aracından kullanılabilir: Claude Code, Codex, Antigravity, Kimi Code. `theaipanel entegre`
+  (`integrate`) kurulu araçlara beceri dosyası (SKILL.md) ve MCP sunucusu kaydı ekler; `--goster` yalnızca gösterir.
+  Değiştirdiği yapılandırma dosyalarını önce yedekler; başarısız `--force` yenilemesi geri alınır. Bkz.
+  `docs/ajanlar.md`. / The panel works from four agent tools; `theaipanel integrate` adds a skill and an MCP server.
+- `theaipanel mcp`: bağımlılıksız MCP sunucusu. Metni gönderen, kota harcayan ya da karar kaydeden araçlar önce
+  kullanıcıya aracın penceresinde sorar (MCP elicitation); ajan bu soruyu yanıtlayamaz, kapıda kaydedilen kullanıcının
+  seçimidir. Soru soramayan istemcide bu araçlar çalışmaz. Taslak yalnızca proje klasörünün içinden okunur; MCP'den
+  başlayan çalışmada kapı hep elle. Pencere kaydedilecek her alanı kesmeden gösterir; onay gösterilen içeriğe
+  bağlıdır (sonradan değişirse işlem yapılmaz); kapıdaki devam yalnızca kullanıcının pencerede verdiği kararlarla
+  yapılır; çalışma başına tek açık soru. Oturum kapanırsa süren iş yarıda kesilmez. / `theaipanel mcp`: the panel asks
+  the user directly before sending, at the gate and at final acceptance; consent is bound to the content shown.
+- `theaipanel skill [--yaz klasör]`: beceri dosyasını basar ya da yazar. Ajan kapı kararını, son kabulü ve verinin
+  sağlayıcılara gitmesi onayını vermez; panelin ayarlarına dokunmaz. / `theaipanel skill`: prints or writes the skill.
+
 ## [0.4.1] - 2026-12-03
 
 0.4.0 etiketlendi ama PyPI'ye çıkmadı (Linux ve Windows testleri düştü); 0.4.0'ın bütün değişiklikleri bu sürümdedir.

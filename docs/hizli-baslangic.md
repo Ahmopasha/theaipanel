@@ -61,6 +61,17 @@ theaipanel review <tarih>_rapor --rubric genel
   hakemler çelişen iki talimat görür. Hakemler dosya okuyamaz; brief'te "bkz. DESIGN.md" yazmak işe yaramaz, gereken
   kural ölçütte olmalıdır. Kendi ölçütünüz de metinle birlikte sağlayıcıya gider ve veri korumasıyla taranır.
 
+## 4. Ajan araçlarından kullanmak (isteğe bağlı)
+
+```bash
+theaipanel entegre --goster   # neyin nereye yazılacağını gösterir
+theaipanel entegre            # Claude Code, Codex, Antigravity, Kimi Code: kurulu olanlara ekler
+```
+
+Yeni bir oturumda "taslak.md'yi panele inceletelim" deyin ve amacı, okuru, kalite çıtasını, teslimi söyleyin. Ajan
+çalışmayı açar ve brief'i sizin söylediklerinizle doldurur. Metni göndermeden önce, kapıda ve son kabulde panel size
+kendisi sorar; o pencereyi siz yanıtlarsınız. Ayrıntı: [ajanlar.md](ajanlar.md).
+
 ## Bilmeniz gerekenler
 
 - **Kota:** bir tur = hakem sayısı + editör + revizör kadar çağrı. `setup` tahmini çağrı sayısını gösterir;

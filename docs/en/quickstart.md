@@ -65,6 +65,17 @@ theaipanel review <date>_report --rubric general
   brief does nothing; the rule has to be in the rubric. Your own rubric is sent to the provider with the
   text and is checked by the data guard.
 
+## 4. From an agent tool (optional)
+
+```bash
+theaipanel integrate --dry-run   # shows what goes where
+theaipanel integrate             # Claude Code, Codex, Antigravity, Kimi Code: the installed ones
+```
+
+In a new session say "have the panel review draft.md" and give the purpose, reader, quality bar and delivery. The
+agent opens the work and fills the brief with what you said. Before the text is sent, at the gate and at final
+acceptance the panel asks you itself; you answer that dialog. Details: [agents.md](agents.md).
+
 ## Good to know
 
 - **Quota:** one round = number of reviewers + editor + reviser calls. `setup` shows an estimate; the "economy" preset
