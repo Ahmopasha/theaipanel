@@ -17,10 +17,10 @@ Two parts are installed per tool:
 |---|---|---|---|
 | Claude Code | `~/.claude/skills/theaipanel/SKILL.md` | `claude mcp add --scope user` | yes |
 | Codex | `~/.agents/skills/theaipanel/SKILL.md` | `codex mcp add` + `tool_timeout_sec = 900` | yes |
-| Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | yes |
+| Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | the CLI reports it; the desktop app showed no dialog (see below) |
 | Kimi Code | `~/.agents/skills/theaipanel/SKILL.md` | `~/.kimi-code/mcp.json` | no |
 
-Tested versions: Claude Code 2.1.328, Codex 0.170.0, Antigravity 1.5.24, Kimi Code 2.7.2. The locations come from
+Tested versions: Claude Code 2.1.328, Codex 0.170.0, Antigravity 1.5.25, Kimi Code 2.7.2. The locations come from
 each tool's own documentation; if a tool moves them, compare with `--dry-run`.
 
 ## Why the gate stays with you
@@ -57,6 +57,16 @@ A work started over MCP always has a manual gate, even if the configuration says
 - Reviewer, editor and reviser calls keep their usual isolation ([isolation.md](isolation.md)).
 
 ## Notes
+
+- **Desktop apps:** apps opened from the Dock do not read shell startup files, so CLIs such as `claude` may not be
+  found and the EVREN key may be missing. At start `theaipanel mcp` runs your login shell once and takes only PATH and
+  variables whose names start with EVREN (turn it off with `THEAIPANEL_KABUK_ORTAMI=0`).
+- **If no dialog appears:** the Antigravity desktop app (2026-12-06) declined the question at once without showing it.
+  The panel reports such an instant decline as "the dialog was never shown"; take the gate steps in `theaipanel ui`
+  then. On each connection the server writes the client's name, its declared capabilities and the outcome of each
+  question (no text) to `works_dir/.mcp-gunluk.log`; it helps when reporting a problem.
+- **Working folder:** open the agent in a separate folder that holds your text, not in the panel's own source folder.
+  The agent sees the files in the project folder and may try to use a `theaipanel` copy found there.
 
 - Jobs (review, continue) run in the background; the agent reads progress with `panel_work`. If the agent session
   closes, open dialogs count as declined; a running job is not cut off, it finishes and writes its result, and the

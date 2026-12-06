@@ -17,7 +17,8 @@ from .dil import _
 from .setup import PRESETS, run_setup
 
 # İngilizce eşanlamlılar: alt komutlar ve ön ayar adları.
-COMMAND_ALIASES = {"verify": "dogrula", "adapters": "adaptorler", "beceri": "skill", "integrate": "entegre"}
+COMMAND_ALIASES = {"verify": "dogrula", "adapters": "adaptorler", "beceri": "skill", "integrate": "entegre",
+                   "key": "anahtar"}
 PRESET_ALIASES = {"economy": "ekonomik", "balanced": "dengeli", "thorough": "titiz"}
 
 
@@ -176,6 +177,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("dogrula", aliases=["verify"], help=_(
         "gercek CLI testlerini calistirir; gecerse kurulu surumleri dogrulanmis yazar",
         "runs the real CLI tests; if they pass, records the installed versions as verified"))
+    p.add_argument("--araclar", "--tools", dest="araclar", default=None, help=_(
+        "yalnizca bu CLI'lari dene ve kaydet (virgulle, or. agy); yalnizca gercek CLI testleri calisir",
+        "test and record only these CLIs (comma-separated, e.g. agy); only the real CLI tests run"))
 
     p = sub.add_parser("doctor", help=_("model cagirmadan CLI kurulumunu ve rollerin hazirligini denetler", "checks CLI installs and role readiness without calling a model"))
     p.add_argument("--json", action="store_true", help=_("sonucu tek bir JSON nesnesi olarak basar", "prints the result as a single JSON object"))
@@ -215,6 +219,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--force", action="store_true", help=_("var olan kaydi ve beceri dosyasini yenile",
                                                           "renew an existing registration and skill file"))
 
+    p = sub.add_parser("anahtar", aliases=["key"], help=_(
+        "EVREN API anahtarini kaydeder (macOS: Anahtar Zinciri; oteki sistemler: yalnizca sizin okuyabildiginiz dosya)",
+        "saves the EVREN API key (macOS: Keychain; other systems: a file only you can read)"))
+    p.add_argument("saglayici", choices=["evren"], help=_("anahtarin saglayicisi", "the key's provider"))
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--durum", "--status", dest="durum", action="store_true",
+                   help=_("anahtarin nereden okunacagini yaz (degeri gostermez)",
+                          "print where the key is read from (never shows it)"))
+    g.add_argument("--sil", "--delete", dest="sil", action="store_true",
+                   help=_("kayitli anahtari sil", "delete the saved key"))
+    p.add_argument("--dosya", "--file", dest="dosya", action="store_true",
+                   help=_("macOS'ta da Anahtar Zinciri yerine dosyaya kaydet", "save to a file on macOS too"))
+
     sub.add_parser("mcp", help=_(
         "paneli MCP sunucusu olarak stdio uzerinden acar (Claude Code, Codex, Antigravity, Kimi Code icin)",
         "serves the panel as an MCP server over stdio (for Claude Code, Codex, Antigravity, Kimi Code)"))
@@ -230,6 +247,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_init(args)
     if args.command == "skill":
         return cmd_skill(args)
+    if args.command == "anahtar":
+        return cmd_anahtar(args)
     if args.command == "setup":
         return run_setup(args.config, preset=args.on_ayar, yes=args.yes, force=args.force)
     if args.command == "entegre":
@@ -267,6 +286,9 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_adaptorler(cfg, as_json=args.json)
         from .doctor import run_doctor
         return run_doctor(cfg, as_json=args.json)
+    if args.command == "mcp":                          # masaüstü uygulamasından açıldıysa PATH/EVREN eksik olabilir
+        from .ortam import kabuk_ortamini_ekle
+        kabuk_ortamini_ekle()
     try:
         cfg = load_config(args.config)
     except FileNotFoundError as e:
@@ -330,7 +352,7 @@ def _komut(args, cfg) -> int:
     if args.command == "brief":
         return cmd_brief(args, cfg)
     if args.command == "dogrula":
-        return cmd_dogrula(cfg)
+        return cmd_dogrula(cfg, args.araclar)
     if args.command == "holdout":
         return cmd_holdout(args, cfg)
     if args.command in ("continue", "finish", "status"):
@@ -449,7 +471,38 @@ def cmd_init(args) -> int:
     return 0
 
 
-def cmd_dogrula(cfg) -> int:
+def cmd_anahtar(args) -> int:
+    from . import anahtar
+    from .adapters.evren import VARSAYILAN_ANAHTAR_DEGISKENI
+    eski = os.environ.get("THEAIPANEL_ANAHTAR_DEPOSU")
+    os.environ["THEAIPANEL_ANAHTAR_DEPOSU"] = "0"            # yalnızca değişkenin adı okunur
+    try:
+        cfg = load_config(args.config, allow_missing=True)
+    except (OSError, UnicodeError, yaml.YAMLError):
+        cfg = {}
+    finally:
+        if eski is None:
+            os.environ.pop("THEAIPANEL_ANAHTAR_DEPOSU")
+        else:
+            os.environ["THEAIPANEL_ANAHTAR_DEPOSU"] = eski
+    bolum = cfg.get("evren") if isinstance(cfg.get("evren"), dict) else {}
+    ad = bolum.get("api_key_env") or VARSAYILAN_ANAHTAR_DEGISKENI
+    if not isinstance(ad, str):
+        ad = ""                  # anahtar modülü geçersiz adı reddeder ve tekrarlamaz
+    if args.durum:
+        return anahtar.durum(ad)
+    if args.sil:
+        return anahtar.sil(ad)
+    kod = anahtar.kaydet(ad, dosyaya=args.dosya)
+    if kod == 0:
+        print(_("Masaustu uygulamalari ve terminal artik anahtari gorur. Terminaldeki eski bir "
+                f"`export {ad}=...` satiri varsa once o kullanilir; anahtar degistiyse onu silin.",
+                "Desktop apps and the terminal now see the key. If an old "
+                f"`export {ad}=...` line exists in your shell profile, it is used first; remove it if the key changed."))
+    return kod
+
+
+def cmd_dogrula(cfg, araclar: str | None = None) -> int:
     """PANEL_REAL=1 ile bütün testler; hepsi geçerse kurulu CLI sürümleri doğrulanmış olarak kaydedilir."""
     import os
     import unittest
@@ -459,24 +512,52 @@ def cmd_dogrula(cfg) -> int:
     if not (tests / "test_real.py").is_file():
         print(_("Gercek CLI testleri yalnizca kaynak deposundan calisir (tests/ klasoru bulunamadi).", "Real CLI tests only run from the source repository (tests/ folder not found)."))
         return 2
-    print(_("Kurulu surumler: ", "Installed versions: ") + ", ".join(f"{k} {v}" for k, v in installed_versions(cfg).items()))
+    secili = {x.strip() for x in (araclar or "").split(",") if x.strip()}
+    surumler = installed_versions(cfg)
+    if secili - set(surumler):
+        print(_(f"Bilinmeyen ya da kurulu olmayan CLI: {', '.join(sorted(secili - set(surumler)))}",
+                f"Unknown or not installed CLI: {', '.join(sorted(secili - set(surumler)))}"))
+        return 2
+    if secili:      # yalnızca bu yapılandırmada bir rolü olan araçlar sınanabilir (yoksa test koşmadan kaydedilirdi)
+        rollu = {e.get("adapter") for e in cfg.get("reviewers") or [] if e.get("enabled", True)}
+        rollu.add((cfg.get("reviser") or {}).get("adapter"))
+        if secili - rollu:
+            print(_(f"Bu yapilandirmada hakem ya da revizor olmayan arac: {', '.join(sorted(secili - rollu))}",
+                    f"Not a reviewer or the reviser in this configuration: {', '.join(sorted(secili - rollu))}"))
+            return 2
+    print(_("Kurulu surumler: ", "Installed versions: ") + ", ".join(f"{k} {v}" for k, v in surumler.items()
+                                                                  if not secili or k in secili))
     print(_("Gercek CLI testleri calisiyor (kota harcar, birkac dakika surer)...", "Running the real CLI tests (uses quota, takes a few minutes)..."))
     from . import dil
     saved_lang, saved_env = dil.current(), os.environ.get("THEAIPANEL_LANG")
     os.environ["PANEL_REAL"] = "1"
+    saved_cfg = os.environ.get("PANEL_REAL_CONFIG")
+    if cfg.get("_config_path"):       # testler kullanıcının seçtiği yapılandırmayla (--config) çalışır
+        os.environ["PANEL_REAL_CONFIG"] = cfg["_config_path"]
+    if secili:
+        os.environ["PANEL_REAL_ARACLAR"] = ",".join(sorted(secili))
     try:
-        suite = unittest.defaultTestLoader.discover(str(tests), top_level_dir=str(tests.parent))
+        if secili:                      # yalnızca gerçek CLI testleri; seçilmeyen rollerin testleri atlanır
+            suite = unittest.defaultTestLoader.discover(str(tests), pattern="test_real.py", top_level_dir=str(tests.parent))
+        else:
+            suite = unittest.defaultTestLoader.discover(str(tests), top_level_dir=str(tests.parent))
         result = unittest.TextTestRunner(verbosity=1).run(suite)
     finally:   # testler dili Türkçeye sabitler; kullanıcının dilini geri koy
+        os.environ.pop("PANEL_REAL_ARACLAR", None)
+        if saved_cfg is None:
+            os.environ.pop("PANEL_REAL_CONFIG", None)
+        else:
+            os.environ["PANEL_REAL_CONFIG"] = saved_cfg
         if saved_env is None:
             os.environ.pop("THEAIPANEL_LANG", None)
         else:
             os.environ["THEAIPANEL_LANG"] = saved_env
         dil.set_language(saved_lang)
-    if not result.wasSuccessful() or result.skipped:
+    beklenen = {"secilen adaptor hakem degil", "revizor secilen araclar arasinda degil"} if secili else set()
+    if not result.wasSuccessful() or any(neden not in beklenen for _t, neden in result.skipped) or result.testsRun - len(result.skipped) < 1:
         print(_("Testler gecmedi (ya da atlanan var); dogrulanmis surumler DEGISTIRILMEDI.", "Tests failed (or some were skipped); verified versions were NOT changed."))
         return 1
-    record_verified(cfg)
+    record_verified(cfg, only=secili or None)
     print(_(f"Tamam: surumler {_rel(VERIFIED_FILE)} dosyasina yazildi.", f"Done: versions written to {_rel(VERIFIED_FILE)}."))
     return 0
 

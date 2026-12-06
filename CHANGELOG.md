@@ -2,6 +2,26 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.4.3] - 2026-12-06
+
+### Eklendi / Added
+- `theaipanel anahtar evren` (`key`): EVREN anahtarı macOS Anahtar Zinciri'ne ya da yalnızca kullanıcının okuyabildiği
+  bir dosyaya kaydedilir; panel ortam değişkeni yoksa oradan okur. Masaüstü uygulamaları da anahtarı görür. /
+  `theaipanel key evren`: stores the EVREN key in the macOS Keychain or a private file.
+- `theaipanel dogrula --araclar agy`: yalnızca seçilen CLI'ların gerçek yalıtım testleri ve kaydı. Antigravity 1.5.25
+  doğrulandı. / `theaipanel verify --tools agy`: test and record only the chosen CLIs.
+
+### Düzeltildi / Fixed
+- `theaipanel mcp` masaüstünden açılan ajan uygulamalarında (Kimi, Codex, Antigravity) PATH'i ve EVREN değişkenlerini
+  giriş kabuğundan tamamlar; Kimi'den başlatılan incelemede Claude hakeminin "kurulu değil" sayılması düzeldi. /
+  `theaipanel mcp` takes PATH and EVREN variables from the login shell when started by a desktop app.
+- İstemci soruyu göstermeden anında reddederse panel bunu "pencere gösterilmedi" diye bildirir; sunucu tanı günlüğü
+  `works_dir/.mcp-gunluk.log`. / An instant decline is reported as "dialog not shown"; diagnostic log added.
+- Beceri: MCP araçları varken ajan `review`, `continue`, `finish` komutlarını kendisi çalıştırmaz; yalnızca kurulu
+  `theaipanel` komutunu kullanır. / Skill: with MCP tools the agent never runs gate commands itself; installed command only.
+- Adı EVREN ile başlayan hiçbir değişken CLI'lara ve git çağrılarına geçmez (kabuktan gelen ikinci bir anahtar
+  dahil). / No EVREN* variable reaches CLIs or git calls.
+
 ## [0.4.2] - 2026-12-06
 
 ### Eklendi / Added

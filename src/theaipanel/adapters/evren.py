@@ -69,8 +69,10 @@ def _sorunlar(adres: str | None, degisken: str, env, model: str | None = None, *
                          "evren.api_key_env must be an environment variable name starting with EVREN (UPPER_CASE, "
                          "digits, _)"))
     elif not env.get(degisken):
-        sorunlar.append((f"{degisken} ortam degiskeni tanimli degil (EVREN API anahtariniz; yapilandirmaya yazmayin)",
-                         f"environment variable {degisken} is not set (your EVREN API key; do not put it in the config)"))
+        sorunlar.append((f"{degisken} tanimli degil (EVREN API anahtariniz; yapilandirmaya yazmayin, "
+                         f"`theaipanel anahtar evren` ile kaydedin)",
+                         f"{degisken} is not set (your EVREN API key; do not put it in the config, save it with "
+                         f"`theaipanel key evren`)"))
     if model_gerekli and not model:
         sorunlar.append(("EVREN rolu icin model yazilmali (Ayarlar'daki listeden secin)",
                          "an EVREN role needs a model (pick one from the list in Settings)"))

@@ -17,10 +17,10 @@ Her araç için iki parça kurulur:
 |---|---|---|---|
 | Claude Code | `~/.claude/skills/theaipanel/SKILL.md` | `claude mcp add --scope user` | var |
 | Codex | `~/.agents/skills/theaipanel/SKILL.md` | `codex mcp add` + `tool_timeout_sec = 900` | var |
-| Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | var |
+| Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | komut satırı bildiriyor; masaüstü uygulamasında pencere açılmadı (aşağıya bakın) |
 | Kimi Code | `~/.agents/skills/theaipanel/SKILL.md` | `~/.kimi-code/mcp.json` | yok |
 
-Denenen sürümler: Claude Code 2.1.328, Codex 0.170.0, Antigravity 1.5.24, Kimi Code 2.7.2. Konumlar araçların kendi
+Denenen sürümler: Claude Code 2.1.328, Codex 0.170.0, Antigravity 1.5.25, Kimi Code 2.7.2. Konumlar araçların kendi
 belgelerinden alındı; bir araç konumunu değiştirirse `--goster` çıktısıyla karşılaştırın.
 
 ## Kapı neden sizde kalır?
@@ -55,6 +55,16 @@ MCP üzerinden başlayan çalışmada kapı yapılandırmada `auto` olsa bile el
 - Hakem, editör ve revizör çağrıları her zamanki yalıtımla çalışır ([yalitim.md](yalitim.md)).
 
 ## Notlar
+
+- **Masaüstü uygulamaları:** Dock'tan açılan uygulamalar kabuk başlangıç dosyalarını okumaz; bu yüzden `claude` gibi
+  CLI'lar bulunamayabilir, EVREN anahtarı görünmeyebilir. `theaipanel mcp` açılışta giriş kabuğunuzu bir kez çalıştırıp
+  yalnızca PATH'i ve adı EVREN ile başlayan değişkenleri alır (kapatmak için `THEAIPANEL_KABUK_ORTAMI=0`).
+- **Pencere açılmazsa:** Antigravity masaüstü uygulaması (2026-12-06) soruyu göstermeden anında reddetti. Panel böyle
+  anında bir reddi "pencere gösterilmedi" diye bildirir; bu durumda kapı adımlarını `theaipanel ui` üzerinden yapın.
+  Sunucu her bağlantıda istemcinin adını, bildirdiği yetenekleri ve soruların sonucunu (metin olmadan)
+  `works_dir/.mcp-gunluk.log` dosyasına yazar; sorun bildirirken bu dosya yardımcı olur.
+- **Çalışma klasörü:** Ajanı panelin kendi kaynak kodunun bulunduğu klasörde değil, metninizin durduğu ayrı bir
+  klasörde açın. Ajan proje klasöründeki dosyaları görür ve oradaki bir `theaipanel` kopyasını kullanmaya kalkabilir.
 
 - İşler (inceleme, devam) arka planda yürür; ajan `panel_work` ile ilerlemeyi okur. Ajan oturumu kapanırsa açık pencereler
   reddedilmiş sayılır; süren iş yarıda kesilmez, bitip sonucunu yazar ve sunucu ondan sonra kapanır.

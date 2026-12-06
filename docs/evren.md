@@ -12,7 +12,8 @@ Arada bir CLI yoktur. Panel, EVREN API'sinin `/chat/completions` uç noktasına 
 alır. Model dosyalarınızı göremez, araç kullanamaz, komut çalıştıramaz; her çağrı bağımsızdır, oturum tutulmaz. Bu,
 paneldeki en sıkı hakem yalıtımıdır (bkz. [yalitim.md](yalitim.md)).
 
-- **Anahtar:** yalnızca bir ortam değişkeninden okunur (varsayılan `EVREN_API_KEY`). Yapılandırmada yalnızca
+- **Anahtar:** sırasıyla ortam değişkeninden (varsayılan `EVREN_API_KEY`), macOS Anahtar Zinciri'nden ya da yalnızca
+  sizin okuyabildiğiniz bir anahtar dosyasından okunur; yapılandırma dosyasına hiçbir zaman yazılmaz. Yapılandırmada yalnızca
   değişkenin **adı** durur; ad `EVREN` ile başlamalıdır (ör. `EVREN_API_KEY`,
   `EVREN_KURUM`), böylece başka bir sır EVREN adresine gönderilemez. Panel anahtarı istek dışında hiçbir yere yazmaz; yanıtta ya da hata metninde geri
   gelirse maskeler. Anahtar değişkeni öteki CLI'ların (Claude Code, Codex, Antigravity, Kimi) süreçlerine aktarılmaz.
@@ -28,14 +29,19 @@ paneldeki en sıkı hakem yalıtımıdır (bkz. [yalitim.md](yalitim.md)).
 ## Kurulum
 
 1. EVREN'e e-Devlet ile girin ve API anahtarınızı oluşturun.
-2. Anahtarı kabuğunuzda tanımlayın (yapılandırma dosyasına **yazmayın**):
+2. Anahtarı kaydedin (yapılandırma dosyasına **yazmayın**):
 
    ```bash
-   export EVREN_API_KEY='...'
+   theaipanel anahtar evren
    ```
 
-   Kalıcı olsun isterseniz kabuğunuzun başlangıç dosyasına (ör. `~/.zshrc`) ekleyin. Web arayüzünü kullanıyorsanız
-   `theaipanel ui`'yi bu değişkenin tanımlı olduğu kabuktan başlatın.
+   macOS'ta anahtar Anahtar Zinciri'ne şifreli kaydedilir; öteki sistemlerde yapılandırma klasöründeki
+   `anahtarlar/EVREN_API_KEY` dosyasına yalnızca sizin okuyabileceğiniz izinle (0600) yazılır. Anahtarı terminale siz
+   girersiniz, ekranda görünmez. Böylece masaüstünden açılan ajan uygulamaları da (Kimi, Codex, Antigravity) anahtarı
+   görür ve bilgisayar yeniden başlayınca kaybolmaz. `theaipanel anahtar evren --durum` anahtarın nereden okunacağını
+   söyler (değeri göstermez); `--sil` siler. Ortam değişkeni (`export EVREN_API_KEY='...'`) hâlâ çalışır ve tanımlıysa
+   önce o kullanılır; anahtarınız değiştiyse eski `export` satırını kaldırın. Panel, başka kullanıcıların okuyabildiği
+   ya da sembolik bağlantı olan anahtar dosyasını kullanmaz.
 3. Hakemi açın. `theaipanel init` ile oluşturulan örnek yapılandırmada `hakem-evren` kapalı olarak hazır durur:
 
    ```yaml

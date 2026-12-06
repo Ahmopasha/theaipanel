@@ -5,6 +5,8 @@ TEST_CONFIG = pathlib.Path(__file__).resolve().parent / "config-test.yaml"
 
 # Testlerdeki beklenen metinler Turkce; cagiranin ortami ne olursa olsun Turkce calis.
 os.environ["THEAIPANEL_LANG"] = "tr"
+# EVREN anahtarı kullanıcının Anahtar Zinciri'nden ya da anahtar dosyasından okunmasın (test_anahtar açar).
+os.environ["THEAIPANEL_ANAHTAR_DEPOSU"] = "0"
 # Sağlayıcı adresi değişkenleri veri notunu değiştirir (Y1); testler çağıranın ortamından etkilenmesin.
 for _degisken in ("ANTHROPIC_BASE_URL", "OPENAI_BASE_URL", "EVREN_API_KEY"):   # EVREN: gercek API cagrisi olmasin
     os.environ.pop(_degisken, None)

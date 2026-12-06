@@ -11,7 +11,7 @@ from unittest import mock
 
 import yaml
 
-from theaipanel import dil, gitops, loop
+from theaipanel import dil, gitops, loop, mcp_sunucu
 from theaipanel import round as rnd
 from theaipanel.config import EXAMPLES_DIR, load_config
 from theaipanel.mcp_sunucu import ARACLAR, Sunucu
@@ -117,7 +117,8 @@ class TestMcp(unittest.TestCase):
                             encoding="utf-8")
         self.cfg = load_config(cfg_path)
         self.yamalar = [mock.patch.object(rnd, "RUNS_DIR", self.works), mock.patch.object(loop, "RUNS_DIR", self.works),
-                        mock.patch.object(gitops, "ENABLED", False)]
+                        mock.patch.object(gitops, "ENABLED", False),
+                        mock.patch.object(mcp_sunucu, "ANINDA", -1)]   # sahte istemci anında yanıtlar
         for y in self.yamalar:
             y.start()
         dil.set_language("en")
@@ -164,7 +165,7 @@ class TestMcp(unittest.TestCase):
                 hata, s = i.arac("panel_new_work", name="x", draft_path=yol, brief="b")
                 self.assertTrue(hata)
                 self.assertIn("outside", s)
-        self.assertEqual(list(self.works.iterdir()), [])
+        self.assertEqual([x for x in self.works.iterdir() if not x.name.startswith(".")], [])
 
     def test_declined_start_sends_nothing(self):
         i = self.istemci()
@@ -451,6 +452,20 @@ class TestMcp(unittest.TestCase):
         i.girdi.put(json.dumps({"jsonrpc": "2.0", "id": sid, "result": {"action": "decline"}}))
         self.assertTrue(i.yanit(kimlik)["result"]["isError"])
         self.assertFalse((self.works / ad / "run.json").exists())
+
+    def test_instant_decline_is_reported_as_no_dialog(self):
+        i = self.istemci()
+        ad = self.yeni(i)
+        with mock.patch.object(mcp_sunucu, "ANINDA", 5):
+            hata, s = i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertTrue(hata)
+        self.assertIn("never shown", s)
+        self.assertIn("Do not retry", s)
+        kayitlar = [json.loads(x) for x in (self.works / ".mcp-gunluk.log").read_text().splitlines()]
+        self.assertEqual([k["olay"] for k in kayitlar], ["baglanti", "soru"])
+        self.assertEqual(kayitlar[0]["istemci"]["name"], "test")
+        self.assertEqual(kayitlar[1]["eylem"], "decline")
+        self.assertNotIn("Amac: cay", (self.works / ".mcp-gunluk.log").read_text(), "metin gunluge yazilmaz")
 
     def test_unconfirmed_checkbox_is_not_consent(self):
         i = self.istemci()

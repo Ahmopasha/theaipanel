@@ -167,6 +167,10 @@ def load_config(path: str | os.PathLike | None = None, *, allow_missing: bool = 
     gizli_degisken_ekle(evren.get("api_key_env"))       # EVREN anahtarı öteki CLI süreçlerine geçmesin
     cfg["isolation_root"] = expand(cfg.get("isolation_root") or default_isolation_root())
     cfg["works_dir"] = expand(cfg.get("works_dir") or DEFAULT_WORKS_DIR)
+    if "evren" in _used_adapters(cfg):                  # anahtar ortamda yoksa Anahtar Zinciri'nden ya da dosyadan
+        from .anahtar import ortama_yukle
+        from .adapters.evren import VARSAYILAN_ANAHTAR_DEGISKENI
+        ortama_yukle(evren.get("api_key_env") or VARSAYILAN_ANAHTAR_DEGISKENI)
     return cfg
 
 

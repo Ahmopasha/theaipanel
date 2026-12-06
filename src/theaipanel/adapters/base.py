@@ -33,7 +33,8 @@ _ENV_DROP_KEYS = {"CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT"}
 _ENV_KEEP_KEYS = {"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"}
 # Panelin doğrudan API çağrılarının anahtarları (ör. EVREN): yalnızca kendi isteklerine verilir, CLI'lara geçmez.
 _GIZLI_DEGISKENLER = {"EVREN_API_KEY"}
-_GIZLI_ONEKLER = ("EVREN_ISTEK_",)
+# Adı EVREN ile başlayan her değişken (anahtar, istek değişkenleri, kabuktan alınan ikinci bir anahtar) panele özgüdür.
+_GIZLI_ONEKLER = ("EVREN",)
 
 
 def gizli_degisken_ekle(ad) -> None:

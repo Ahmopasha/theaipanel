@@ -12,7 +12,8 @@ There is no CLI in between. The panel sends only the prompt to the `/chat/comple
 reads the answer. The model cannot see your files, use tools or run commands; every call stands alone and no session
 is kept. This is the strictest reviewer isolation in the panel (see [isolation.md](isolation.md)).
 
-- **Key:** read only from an environment variable (default `EVREN_API_KEY`). The configuration holds only the
+- **Key:** read, in this order, from an environment variable (default `EVREN_API_KEY`), the macOS Keychain or a key
+  file only you can read; it is never written to the configuration file. The configuration holds only the
   variable's **name**, which must start with `EVREN` (e.g. `EVREN_API_KEY`,
   `EVREN_WORK`) so that no other secret can be sent to the EVREN address. The panel never writes the key anywhere outside the request and masks it if it comes back in
   an answer or error text. The key variable is not passed to the other CLIs (Claude Code, Codex, Antigravity, Kimi).
@@ -28,14 +29,18 @@ is kept. This is the strictest reviewer isolation in the panel (see [isolation.m
 ## Setup
 
 1. Sign in to EVREN with e-Devlet and create your API key.
-2. Set the key in your shell (do **not** put it in the configuration file):
+2. Save the key (do **not** put it in the configuration file):
 
    ```bash
-   export EVREN_API_KEY='...'
+   theaipanel key evren
    ```
 
-   Add it to your shell start-up file (e.g. `~/.zshrc`) to keep it. If you use the web interface, start
-   `theaipanel ui` from a shell where this variable is set.
+   On macOS the key goes into the Keychain, encrypted; on other systems it is written to `anahtarlar/EVREN_API_KEY`
+   in the configuration folder with permissions only you can read (0600). You type the key in the terminal; it is not
+   shown. Agent apps opened from the desktop (Kimi, Codex, Antigravity) then see the key too, and it survives a
+   restart. `theaipanel key evren --status` says where the key is read from (never its value); `--delete` removes it.
+   The environment variable (`export EVREN_API_KEY='...'`) still works and wins when set; remove an old `export` line
+   if your key changed. The panel ignores a key file that others can read or that is a symbolic link.
 3. Enable the reviewer. The example configuration written by `theaipanel init` has `reviewer-evren` ready and disabled:
 
    ```yaml

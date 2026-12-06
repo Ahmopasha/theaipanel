@@ -42,6 +42,16 @@ MAX_METIN = 30_000
 MAX_SORU = 16_000           # bir soru iletisinin en uzun hâli; daha uzunsa kesilmez, reddedilir
 MAX_ESZAMANLI = 8           # aynı anda süren araç çağrısı
 SORU_SURESI = 3600          # kullanıcının bir soruyu yanıtlaması için en uzun bekleme (sn)
+def _istemci_ozeti(bilgi) -> dict:
+    """Günlüğe yalnızca istemcinin adı ve sürümü (kısaltılmış) yazılır; başka alan yazılmaz."""
+    if not isinstance(bilgi, dict):
+        return {}
+    return {k: str(bilgi.get(k))[:60] for k in ("name", "version") if bilgi.get(k) is not None}
+
+
+ANINDA = 1.5                # bu süreden kısa ret: istemci büyük olasılıkla pencereyi hiç göstermedi
+GUNLUK_ADI = ".mcp-gunluk.log"
+MAX_GUNLUK = 256 * 1024
 
 
 class Onaysiz(Exception):
@@ -54,6 +64,14 @@ def _metin(d) -> str:
 
 def _ozet(veri: str | bytes) -> str:
     return hashlib.sha256(veri.encode("utf-8") if isinstance(veri, str) else veri).hexdigest()
+
+
+def _komut() -> str:
+    """Bu sunucuyu çalıştıran kurulu `theaipanel` komutu (ajan başka bir kopya önermesin)."""
+    calisan = pathlib.Path(sys.argv[0])
+    if calisan.name.startswith("theaipanel") and calisan.is_file():
+        return str(calisan.resolve())
+    return "theaipanel"
 
 
 def _kisalt(s: str | None, n: int = MAX_METIN) -> str | None:
@@ -121,10 +139,12 @@ class Sunucu:
         """Kullanıcıya istemci üzerinden sorar; kabul edilen form içeriğini döndürür, aksi hâlde Onaysiz."""
         if not self.elicitation:
             raise Onaysiz(_(
-                "Bu istemci kullaniciya dogrudan soru soramiyor (MCP elicitation yok). Bu adimi kullanici kendisi "
-                "yapmali: `theaipanel ui` (tarayicida dugmeler) ya da komut satirinda ilgili `theaipanel` komutu.",
-                "This client cannot ask the user directly (no MCP elicitation). The user has to do this step: "
-                "`theaipanel ui` (buttons in the browser) or the matching `theaipanel` command in a terminal."))
+                f"Bu istemci kullaniciya dogrudan soru soramiyor (MCP elicitation yok). Bu adimi kullanici kendisi "
+                f"yapmali: `{_komut()} ui` (tarayicida dugmeler) ya da komut satirinda ilgili `theaipanel` komutu. "
+                f"Komutu kendiniz calistirmayin.",
+                f"This client cannot ask the user directly (no MCP elicitation). The user has to do this step: "
+                f"`{_komut()} ui` (buttons in the browser) or the matching `theaipanel` command in a terminal. Do not "
+                f"run the command yourself."))
         if len(mesaj) > MAX_SORU:
             raise ValueError(_("soru cok uzun; kullaniciya kesilmis metin gosterilmez. Maddeleri kisaltin ya da "
                                "kullanici `theaipanel ui` uzerinden karar versin.",
@@ -133,8 +153,20 @@ class Sunucu:
         sema = {"type": "object", "properties": alanlar}
         if zorunlu:
             sema["required"] = zorunlu
+        bas = time.monotonic()
         sonuc = self.istek("elicitation/create", {"message": mesaj, "requestedSchema": sema})
+        gecen_ham = time.monotonic() - bas
+        gecen = round(gecen_ham, 2)
+        self.iz("soru", eylem=str(sonuc.get("action"))[:20], sure_sn=gecen)
         if sonuc.get("action") != "accept":
+            if sonuc.get("action") == "decline" and gecen_ham < ANINDA:
+                raise Onaysiz(_(
+                    f"istemci soruyu {gecen} sn icinde reddetti; pencere buyuk olasilikla hic gosterilmedi (bu arac "
+                    f"ya da kipi kullaniciya soru gosteremiyor olabilir). Kullaniciya pencere gorup gormedigini sorun; "
+                    f"gormediyse bu adimi kullanici `{_komut()} ui` uzerinden yapsin. Kendiniz yeniden denemeyin.",
+                    f"the client declined the question within {gecen} s; the dialog was most likely never shown (this "
+                    f"tool or mode may be unable to show questions). Ask the user whether they saw a dialog; if not, "
+                    f"the user takes this step in `{_komut()} ui`. Do not retry on your own."))
             raise Onaysiz(_("kullanici onaylamadi", "the user did not confirm"))
         return sonuc.get("content") or {}
 
@@ -156,6 +188,22 @@ class Sunucu:
             yield
         finally:
             kilit.release()
+
+    def iz(self, olay: str, **alan) -> None:
+        """Tanı günlüğü: works_dir/.mcp-gunluk.log (istemci, yetenekler, soruların sonucu). Metin ve anahtar yazılmaz."""
+        try:
+            from . import round as rnd
+            yol = pathlib.Path(rnd.RUNS_DIR) / GUNLUK_ADI
+            if yol.is_symlink() or not yol.parent.is_dir():
+                return
+            if yol.exists() and yol.stat().st_size > MAX_GUNLUK:
+                os.replace(yol, yol.with_name(GUNLUK_ADI + ".1"))
+            kayit = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "pid": os.getpid(), "olay": olay, **alan}
+            fd = os.open(yol, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            with os.fdopen(fd, "a", encoding="utf-8") as f:
+                f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
 
     def onayla(self, mesaj: str, etiket: str) -> None:
         icerik = self.sor(mesaj, {"onay": {"type": "boolean", "title": etiket, "default": False}}, ["onay"])
@@ -231,6 +279,12 @@ class Sunucu:
                 el = (p.get("capabilities") or {}).get("elicitation")
                 # Boş nesne = form (geriye uyum); yalnızca "url" bildiren istemciye form gönderilmez.
                 self.elicitation = isinstance(el, dict) and (not el or "form" in el)
+                from .ortam import SON_EKLENEN
+                self.iz("baglanti", istemci=_istemci_ozeti(p.get("clientInfo")),
+                        yetenekler=sorted(str(k)[:40] for k in (p.get("capabilities") or {}))[:20]
+                        if isinstance(p.get("capabilities"), dict) else [],
+                        elicitation=sorted(str(k)[:20] for k in el)[:10] if isinstance(el, dict) else bool(el),
+                        protokol=str(istenen)[:20], kabuktan=list(SON_EKLENEN))
                 if os.environ.get("THEAIPANEL_MCP_IZ"):
                     print(f"theaipanel mcp: istemci {p.get('clientInfo')} yetenekler {p.get('capabilities')}",
                           file=sys.stderr, flush=True)
@@ -306,6 +360,7 @@ class Sunucu:
         from .ui import api
         return {**api.durum_bilgisi(self.cfg), "saglayicilar": self._saglayicilar(),
                 "kullaniciya_sorabilir": self.elicitation,
+                "komut": _komut(),
                 "calismalar": api.calismalar(self.isler)["calismalar"][:30],
                 "olcutler": api.olcutler()["olcutler"]}
 

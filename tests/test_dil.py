@@ -264,7 +264,7 @@ class TestCliLanguage(unittest.TestCase):
         self.assertEqual(dil.current(), "tr")
 
     def test_verify_alias_runs_dogrula_and_keeps_english(self):
-        result = mock.Mock(skipped=[])
+        result = mock.Mock(skipped=[], testsRun=5)
         result.wasSuccessful.return_value = True
 
         def run_suite(_suite):

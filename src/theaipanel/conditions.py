@@ -118,13 +118,13 @@ def drift_warning(lines: list[str]) -> list[str]:
               "  Run theaipanel verify to test and record isolation (real CLI tests, uses quota).")]
 
 
-def record_verified(cfg: dict, path: pathlib.Path | None = None) -> dict:
+def record_verified(cfg: dict, path: pathlib.Path | None = None, only: set[str] | None = None) -> dict:
     path = path or VERIFIED_FILE
     path.parent.mkdir(parents=True, exist_ok=True)
     data = load_verified(path)
     today = datetime.date.today().isoformat()
     for cli, ver in installed_versions(cfg).items():
-        if ver:
+        if ver and (only is None or cli in only):
             data[cli] = {"version": ver, "verified": today, "by": "PANEL_REAL=1 gercek CLI testleri"}
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return data
@@ -132,7 +132,9 @@ def record_verified(cfg: dict, path: pathlib.Path | None = None) -> dict:
 
 def _git(*args: str) -> str | None:
     try:
-        out = subprocess.run(["git", "-C", str(PACKAGE_DIR), *args], capture_output=True, text=True, timeout=30)
+        from .adapters.base import sirsiz_env
+        out = subprocess.run(["git", "-C", str(PACKAGE_DIR), *args], capture_output=True, text=True, timeout=30,
+                             env=sirsiz_env())
         return out.stdout.strip() if out.returncode == 0 else None
     except (OSError, subprocess.TimeoutExpired):
         return None

@@ -19,7 +19,8 @@ def commit_path(path: pathlib.Path, message: str) -> str | None:
     cwd = path if path.is_dir() else path.parent
 
     def git(*args):
-        return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+        from .adapters.base import sirsiz_env
+        return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, env=sirsiz_env())
     if git("rev-parse", "--is-inside-work-tree").returncode != 0:
         return None
     git("add", "--", str(path))
