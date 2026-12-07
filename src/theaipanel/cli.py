@@ -12,7 +12,7 @@ import sys
 import yaml
 
 from . import __version__, config
-from .config import DEFAULT_CONFIG, EXAMPLES_DIR, TEMPLATES_DIR, has_roles, load_config, rubric_names, user_rubric_text
+from .config import DEFAULT_CONFIG, EXAMPLES_DIR, TEMPLATES_DIR, has_roles, load_config, shown_rubric_names, user_rubric_text
 from .dil import _
 from .setup import PRESETS, run_setup
 
@@ -103,6 +103,18 @@ def main(argv: list[str] | None = None) -> int:
                           "wizard defaults: economy, balanced, thorough (default: balanced)"))
     p.add_argument("--yes", action="store_true", help=_("soru sormadan varsayilan secimleri kullan", "use the default choices without asking"))
     p.add_argument("--force", action="store_true", help=_("var olan config.yaml'i yedekleyip uzerine yaz", "back up and overwrite an existing config.yaml"))
+
+    for ad, yardim in (("archive", ("calismayi listeden gizler (dosyalar yerinde kalir)", "hide a work from the list (files stay)")),
+                       ("unarchive", ("arsivdeki calismayi listeye geri getirir", "bring an archived work back to the list")),
+                       ("delete", ("calismayi cop kutusuna tasir (30 gun icinde geri alinabilir)",
+                                   "move a work to the trash (you can restore it for 30 days)"))):
+        p = sub.add_parser(ad, help=_(*yardim))
+        p.add_argument("ad", help=_("calismanin adi", "name of the work"))
+        if ad == "delete":
+            p.add_argument("--yes", action="store_true", help=_("onay sorma", "do not ask"))
+    p = sub.add_parser("restore", help=_("cop kutusundaki calismayi geri getirir", "bring a work back from the trash"))
+    p.add_argument("ad", help=_("cop kutusundaki adi (theaipanel trash ile gorun)", "its name in the trash (see: theaipanel trash)"))
+    sub.add_parser("trash", help=_("cop kutusundaki calismalari listeler", "list the works in the trash"))
 
     p = sub.add_parser("new", help=_("calismalar klasorunde (config: works_dir) yeni bir calisma klasoru acar", "creates a new work folder in works_dir"))
     p.add_argument("ad", help=_("calismanin kisa adi (or. kurulum-rehberi)", "short name of the work (e.g. setup-guide)"))
@@ -239,6 +251,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("preflight", help=_("her CLI kurulu, giris yapmis ve calisiyor mu", "is each CLI installed, logged in and working (uses quota)"))
     p.add_argument("--timeout", type=float, default=600)
 
+    # Panel çalışırken bilgisayar uyumaz (varsayılan); bu seçenek o çalıştırma için engeli kapatır.
+    for ad in ("review", "continue", "finish", "holdout", "dogrula", "preflight", "ui", "mcp"):
+        sub.choices[ad].add_argument("--allow-sleep", dest="allow_sleep", action="store_true", help=_(
+            "panel calisirken bilgisayarin uyumasina izin ver (varsayilan: uyumaz)",
+            "let the computer sleep while the panel works (default: it stays awake)"))
+
     args = parser.parse_args(argv)
     args.command = COMMAND_ALIASES.get(args.command, args.command)
     if getattr(args, "on_ayar", None):
@@ -295,11 +313,15 @@ def main(argv: list[str] | None = None) -> int:
         print(e)
         return 2
     apply_config(cfg)
+    if getattr(args, "allow_sleep", False):
+        cfg["keep_awake"], cfg["_uyku_izni"] = False, True     # _uyku_izni: arayüz ayarları yenilense de geçerli
     if args.command == "mcp":
         from .mcp_sunucu import calistir as mcp_calistir
         return mcp_calistir(cfg)
     if args.command == "new":
         return cmd_new(args)
+    if args.command in ("archive", "unarchive", "delete", "restore", "trash"):
+        return cmd_arsiv(args)
     if args.command == "ui":
         from .ui.sunucu import calistir
         return calistir(cfg, port=args.port, tarayici=not args.tarayici_yok,
@@ -326,6 +348,15 @@ def _kilitle(args, cfg) -> int:
     if run_dir is None:
         return _komut(args, cfg)
     from . import kullanim
+    from .config import calisma_ayarlarini_sabitle, work_config
+    try:
+        with calisma_kilidi(run_dir):
+            # Çalışmanın kendi ayarları (yoksa genel ayarlardan kopyalanır; sonraki genel değişiklikler etkilemez).
+            if args.command != "brief" and (run_dir / "brief.md").is_file():
+                calisma_ayarlarini_sabitle(cfg, run_dir)
+            cfg = work_config(cfg, run_dir)
+    except Kilitli:
+        pass
     try:
         with calisma_kilidi(run_dir), kullanim.calisma(run_dir, cfg, asim_onayli=getattr(args, "sinir_asimi", False)):
             return _komut(args, cfg)
@@ -468,6 +499,54 @@ def cmd_init(args) -> int:
                 "Open the file and edit the roles (reviewers, editor, reviser) for your installed CLIs; "
                 "then: theaipanel preflight"))
     print(_("Ilk calisma icin: theaipanel new <ad> --metin <taslak.md>   (denemek icin: --ornek)", "First work: theaipanel new <name> --text <draft.md>   (to try: --example)"))
+    return 0
+
+
+def cmd_arsiv(args) -> int:
+    from . import arsiv
+    from . import round as rnd
+    try:
+        if args.command == "trash":
+            liste = arsiv.cop_listesi()
+            if not liste:
+                print(_("Cop kutusu bos.", "The trash is empty."))
+            for o in liste:
+                print(_(f"{o['cop_ad']}  ({o['ad']}; {o['kalan_gun']} gun sonra kalici silinir)",
+                        f"{o['cop_ad']}  ({o['ad']}; deleted for good in {o['kalan_gun']} days)"))
+            return 0
+        if args.command == "restore":
+            ad = arsiv.geri_al(args.ad)
+            print(_(f"Geri getirildi: {ad}", f"Restored: {ad}"))
+            return 0
+        run_dir = pathlib.Path(rnd.RUNS_DIR) / args.ad
+        if not args.ad or "/" in args.ad or "\\" in args.ad or args.ad.startswith(".") or not run_dir.is_dir() \
+                or run_dir.is_symlink():
+            print(_(f"Calisma bulunamadi: {args.ad}", f"Work not found: {args.ad}"))
+            return 2
+        if args.command == "archive":
+            arsiv.arsivle(run_dir)
+            print(_(f"Arsivlendi: {args.ad} (geri almak icin: theaipanel unarchive {args.ad})",
+                    f"Archived: {args.ad} (to undo: theaipanel unarchive {args.ad})"))
+        elif args.command == "unarchive":
+            arsiv.arsivden_cikar(run_dir)
+            print(_(f"Listeye geri geldi: {args.ad}", f"Back in the list: {args.ad}"))
+        else:
+            if not args.yes:
+                if not sys.stdin.isatty():
+                    print(_("Onay icin --yes ekleyin.", "Add --yes to confirm."))
+                    return 2
+                cevap = input(_(f"'{args.ad}' cop kutusuna tasinsin mi? [e/H] ", f"Move '{args.ad}' to the trash? [y/N] "))
+                if cevap.strip().lower() not in ("e", "evet", "y", "yes"):
+                    print(_("Vazgecildi.", "Cancelled."))
+                    return 1
+            cop_ad = arsiv.sil(run_dir)
+            print(_(f"Cop kutusuna tasindi: {cop_ad}. {arsiv.COP_GUN} gun icinde geri alabilirsiniz: "
+                    f"theaipanel restore {cop_ad}",
+                    f"Moved to the trash: {cop_ad}. You can restore it for {arsiv.COP_GUN} days: "
+                    f"theaipanel restore {cop_ad}"))
+    except arsiv.ArsivHatasi as e:
+        print(e)
+        return 2
     return 0
 
 
@@ -636,7 +715,7 @@ def cmd_new(args) -> int:
         shutil.copyfile(showcase / "brief.md", work / "brief.md")
         shutil.copyfile(showcase / "cevap-anahtari.md", work / "cevap-anahtari.md")
     rel = _rel(work)
-    rubrics = ", ".join(rubric_names())
+    rubrics = ", ".join(shown_rubric_names())
     print(_(f"Yeni calisma: {rel}", f"New work: {rel}"))
     print(_("Siradaki adimlar:", "Next steps:"))
     step = 1

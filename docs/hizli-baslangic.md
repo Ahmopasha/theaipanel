@@ -78,3 +78,6 @@ kendisi sorar; o pencereyi siz yanıtlarsınız. Ayrıntı: [ajanlar.md](ajanlar
   "ekonomik" ön ayar en az çağrıyı yapar.
 - **Veri:** metniniz seçtiğiniz sağlayıcılara gider. Bkz. [veri-uyarisi.md](veri-uyarisi.md).
 - **Yalıtım:** hakemler neden birbirini görmez, neden dosya yazamaz: [yalitim.md](yalitim.md).
+- **Uyku:** panel çalışırken bilgisayar uyku moduna geçmez (ekran kapanabilir). Dizüstü pille çalışırken pil %5'e
+  inerse bilgisayarın uyumasına izin verilir. Kapatmak için Ayarlar'da "Panel çalışırken bilgisayar uyumasın"ı
+  kapatın ya da komuta `--allow-sleep` ekleyin. Dizüstünün kapağını kapatmak yine de uyutabilir.

@@ -759,8 +759,86 @@ th {
   margin-block: var(--bosluk-md) 0;
 }
 
+.veri-onayi [role="alert"] {
+  white-space: pre-wrap;
+}
+
 .veri-onayi > * + * {
   margin-top: var(--bosluk-sm);
+}
+
+/* Çalışma listesinde satır eylemleri, arşiv/çöp kutusu bağlantıları */
+.calisma-satiri {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, .65fr) minmax(0, 1.3fr) auto;
+}
+
+.satir-eylemleri {
+  display: flex;
+  gap: var(--bosluk-sm);
+  justify-content: flex-end;
+}
+
+.satir-eylemleri button, .calisma-satiri > button {
+  justify-self: start;
+  padding: 4px 12px;
+}
+
+.alt-baglantilar {
+  margin-top: var(--bosluk-lg);
+}
+
+.tehlike {
+  background: var(--hata);
+  border-color: var(--hata);
+  color: var(--yuzey);
+}
+
+.tehlike-ikincil {
+  color: var(--hata);
+}
+
+button.tehlike:enabled:hover {
+  background: color-mix(in srgb, var(--hata) 85%, var(--metin));
+}
+
+.calisma-meta .ayar-baglantisi {
+  margin-left: auto;
+}
+
+/* Açılır pencere (karar zamanı, silme onayı) */
+.pencere-arkasi {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--bosluk-md);
+  background: color-mix(in srgb, var(--metin) 45%, transparent);
+}
+
+.pencere {
+  width: min(32rem, 100%);
+  padding: var(--bosluk-lg);
+  border: 1px solid var(--kenar);
+  border-radius: var(--kose-lg);
+  background: var(--yuzey);
+  box-shadow: 0 12px 32px #0003;
+}
+
+.pencere h2 {
+  margin-top: 0;
+}
+
+.pencere-metni {
+  white-space: pre-wrap;
+}
+
+h2[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.yeni-ayarlar > h2, .yeni-form > h2 {
+  margin-top: 0;
 }
 
 @media (max-width: 40rem) {
@@ -804,4 +882,11 @@ th {
   .son-metin summary {
     padding-block: var(--bosluk-sm);
   }
+}
+
+.belge-araclari {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-sm);
+  margin-top: var(--bosluk-sm);
 }

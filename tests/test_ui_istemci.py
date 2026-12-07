@@ -53,9 +53,11 @@ class Dugum {
   setAttribute(ad, deger) { this.nitelikler.set(ad, deger); }
   removeAttribute(ad) { this.nitelikler.delete(ad); }
   querySelector(secici) {
+    if (/^[a-z0-9]+$/.test(secici)) return dugumBul(this, (dugum) => dugum.tur === secici);
     assert.equal(secici, "button[type=submit]");
     return dugumBul(this, (dugum) => dugum.tur === "button" && dugum.type === "submit");
   }
+  reportValidity() { return true; }
   addEventListener(ad, isleyici) { this.olaylar.set(ad, isleyici); }
   async tetikle(ad) {
     await this.olaylar.get(ad)?.({preventDefault() {}});
@@ -81,6 +83,10 @@ const document = {
     return idler.get(id);
   },
   documentElement: {},
+  body: new Dugum("body"),
+  querySelector() { return null; },
+  addEventListener() {},
+  removeEventListener() {},
 };
 const window = {addEventListener() {}};
 const location = {hash: ""};
@@ -264,15 +270,15 @@ class TestUiIstemci(unittest.TestCase):
             with self.subTest(dil=dil):
                 self.assertEqual(beklenen - sozluk, set())
 
-    def test_rehber_yolu_menude_calismalardan_once(self):
+    def test_ana_menude_yalnizca_calismalar_ve_yeni_calisma_var(self):
+        # Genel Ayarlar menüde yok: ayarlar her çalışmaya özeldir (yeni çalışmanın 2. adımı ve çalışma sayfası).
         denetim = HtmlDenetimi()
         denetim.feed(self.oku("index.html"))
         denetim.close()
-        self.assertLess(
-            denetim.menu.index(("nasil-baglanti", "#/nasil")),
-            denetim.menu.index(("calismalar-baglanti", "#/")),
-        )
-        self.assertRegex(self.oku("app.js"), r'\byol === "#/nasil"\) sayfa = nasilSayfasi\(\)')
+        self.assertEqual(denetim.menu, [("calismalar-baglanti", "#/"), ("yeni-baglanti", "#/yeni")])
+        kaynak = self.oku("app.js")
+        self.assertRegex(kaynak, r'\byol === "#/nasil"\) sayfa = nasilSayfasi\(\)')
+        self.assertRegex(kaynak, r'baglanti\(yazi\("nasil"\), "#/nasil"\)')
 
     def test_belirtec_akisi_kaynakta_var(self):
         kaynak = self.oku("app.js")
@@ -467,9 +473,9 @@ class TestUiIstemci(unittest.TestCase):
               if (dugum.className.split(" ").includes("birincil")) birinciller.push(dugum);
               return false;
             });
-            assert.deepEqual(birinciller.map((dugum) => dugum.href), ["#/ayarlar"]);
+            assert.deepEqual(birinciller.map((dugum) => dugum.href), ["#/yeni"]);
             const ilkAdimlar = birinciller[0].ebeveyn.children[0];
-            const [ayarlar, calisma] = ilkAdimlar.children;
+            const [calisma, ayarlar] = ilkAdimlar.children;
             assert.equal(ayarlar.textContent, yazi("ayarlar") + " — " + yazi("rehber_ilk_ayarlar"));
             assert.equal(calisma.children[0].textContent, yazi("yeni_calisma"));
             assert.equal(calisma.children[0].href, "#/yeni");
@@ -478,6 +484,7 @@ class TestUiIstemci(unittest.TestCase):
         """)
 
     def test_yeni_calisma_dosya_okunurken_ve_gonderilirken_yeniden_gonderilmez(self):
+        # İki adım: 1) ad, metin, brief, ölçüt; 2) bu çalışmanın ayarları. Gönderim yalnızca 2. adımın sonunda olur.
         self.javascript_calistir("""
           let okuma;
           globalThis.FileReader = class extends EventTarget {
@@ -488,48 +495,66 @@ class TestUiIstemci(unittest.TestCase):
           globalThis.fetch = async (url, {method, body}) => {
             if (url === "/api/sablon/brief") return {ok: true, json: async () => ({brief: "Brief"})};
             if (url === "/api/olcutler") return {ok: true, json: async () => ({olcutler: ["genel"]})};
+            if (url === "/api/ayarlar/yeni") return {ok: true, json: async () => ({
+              kaynak: "son_calisma", calisma: "onceki",
+              adaptorler: [{ad: "claude", kurulu: true, modeller: []}],
+              ayarlar: {reviewers: [], max_rounds: 4, min_reviewers: 1, gate: "manual",
+                report_language: "tr", keep_awake: true},
+            })};
             assert.equal(url, "/api/calismalar");
             assert.equal(method, "POST");
             gonderimler.push(JSON.parse(body));
             return new Promise((coz) => { yanitla = coz; });
           };
           const sayfa = await yeniSayfasi(new AbortController().signal);
-          const form = dugumBul(sayfa, (dugum) => dugum.tur === "form");
+          const [form, ikinci] = sayfa.children.slice(1);
+          assert.equal(ikinci.hidden, true);
           const alanlar = dugumBul(form, (dugum) => dugum.tur === "fieldset");
-          const olustur = form.querySelector("button[type=submit]");
+          const ileri = form.querySelector("button[type=submit]");
+          assert.equal(ileri.textContent, yazi("ileri_ayarlar"));
           const dosya = alaniBul(form, "dosya");
           alaniBul(form, "ad").value = "ornek";
           alaniBul(form, "metin").value = "Eski metin";
           dosya.files = [{name: "ornek.TXT"}];
           await dosya.tetikle("change");
-          assert.equal(olustur.disabled, true);
-          assert.equal(olustur.textContent, yazi("dosya_okunuyor"));
-          assert.equal(olustur.nitelikler.get("aria-busy"), "true");
+          assert.equal(ileri.disabled, true);
+          assert.equal(ileri.textContent, yazi("dosya_okunuyor"));
+          assert.equal(ileri.nitelikler.get("aria-busy"), "true");
           assert.equal(alanlar.disabled, false);
 
-          const okurkenGonder = form.tetikle("submit");
-          assert.deepEqual(gonderimler, []);
-          await okurkenGonder;
-          assert.equal(olustur.textContent, yazi("dosya_okunuyor"));
+          await form.tetikle("submit");          // dosya okunurken ilerlemez
+          assert.equal(ikinci.hidden, true);
 
           okuma.result = "Dosyadan gelen metin";
           okuma.dispatchEvent(new Event("load"));
           okuma.dispatchEvent(new Event("loadend"));
-          assert.equal(olustur.disabled, false);
-          assert.equal(olustur.textContent, yazi("olustur"));
-          assert.equal(olustur.nitelikler.has("aria-busy"), false);
+          assert.equal(ileri.disabled, false);
+          assert.equal(ileri.textContent, yazi("ileri_ayarlar"));
+          assert.equal(ileri.nitelikler.has("aria-busy"), false);
 
-          const gonderim = form.tetikle("submit");
-          assert.equal(alanlar.disabled, true);
+          await form.tetikle("submit");
+          assert.equal(form.hidden, true);
+          assert.equal(ikinci.hidden, false);
+          assert.deepEqual(gonderimler, []);
+          assert.ok(dugumBul(ikinci, (d) => d.textContent === yazi("ayar_kaynagi_son").replace("{ad}", "onceki")));
+          assert.equal(alaniBul(ikinci, "ui_language"), undefined);   // genel ayar, çalışmaya ait değil
+
+          const ayarFormuDugumu = dugumBul(ikinci, (dugum) => dugum.tur === "form");
+          const olustur = ayarFormuDugumu.querySelector("button[type=submit]");
+          assert.equal(olustur.textContent, yazi("olustur_ve_baslat"));
+          const gonderim = ayarFormuDugumu.tetikle("submit");
           assert.equal(olustur.textContent, yazi("olusturuluyor"));
-          const ikinciGonderim = form.tetikle("submit");
-          assert.deepEqual(gonderimler, [{ad: "ornek", metin: "Dosyadan gelen metin", uzanti: "txt",
-            brief: "Brief", olcut: "genel", baslat: true}]);
-          await ikinciGonderim;
+          await ayarFormuDugumu.tetikle("submit");           // ikinci basış yeniden göndermez
+          assert.equal(gonderimler.length, 1);
+          const [giden] = gonderimler;
+          assert.deepEqual({...giden, ayarlar: undefined}, {ad: "ornek", metin: "Dosyadan gelen metin",
+            uzanti: "txt", brief: "Brief", olcut: "genel", baslat: true, ayarlar: undefined});
+          assert.equal(giden.ayarlar.gate, "manual");
+          assert.equal(giden.ayarlar.keep_awake, true);
+          assert.equal(Object.hasOwn(giden.ayarlar, "ui_language"), false);
           yanitla({ok: true, json: async () => ({ad: "ornek"})});
           await gonderim;
-          assert.equal(alanlar.disabled, false);
-          assert.equal(olustur.textContent, yazi("olustur"));
+          assert.equal(olustur.textContent, yazi("olustur_ve_baslat"));
           assert.equal(olustur.nitelikler.has("aria-busy"), false);
           assert.equal(location.hash, "#/calisma/ornek");
         """)
@@ -607,6 +632,72 @@ class TestUiIstemci(unittest.TestCase):
           const liste = dugumBul(sayfa, (dugum) => dugum.tur === "ul");
           assert.equal(liste.children.length, durumlar.length);
           for (const satir of liste.children) bilinmeyenRozetiDogrula(satir.children[1]);
+        """)
+
+    def test_calisan_is_silinemez_silme_once_onay_penceresi_acar(self):
+        self.javascript_calistir("""
+          const istekler = [];
+          globalThis.fetch = async (url, {method, body}) => {
+            if (url === "/api/calismalar") return {ok: true, json: async () => ({calismalar: [
+              {ad: "biten", durum: "kapida"}, {ad: "kosan", durum: "calisiyor"}]})};
+            istekler.push([url, method, body && JSON.parse(body)]);
+            return {ok: true, json: async () => ({})};
+          };
+          const sayfa = await listeSayfasi(new AbortController().signal, true);
+          const [biten, kosan] = dugumBul(sayfa, (d) => d.tur === "ul").children;
+          const tuslar = (satir) => dugumBul(satir, (d) => d.className === "satir-eylemleri").children;
+          for (const tus of tuslar(kosan)) assert.equal(tus.disabled, true);
+          const [arsivTus, silTus] = tuslar(biten);
+          assert.equal(silTus.disabled, false);
+          silTus.tetikle("click");
+          assert.deepEqual(istekler, []);                       // onaysız silinmez
+          const pencere = document.body.children.at(-1);
+          assert.equal(pencere.className, "pencere-arkasi");
+          const evet = dugumBul(pencere, (d) => d.tur === "button" && d.textContent === yazi("evet_sil"));
+          await evet.tetikle("click");
+          await new Promise((coz) => setImmediate(coz));
+          assert.deepEqual(istekler[0], ["/api/calisma/biten/sil", "POST", {onay: true}]);
+          await arsivTus.tetikle("click");
+          assert.deepEqual(istekler.at(-1).slice(0, 2), ["/api/calisma/biten/arsivle", "POST"]);
+        """)
+
+    def test_karar_taslagi_saklanir_geri_yuklenir_ve_kayitta_silinir(self):
+        self.javascript_calistir("""
+          const depo = new Map();
+          globalThis.localStorage = {
+            getItem: (k) => depo.get(k) ?? null, setItem: (k, v) => depo.set(k, v), removeItem: (k) => depo.delete(k),
+          };
+          const kararlar = {round: 2, plan: [{id: "P-1", title: "Bir", decision: null}], ask: [], user_items: []};
+          depo.set("theaipanel-taslak:karar:ornek", JSON.stringify(
+            {round: 2, plan: [{id: "P-1", decision: "ret", note: "taslak notu"}], ask: [], user_items: []}));
+          let giden;
+          const form = kararFormu(kararlar, "", async (body) => { giden = body; return {kararlar: body}; },
+            async () => {}, false, "karar:ornek");
+          assert.equal(alaniBul(form, "note").value, "taslak notu");
+          assert.equal(kirliTaslaklar.has("karar:ornek"), true);    // sekme kapanırken uyarı verilir
+          const durum = dugumBul(form, (d) => d.nitelikler?.get("role") === "status");
+          assert.equal(durum.children[0], yazi("taslak_geri_yuklendi") + " ");
+          await form.tetikle("submit");
+          assert.equal(giden.plan[0].decision, "ret");
+          assert.equal(depo.has("theaipanel-taslak:karar:ornek"), false);
+          assert.equal(kirliTaslaklar.size, 0);
+        """)
+
+    def test_calisan_isin_ayarlari_kilitli_gosterilir(self):
+        self.javascript_calistir("""
+          globalThis.fetch = async (url) => {
+            assert.equal(url, "/api/calisma/ornek/ayarlar");
+            return {ok: true, json: async () => ({kilitli: true, yol: "/w/ornek/ayarlar.yaml",
+              adaptorler: [{ad: "claude", kurulu: true, modeller: []}],
+              ayarlar: {reviewers: [], max_rounds: 4, min_reviewers: 1, gate: "manual", report_language: "tr"}})};
+          };
+          assert.equal(ayarlariAcilan("#/calisma/ornek/ayarlar"), "ornek");
+          assert.equal(ayarlariAcilan("#/calisma/../ayarlar"), null);
+          const sayfa = await calismaAyarSayfasi("ornek", new AbortController().signal);
+          const form = dugumBul(sayfa, (d) => d.tur === "form");
+          assert.equal(dugumBul(form, (d) => d.tur === "fieldset").disabled, true);
+          assert.ok(dugumBul(sayfa, (d) => d.textContent === yazi("ayarlar_kilitli")));
+          assert.equal(alaniBul(sayfa, "ui_language"), undefined);
         """)
 
     def test_ayar_formu_kayit_sonucunu_ustte_ve_dugmenin_yaninda_gosterir(self):

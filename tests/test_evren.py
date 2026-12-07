@@ -51,6 +51,10 @@ class SahteEvren(http.server.BaseHTTPRequestHandler):
         govde = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.istekler.append(("POST", self.path, dict(self.headers), govde))
         davranis = self.server.davranis
+        if davranis == "dolu" and self.server.dolu > 0:     # geçici olarak dolu: Retry-After ile 503
+            self.server.dolu -= 1
+            self._json(503, {"error": {"message": "Model su anda dolu"}}, {"Retry-After": "1"})
+            return
         if davranis == "401":
             self._json(401, {"error": {"message": "gecersiz anahtar: " + self.headers.get("Authorization", "")}})
         elif davranis == "sartlar":
@@ -107,7 +111,7 @@ class EvrenTabani(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = pathlib.Path(tmp.name)
         self.sunucu = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SahteEvren)
-        self.sunucu.istekler, self.sunucu.davranis, self.sunucu.yanit = [], None, None
+        self.sunucu.istekler, self.sunucu.davranis, self.sunucu.yanit, self.sunucu.dolu = [], None, None, 0
         threading.Thread(target=self.sunucu.serve_forever, daemon=True).start()
         self.addCleanup(self.sunucu.server_close)
         self.addCleanup(self.sunucu.shutdown)
@@ -151,6 +155,20 @@ class TestEvrenIstegi(EvrenTabani):
                               raw_dir=self.tmp / "raw", label="A")
         self.assertTrue(res.ok, res.error)
         self.assertEqual(res.data["findings"], [])
+
+    def test_busy_model_is_retried_with_backoff(self):
+        self.sunucu.davranis, self.sunucu.dolu = "dolu", 2
+        res = self.calistir()
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual(len([i for i in self.sunucu.istekler if i[0] == "POST"]), 3)
+        self.assertIn("yeniden deneniyor", self.ham_dosyalar())
+
+    def test_busy_model_gives_up_within_the_timeout(self):
+        self.sunucu.davranis, self.sunucu.dolu = "dolu", 99
+        res = self.calistir()
+        self.assertFalse(res.ok)
+        self.assertIn("HTTP 503", res.error)
+        self.assertLessEqual(len([i for i in self.sunucu.istekler if i[0] == "POST"]), 5)
 
     def test_http_error_text_is_masked(self):
         self.sunucu.davranis = "401"

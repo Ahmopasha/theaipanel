@@ -52,7 +52,10 @@ class Uygulama:
         """Ayarlar kaydedilince yeni yapılandırma yüklenir; çalışan işler eski yapılandırmayla biter."""
         from ..config import load_config
         from ..prompts import set_template_language
+        uyku_izni = self.cfg.get("_uyku_izni")
         self.cfg = load_config(yol)
+        if uyku_izni:                                       # komut satırındaki --allow-sleep sürer
+            self.cfg["keep_awake"], self.cfg["_uyku_izni"] = False, True
         self.config_yolu = yol
         set_template_language(self.cfg.get("report_language"))   # yeni işler için; çalışan işler kendi dilini tutar
 
@@ -197,6 +200,13 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                 return 200, ayarlar.ayarlar_bilgisi(cfg, self.uyg)
             if yontem == "PUT":
                 return 200, ayarlar.ayarlari_kaydet(self._govde(), self.uyg)
+        if len(p) == 3 and p[0] == "calisma" and p[2] == "ayarlar":
+            if yontem == "GET":
+                return 200, ayarlar.calisma_ayarlari_bilgisi(p[1], cfg, isler)
+            if yontem == "PUT":
+                return 200, ayarlar.calisma_ayarlarini_kaydet(p[1], self._govde(), cfg, isler)
+        if yontem == "GET" and p == ["ayarlar", "yeni"]:
+            return 200, ayarlar.yeni_calisma_ayarlari(cfg)
         if yontem == "GET":
             if p == ["durum"]:
                 return 200, api.durum_bilgisi(cfg)
@@ -206,13 +216,18 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                 return 200, api.brief_sablonu()
             if p == ["calismalar"]:
                 return 200, api.calismalar(isler)
+            if p == ["arsiv"]:
+                return 200, api.calismalar(isler, arsiv=True)
+            if p == ["cop"]:
+                return 200, api.cop()
             if len(p) == 2 and p[0] == "calisma":
                 return 200, api.calisma(p[1], isler)
             if len(p) == 2 and p[0] == "is":
                 i = isler.al(p[1])
                 if i is None:
                     raise api.ApiHatasi(404, _("is bulunamadi", "job not found"))
-                return 200, i.sozluk()
+                from .. import uyanik
+                return 200, {**i.sozluk(), "uyanik": uyanik.durum()}
         if yontem == "PUT" and len(p) == 3 and p[0] == "calisma" and p[2] == "kararlar":
             return 200, api.kararlari_kaydet(p[1], self._govde(), cfg, isler)
         if yontem == "POST":
@@ -226,6 +241,18 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                     return 202, api.bitir(p[1], cfg, isler)
                 if p[2] == "baslat":
                     return 202, api.baslat(p[1], govde, cfg, isler)
+                if p[2] == "arsivle":
+                    return 200, api.arsivle(p[1], isler)
+                if p[2] == "arsivden-cikar":
+                    return 200, api.arsivden_cikar(p[1])
+                if p[2] == "sil":
+                    return 200, api.sil(p[1], govde, isler)
+            if len(p) == 3 and p[0] == "cop":
+                govde = self._govde()
+                if p[2] == "geri-al":
+                    return 200, api.cop_geri_al(p[1])
+                if p[2] == "kalici-sil":
+                    return 200, api.cop_kalici_sil(p[1], govde)
         raise api.ApiHatasi(404, _("bilinmeyen adres", "unknown address"))
 
     def _statik(self, yol: str):

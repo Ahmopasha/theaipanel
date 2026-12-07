@@ -2,6 +2,40 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.5.0] - 2026-12-07
+
+### Eklendi / Added
+- Panel çalışırken bilgisayar uyku moduna geçmez (varsayılan açık; ekran kapanabilir). macOS'ta `caffeinate`,
+  Windows'ta `SetThreadExecutionState`, Linux'ta `systemd-inhibit`. Dizüstü pille çalışırken pil %5'e inerse engel
+  kalkar, şarj aleti takılınca geri gelir. Web arayüzü iş sürerken durumu gösterir; Ayarlar'dan ya da
+  `keep_awake: false` / `--allow-sleep` ile kapatılır. / The computer stays awake while the panel works (default on);
+  released at 5% battery; `--allow-sleep` or `keep_awake: false` turns it off.
+- Ayarlar her çalışmaya özeldir. Yeni çalışma iki adımdır: önce metin, brief ve ölçüt, sonra o çalışmanın ayarları
+  (başlangıç değerleri son çalışmadan, yoksa `config.yaml`'dan gelir). Ayarlar çalışma klasöründe `ayarlar.yaml`
+  dosyasına yazılır; çalışma sayfasındaki "Ayarlar" bağlantısıyla değiştirilir, iş sürerken kilitlidir. Ana menüde
+  yalnızca Çalışmalar ve Yeni çalışma vardır. CLI ve MCP de çalışmanın ayarlarını kullanır. / Settings belong to
+  each work: the new-work form has a settings step, each work has its own `ayarlar.yaml`, locked while a job runs.
+- Arşivle ve sil: silinen çalışma çöp kutusuna gider, 30 gün içinde geri alınabilir, sonra kalıcı silinir. Çalışan
+  bir iş arşivlenemez ve silinemez; silmeden önce onay penceresi çıkar. CLI: `archive`, `unarchive`, `delete`,
+  `restore`, `trash`. / Archive and delete (30-day trash); a running work is protected.
+- Karar beklenen her durumda açılır pencere çıkar ("Sıra sizde").
+- Karar kapısında ve yeni çalışma formunda yazılanlar tarayıcıda taslak olarak saklanır: sayfadan ayrılıp dönünce ya
+  da sekme kapanıp açılınca geri gelir. Kaydedilmemiş taslak varken sekme kapatılırsa tarayıcı uyarır. / Unsaved
+  gate decisions and new-work drafts are kept in the browser and restored.
+- Editör raporu, Özet, Metin, Son kabul ve Karar günlüğü sekmelerinde "Kopyala" düğmesi. / Copy buttons.
+
+### Düzeltildi / Fixed
+- EVREN "model dolu" (HTTP 502/503/504/529) yanıtında istek 15, 30, 60, 120 sn arayla (sunucu Retry-After verdiyse o
+  kadar) yeniden gönderilir; toplam süre hakem zaman aşımını geçmez. / EVREN retries busy-model errors with growing
+  waits, within the reviewer timeout.
+- Web arayüzü metni ilk kez hakemlere göndermeden önce açıkça onay ister: metnin gideceği roller, modeller ve
+  sağlayıcılar (ör. EVREN adresi) gösterilir; kutu işaretlenmeden hiçbir şey gönderilmez ve çalışma klasörü
+  oluşturulmaz. Sunucu da onaysız başlatma isteğini reddeder. / The web interface asks for explicit confirmation,
+  listing the roles and providers, before the text is first sent; the server refuses an unconfirmed start.
+- Web arayüzündeki ölçüt listesi aynı ölçütü iki kez göstermiyor ("Genel" ve "General"): yalnızca arayüz dilindeki
+  kopya listelenir; öteki ad (`--rubric general`) yine çalışır. / The rubric list no longer shows the same bundled
+  rubric twice; only the interface language's copy is listed.
+
 ## [0.4.3] - 2026-12-06
 
 ### Eklendi / Added

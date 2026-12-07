@@ -9,6 +9,8 @@ report_language: tr                      # hakem/editor rapor dili: tr | en
 max_rounds: 5
 gate: manual                             # manual: her turda onayiniz | auto: editor kararlari uygulanir
 min_reviewers: 2                         # bir tur icin gereken asgari hakem raporu
+keep_awake: true                         # panel calisirken bilgisayar uyumaz (ekran kapanabilir); false: kapali
+keep_awake_min_battery: 5                # pille calisirken pil bu yuzdeye inerse engel kalkar
 retries: 1                               # cagri basina olagan yeniden deneme hakki
 limits:                                  # calisma basina kullanim sinirlari (null: kapali); %80'de uyarir,
   calls_per_work: null                   # asilinca sonraki cagriyi yapmaz (continue --sinir-asimi ile bir kez gecilir)

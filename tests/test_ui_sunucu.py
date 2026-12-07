@@ -206,6 +206,7 @@ class TestUctanUca(SunucuTabani):
         while time.monotonic() < bitis:
             kod, i, _ = self.istek("GET", f"/api/is/{is_bilgisi['id']}")
             self.assertEqual(kod, 200)
+            self.assertIn(i["uyanik"]["durum"], ("kapali", "tutuluyor", "pil_dusuk", "desteklenmiyor"))
             if i["durum"] != "calisiyor":
                 return i
             time.sleep(0.1)
@@ -213,8 +214,13 @@ class TestUctanUca(SunucuTabani):
 
     def test_full_run_over_http(self):
         metin = (EXAMPLES_DIR / "ornek-metin.md").read_text(encoding="utf-8")
-        kod, r, _ = self.istek("POST", "/api/calismalar", {"ad": "çay notu", "metin": metin, "brief": "# Brief\n",
-                                                          "olcut": "genel", "baslat": True})
+        govde = {"ad": "çay notu", "metin": metin, "brief": "# Brief\n", "olcut": "genel", "baslat": True}
+        once = sorted(x.name for x in self.works.iterdir())
+        kod, r, _ = self.istek("POST", "/api/calismalar", govde)        # açık gönderim onayı olmadan gitmez
+        self.assertEqual((kod, r.get("kod")), (422, "gonderim_onayi"), r)
+        self.assertTrue(r["alicilar"] and all("adapter" in a and "veri" in a for a in r["alicilar"]))
+        self.assertEqual(sorted(x.name for x in self.works.iterdir()), once, "onaysiz istek klasor olusturmaz")
+        kod, r, _ = self.istek("POST", "/api/calismalar", {**govde, "gonderim_onayi": True})
         self.assertEqual(kod, 201, r)
         ad = r["ad"]
         i = self.bekle(r["is"])
@@ -302,6 +308,9 @@ class TestUctanUca(SunucuTabani):
         self.assertEqual(self.istek("GET", f"/api/calisma/{ad}")[1]["durum"], "hazirlik")
         self.assertEqual(self.istek("POST", f"/api/calisma/{ad}/baslat", {"olcut": "yok"})[0], 422)
         kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/baslat", {"olcut": "genel"})
+        self.assertEqual((kod, r.get("kod")), (422, "gonderim_onayi"), r)
+        self.assertFalse((self.works / ad / "run.json").exists())
+        kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/baslat", {"olcut": "genel", "gonderim_onayi": True})
         self.assertEqual(kod, 202, r)
         self.assertEqual(self.bekle(r["is"])["cikis_kodu"], 0)
         self.assertEqual(self.istek("GET", f"/api/calisma/{ad}")[1]["durum"], "kapida")
@@ -311,6 +320,132 @@ class TestUctanUca(SunucuTabani):
                                                            "baslat": True})
         self.assertEqual(kod, 409)
         self.assertEqual(sorted(x.name for x in self.works.iterdir()), once, "sahipsiz klasor kalmaz")
+
+    def test_archive_delete_restore_and_running_work_is_protected(self):
+        from theaipanel import arsiv
+        from theaipanel.kilit import calisma_kilidi
+        kod, r, _ = self.istek("POST", "/api/calismalar", {"ad": "eski", "metin": "Bir metin.\n", "brief": "# B\n"})
+        ad = r["ad"]
+        self.assertEqual(self.istek("POST", f"/api/calisma/{ad}/arsivle", {})[0], 200)
+        self.assertEqual(self.istek("GET", "/api/calismalar")[1]["calismalar"], [])
+        self.assertEqual([c["ad"] for c in self.istek("GET", "/api/arsiv")[1]["calismalar"]], [ad])
+        self.assertEqual(self.istek("POST", f"/api/calisma/{ad}/arsivden-cikar", {})[0], 200)
+        self.assertEqual(self.istek("POST", f"/api/calisma/{ad}/sil", {})[0], 422, "onaysiz silinmez")
+        with calisma_kilidi(self.works / ad):        # başka bir yerde (ör. terminalde) çalışıyor
+            for eylem, govde in (("arsivle", {}), ("sil", {"onay": True})):
+                kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/{eylem}", govde)
+                self.assertEqual((kod, r.get("kod")), (409, "arsiv"), r)
+        self.assertTrue((self.works / ad).is_dir())
+        kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/sil", {"onay": True})
+        self.assertEqual(kod, 200, r)
+        self.assertFalse((self.works / ad).exists())
+        cop = self.istek("GET", "/api/cop")[1]["cop"]
+        self.assertEqual([(c["ad"], c["kalan_gun"]) for c in cop], [(ad, arsiv.COP_GUN)])
+        self.assertEqual(self.istek("POST", f"/api/cop/{cop[0]['cop_ad']}/geri-al", {})[1], {"ad": ad})
+        self.assertTrue((self.works / ad / "brief.md").is_file())
+        self.assertIn(self.istek("POST", "/api/cop/..%2F..%2Fx/geri-al", {})[0], (404, 409))
+        self.assertEqual(self.istek("POST", "/api/cop/yok__20260101-000000/geri-al", {})[0], 409)
+        cop_ad = self.istek("POST", f"/api/calisma/{ad}/sil", {"onay": True})[1]["cop_ad"]
+        self.assertEqual(self.istek("POST", f"/api/cop/{cop_ad}/kalici-sil", {})[0], 422)
+        self.assertEqual(self.istek("POST", f"/api/cop/{cop_ad}/kalici-sil", {"onay": True})[0], 200)
+        self.assertEqual(self.istek("GET", "/api/cop")[1]["cop"], [])
+
+    def test_gate_outputs_and_decisions_are_on_disk_before_the_next_step(self):
+        """Kapıda turun bütün çıktıları diskte; kullanıcının kararları revizöre ve sonraki tura gitmeden yazılmış."""
+        import json as js
+        import yaml as yml
+        kod, r, _ = self.istek("POST", "/api/calismalar", {
+            "ad": "kayit", "metin": (EXAMPLES_DIR / "ornek-metin.md").read_text(encoding="utf-8"), "brief": "# B\n",
+            "olcut": "genel", "baslat": True, "gonderim_onayi": True})
+        ad = r["ad"]
+        self.bekle(r["is"])
+        rd = self.works / ad / "tur-01"
+        for dosya in ("editor.md", "editor.json", "mapping.json", "decisions.yaml", "assignment.json", "round.json"):
+            self.assertTrue((rd / dosya).is_file(), dosya)
+        self.assertTrue(list(rd.glob("draft.*")))
+        self.assertEqual(len(list((rd / "reviews").glob("*.json"))), 3)
+        for hakem in js.loads((rd / "mapping.json").read_text()).values():
+            self.assertTrue(hakem["ok"])
+        self.assertTrue((self.works / ad / "summary.md").is_file())
+        plan = self.istek("GET", f"/api/calisma/{ad}")[1]["kararlar"]["plan"]
+        kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar",
+                               {"round": 1, "plan": [{"id": plan[0]["id"], "decision": "ret", "note": "gerek yok"}]})
+        self.assertEqual(kod, 200, r)
+        kayitli = yml.safe_load((rd / "decisions.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(kayitli["plan"][0]["decision"], "ret", "kaydet: karar hemen diskte")
+        goruldu = []
+        asil_revise, asil_tur = loop.revise, loop.run_reviews
+
+        def denetle(adim):
+            karar = yml.safe_load((rd / "decisions.yaml").read_text(encoding="utf-8"))
+            defter = js.loads((self.works / ad / "ledger.json").read_text(encoding="utf-8"))
+            gecmis = [h for e in defter for h in e["history"] if h["round"] == 1 and h.get("user_decision")]
+            olaylar = [js.loads(x)["olay"] for x in (self.works / ad / "gunluk.jsonl").read_text().splitlines()]
+            goruldu.append((adim, karar["plan"][0]["decision"], [h["user_decision"] for h in gecmis],
+                            "kararlar_uygulandi" in olaylar))
+
+        def revise(*a, **k):
+            denetle("revizor")
+            return asil_revise(*a, **k)
+
+        def run_reviews(*a, **k):
+            denetle("tur")
+            return asil_tur(*a, **k)
+        with mock.patch.object(loop, "revise", revise), mock.patch.object(loop, "run_reviews", run_reviews):
+            kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/devam", {})
+            self.assertEqual(kod, 202, r)
+            self.bekle(r["is"])
+        self.assertTrue(goruldu, "revizor ya da sonraki tur calismadi")
+        for adim, karar, defter, gunlukte in goruldu:
+            self.assertEqual((karar, defter, gunlukte), ("ret", ["ret"], True), adim)
+
+    def test_settings_belong_to_each_work_and_are_locked_while_running(self):
+        from theaipanel.kilit import calisma_kilidi
+        varsayilan = self.istek("GET", "/api/ayarlar/yeni")[1]
+        self.assertEqual(varsayilan["kaynak"], "genel")
+        ayarlar = dict(varsayilan["ayarlar"], max_rounds=2)
+        ayarlar.pop("ui_language", None)   # arayüz dili genel ayardır; çalışmanın formunda gönderilmez
+        kod, r, _ = self.istek("POST", "/api/calismalar", {"ad": "bir", "metin": "Metin.\n", "brief": "# B\n",
+                                                          "ayarlar": ayarlar})
+        self.assertEqual(kod, 201, r)
+        bir = r["ad"]
+        self.assertTrue((self.works / bir / "ayarlar.yaml").is_file())
+        yeni = self.istek("GET", "/api/ayarlar/yeni")[1]
+        self.assertEqual((yeni["kaynak"], yeni["calisma"], yeni["ayarlar"]["max_rounds"]), ("son_calisma", bir, 2))
+        kod, r, _ = self.istek("POST", "/api/calismalar", {"ad": "iki", "metin": "Metin.\n", "brief": "# B\n",
+                                                          "ayarlar": dict(ayarlar, max_rounds=7)})
+        iki = r["ad"]
+        b = self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]
+        self.assertEqual((b["ayarlar"]["max_rounds"], b["kilitli"]), (2, False))
+        kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=4)})
+        self.assertEqual(kod, 200, r)
+        self.assertEqual(self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]["ayarlar"]["max_rounds"], 4)
+        self.assertEqual(self.istek("GET", f"/api/calisma/{iki}/ayarlar")[1]["ayarlar"]["max_rounds"], 7,
+                         "bir calismanin ayari digerini etkilemez")
+        with calisma_kilidi(self.works / bir):
+            self.assertTrue(self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]["kilitli"])
+            kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=9)})
+            self.assertEqual((kod, r.get("kod")), (409, "calisiyor"))
+        kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=0)})
+        self.assertEqual(kod, 422)
+        self.assertEqual(self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]["ayarlar"]["max_rounds"], 4)
+        # Başlatılan çalışma kendi ayarlarıyla koşar (tur sınırı çalışma kaydına geçer).
+        kod, r, _ = self.istek("POST", f"/api/calisma/{bir}/baslat", {"olcut": "genel", "gonderim_onayi": True})
+        self.assertEqual(kod, 202, r)
+        self.bekle(r["is"])
+        import json as js
+        self.assertEqual(js.loads((self.works / bir / "run.json").read_text())["max_rounds"], 4)
+
+    def test_trash_expires_after_30_days(self):
+        import datetime
+        import json as js
+        from theaipanel import arsiv
+        d = self.works / ".cop" / "eski__20260101-000000"
+        d.mkdir(parents=True)
+        eski = (datetime.datetime.now() - datetime.timedelta(days=31)).isoformat(timespec="seconds")
+        (d / arsiv.COP_BILGISI).write_text(js.dumps({"ad": "eski", "silinme": eski}))
+        self.assertEqual(arsiv.temizle(), ["eski__20260101-000000"])
+        self.assertFalse(d.exists())
 
     def test_cli_respects_ui_lock(self):
         from theaipanel import cli

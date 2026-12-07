@@ -152,26 +152,89 @@ def load_config(path: str | os.PathLike | None = None, *, allow_missing: bool = 
         if path and not allow_missing:
             raise FileNotFoundError(f"yapilandirma dosyasi yok: {cfg_path}")
         cfg["_config_path"] = None
-    bins = {k: resolve_bin_path(v) for k, v in (cfg.get("bins") or {}).items()}
+    cfg["bins"] = {k: resolve_bin_path(v) for k, v in (cfg.get("bins") or {}).items()}
+    cfg["isolation_root"] = expand(cfg.get("isolation_root") or default_isolation_root())
+    cfg["works_dir"] = expand(cfg.get("works_dir") or DEFAULT_WORKS_DIR)
+    return _rolleri_hazirla(cfg)
+
+
+def _rolleri_hazirla(cfg: dict) -> dict:
+    """Kullanılan adaptörlerin CLI yolları, EVREN anahtar değişkeninin gizlenmesi ve anahtarın yüklenmesi."""
+    bins = dict(cfg.get("bins") or {})
     names = _bin_names()
     for kind in _used_adapters(cfg):
         if kind in _yerlesik():
             bins[kind] = sys.executable               # CLI değil: panelin kendi Python'u (bins'te verilse de)
         elif kind == "sahte":
             bins.setdefault(kind, sys.executable)
-        elif kind in names and kind not in bins:
+        elif kind in names and not bins.get(kind):
             bins[kind] = shutil.which(names[kind])
     cfg["bins"] = bins
     from .adapters.base import gizli_degisken_ekle
     evren = cfg.get("evren") if isinstance(cfg.get("evren"), dict) else {}
     gizli_degisken_ekle(evren.get("api_key_env"))       # EVREN anahtarı öteki CLI süreçlerine geçmesin
-    cfg["isolation_root"] = expand(cfg.get("isolation_root") or default_isolation_root())
-    cfg["works_dir"] = expand(cfg.get("works_dir") or DEFAULT_WORKS_DIR)
     if "evren" in _used_adapters(cfg):                  # anahtar ortamda yoksa Anahtar Zinciri'nden ya da dosyadan
         from .anahtar import ortama_yukle
         from .adapters.evren import VARSAYILAN_ANAHTAR_DEGISKENI
         ortama_yukle(evren.get("api_key_env") or VARSAYILAN_ANAHTAR_DEGISKENI)
     return cfg
+
+
+# --- çalışmaya özel ayarlar ------------------------------------------------------------------------
+# Her çalışma kendi rol ve genel ayarlarını <çalışma>/ayarlar.yaml'da tutar; bir çalışmanın ayarı başka hiçbir
+# çalışmayı etkilemez. Dosya yoksa (eski çalışma) genel yapılandırma kullanılır; ilk işten önce kopyalanır.
+CALISMA_AYARI = "ayarlar.yaml"
+CALISMA_ANAHTARLARI = ("reviewers", "editor", "reviser", "holdout", "max_rounds", "min_reviewers", "gate",
+                       "report_language", "keep_awake", "evren")
+
+
+def calisma_ayarlari(run_dir) -> dict | None:
+    """Çalışmanın kendi ayarları (yalnızca CALISMA_ANAHTARLARI); dosya yoksa ya da bozuksa None."""
+    yol = pathlib.Path(run_dir) / CALISMA_AYARI
+    if not yol.is_file() or yol.is_symlink():
+        return None
+    try:
+        veri = yaml.safe_load(yol.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError):
+        return None
+    return {k: veri[k] for k in CALISMA_ANAHTARLARI if k in veri} if isinstance(veri, dict) else None
+
+
+def work_config(cfg: dict, run_dir) -> dict:
+    """Genel yapılandırma + çalışmanın kendi ayarları (varsa). Komut satırı, arayüz ve MCP aynı yolu kullanır."""
+    kendi = calisma_ayarlari(run_dir)
+    if not kendi:
+        return cfg
+    birlesik = {**cfg, **kendi}
+    if isinstance(cfg.get("evren"), dict) and isinstance(kendi.get("evren"), dict):
+        birlesik["evren"] = {**cfg["evren"], **{k: v for k, v in kendi["evren"].items() if v}}
+    if cfg.get("_uyku_izni"):                                   # komut satırındaki --allow-sleep sürer
+        birlesik["keep_awake"] = False
+    if cfg.get("_kapi_elle"):                                   # MCP'den başlayan çalışmada kapı hep elle
+        birlesik["gate"] = "manual"
+    birlesik["_calisma_ayari"] = str(pathlib.Path(run_dir) / CALISMA_AYARI)
+    return _rolleri_hazirla(birlesik)
+
+
+def calisma_ayarlarini_yaz(run_dir, ayarlar: dict) -> None:
+    """Yalnızca CALISMA_ANAHTARLARI yazılır (anahtar ya da gizli değer yazılmaz); atomik."""
+    yol = pathlib.Path(run_dir) / CALISMA_AYARI
+    veri = {k: ayarlar.get(k) for k in CALISMA_ANAHTARLARI if k in ayarlar}
+    if isinstance(veri.get("evren"), dict):
+        veri["evren"] = {k: veri["evren"].get(k) for k in ("base_url", "api_key_env")}
+    gecici = yol.with_name(f".{CALISMA_AYARI}.{os.getpid()}.tmp")
+    gecici.write_text("# Bu calismanin ayarlari (yalnizca bu calismayi etkiler).\n"
+                      + yaml.safe_dump(veri, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    os.replace(gecici, yol)
+
+
+def calisma_ayarlarini_sabitle(cfg: dict, run_dir) -> bool:
+    """Çalışmanın ayar dosyası yoksa genel yapılandırmadan oluşturur (sonraki genel değişiklikler onu etkilemez).
+    Oluşturduysa True."""
+    if (pathlib.Path(run_dir) / CALISMA_AYARI).exists():
+        return False
+    calisma_ayarlarini_yaz(run_dir, {k: cfg.get(k) for k in CALISMA_ANAHTARLARI if k in cfg})
+    return True
 
 
 def has_roles(cfg: dict) -> bool:
@@ -207,4 +270,13 @@ def user_rubric_text(name: str) -> dict[str, str]:
 
 
 def rubric_names() -> list[str]:
+    """Geçerli bütün ölçüt adları (her iki dildeki paket ölçütleri dahil)."""
     return sorted({p.stem for d in rubric_dirs() if d.is_dir() for p in d.glob("*.md")})
+
+
+def shown_rubric_names() -> list[str]:
+    """Seçim listelerinde gösterilenler: kullanıcının ölçütleri ve paket ölçütlerinin yalnızca arayüz dilindeki kopyası
+    (Türkçe "genel" ile İngilizce "general" aynı ölçüttür; ikisi birden listelenmez). Öteki ad yine geçerlidir."""
+    from . import dil
+    paket = RUBRICS_DIR / "en" if dil.current() == "en" else RUBRICS_DIR
+    return sorted({p.stem for d in (USER_RUBRICS_DIR, paket) if d.is_dir() for p in d.glob("*.md")})

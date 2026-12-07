@@ -12,7 +12,7 @@ import yaml
 
 from .. import __version__, dil, gunluk
 from .. import round as rnd
-from ..config import TEMPLATES_DIR, has_roles, rubric_names, user_rubric_text
+from ..config import TEMPLATES_DIR, has_roles, rubric_names, shown_rubric_names, user_rubric_text
 from ..dil import _
 from ..kilit import Kilitli, calisma_kilidi, kilitli_mi
 from . import durum as drm
@@ -68,13 +68,15 @@ def durum_bilgisi(cfg: dict) -> dict:
                        "son_sinav": _rol(cfg.get("holdout"))}}
 
 
-def calismalar(isler) -> dict:
+def calismalar(isler, arsiv: bool = False) -> dict:
+    """Çalışma listesi; arsiv=True ise yalnızca arşivlenenler."""
+    from ..arsiv import arsivde_mi
     kok = pathlib.Path(rnd.RUNS_DIR)
     liste = []
     if kok.is_dir():
         for d in kok.iterdir():
             yol = _gecerli_calisma(kok, d.name)
-            if yol and (any(yol.glob("metin.*")) or (yol / "run.json").exists()):
+            if yol and arsivde_mi(yol) == arsiv and (any(yol.glob("metin.*")) or (yol / "run.json").exists()):
                 i = isler.calisma_isi(yol.name)
                 bilgi = drm.ozet(yol, i.sozluk() if i else None)
                 if bilgi["durum"] != "calisiyor" and kilitli_mi(yol):
@@ -82,6 +84,66 @@ def calismalar(isler) -> dict:
                 liste.append(bilgi)
     liste.sort(key=lambda x: x["guncelleme"], reverse=True)
     return {"calismalar": liste}
+
+
+def _arsiv_islemi(islem, *arg):
+    from ..arsiv import ArsivHatasi
+    try:
+        return islem(*arg)
+    except ArsivHatasi as e:
+        raise ApiHatasi(409, str(e), kod="arsiv") from None
+    except OSError as e:
+        raise ApiHatasi(409, _(f"islem yapilamadi: {e.strerror or e}", f"could not do this: {e.strerror or e}"),
+                        kod="arsiv") from None
+
+
+def _bos_olmali(ad: str, isler) -> pathlib.Path:
+    run_dir = calisma_yolu(ad)
+    if isler.calisiyor_mu(ad):
+        raise ApiHatasi(409, _("calisma su an calisiyor; bitince yeniden deneyin",
+                               "the work is running; try again when it stops"), kod="calisiyor")
+    return run_dir
+
+
+def arsivle(ad: str, isler) -> dict:
+    from .. import arsiv
+    _arsiv_islemi(arsiv.arsivle, _bos_olmali(ad, isler))
+    gunluk.ekle(calisma_yolu(ad), "arsivlendi")
+    return {"ad": ad, "arsivde": True}
+
+
+def arsivden_cikar(ad: str) -> dict:
+    from .. import arsiv
+    _arsiv_islemi(arsiv.arsivden_cikar, calisma_yolu(ad))
+    gunluk.ekle(calisma_yolu(ad), "arsivden_cikarildi")
+    return {"ad": ad, "arsivde": False}
+
+
+def sil(ad: str, govde: dict, isler) -> dict:
+    from .. import arsiv
+    if (govde or {}).get("onay") is not True:
+        raise ApiHatasi(422, _("silmek icin onay gerekli", "deleting needs confirmation"), kod="onay")
+    run_dir = _bos_olmali(ad, isler)
+    gunluk.ekle(run_dir, "cop_kutusuna_tasindi")
+    return {"cop_ad": _arsiv_islemi(arsiv.sil, run_dir), "gun": arsiv.COP_GUN}
+
+
+def cop() -> dict:
+    from .. import arsiv
+    return {"cop": _arsiv_islemi(arsiv.cop_listesi), "gun": arsiv.COP_GUN}
+
+
+def cop_geri_al(cop_ad: str) -> dict:
+    from .. import arsiv
+    return {"ad": _arsiv_islemi(arsiv.geri_al, cop_ad)}
+
+
+def cop_kalici_sil(cop_ad: str, govde: dict) -> dict:
+    from .. import arsiv
+    if (govde or {}).get("onay") is not True:
+        raise ApiHatasi(422, _("kalici silmek icin onay gerekli", "permanent delete needs confirmation"), kod="onay")
+    _arsiv_islemi(arsiv.kalici_sil, cop_ad)
+    return {"silindi": cop_ad}
 
 
 def calisma(ad: str, isler) -> dict:
@@ -173,10 +235,20 @@ def _kullanici_maddeleri(gelen: list) -> list[dict]:
     return sonuc
 
 
+def calisma_cfg(cfg: dict, run_dir: pathlib.Path, *, sabitle: bool = False) -> dict:
+    """Çalışmanın kendi ayarlarıyla birleşik yapılandırma. sabitle: ayar dosyası yoksa genel ayarlardan oluşturulur
+    (işten önce; sonraki genel değişiklikler bu çalışmayı etkilemez)."""
+    from ..config import calisma_ayarlarini_sabitle, work_config
+    if sabitle:
+        calisma_ayarlarini_sabitle(cfg, run_dir)
+    return work_config(cfg, run_dir)
+
+
 def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
     """Okuma, birleştirme, doğrulama ve atomik yazma çalışma kilidi altında; eski sekmeden gelen istek (farklı tur) 409."""
     from ..loop import GateError, parse_decisions
     run_dir = calisma_yolu(ad)
+    cfg = calisma_cfg(cfg, run_dir)
     if not isinstance(govde, dict):
         raise ApiHatasi(400, _("gecersiz govde", "invalid body"))
     if isler.calisiyor_mu(ad):
@@ -301,6 +373,7 @@ def devam(ad: str, govde: dict, cfg: dict, isler, on_kosul=None) -> dict:
     run_dir = calisma_yolu(ad)
     if not (run_dir / "run.json").exists():
         raise ApiHatasi(409, _("calisma henuz baslatilmadi", "the work has not started"))
+    cfg = calisma_cfg(cfg, run_dir, sabitle=True)
     secenek = {k: (govde or {}).get(k) is True for k in ("retry_reviewers", "verify_round", "brief_round",
                                                           "partial_reviewers")}
     return _is_baslat(run_dir, "devam", _on_kosullu(lambda out: continue_run(run_dir, cfg, out=out, **secenek), on_kosul),
@@ -312,6 +385,7 @@ def bitir(ad: str, cfg: dict, isler, on_kosul=None) -> dict:
     run_dir = calisma_yolu(ad)
     if not (run_dir / "run.json").exists():
         raise ApiHatasi(409, _("calisma henuz baslatilmadi", "the work has not started"))
+    cfg = calisma_cfg(cfg, run_dir, sabitle=True)
     return _is_baslat(run_dir, "bitir", _on_kosullu(lambda out: finish_run(run_dir, cfg, out=out), on_kosul),
                       isler, cfg)
 
@@ -345,10 +419,47 @@ def _ilk_tur(run_dir: pathlib.Path, olcut: str, imza: str, cfg: dict, out) -> in
     return gate_message(run, 1, out)
 
 
+def saglayicilar(cfg: dict, meta: dict | None = None) -> list[dict]:
+    """Metni alacak roller ve verinin gideceği yer. Son sınav hakemi çalışmada açılmışsa (config kapalı olsa da)
+    listededir."""
+    from ..adapters import ADAPTERS
+    from ..holdout import is_enabled
+    roller = [(r, r.get("id")) for r in cfg.get("reviewers") or [] if isinstance(r, dict) and r.get("enabled", True)]
+    roller += [(cfg.get("editor"), _("editor", "editor")), (cfg.get("reviser"), _("revizor", "reviser"))]
+    h = cfg.get("holdout")
+    if isinstance(h, dict) and is_enabled(meta or {}, cfg):
+        roller.append((h, _("son sinav hakemi", "holdout reviewer")))
+    satirlar = []
+    for r, rol in roller:
+        if not isinstance(r, dict) or r.get("adapter") not in ADAPTERS:
+            continue
+        sinif = ADAPTERS[r["adapter"]]
+        uc = sinif.configured_endpoint(cfg)
+        not_ = _(sinif.info.data_note, sinif.info.data_note_en or sinif.info.data_note)
+        if uc and uc.get("host"):
+            not_ = _(f"Metin {uc['host']} adresine gonderilir.", f"Text is sent to {uc['host']}.")
+        satirlar.append({"rol": rol or r.get("id") or "", "adapter": r["adapter"], "model": r.get("model"),
+                         "veri": not_})
+    return satirlar
+
+
+def gonderim_onayi(cfg: dict, govde: dict) -> None:
+    """İlk gönderimden önce açık onay: metin, brief ve ölçüt hangi sağlayıcılara gidecek, kullanıcı görüp onaylar.
+    Onay isteğin kendisinde taşınır (`gonderim_onayi: true`); yoksa alıcı listesiyle 422 döner."""
+    if (govde or {}).get("gonderim_onayi") is True:
+        return
+    raise ApiHatasi(422, _("Metin, brief ve olcut su rollere gonderilecek:",
+                           "The text, brief and rubric will be sent to these roles:"),
+                    kod="gonderim_onayi", alicilar=saglayicilar(cfg))
+
+
 def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
     run_dir = calisma_yolu(ad)
     if (run_dir / "run.json").exists():
         raise ApiHatasi(409, _("calisma zaten baslatilmis", "the work has already started"))
+    if isler.calisiyor_mu(ad):
+        raise ApiHatasi(409, _("calisma su an calisiyor", "the work is running"), kod="calisiyor")
+    cfg = calisma_cfg(cfg, run_dir, sabitle=True)
     olcut = (govde or {}).get("olcut")
     if olcut not in rubric_names():
         raise ApiHatasi(422, _("gecersiz olcut", "invalid rubric"))
@@ -360,6 +471,7 @@ def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
         raise ApiHatasi(409, _("metin ya da brief onaydan sonra degisti; baslatilmadi",
                                "the text or brief changed after it was confirmed; not started"), kod="degisti")
     veri_korumasi(cfg, {"metin": metin, "brief": brief, **user_rubric_text(olcut)}, (govde or {}).get("onay"))
+    gonderim_onayi(cfg, govde)
     return _is_baslat(run_dir, "review", lambda out: _ilk_tur(run_dir, olcut, imza, cfg, out), isler, cfg)
 
 
@@ -376,6 +488,13 @@ def yeni_calisma(govde: dict, cfg: dict, isler) -> tuple[int, dict]:
         raise ApiHatasi(422, _("uzanti md, txt ya da tex olmali", "extension must be md, txt or tex"))
     baslat_mi = govde.get("baslat") is True
     olcut = govde.get("olcut")
+    # Bu çalışmanın ayarları (yeni çalışma akışının Ayarlar adımı). Verilmezse genel ayarlar kopyalanır.
+    calisma_ayari = None
+    if govde.get("ayarlar") is not None:
+        from ..config import _rolleri_hazirla
+        from .ayarlar import calisma_ayarlarini_dogrula
+        calisma_ayari = calisma_ayarlarini_dogrula(govde.get("ayarlar"), cfg)
+        cfg = _rolleri_hazirla({**cfg, **calisma_ayari})
     # Bütün denetimler klasör oluşturulmadan önce: başarısız istek diskte sahipsiz klasör bırakmaz.
     if baslat_mi:
         if olcut not in rubric_names():
@@ -385,6 +504,8 @@ def yeni_calisma(govde: dict, cfg: dict, isler) -> tuple[int, dict]:
                                    "no roles defined: run theaipanel setup"))
     veri_korumasi(cfg, {"metin": metin, "brief": brief, **(user_rubric_text(olcut) if baslat_mi else {})},
                   govde.get("onay"))
+    if baslat_mi:
+        gonderim_onayi(cfg, govde)
     for _deneme in range(5):                    # aynı ada eşzamanlı iki istek: mkdir atomiktir, çakışan yeniden dener
         work = rnd.new_work_dir(ad.strip())
         try:
@@ -399,9 +520,14 @@ def yeni_calisma(govde: dict, cfg: dict, isler) -> tuple[int, dict]:
         raise ApiHatasi(422, _("gecersiz calisma adi", "invalid work name"))
     (work / f"metin{uzanti}").write_text(metin, encoding="utf-8")
     (work / "brief.md").write_text(brief, encoding="utf-8")
+    from ..config import calisma_ayarlarini_sabitle, calisma_ayarlarini_yaz
+    if calisma_ayari is not None:
+        calisma_ayarlarini_yaz(work, calisma_ayari)
+    else:
+        calisma_ayarlarini_sabitle(cfg, work)
     sonuc = {"ad": work.name, "is": None}
     if baslat_mi:
-        sonuc["is"] = baslat(work.name, {"olcut": olcut, "onay": True}, cfg, isler)["is"]
+        sonuc["is"] = baslat(work.name, {"olcut": olcut, "onay": True, "gonderim_onayi": True}, cfg, isler)["is"]
     return 201, sonuc
 
 
@@ -413,4 +539,4 @@ def brief_sablonu() -> dict:
 
 
 def olcutler() -> dict:
-    return {"olcutler": rubric_names()}
+    return {"olcutler": shown_rubric_names()}

@@ -82,3 +82,6 @@ acceptance the panel asks you itself; you answer that dialog. Details: [agents.m
   makes the fewest calls.
 - **Data:** your text goes to the providers you choose. See [data-warning.md](data-warning.md).
 - **Isolation:** why reviewers never see each other and cannot write files: [isolation.md](isolation.md).
+- **Sleep:** the computer does not sleep while the panel works (the screen may turn off). On battery, it may sleep
+  again at 5%. To turn this off, use the setting in the web interface or add `--allow-sleep` to the command.
+  Closing a laptop lid can still make it sleep.

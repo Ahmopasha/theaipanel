@@ -93,6 +93,16 @@ class TestTemplates(unittest.TestCase):
         self.assertIn("genel", rubric_names())
         self.assertTrue(find_rubric("general").is_file())
         self.assertEqual(len(rubric_names()), len(set(rubric_names())))
+        from theaipanel import config
+        eski = dil.current()
+        self.addCleanup(dil.set_language, eski)
+        with mock.patch.object(config, "USER_RUBRICS_DIR", PROMPTS_DIR / "yok"):
+            dil.set_language("en")
+            self.assertIn("general", config.shown_rubric_names())
+            self.assertNotIn("genel", config.shown_rubric_names())
+            dil.set_language("tr")
+            self.assertIn("genel", config.shown_rubric_names())
+            self.assertNotIn("general", config.shown_rubric_names())
         for bad in ("../genel", "en/general", ""):
             self.assertIsNone(find_rubric(bad))
 

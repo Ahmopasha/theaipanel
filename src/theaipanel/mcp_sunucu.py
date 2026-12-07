@@ -331,26 +331,8 @@ class Sunucu:
             return {"content": [{"type": "text", "text": str(e)}], "isError": True}
 
     def _saglayicilar(self, meta: dict | None = None) -> list[dict]:
-        """Metni alacak roller. Son sınav hakemi çalışmada açılmışsa (config kapalı olsa da) listededir."""
-        from .adapters import ADAPTERS
-        from .holdout import is_enabled
-        roller = [*(r for r in self.cfg.get("reviewers") or [] if r.get("enabled", True)),
-                  self.cfg.get("editor"), self.cfg.get("reviser")]
-        h = self.cfg.get("holdout")
-        if isinstance(h, dict) and is_enabled(meta or {}, self.cfg):
-            roller.append(h)
-        satirlar = []
-        for r in roller:
-            if not isinstance(r, dict) or r.get("adapter") not in ADAPTERS:
-                continue
-            sinif = ADAPTERS[r["adapter"]]
-            uc = sinif.configured_endpoint(self.cfg)
-            not_ = _(sinif.info.data_note, sinif.info.data_note_en or sinif.info.data_note)
-            if uc and uc.get("host"):
-                not_ = _(f"Metin {uc['host']} adresine gonderilir.", f"Text is sent to {uc['host']}.")
-            satirlar.append({"rol": r.get("id") or "", "adapter": r["adapter"], "model": r.get("model"),
-                             "veri": not_})
-        return satirlar
+        from .ui import api
+        return api.saglayicilar(self.cfg, meta)
 
     def _veri_metni(self, meta: dict | None = None) -> str:
         notlar = sorted({s["veri"] for s in self._saglayicilar(meta)})
@@ -454,7 +436,7 @@ class Sunucu:
         run_dir = api.calisma_yolu(ad)
         if olcut not in api.olcutler()["olcutler"]:
             raise ValueError(_("gecersiz olcut", "invalid rubric"))
-        cfg = {**self.cfg, "gate": "manual"}                # MCP'den başlayan çalışmada kapı hep elle
+        cfg = {**self.cfg, "gate": "manual", "_kapi_elle": True}   # MCP'den başlayan çalışmada kapı hep elle
         with self.kapi(ad):
             taslak, metin, brief, imza = api._ozet(run_dir)  # onay bu içeriğe bağlı
             self.onayla(_(f"'{ad}' calismasi '{olcut}' olcutuyle incelemeye gonderilecek.\n"
@@ -466,7 +448,7 @@ class Sunucu:
                           f"(digest {imza[:12]}).\n{self._veri_metni()}\nThe text, brief and rubric go to these "
                           f"providers; a round uses quota. Start?"),
                         _("Evet, gonder ve baslat", "Yes, send and start"))
-            govde = {"olcut": olcut, "imza": imza}
+            govde = {"olcut": olcut, "imza": imza, "gonderim_onayi": True}   # kullanıcı pencerede onayladı
             try:
                 return api.baslat(ad, govde, cfg, self.isler)
             except api.ApiHatasi as e:

@@ -23,7 +23,7 @@ from .api import ApiHatasi
 DEGER = re.compile(r"^[A-Za-z0-9._][A-Za-z0-9._/-]{0,199}$")     # baştaki '-' yok: CLI bayrağı gibi okunamaz
 KIMLIK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$")
 ROL_ANAHTARLARI = ("reviewers", "editor", "reviser", "holdout")
-GENEL = ("max_rounds", "min_reviewers", "gate", "report_language", "ui_language")
+GENEL = ("max_rounds", "min_reviewers", "gate", "report_language", "ui_language", "keep_awake")
 _model_onbellek: dict[tuple, list | None] = {}
 _kilit = threading.Lock()            # model önbelleği
 _kayit_kilidi = threading.Lock()     # aynı anda tek ayar kaydı (okuma-yedek-yazma-yeniden yükleme)
@@ -174,7 +174,8 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
                         "holdout": _rol_disari(cfg.get("holdout"), holdout=True),
                         "max_rounds": cfg.get("max_rounds"), "min_reviewers": cfg.get("min_reviewers"),
                         "gate": cfg.get("gate"), "report_language": cfg.get("report_language"),
-                        "ui_language": cfg.get("ui_language"), "evren": _evren_disari(cfg)}}
+                        "ui_language": cfg.get("ui_language"), "keep_awake": cfg.get("keep_awake", True) is not False,
+                        "evren": _evren_disari(cfg)}}
 
 
 def _evren_disari(cfg: dict) -> dict:
@@ -293,6 +294,10 @@ def _dogrula(gelen: dict, cfg: dict) -> dict:
         _hata("gecersiz rapor dili", "invalid report language", "report_language")
     if gelen.get("ui_language") not in ("tr", "en", "auto"):
         _hata("gecersiz arayuz dili", "invalid interface language", "ui_language")
+    if gelen.get("keep_awake") is None:          # eski sayfa alanı göndermediyse varsayılan: açık
+        gelen = {**gelen, "keep_awake": True}
+    if not isinstance(gelen.get("keep_awake"), bool):
+        _hata("uyku ayari acik ya da kapali olmali", "the sleep setting must be on or off", "keep_awake")
     sonuc.update({k: gelen.get(k) for k in GENEL})
     sonuc["evren"] = _evren(gelen.get("evren"))
     # Son adım: her rol için gerçek adaptör kurulabilmeli (efor/model kuralları adaptörün kendisinde de denetlenir).
@@ -381,3 +386,79 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
     print(_(f"Ayarlar kaydedildi: {hedef}" + (f" (yedek: {hedef.name}.bak)" if eski_bayt is not None else ""),
             f"Settings saved: {hedef}" + (f" (backup: {hedef.name}.bak)" if eski_bayt is not None else "")))
     return ayarlar_bilgisi(uyg.cfg, uyg)
+
+
+# --- çalışmaya özel ayarlar --------------------------------------------------------------------------
+def calisma_ayarlarini_dogrula(gelen, cfg: dict) -> dict:
+    """Yeni çalışma ya da çalışmanın Ayarlar sayfası için: doğrulanmış ayarlar (CALISMA_ANAHTARLARI)."""
+    if isinstance(gelen, dict) and "ui_language" not in gelen:
+        # Arayüz dili genel bir ayardır; çalışmanın ayar formunda yoktur, doğrulama için mevcut değer kullanılır.
+        gelen = {**gelen, "ui_language": cfg.get("ui_language") or "auto"}
+    sonuc = _dogrula(gelen, cfg)
+    if sonuc.get("evren") is None:
+        sonuc["evren"] = {k: (cfg.get("evren") or {}).get(k) for k in ("base_url", "api_key_env")}
+    return {k: sonuc.get(k) for k in config.CALISMA_ANAHTARLARI}
+
+
+def varsayilan_ayarlar(cfg: dict) -> tuple[dict, dict]:
+    """Yeni çalışmanın Ayarlar adımı için başlangıç: en son oluşturulan çalışmanın ayarları, yoksa genel
+    yapılandırma. (birleşik cfg, kaynak bilgisi) döndürür."""
+    from .. import round as rnd
+    from ..arsiv import COP_ADI
+    kok = pathlib.Path(rnd.RUNS_DIR)
+    adaylar = []
+    if kok.is_dir():
+        for d in kok.iterdir():
+            yol = d / config.CALISMA_AYARI
+            if d.name != COP_ADI and not d.is_symlink() and d.is_dir() and yol.is_file() and not yol.is_symlink():
+                adaylar.append((yol.stat().st_mtime, d))
+    for _zaman, d in sorted(adaylar, reverse=True):
+        if config.calisma_ayarlari(d):
+            return config.work_config(cfg, d), {"kaynak": "son_calisma", "calisma": d.name}
+    return cfg, {"kaynak": "genel", "yol": cfg.get("_config_path") or str(config.DEFAULT_CONFIG)}
+
+
+def yeni_calisma_ayarlari(cfg: dict) -> dict:
+    birlesik, kaynak = varsayilan_ayarlar(cfg)
+    return {**ayarlar_bilgisi(birlesik), **kaynak}
+
+
+def calisma_ayarlari_bilgisi(ad: str, cfg: dict, isler) -> dict:
+    from .api import calisma_yolu, kilitli_mi
+    run_dir = calisma_yolu(ad)
+    birlesik = config.work_config(cfg, run_dir)
+    kilitli = isler.calisiyor_mu(ad) or kilitli_mi(run_dir)
+    return {**ayarlar_bilgisi(birlesik), "yol": str(run_dir / config.CALISMA_AYARI),
+            "kendi_ayari": config.calisma_ayarlari(run_dir) is not None, "kilitli": kilitli}
+
+
+def calisma_ayarlarini_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
+    """Yalnızca bu çalışmanın ayarları değişir. İş sürerken reddedilir (409); kaydetme çalışma kilidi altında."""
+    from .. import gunluk
+    from ..kilit import Kilitli, calisma_kilidi
+    from .. import round as rnd
+    from .api import calisma_yolu
+    run_dir = calisma_yolu(ad)
+    if isler.calisiyor_mu(ad):
+        raise ApiHatasi(409, _("calisma su an calisiyor; ayarlar is bitince degistirilebilir",
+                               "the work is running; you can change its settings when it stops"), kod="calisiyor")
+    yeni = calisma_ayarlarini_dogrula((govde or {}).get("ayarlar"), cfg)
+    try:
+        with calisma_kilidi(run_dir):
+            eski = config.calisma_ayarlari(run_dir) or {k: cfg.get(k) for k in config.CALISMA_ANAHTARLARI}
+            config.calisma_ayarlarini_yaz(run_dir, yeni)
+            meta_yolu = run_dir / "run.json"
+            if meta_yolu.is_file():           # tur sayısı ve kapı modu çalışma kaydında da tutulur
+                meta = rnd.load_run(run_dir)
+                meta["max_rounds"], meta["gate"] = max(yeni["max_rounds"], 1), yeni["gate"]
+                from ..jsonx import write_json
+                write_json(meta_yolu, meta)
+            degisen = [k for k in config.CALISMA_ANAHTARLARI if eski.get(k) != yeni.get(k)]
+            if degisen:
+                with gunluk.kaynak("arayuz"):
+                    gunluk.ekle(run_dir, "ayarlar_degisti", degisen=degisen)
+    except Kilitli:
+        raise ApiHatasi(409, _("calisma su an calisiyor; ayarlar is bitince degistirilebilir",
+                               "the work is running; you can change its settings when it stops"), kod="calisiyor") \
+            from None
+    return calisma_ayarlari_bilgisi(ad, cfg, isler)

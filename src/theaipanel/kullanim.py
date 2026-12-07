@@ -43,6 +43,7 @@ class _Baglam:
     ucusta: int = 0                 # ayrılmış ama henüz kaydedilmemiş çağrılar (paralel hakemler)
     bildirildi: bool = False        # kota_asildi bu çalıştırmada günlüğe yazıldı mı
     guvenilmez: bool = False        # bir kullanım kaydı yazılamadı: sayaç eksik olabilir
+    uyanik: object = None           # uyanik.Tutucu: ilk model çağrısında bilgisayarın uyumasını engeller
 
 
 _baglam: ContextVar[_Baglam | None] = ContextVar("kullanim_baglami", default=None)
@@ -51,7 +52,8 @@ _baglam: ContextVar[_Baglam | None] = ContextVar("kullanim_baglami", default=Non
 @contextlib.contextmanager
 def calisma(run_dir: pathlib.Path, cfg: dict, *, asim_onayli: bool = False):
     """Bu blokta yapılan model çağrıları run_dir'e yazılır ve sınırlarla denetlenir."""
-    b = _Baglam(pathlib.Path(run_dir), limitler(cfg), asim_onayli)
+    from .uyanik import Tutucu
+    b = _Baglam(pathlib.Path(run_dir), limitler(cfg), asim_onayli, uyanik=Tutucu(cfg))
     if asim_onayli and b.limits:
         from . import gunluk
         gunluk.ekle(b.run_dir, "sinir_asimi_onaylandi",
@@ -61,6 +63,7 @@ def calisma(run_dir: pathlib.Path, cfg: dict, *, asim_onayli: bool = False):
         yield
     finally:
         _baglam.reset(jeton)
+        b.uyanik.birak()
 
 
 def limitler(cfg: dict) -> dict:
@@ -198,7 +201,12 @@ def ayir() -> str | None:
                 b.bildirildi = True
                 return _engel_metni(b, asilan, ilk)
         b.ucusta += 1
-        return None
+    if b.uyanik is not None:
+        try:
+            b.uyanik.al()
+        except Exception:               # uyku engeli konamazsa çağrı yine yapılır
+            pass
+    return None
 
 
 def _engel_metni(b: _Baglam, asilan: list[dict], gunluge: bool) -> str:

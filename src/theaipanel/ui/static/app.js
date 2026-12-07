@@ -17,7 +17,7 @@ const T = {
     rehber_tur_durma: "Acik veya yeni kritik ya da onemli bulgu ve kararsiz kalan celiskili madde kalmadiginda durma kurali saglanir. Azami tur sayisi da turlari sinirlar.",
     rehber_tur_son: "Son taslagi ve varsa son sinav raporunu inceleyin. Elle onay modunda son kabulu siz verirsiniz.",
     rehber_ilk_adimlar: "Ilk adimlar",
-    rehber_ilk_ayarlar: "Rolleri ve modelleri secip kaydedin.",
+    rehber_ilk_ayarlar: "Ikinci adimda bu calismanin rollerini ve modellerini secin. Bu ayarlar yalnizca o calismayi etkiler; sonra calisma sayfasindaki Ayarlar baglantisindan degistirebilirsiniz.",
     rehber_ilk_calisma: "Metni ekleyin, brief'i doldurun ve olcutu secin.",
     rehber_ilk_tur: "Calismayi olustururken ilk turu baslatin veya calisma sayfasinda 1. turu baslatin.",
     rehber_ilk_kapi: "Karar kapisinda maddeleri inceleyip Kaydet ve devam et dugmesine basin.",
@@ -63,6 +63,11 @@ const T = {
     auto: "Otomatik",
     report_language: "Rapor dili",
     ui_language: "Arayuz dili",
+    keep_awake: "Panel calisirken bilgisayar uyumasin",
+    acik: "Acik",
+    uyanik_tutuluyor: "Panel calistigi icin bilgisayar uyku moduna gecmiyor (ekran kapanabilir).",
+    uyanik_pil_dusuk: "Pil %{pil}: bilgisayarin uyumasina izin verildi. Sarj aleti takilinca engel geri gelir.",
+    uyanik_desteklenmiyor: "Bu bilgisayarda uyku engellenemiyor: {neden}. Calisma surerken bilgisayari uyutmayin.",
     tr: "Turkce",
     en: "Ingilizce",
     ayarlar_kaydedildi: "Ayarlar kaydedildi",
@@ -121,6 +126,40 @@ const T = {
     gunluk_md: "Karar gunlugu",
     metin: "Metin",
     son_kabul_md: "Son kabul",
+    arsivle: "Arsivle",
+    arsivden_cikar: "Listeye geri al",
+    sil: "Sil",
+    arsiv: "Arsiv",
+    cop_kutusu: "Cop kutusu",
+    arsiv_bos: "Arsivde calisma yok.",
+    cop_bos: "Cop kutusu bos.",
+    geri_al: "Geri al",
+    kalici_sil: "Kalici olarak sil",
+    sil_soru: "\"{ad}\" cop kutusuna tasinsin mi? {gun} gun icinde geri alabilirsiniz; sonra kalici olarak silinir.",
+    kalici_sil_soru: "\"{ad}\" kalici olarak silinsin mi? Bu geri alinamaz.",
+    kalan_gun: "{gun} gun sonra kalici silinir",
+    vazgec: "Vazgec",
+    evet_sil: "Evet, cop kutusuna tasi",
+    evet_kalici_sil: "Evet, kalici olarak sil",
+    calisiyor_islem_yok: "Calisiyor; bitince arsivlenebilir ya da silinebilir.",
+    ileri_ayarlar: "Ileri: ayarlar",
+    geri: "Geri",
+    adim_metin: "1. Metin ve gorev tanimi",
+    adim_ayarlar: "2. Bu calismanin ayarlari",
+    ayar_kaynagi_son: "Baslangic degerleri son calismanizdan geldi: {ad}. Degistirdikleriniz yalnizca bu calismayi etkiler.",
+    ayar_kaynagi_genel: "Baslangic degerleri kurulumda yazilan ayarlardan geldi. Degistirdikleriniz yalnizca bu calismayi etkiler.",
+    calisma_ayarlari: "Calismanin ayarlari",
+    calisma_ayarlari_notu: "Bu ayarlar yalnizca bu calismayi etkiler.",
+    ayarlar_kilitli: "Calisma su an calisiyor; ayarlar is bitince degistirilebilir.",
+    calismaya_don: "Calismaya don",
+    olustur_ve_baslat: "Calismayi olustur",
+    sira_sizde: "Sira sizde",
+    tamam: "Tamam",
+    taslak_geri_yuklendi: "Bu sayfada kaydetmediginiz bir taslak vardi; geri yuklendi.",
+    taslagi_at: "Taslagi at",
+    kopyala: "Kopyala",
+    kopyalandi: "Kopyalandi",
+    kopyalanamadi: "Kopyalanamadi; metni secip elle kopyalayin",
     son_metin: "Son metin",
     belge_yok: "Bu belge henuz yok. Diger belgeler icin ustteki sekmeleri kullanin.",
     son_kabul_ver: "Son kabulu ver",
@@ -150,6 +189,8 @@ const T = {
     uzanti_hatasi: "Bir .md, .txt ya da .tex dosyasi secin.",
     veri_onay_soru: "Bu satirlar korunan veri icermiyor ve secili saglayicilara gonderilebilir mi?",
     veri_onay: "Onayla ve yeniden gonder",
+    gonderim_soru: "Metin, brief ve olcut yukaridaki saglayicilara gonderilsin mi? Bir tur kota harcar.",
+    gonderim_onay: "Evet, gonder ve baslat",
   },
   en: {
     nasil: "How does it work?",
@@ -167,7 +208,7 @@ const T = {
     rehber_tur_durma: "The stopping rule is met when no open or new critical or major findings remain and any conflicting items have been decided. The round limit also bounds the review.",
     rehber_tur_son: "Read the final draft and any holdout report. In manual approval mode, you give final acceptance.",
     rehber_ilk_adimlar: "First steps",
-    rehber_ilk_ayarlar: "Choose roles and models, then save.",
+    rehber_ilk_ayarlar: "In step 2, choose the roles and models for this work. They affect only this work; you can change them later from the Settings link on the work page.",
     rehber_ilk_calisma: "Add your text, fill in the brief and choose a rubric.",
     rehber_ilk_tur: "Start round 1 when creating the work or start it from the work page.",
     rehber_ilk_kapi: "Review the items at the decision gate and select Save and continue.",
@@ -213,6 +254,11 @@ const T = {
     auto: "Automatic",
     report_language: "Report language",
     ui_language: "Interface language",
+    keep_awake: "Keep the computer awake while the panel works",
+    acik: "On",
+    uyanik_tutuluyor: "The computer will not sleep while the panel works (the screen may turn off).",
+    uyanik_pil_dusuk: "Battery at {pil}%: the computer may sleep. Plug in the charger to keep it awake again.",
+    uyanik_desteklenmiyor: "Sleep cannot be blocked on this computer: {neden}. Do not let it sleep during the work.",
     tr: "Turkish",
     en: "English",
     ayarlar_kaydedildi: "Settings saved",
@@ -271,6 +317,40 @@ const T = {
     gunluk_md: "Decision log",
     metin: "Draft",
     son_kabul_md: "Final acceptance",
+    arsivle: "Archive",
+    arsivden_cikar: "Back to the list",
+    sil: "Delete",
+    arsiv: "Archive",
+    cop_kutusu: "Trash",
+    arsiv_bos: "No archived works.",
+    cop_bos: "The trash is empty.",
+    geri_al: "Restore",
+    kalici_sil: "Delete for good",
+    sil_soru: "Move \"{ad}\" to the trash? You can restore it for {gun} days; then it is deleted for good.",
+    kalici_sil_soru: "Delete \"{ad}\" for good? This cannot be undone.",
+    kalan_gun: "deleted for good in {gun} days",
+    vazgec: "Cancel",
+    evet_sil: "Yes, move to the trash",
+    evet_kalici_sil: "Yes, delete for good",
+    calisiyor_islem_yok: "Running; you can archive or delete it when it stops.",
+    ileri_ayarlar: "Next: settings",
+    geri: "Back",
+    adim_metin: "1. Text and brief",
+    adim_ayarlar: "2. Settings for this work",
+    ayar_kaynagi_son: "Starting values come from your last work: {ad}. Changes affect only this work.",
+    ayar_kaynagi_genel: "Starting values come from the settings written at setup. Changes affect only this work.",
+    calisma_ayarlari: "Work settings",
+    calisma_ayarlari_notu: "These settings affect only this work.",
+    ayarlar_kilitli: "The work is running; you can change its settings when it stops.",
+    calismaya_don: "Back to the work",
+    olustur_ve_baslat: "Create the work",
+    sira_sizde: "Your turn",
+    tamam: "OK",
+    taslak_geri_yuklendi: "You had an unsaved draft on this page; it was restored.",
+    taslagi_at: "Discard the draft",
+    kopyala: "Copy",
+    kopyalandi: "Copied",
+    kopyalanamadi: "Could not copy; select the text and copy it by hand",
     son_metin: "Final text",
     belge_yok: "This document is not available yet. Use the tabs above to open other documents.",
     son_kabul_ver: "Give final acceptance",
@@ -300,13 +380,14 @@ const T = {
     uzanti_hatasi: "Choose a .md, .txt or .tex file.",
     veri_onay_soru: "Are these lines free of protected data and safe to send to the selected providers?",
     veri_onay: "Confirm and resend",
+    gonderim_soru: "Send the text, brief and rubric to the providers above? A round uses quota.",
+    gonderim_onay: "Yes, send and start",
   },
 };
 
 const kok = document.getElementById("uygulama");
-const nasilBaglantisi = document.getElementById("nasil-baglanti");
 const anaBaglanti = document.getElementById("calismalar-baglanti");
-const ayarlarBaglantisi = document.getElementById("ayarlar-baglanti");
+const yeniBaglanti = document.getElementById("yeni-baglanti");
 const durumlar = [
   "hazirlik", "kapida", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor",
   "kisaltma", "son_kabul", "bitti", "calisiyor", "hata", "bilinmiyor",
@@ -357,6 +438,44 @@ function bildirim(rol = "alert") {
   return sonuc;
 }
 
+// Kaydedilmemiş taslaklar tarayıcıda (localStorage) tutulur: sayfadan ayrılınca ya da sekme kapanınca kaybolmaz.
+const TASLAK_ONEKI = "theaipanel-taslak:";
+const kirliTaslaklar = new Set();
+
+function taslakOku(anahtar) {
+  try {
+    const ham = localStorage.getItem(TASLAK_ONEKI + anahtar);
+    return ham ? JSON.parse(ham) : null;
+  } catch {
+    return null;
+  }
+}
+
+function taslakYaz(anahtar, veri) {
+  kirliTaslaklar.add(anahtar);
+  try {
+    localStorage.setItem(TASLAK_ONEKI + anahtar, JSON.stringify(veri));
+  } catch {
+    // Depolama kapalı ya da dolu: taslak yalnızca sayfada kalır; sekme kapanırken tarayıcı uyarır.
+  }
+}
+
+function taslakSil(anahtar) {
+  kirliTaslaklar.delete(anahtar);
+  try {
+    localStorage.removeItem(TASLAK_ONEKI + anahtar);
+  } catch {
+    // yok sayılır
+  }
+}
+
+// Sekme kapatılırken kaydedilmemiş bir şey varsa tarayıcının kendi uyarısı çıkar (tarayıcılar özel metne izin vermez).
+window.addEventListener("beforeunload", (olay) => {
+  if (!kirliTaslaklar.size) return;
+  olay.preventDefault();
+  olay.returnValue = "";
+});
+
 async function istek(url, {method = "GET", body, signal} = {}) {
   const headers = {"X-Theaipanel-Belirtec": belirtec};
   const secenekler = {method, headers, credentials: "omit", mode: "same-origin", signal};
@@ -374,7 +493,7 @@ async function istek(url, {method = "GET", body, signal} = {}) {
     const oturumHatasi = yanit.status === 403 && (kod === "oturum_yok" || kod === "origin");
     const mesaj = oturumHatasi ? yazi(kod) : veri?.hata || yazi("baglanti_hatasi");
     throw Object.assign(new Error(mesaj), {
-      durum: yanit.status, kod, satirlar: veri?.satirlar, alan: veri?.alan,
+      durum: yanit.status, kod, satirlar: veri?.satirlar, alan: veri?.alan, alicilar: veri?.alicilar,
     });
   }
   return veri;
@@ -427,13 +546,13 @@ function nasilSayfasi() {
   }
 
   const ilkAdimlar = oge("ol");
-  const ayarlar = oge("li", yazi("ayarlar") + " — " + yazi("rehber_ilk_ayarlar"));
   const calisma = oge("li");
   calisma.append(baglanti(yazi("yeni_calisma"), "#/yeni"), " — ", yazi("rehber_ilk_calisma"));
-  ilkAdimlar.append(ayarlar, calisma,
+  const ayarlar = oge("li", yazi("ayarlar") + " — " + yazi("rehber_ilk_ayarlar"));
+  ilkAdimlar.append(calisma, ayarlar,
     oge("li", yazi("rehber_ilk_tur")), oge("li", yazi("rehber_ilk_kapi")));
   const baslangic = oge("div");
-  baslangic.append(ilkAdimlar, baglanti(yazi("ayarlar"), "#/ayarlar", "birincil"));
+  baslangic.append(ilkAdimlar, baglanti(yazi("yeni_calisma"), "#/yeni", "birincil"));
 
   for (const [baslik, govde] of [
     ["rehber_roller", roller], ["rehber_tur", tur], ["rehber_ilk_adimlar", baslangic],
@@ -456,15 +575,14 @@ async function listeSayfasi(signal, rolTanimli) {
   if (calismalar.length) ust.append(yeni);
   const sayfa = document.createDocumentFragment();
   sayfa.append(ust);
-  if (!rolTanimli) {
-    const uyari = oge("p", yazi("kurulum") + " ", "uyari");
-    uyari.append(baglanti(yazi("ayarlar"), "#/ayarlar"));
-    sayfa.append(uyari);
-  }
+  const altBaglantilar = oge("p", null, "ikincil-metin alt-baglantilar");
+  altBaglantilar.append(baglanti(yazi("arsiv"), "#/arsiv"), " · ", baglanti(yazi("cop_kutusu"), "#/cop"), " · ",
+    baglanti(yazi("nasil"), "#/nasil"));
   if (!calismalar.length) {
-    sayfa.append(oge("p", yazi("calisma_yok"), "bos"), yeni);
+    sayfa.append(oge("p", yazi("calisma_yok"), "bos"), yeni, altBaglantilar);
     return sayfa;
   }
+  const hataKutusu = bildirim();
   const liste = oge("ul", null, "calisma-listesi");
   for (const calisma of calismalar) {
     const satir = oge("li", null, "calisma-satiri");
@@ -472,10 +590,151 @@ async function listeSayfasi(signal, rolTanimli) {
     const guncelleme = oge("span", yazi("guncelleme") + " ", "ikincil-metin");
     guncelleme.append(tarih(calisma.guncelleme));
     satir.append(ad, durumRozeti(calisma.durum), oge("span", turBilgisi(calisma)), guncelleme);
+    satir.append(calismaEylemleri(calisma, hataKutusu));
     liste.append(satir);
   }
-  sayfa.append(liste);
+  sayfa.append(hataKutusu, liste, altBaglantilar);
   return sayfa;
+}
+
+// Arşivle ve sil: çalışan iş için düğmeler kapalıdır (sunucu da reddeder). Silme önce onay penceresi açar.
+function calismaEylemleri(calisma, hataKutusu) {
+  const kutu = oge("span", null, "satir-eylemleri");
+  const calisiyor = calisma.durum === "calisiyor";
+  const api = "/api/calisma/" + encodeURIComponent(calisma.ad);
+  const arsivTus = dugme("arsivle", () => islemYap(arsivTus, () => istek(api + "/arsivle", {method: "POST"})));
+  const silTus = dugme("sil", async () => {
+    const tamam = await onayPenceresi(yazi("sil_soru").replace("{ad}", calisma.ad).replace("{gun}", "30"),
+      [["evet_sil", "tehlike"], ["vazgec"]]);
+    if (tamam === "evet_sil") {
+      await islemYap(silTus, () => istek(api + "/sil", {method: "POST", body: {onay: true}}));
+    }
+  }, "tehlike-ikincil");
+  for (const tus of [arsivTus, silTus]) {
+    tus.disabled = calisiyor;
+    if (calisiyor) tus.title = yazi("calisiyor_islem_yok");
+  }
+  async function islemYap(tus, eylem) {
+    tus.disabled = true;
+    hataKutusu.textContent = "";
+    try {
+      await eylem();
+      sayfayiAc();
+    } catch (hata) {
+      hataKutusu.textContent = hata.message;
+      tus.disabled = false;
+    }
+  }
+  kutu.append(arsivTus, silTus);
+  return kutu;
+}
+
+async function arsivSayfasi(signal) {
+  const {calismalar} = await istek("/api/arsiv", {signal});
+  const sayfa = oge("div");
+  const hataKutusu = bildirim();
+  sayfa.append(oge("h1", yazi("arsiv")), hataKutusu);
+  if (!calismalar.length) sayfa.append(oge("p", yazi("arsiv_bos"), "bos"));
+  const liste = oge("ul", null, "calisma-listesi");
+  for (const calisma of calismalar) {
+    const satir = oge("li", null, "calisma-satiri");
+    const tus = dugme("arsivden_cikar", async () => {
+      tus.disabled = true;
+      try {
+        await istek("/api/calisma/" + encodeURIComponent(calisma.ad) + "/arsivden-cikar", {method: "POST"});
+        sayfayiAc();
+      } catch (hata) {
+        hataKutusu.textContent = hata.message;
+        tus.disabled = false;
+      }
+    });
+    satir.append(baglanti(calisma.ad, calismaYolu(calisma.ad)), durumRozeti(calisma.durum), tus);
+    liste.append(satir);
+  }
+  sayfa.append(liste, baglanti(yazi("calismalar"), "#/"));
+  return sayfa;
+}
+
+async function copSayfasi(signal) {
+  const {cop, gun} = await istek("/api/cop", {signal});
+  const sayfa = oge("div");
+  const hataKutusu = bildirim();
+  sayfa.append(oge("h1", yazi("cop_kutusu")), hataKutusu);
+  if (!cop.length) sayfa.append(oge("p", yazi("cop_bos"), "bos"));
+  const liste = oge("ul", null, "calisma-listesi");
+  for (const oge_ of cop) {
+    const satir = oge("li", null, "calisma-satiri");
+    const api = "/api/cop/" + encodeURIComponent(oge_.cop_ad);
+    async function yap(tus, eylem) {
+      tus.disabled = true;
+      try {
+        await eylem();
+        sayfayiAc();
+      } catch (hata) {
+        hataKutusu.textContent = hata.message;
+        tus.disabled = false;
+      }
+    }
+    const geriTus = dugme("geri_al", () => yap(geriTus, () => istek(api + "/geri-al", {method: "POST"})), "birincil");
+    const silTus = dugme("kalici_sil", async () => {
+      const secim = await onayPenceresi(yazi("kalici_sil_soru").replace("{ad}", oge_.ad),
+        [["evet_kalici_sil", "tehlike"], ["vazgec"]]);
+      if (secim === "evet_kalici_sil") {
+        await yap(silTus, () => istek(api + "/kalici-sil", {method: "POST", body: {onay: true}}));
+      }
+    }, "tehlike-ikincil");
+    satir.append(oge("strong", oge_.ad), oge("span", yazi("kalan_gun").replace("{gun}", oge_.kalan_gun ?? gun),
+      "ikincil-metin"), geriTus, silTus);
+    liste.append(satir);
+  }
+  sayfa.append(liste, baglanti(yazi("calismalar"), "#/"));
+  return sayfa;
+}
+
+// Kullanıcıdan karar isteyen açılır pencere (modal). Seçilen düğmenin anahtarını döndürür; Esc: null.
+function onayPenceresi(mesaj, secenekler, baslik) {
+  return new Promise((coz) => {
+    const onceki = document.activeElement;
+    const arka = oge("div", null, "pencere-arkasi");
+    const pencere = oge("div", null, "pencere");
+    pencere.setAttribute("role", "dialog");
+    pencere.setAttribute("aria-modal", "true");
+    const metin = oge("p", mesaj, "pencere-metni");
+    metin.id = "pencere-metni";
+    pencere.setAttribute("aria-describedby", metin.id);
+    if (baslik) {
+      const h = oge("h2", baslik);
+      h.id = "pencere-basligi";
+      pencere.setAttribute("aria-labelledby", h.id);
+      pencere.append(h);
+    }
+    const tuslar = oge("div", null, "eylemler");
+    const dugmeler = secenekler.map(([anahtar, sinif], sira) => dugme(anahtar, () => bitir(anahtar),
+      sinif ?? (sira === 0 ? "birincil" : null)));
+    tuslar.append(...dugmeler);
+    pencere.append(metin, tuslar);
+    arka.append(pencere);
+    function bitir(sonuc) {
+      document.removeEventListener("keydown", tus, true);
+      arka.remove();
+      onceki?.focus?.();
+      coz(sonuc);
+    }
+    function tus(olay) {
+      if (olay.key === "Escape") {
+        olay.preventDefault();
+        bitir(null);
+      } else if (olay.key === "Tab") {         // odak pencerede kalır
+        const i = dugmeler.indexOf(document.activeElement);
+        const sonraki = olay.shiftKey ? (i <= 0 ? dugmeler.length - 1 : i - 1) : (i + 1) % dugmeler.length;
+        olay.preventDefault();
+        dugmeler[sonraki].focus();
+      }
+    }
+    document.addEventListener("keydown", tus, true);
+    document.body.append(arka);
+    dugmeler[0].focus();
+  });
 }
 
 // Markdown ve model çıktıları yalnızca metin düğümlerine yazılır.
@@ -623,6 +882,16 @@ function sekmeler(veri, secili, degisti) {
   const cubuk = oge("div", null, "sekmeler");
   cubuk.setAttribute("role", "tablist");
   cubuk.setAttribute("aria-label", yazi("belgeler"));
+  // Seçili sekmenin ham Markdown metnini panoya kopyalar.
+  const kopyaDurumu = oge("span", null, "ikincil-metin");
+  kopyaDurumu.setAttribute("role", "status");
+  const kopyaTus = dugme("kopyala", async () => {
+    const tamam = await panoyaKopyala(veri[secili] ?? "");
+    kopyaDurumu.textContent = yazi(tamam ? "kopyalandi" : "kopyalanamadi");
+    setTimeout(() => { kopyaDurumu.textContent = ""; }, 2500);
+  }, "kopyala-dugmesi");
+  const arac = oge("div", null, "belge-araclari");
+  arac.append(kopyaTus, kopyaDurumu);
   const icerik = oge("div", null, "sekme-icerigi");
   icerik.id = "belge-icerigi";
   icerik.tabIndex = 0;
@@ -637,6 +906,9 @@ function sekmeler(veri, secili, degisti) {
   });
 
   function sec(anahtar) {
+    secili = anahtar;
+    kopyaTus.disabled = !veri[anahtar];
+    kopyaDurumu.textContent = "";
     for (const tus of tuslar) {
       const etkin = tus.dataset.belge === anahtar;
       tus.setAttribute("aria-selected", String(etkin));
@@ -664,9 +936,32 @@ function sekmeler(veri, secili, degisti) {
     tus.focus();
   });
   cubuk.append(...tuslar);
-  bolum.append(cubuk, icerik);
+  bolum.append(cubuk, arac, icerik);
   sec(secili);
   return bolum;
+}
+
+async function panoyaKopyala(metin) {
+  try {
+    await navigator.clipboard.writeText(metin);
+    return true;
+  } catch {
+    const alan = oge("textarea");
+    alan.value = metin;
+    alan.setAttribute("readonly", "");
+    alan.style.position = "fixed";
+    alan.style.opacity = "0";
+    document.body.append(alan);
+    alan.select();
+    let tamam = false;
+    try {
+      tamam = document.execCommand("copy");
+    } catch {
+      tamam = false;
+    }
+    alan.remove();
+    return tamam;
+  }
 }
 
 function alan(anahtar, kontrol, sinif) {
@@ -783,7 +1078,7 @@ function raporGerekceleri(metin) {
   return gerekceler;
 }
 
-function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir) {
+function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi) {
   let belge;
   const gerekceler = raporGerekceleri(rapor);
   const form = oge("form", null, "panel kararlar");
@@ -801,13 +1096,24 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir) {
     return eylemCalistir(alanlar, hataKutusu, bitirTus, "bitiriliyor", () => iseBasla("bitir"));
   });
 
-  function kartlariGoster(veri) {
+  function kartlariGoster(veri, taslak) {
     belge = {
       round: veri.round,
       plan: (veri.plan ?? []).map((madde) => ({...madde, rationale: madde.rationale ?? gerekceler.get(madde.id)})),
       ask: (veri.ask ?? []).map((madde) => ({...madde})),
       user_items: (veri.user_items ?? []).map((madde) => ({...madde})),
     };
+    if (taslak && taslak.round === belge.round) {
+      // Kaydedilmemiş taslak aynı tura aitse: maddeler kimlikleriyle eşlenir, kullanıcı maddeleri taslaktan gelir.
+      for (const [grup, kimlik] of [["plan", "id"], ["ask", "ledger_id"]]) {
+        const taslakta = new Map((taslak[grup] ?? []).map((madde) => [madde[kimlik], madde]));
+        for (const madde of belge[grup]) {
+          const eski = taslakta.get(madde[kimlik]);
+          if (eski) for (const alan of PLAN_ALANLARI) if (Object.hasOwn(eski, alan)) madde[alan] = eski[alan];
+        }
+      }
+      if (Array.isArray(taslak.user_items)) belge.user_items = taslak.user_items.map((madde) => ({...madde}));
+    }
     kartlar.replaceChildren();
     if (!belge.plan.length && !belge.ask.length) kartlar.append(oge("p", yazi("madde_yok"), "bos"));
     for (const grup of ["plan", "ask"]) {
@@ -853,7 +1159,30 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir) {
   const eylemler = oge("div", null, "eylemler karar-eylemleri");
   eylemler.append(kaydetTus, devamTus);
   if (bitirTus) eylemler.append(bitirTus);
-  kartlariGoster(kararlar);
+  const taslak = taslakAdi ? taslakOku(taslakAdi) : null;
+  kartlariGoster(kararlar, taslak);
+  if (taslak && taslak.round === belge.round) {
+    kirliTaslaklar.add(taslakAdi);
+    const atTus = dugme("taslagi_at", () => {
+      taslakSil(taslakAdi);
+      kullaniciKartlari.replaceChildren();
+      kartlariGoster(kararlar);
+      durumKutusu.replaceChildren();
+    });
+    durumKutusu.replaceChildren(yazi("taslak_geri_yuklendi") + " ", atTus);
+  } else if (taslakAdi) {
+    taslakSil(taslakAdi);
+  }
+  let taslakZamani;
+  function taslakKaydet() {
+    if (!taslakAdi) return;
+    clearTimeout(taslakZamani);
+    taslakZamani = setTimeout(() => taslakYaz(taslakAdi, gidenBelge()), 300);
+  }
+  alanlar.addEventListener("input", taslakKaydet);
+  alanlar.addEventListener("click", (olay) => {
+    if (olay.target.closest(".madde button")) taslakKaydet();
+  });
   alanlar.append(kartlar, kullaniciBaslik, kullaniciKartlari, ekleTus, eylemler);
   form.append(oge("h2", yazi("karar_kapisi")), bildirimler, alanlar);
   const gonder = onayliGonderim(form, alanlar, hataKutusu);
@@ -864,6 +1193,8 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir) {
     durumKutusu.textContent = "";
     return gonder(gidenBelge(), devam ? devamTus : kaydetTus, "kaydediliyor", async (body) => {
       const yanit = await kaydet(body);
+      clearTimeout(taslakZamani);
+      if (taslakAdi) taslakSil(taslakAdi);
       kullaniciKartlari.replaceChildren();
       kartlariGoster(yanit.kararlar);
       durumKutusu.textContent = yazi("kaydedildi");
@@ -896,7 +1227,8 @@ function onayliGonderim(form, alanlar, hataKutusu) {
   onay.type = "checkbox";
   const etiket = alan("veri_onay", onay, "onay-kutusu");
   etiket.prepend(onay);
-  panel.append(mesaj, oge("p", yazi("veri_onay_soru")), etiket);
+  const soru = oge("p");
+  panel.append(mesaj, soru, etiket);
   form.append(panel);
   let bekleyenOnay;
 
@@ -913,6 +1245,17 @@ function onayliGonderim(form, alanlar, hataKutusu) {
       try {
         await eylem(body);
       } catch (hata) {
+        if (hata.durum === 422 && hata.kod === "gonderim_onayi" && !body.gonderim_onayi) {
+          // İlk gönderimden önce: metnin gideceği sağlayıcılar gösterilir, kullanıcı kutuyu işaretleyince gider.
+          const alicilar = (Array.isArray(hata.alicilar) ? hata.alicilar : []).map((a) =>
+            "• " + [a.rol, a.adapter, a.model].filter(Boolean).join(" / ") + (a.veri ? " — " + a.veri : ""));
+          bekleyenOnay = () => gonder({...body, gonderim_onayi: true}, tus, bekleme, eylem);
+          mesaj.textContent = [hata.message, ...alicilar].join("\n");
+          soru.textContent = yazi("gonderim_soru");
+          etiket.firstElementChild.nextSibling.textContent = yazi("gonderim_onay");
+          panel.hidden = false;
+          return;
+        }
         const onaylanabilir = hata.kod === "veri_koruma_onay";
         if (hata.durum !== 422 || (!onaylanabilir && hata.kod !== "veri_koruma_engel")) throw hata;
         const satirlar = [];
@@ -925,6 +1268,8 @@ function onayliGonderim(form, alanlar, hataKutusu) {
         if (!onaylanabilir || body.onay) throw new Error(aciklama);
         bekleyenOnay = () => gonder({...body, onay: true}, tus, bekleme, eylem);
         mesaj.textContent = aciklama;
+        soru.textContent = yazi("veri_onay_soru");
+        etiket.firstElementChild.nextSibling.textContent = yazi("veri_onay");
         panel.hidden = false;
       }
     });
@@ -948,10 +1293,12 @@ function isiIzle(kutu, ilkIs, signal, bitince) {
   const rozet = oge("span");
   durum.append(rozet);
   const hataKutusu = bildirim();
+  const uyanik = oge("p", null, "ikincil-metin");
+  uyanik.hidden = true;
   const gunluk = oge("pre", null, "gunluk");
   gunluk.tabIndex = 0;
   gunluk.setAttribute("aria-label", yazi("is_gunlugu"));
-  kutu.replaceChildren(oge("h2", yazi("is_gunlugu")), durum, gunluk, hataKutusu);
+  kutu.replaceChildren(oge("h2", yazi("is_gunlugu")), durum, gunluk, uyanik, hataKutusu);
   kutu.hidden = false;
   let zamanlayici;
   signal.addEventListener("abort", () => clearTimeout(zamanlayici), {once: true});
@@ -962,6 +1309,14 @@ function isiIzle(kutu, ilkIs, signal, bitince) {
     const kod = is.cikis_kodu == null ? "" : " · " + yazi("cikis_kodu") + " " + is.cikis_kodu;
     rozet.className = "rozet durum-" + anahtar;
     if (rozet.textContent !== etiket + kod) rozet.textContent = etiket + kod;
+    // Uyku engeli: yalnızca iş sürerken ve engel konulmuş/konamamışsa gösterilir.
+    const u = is.uyanik;
+    const uAnahtari = {tutuluyor: "uyanik_tutuluyor", pil_dusuk: "uyanik_pil_dusuk",
+      desteklenmiyor: "uyanik_desteklenmiyor"}[u?.durum];
+    const uMetni = is.durum === "calisiyor" && uAnahtari
+      ? yazi(uAnahtari).replace("{pil}", u.pil ?? "?").replace("{neden}", u.neden ?? "") : "";
+    uyanik.hidden = !uMetni;
+    if (uyanik.textContent !== uMetni) uyanik.textContent = uMetni;
     const satirlar = (is.satirlar ?? []).join("\n");
     const metin = satirlar || yazi("gunluk_bos");
     gunluk.dataset.bos = String(!satirlar);
@@ -1025,6 +1380,20 @@ const DURUM_EYLEMLERI = {
   son_kabul: [["son_kabul_ver", "bitir"], ["dogrulama", "devam", {verify_round: true}]],
 };
 
+// Kullanıcıdan karar bekleyen durumlar: bu durumlardan birine girilince açılır pencere çıkar.
+const KARAR_DURUMLARI = ["kapida", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor", "kisaltma", "son_kabul"];
+
+async function kararPenceresi(veri) {
+  if (document.querySelector(".pencere-arkasi")) return;
+  await onayPenceresi(veri.mesaj || yazi(durumAnahtari(veri.durum)), [["tamam"]], yazi("sira_sizde"));
+  const hedef = document.querySelector(".kararlar h2, .calisma-icerigi .eylemler button, .calisma-icerigi button");
+  if (hedef) {
+    if (hedef.tagName === "H2") hedef.tabIndex = -1;
+    hedef.focus();
+    hedef.scrollIntoView({block: "start"});
+  }
+}
+
 const EYLEM_BEKLEME_ETIKETLERI = {
   devam: "baslatiliyor",
   bitir: "bitiriliyor",
@@ -1053,7 +1422,8 @@ async function calismaSayfasi(ad, signal) {
   function goster(veri, olcutler) {
     eylemHatasi.textContent = "";
     const meta = oge("div", null, "calisma-meta");
-    meta.append(durumRozeti(veri.durum), oge("span", turBilgisi(veri)));
+    meta.append(durumRozeti(veri.durum), oge("span", turBilgisi(veri)),
+      baglanti(yazi("ayarlar"), calismaYolu(ad) + "/ayarlar", "ayar-baglantisi"));
     bas.replaceChildren(oge("h1", veri.ad), meta, oge("p", veri.mesaj));
 
     async function iseBasla(eylem, body) {
@@ -1077,7 +1447,8 @@ async function calismaSayfasi(ad, signal) {
           throw hata;
         }
       }
-      govde.append(kararFormu(veri.kararlar, veri.editor_md, kaydet, iseBasla, veri.durum !== "kapida"));
+      govde.append(kararFormu(veri.kararlar, veri.editor_md, kaydet, iseBasla, veri.durum !== "kapida",
+        "karar:" + ad));
     } else if (Object.hasOwn(DURUM_EYLEMLERI, veri.durum)) {
       const alanlar = oge("fieldset", null, "eylemler");
       const eylemler = DURUM_EYLEMLERI[veri.durum].map(([etiket, eylem, body], sira) => {
@@ -1090,6 +1461,7 @@ async function calismaSayfasi(ad, signal) {
       govde.append(alanlar);
     }
     if (veri.durum === "son_kabul" && sonDurum !== "son_kabul") seciliSekme = "son_kabul_md";
+    if (KARAR_DURUMLARI.includes(veri.durum) && sonDurum !== veri.durum) kararPenceresi(veri);
     sonDurum = veri.durum;
     govde.append(sekmeler(veri, seciliSekme, (sekme) => { seciliSekme = sekme; }));
     icerik.replaceChildren(govde);
@@ -1128,9 +1500,10 @@ async function calismaSayfasi(ad, signal) {
 }
 
 async function yeniSayfasi(signal) {
-  const [{brief: sablon}, {olcutler}] = await Promise.all([
+  const [{brief: sablon}, {olcutler}, varsayilanAyarlar] = await Promise.all([
     istek("/api/sablon/brief", {signal}),
     istek("/api/olcutler", {signal}),
+    istek("/api/ayarlar/yeni", {signal}),
   ]);
   const sayfa = oge("div");
   const form = oge("form", null, "panel yeni-form");
@@ -1153,7 +1526,7 @@ async function yeniSayfasi(signal) {
   baslat.checked = true;
   const baslatEtiket = alan("baslat", baslat, "onay-kutusu tam-genislik");
   baslatEtiket.prepend(baslat);
-  const olustur = dugme("olustur", null, "birincil");
+  const olustur = dugme("ileri_ayarlar", null, "birincil");
   olustur.type = "submit";
   const hataKutusu = bildirim();
   const bildirimler = oge("div", null, "ust-bildirimler");
@@ -1164,7 +1537,7 @@ async function yeniSayfasi(signal) {
     okuyucu?.abort();
     okuyucu = null;
     olustur.disabled = false;
-    olustur.textContent = yazi("olustur");
+    olustur.textContent = yazi("ileri_ayarlar");
     olustur.removeAttribute("aria-busy");
     hataKutusu.textContent = "";
     const dosyaVerisi = dosya.files[0];
@@ -1183,6 +1556,7 @@ async function yeniSayfasi(signal) {
       if (okuyucu !== okuma || signal.aborted) return;
       metin.value = okuma.result;
       uzanti.value = secilenUzanti;
+      taslagiKaydet();
     });
     okuma.addEventListener("error", () => {
       if (okuyucu === okuma) hataKutusu.textContent = yazi("dosya_hatasi");
@@ -1204,21 +1578,85 @@ async function yeniSayfasi(signal) {
     alan("metin", metin, "tam-genislik"), alan("brief", brief, "tam-genislik"),
     alan("olcut", olcut), baslatEtiket, alt,
   );
-  form.append(bildirimler, alanlar);
-  const gonder = onayliGonderim(form, alanlar, hataKutusu);
+  form.append(oge("h2", yazi("adim_metin")), bildirimler, alanlar);
+
+  // Taslak: yazılanlar tarayıcıda saklanır; sayfadan ayrılıp dönünce geri gelir.
+  const TASLAK = "yeni";
+  const girisler = {ad, metin, uzanti, brief, olcut};
+  function taslakVerisi() {
+    return Object.fromEntries(Object.entries(girisler).map(([anahtar, giris]) => [anahtar, giris.value]));
+  }
+  let taslakZamani;
+  function taslagiKaydet() {
+    clearTimeout(taslakZamani);
+    taslakZamani = setTimeout(() => {
+      const veri = taslakVerisi();
+      if (veri.ad.trim() || veri.metin.trim() || veri.brief !== sablon) taslakYaz(TASLAK, veri);
+      else taslakSil(TASLAK);
+    }, 300);
+  }
+  const eskiTaslak = taslakOku(TASLAK);
+  if (eskiTaslak) {
+    for (const [anahtar, giris] of Object.entries(girisler)) {
+      if (typeof eskiTaslak[anahtar] !== "string") continue;
+      if (giris.tagName === "SELECT" && ![...giris.options].some((o) => o.value === eskiTaslak[anahtar])) continue;
+      giris.value = eskiTaslak[anahtar];
+    }
+    kirliTaslaklar.add(TASLAK);
+    const atTus = dugme("taslagi_at", () => {
+      taslakSil(TASLAK);
+      sayfayiAc();
+    });
+    const not = bildirim("status");
+    not.append(yazi("taslak_geri_yuklendi") + " ", atTus);
+    bildirimler.append(not);
+  }
+  alanlar.addEventListener("input", taslagiKaydet);
+  alanlar.addEventListener("change", taslagiKaydet);
+
+  // 2. adım: bu çalışmanın ayarları. Başlangıç değerleri son çalışmadan (yoksa genel ayarlardan) gelir.
+  const ikinci = oge("section", null, "panel yeni-ayarlar");
+  ikinci.hidden = true;
+  const kaynak = varsayilanAyarlar.kaynak === "son_calisma"
+    ? yazi("ayar_kaynagi_son").replace("{ad}", varsayilanAyarlar.calisma)
+    : yazi("ayar_kaynagi_genel");
+  const ikinciBildirimler = oge("div", null, "ust-bildirimler");
+  const ikinciHata = bildirim();
+  ikinciBildirimler.append(ikinciHata);
+  const geriTus = dugme("geri", () => {
+    ikinci.hidden = true;
+    form.hidden = false;
+    olustur.focus();
+  });
+  const gonderimKilidi = oge("fieldset");          // onay akışı için; ayar formu kendi alanlarını kilitler
+  let ayarSonrasi;
+  const ayarFormuDugumu = ayarFormu(varsayilanAyarlar, signal, (ayarlar) => new Promise((coz) => {
+    const veri = {
+      ...taslakVerisi(), baslat: baslat.checked, ayarlar,
+    };
+    ayarSonrasi = coz;
+    gonder(veri, ayarFormuDugumu.querySelector("button[type=submit]"), "olusturuluyor", async (body) => {
+      const yanit = await istek("/api/calismalar", {method: "POST", body});
+      clearTimeout(taslakZamani);
+      taslakSil(TASLAK);
+      if (!signal.aborted) location.hash = calismaYolu(yanit.ad);
+    }).finally(() => ayarSonrasi?.());
+  }), (mesaj, hata) => { ikinciHata.textContent = hata ? mesaj : ""; }, null,
+  {calismaya: true, tus: "olustur_ve_baslat", geri: geriTus});
+  ikinci.append(oge("h2", yazi("adim_ayarlar")), oge("p", kaynak, "ikincil-metin"), ikinciBildirimler,
+    ayarFormuDugumu);
+  const gonder = onayliGonderim(ikinci, gonderimKilidi, ikinciHata);
+
   form.addEventListener("submit", (olay) => {
     olay.preventDefault();
     if (okuyucu || alanlar.disabled) return;
-    const veri = {
-      ad: ad.value, metin: metin.value, uzanti: uzanti.value,
-      brief: brief.value, olcut: olcut.value, baslat: baslat.checked,
-    };
-    return gonder(veri, olustur, "olusturuluyor", async (body) => {
-      const yanit = await istek("/api/calismalar", {method: "POST", body});
-      if (!signal.aborted) location.hash = calismaYolu(yanit.ad);
-    });
+    if (!form.reportValidity()) return;
+    form.hidden = true;
+    ikinci.hidden = false;
+    ikinci.querySelector("h2").tabIndex = -1;
+    ikinci.querySelector("h2").focus();
   });
-  sayfa.append(oge("h1", yazi("yeni_calisma")), form);
+  sayfa.append(oge("h1", yazi("yeni_calisma")), form, ikinci);
   return sayfa;
 }
 
@@ -1372,7 +1810,9 @@ function ayarBolumu(anahtar) {
   return bolum;
 }
 
-function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji) {
+// secenekler.tus: gönder düğmesinin yazısı; secenekler.calismaya: true ise arayüz dili gibi genel alanlar gösterilmez.
+function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji, secenekler = {}) {
+  const formSecenekleri = secenekler;
   const form = oge("form");
   form.noValidate = true; // Doğrulama mesajları API'den ilgili alanla birlikte gelir.
   const denetimler = oge("fieldset");
@@ -1464,10 +1904,11 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji) 
   const genelAlanlar = oge("div", null, "ayar-alanlari");
   const genelDegerler = {};
   for (const [anahtar, secenekler] of [
-    ["max_rounds"], ["min_reviewers"], ["gate", ["manual", "auto"]],
-    ["report_language", ["tr", "en"]], ["ui_language", ["tr", "en", "auto"]],
+    ["max_rounds"], ["min_reviewers"], ["gate", ["manual", "auto"]], ["report_language", ["tr", "en"]],
+    ...(formSecenekleri.calismaya ? [] : [["ui_language", ["tr", "en", "auto"]]]), ["keep_awake", ["acik", "kapali"]],
   ]) {
-    const giris = secenekler ? secici(secenekler, ayarlar[anahtar], yazi) : oge("input");
+    const deger = anahtar === "keep_awake" ? (ayarlar.keep_awake === false ? "kapali" : "acik") : ayarlar[anahtar];
+    const giris = secenekler ? secici(secenekler, deger, yazi) : oge("input");
     if (!secenekler) {
       giris.type = "number";
       giris.value = ayarlar[anahtar] ?? "";
@@ -1563,9 +2004,10 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji) 
     (hataliKontrol ?? alanHatasi).focus();
   }
 
-  const tus = dugme("kaydet", null, "birincil");
+  const tus = dugme(formSecenekleri.tus ?? "kaydet", null, "birincil");
   tus.type = "submit";
   const eylemler = oge("div", null, "eylemler ayar-kayit-eylemleri");
+  if (formSecenekleri.geri) eylemler.append(formSecenekleri.geri);
   eylemler.append(tus, dugmeBildirimi);
   duzen.append(eylemler);
   denetimler.append(duzen);
@@ -1584,7 +2026,8 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji) 
       holdout: holdout || sonSinavAcik ? {...(holdout ?? BOS_AYAR_ROLU), enabled: sonSinavAcik} : null,
     };
     for (const [anahtar, giris] of Object.entries(genelDegerler)) {
-      body[anahtar] = giris.type === "number" ? giris.valueAsNumber : giris.value;
+      body[anahtar] = giris.type === "number" ? giris.valueAsNumber
+        : anahtar === "keep_awake" ? giris.value === "acik" : giris.value;
     }
     if (evrenAlanlari.api_key_env && !evrenDegiskenAdiGecerli(evrenAlanlari.api_key_env.value)) {
       evrenAlanlari.api_key_env.value = "";          // anahtar olabilir: sayfada ve istekte kalmasın
@@ -1640,7 +2083,7 @@ async function ayarlarSayfasi(signal) {
         // Etkin dili, otomatik seçim ve ortam değişkeni de hesaba katılarak sunucu belirler.
         const durum = await istek("/api/durum", {signal}).catch(() => null);
         if (signal.aborted) return;
-        if (durum) arayuzDiliniGoster(durum.dil, "#/ayarlar");
+        if (durum) arayuzDiliniGoster(durum.dil, location.hash);
       }
       const yol = yanit.yol || guncel.yol;
       const mesaj = yazi("ayarlar_kaydedildi") + (yol ? " — " + yol : ".");
@@ -1654,6 +2097,53 @@ async function ayarlarSayfasi(signal) {
 
   goster(veri);
   return sayfa;
+}
+
+async function calismaAyarSayfasi(ad, signal) {
+  const api = "/api/calisma/" + encodeURIComponent(ad) + "/ayarlar";
+  const veri = await istek(api, {signal});
+  const sayfa = oge("div");
+  const ustBildirimler = oge("div", null, "ust-bildirimler");
+  const basariKutusu = bildirim("status");
+  const hataKutusu = bildirim();
+  ustBildirimler.append(basariKutusu, hataKutusu);
+  const icerik = oge("div");
+  const geri = baglanti(yazi("calismaya_don"), calismaYolu(ad));
+  sayfa.append(oge("h1", yazi("calisma_ayarlari") + " — " + ad),
+    oge("p", yazi("calisma_ayarlari_notu"), "ikincil-metin"), ustBildirimler, icerik, geri);
+
+  function bildir(mesaj, hata = false) {
+    basariKutusu.textContent = hata ? "" : mesaj;
+    hataKutusu.textContent = hata ? mesaj : "";
+  }
+
+  function goster(guncel, basariMesaji) {
+    const form = ayarFormu(guncel, signal, async (ayarlar) => {
+      const yanit = await istek(api, {method: "PUT", body: {ayarlar}, signal});
+      if (signal.aborted) return;
+      const mesaj = yazi("ayarlar_kaydedildi") + (yanit.yol ? " — " + yanit.yol : ".");
+      const yeniForm = goster(yanit, mesaj);
+      bildir(mesaj);
+      yeniForm.querySelector("button[type=submit]").focus();
+    }, bildir, basariMesaji, {calismaya: true});
+    if (guncel.kilitli) {
+      form.querySelector("fieldset").disabled = true;
+      const uyari = oge("p", yazi("ayarlar_kilitli"), "uyari");
+      uyari.setAttribute("role", "status");
+      icerik.replaceChildren(uyari, form);
+    } else {
+      icerik.replaceChildren(form);
+    }
+    return form;
+  }
+
+  goster(veri);
+  return sayfa;
+}
+
+function ayarlariAcilan(yol) {
+  const eslesme = yol.match(/^#\/calisma\/([^/]+)\/ayarlar$/);
+  return eslesme ? calismaAdi("#/calisma/" + eslesme[1]) : null;
 }
 
 function calismaAdi(yol) {
@@ -1688,8 +2178,7 @@ function arayuzDiliniGoster(etkinDil, yol) {
   dil = etkinDil === "en" ? "en" : "tr";
   document.documentElement.lang = dil;
   for (const [dugum, anahtar, hedef] of [
-    [nasilBaglantisi, "nasil", "#/nasil"],
-    [anaBaglanti, "calismalar", "#/"], [ayarlarBaglantisi, "ayarlar", "#/ayarlar"],
+    [anaBaglanti, "calismalar", "#/"], [yeniBaglanti, "yeni_calisma", "#/yeni"],
   ]) {
     dugum.textContent = yazi(anahtar);
     if (yol === hedef) dugum.setAttribute("aria-current", "page");
@@ -1719,8 +2208,10 @@ async function sayfayiAc() {
     let sayfa;
     if (yol === "#/") sayfa = await listeSayfasi(signal, durum.rol_tanimli);
     else if (yol === "#/nasil") sayfa = nasilSayfasi();
-    else if (yol === "#/ayarlar") sayfa = await ayarlarSayfasi(signal);
     else if (yol === "#/yeni") sayfa = await yeniSayfasi(signal);
+    else if (yol === "#/arsiv") sayfa = await arsivSayfasi(signal);
+    else if (yol === "#/cop") sayfa = await copSayfasi(signal);
+    else if (ayarlariAcilan(yol)) sayfa = await calismaAyarSayfasi(ayarlariAcilan(yol), signal);
     else if (ad) sayfa = await calismaSayfasi(ad, signal);
     else {
       sayfa = oge("div");

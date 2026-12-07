@@ -15,6 +15,7 @@ import math
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -23,6 +24,10 @@ AZAMI_YANIT = 8 * 1024 * 1024
 YEREL = ("localhost", "127.0.0.1", "::1")
 MODEL_ADI = re.compile(r"[A-Za-z0-9._][A-Za-z0-9._/-]{0,199}")
 ANAHTAR = ""
+# Sunucu geçici olarak dolu (ör. 503 "model dolu"): aynı istek artan aralıklarla yeniden gönderilir, toplam süre
+# zaman aşımını geçmez. 429 (kota) burada yeniden denenmez.
+GECICI_KODLAR = (502, 503, 504, 529)
+BEKLEMELER = (15, 30, 60, 120)
 
 
 class _YonlendirmeYok(urllib.request.HTTPRedirectHandler):
@@ -82,6 +87,18 @@ def _metin(icerik):
     return None
 
 
+def _bekleme(hata, beklemeler):
+    """Sıradaki bekleme (sn); sunucu Retry-After verdiyse o (en çok 120 sn). Hak bittiyse None."""
+    if not beklemeler:
+        return None
+    varsayilan = beklemeler.pop(0)
+    try:
+        istenen = float(hata.headers.get("Retry-After") or "")
+    except (TypeError, ValueError, AttributeError):
+        return varsayilan
+    return min(120.0, max(1.0, istenen)) if math.isfinite(istenen) else varsayilan
+
+
 def main():
     global ANAHTAR
     ANAHTAR = os.environ.get("EVREN_ISTEK_ANAHTAR", "")
@@ -101,19 +118,30 @@ def main():
     isleyiciler = [_YonlendirmeYok]
     if urllib.parse.urlsplit(adres).hostname in YEREL:
         isleyiciler.append(urllib.request.ProxyHandler({}))
-    try:
-        with urllib.request.build_opener(*isleyiciler).open(istek, timeout=sure) as yanit:
-            ham = yanit.read(AZAMI_YANIT + 1)
-    except urllib.error.HTTPError as e:
+    bitis = time.monotonic() + sure
+    beklemeler = list(BEKLEMELER)
+    while True:
+        kalan = bitis - time.monotonic()
         try:
-            veri = json.loads(e.read(4000).decode("utf-8"))
-            hata = veri.get("error") if isinstance(veri, dict) else None
-            ileti = hata.get("message") if isinstance(hata, dict) else hata
-        except Exception:
-            ileti = None
-        _yaz({"hata": f"HTTP {e.code}", "ayrinti": ileti[:200] if isinstance(ileti, str) else ""}, 3)
-    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as e:
-        _yaz({"hata": "baglanti hatasi", "ayrinti": str(getattr(e, "reason", e))[:200]}, 4)
+            with urllib.request.build_opener(*isleyiciler).open(istek, timeout=max(1.0, kalan)) as yanit:
+                ham = yanit.read(AZAMI_YANIT + 1)
+            break
+        except urllib.error.HTTPError as e:
+            try:
+                veri = json.loads(e.read(4000).decode("utf-8"))
+                hata = veri.get("error") if isinstance(veri, dict) else None
+                ileti = hata.get("message") if isinstance(hata, dict) else hata
+            except Exception:
+                ileti = None
+            bekle = _bekleme(e, beklemeler) if e.code in GECICI_KODLAR else None
+            # Bekleme ve ardından makul bir deneme süresi zaman aşımına sığmıyorsa hata hemen bildirilir.
+            if bekle is None or time.monotonic() + bekle + min(30.0, sure / 3) > bitis:
+                _yaz({"hata": f"HTTP {e.code}", "ayrinti": ileti[:200] if isinstance(ileti, str) else ""}, 3)
+            sys.stderr.write(f"evren: HTTP {e.code}; {bekle} sn sonra yeniden deneniyor\n")
+            sys.stderr.flush()
+            time.sleep(bekle)
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as e:
+            _yaz({"hata": "baglanti hatasi", "ayrinti": str(getattr(e, "reason", e))[:200]}, 4)
     if len(ham) > AZAMI_YANIT:
         _yaz({"hata": "yanit cok buyuk"}, 5)
     try:
