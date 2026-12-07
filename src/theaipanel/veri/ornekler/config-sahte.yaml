@@ -1,6 +1,6 @@
-# The AI Panel — sahte (demo) yapilandirma.
-# Butun roller "sahte" adaptorde: gercek model cagrilmaz, abonelik ve ag gerekmez.
-# Paneli uctan uca denemek icindir; gercek inceleme icin: theaipanel init --force (ornek yapilandirma).
+# The AI Panel — sahte (demo) yapılandırma.
+# Bütün roller "sahte" araçta: gerçek model çağrılmaz, abonelik ve ağ gerekmez.
+# Paneli uçtan uca denemek içindir; gerçek inceleme için: theaipanel init --force (örnek yapılandırma).
 
 works_dir: ~/theaipanel-calismalar
 min_reviewers: 2

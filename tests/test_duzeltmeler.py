@@ -104,7 +104,7 @@ class TestNoChangeWithOpenBlocking(LoopBase):
         self.assertEqual(code, 7)
         self.assertEqual(meta["awaiting_decision"]["round"], 1)
         self.assertEqual(meta["awaiting_decision"]["open_blocking"], ["I-001"])
-        self.assertIn("degismedi", "\n".join(self.out))
+        self.assertIn("değişmedi", "\n".join(self.out))
         self.assertIn("karar bekleniyor", (run_dir / "summary.md").read_text(encoding="utf-8"))
         self.assertFalse((run_dir / "tur-02" / "mapping.json").exists(), "yeni hakem turu baslamamali")
 
@@ -118,7 +118,7 @@ class TestNoChangeWithOpenBlocking(LoopBase):
         self.assertEqual(self.cont(run_dir), 0)
         self.assertEqual(self.accept(run_dir), 0)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-        self.assertIn("durma kurali tur 1", meta["finish_reason"])
+        self.assertIn("durma kuralı tur 1", meta["finish_reason"])
         self.assertNotIn("awaiting_decision", meta)
 
     def test_finish_clears_waiting_state(self):
@@ -180,7 +180,7 @@ class TestContinueRobustness(LoopBase):
         self.assertEqual((rd / "decisions.yaml").read_text(encoding="utf-8"), original)
         self.assertTrue((rd / "editor.md").exists())
         self.assertFalse((run_dir / "tur-02").exists(), "kapida durmali")
-        self.assertIn("Kapi (tur 1)", "\n".join(self.out))
+        self.assertIn("Karar adımı (tur 1)", "\n".join(self.out))
 
     def test_regeneration_keeps_user_decisions(self):
         self.reviewers(review("Hat 3000 metre."), CLEAN, CLEAN)

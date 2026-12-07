@@ -83,15 +83,15 @@ class TestDoctor(unittest.TestCase):
         self.assertTrue(all(row["installed"] for row in rows.values()))
         self.assertEqual(rows["claude"]["path"], str(claude))
         self.assertEqual(rows["claude"]["version"], "1.2.3")
-        self.assertEqual(rows["claude"]["version_status"], "ayni")
+        self.assertEqual(rows["claude"]["version_status"], "aynı")
         self.assertEqual(rows["claude"]["roles"], ["editor"])
         self.assertIs(rows["claude"]["logged_in"], True)
         self.assertEqual(rows["codex"]["path"], str(codex))
         self.assertEqual(rows["codex"]["verified_version"], "1.2.2")
-        self.assertEqual(rows["codex"]["version_status"], "farkli")
+        self.assertEqual(rows["codex"]["version_status"], "farklı")
         self.assertEqual(rows["codex"]["roles"], ["hakem-codex"])
         self.assertIs(rows["codex"]["logged_in"], True)
-        self.assertEqual(rows["agy"]["version_status"], "hic dogrulanmadi")
+        self.assertEqual(rows["agy"]["version_status"], "hiç doğrulanmadı")
         self.assertEqual(rows["agy"]["roles"], ["reviser"])
         self.assertEqual(rows["kimi"]["roles"], [])
         for name in ("agy", "kimi"):
@@ -103,7 +103,7 @@ class TestDoctor(unittest.TestCase):
             "path": str(self.config_path), "init_hint": None, "enabled_reviewers": 1, "editor_defined": True,
             "reviser_defined": True, "min_reviewers": 2, "works_dir": str(works_dir),
         })
-        self.assertIn("min_reviewers (2) etkin hakem sayisindan (1) buyuk.", report["warnings"])
+        self.assertIn("min_reviewers (2) etkin hakem sayısından (1) büyük.", report["warnings"])
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_missing_used_cli_shows_install_link(self):
@@ -125,7 +125,7 @@ class TestDoctor(unittest.TestCase):
         self.assertFalse((self.tmp / "kimi.calls").exists())
         code, output = self.run_command()
         self.assertEqual(code, 1)
-        self.assertIn("kimi | kurulu degil", output)
+        self.assertIn("kimi | kurulu değil", output)
         self.assertIn("https://moonshotai.github.io/kimi-code/", output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -183,7 +183,7 @@ class TestDoctor(unittest.TestCase):
             editor={"adapter": "claude"},
             reviewers=[{"id": "hakem-ozel", "adapter": "bilinmeyen-cli", "enabled": True}],
         )
-        warning = "bilinmeyen adaptor bilinmeyen-cli | roller hakem-ozel"
+        warning = "bilinmeyen araç bilinmeyen-cli | roller hakem-ozel"
 
         code, output = self.run_command("--json")
         self.assertEqual(code, 1)
@@ -221,7 +221,7 @@ class TestDoctor(unittest.TestCase):
             with self.subTest(args=args):
                 code, output = self.run_command(*args)
                 self.assertEqual(code, 0)
-                self.assertIn("giris yapilmis", output)
+                self.assertIn("giriş yapılmış", output)
                 for secret in (*identity.values(), "gizli-stderr"):
                     self.assertNotIn(secret, output)
         self.assertFalse((self.tmp / "calls").exists())
@@ -246,7 +246,7 @@ class TestDoctor(unittest.TestCase):
         for case, command, expected in cases:
             with self.subTest(case=case):
                 self.write_cli("claude", status=("auth status", f"echo 'stderr-sirri' >&2; {command}"))
-                expected_status = "giris yapilmamis" if expected is False else "bilinmiyor"
+                expected_status = "giriş yapılmamış" if expected is False else "bilinmiyor"
                 for args in ((), ("--json",)):
                     with self.subTest(args=args):
                         code, output = self.run_command(*args)
@@ -271,15 +271,15 @@ class TestDoctor(unittest.TestCase):
                 self.assertEqual(code, 1)
                 row = json.loads(output)["clis"][name]
                 self.assertIs(row["logged_in"], False)
-                self.assertEqual(row["login_status"], "giris yapilmamis")
+                self.assertEqual(row["login_status"], "giriş yapılmamış")
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_codex_login_status_matches_case_insensitively(self):
         cases = [
-            ("echo 'Not logged in'", False, "giris yapilmamis", 1),
-            ("echo 'LOGGED OUT' >&2; exit 1", False, "giris yapilmamis", 1),
-            ("echo 'Logged out'; echo 'Logged in' >&2", False, "giris yapilmamis", 1),
-            ("echo 'LOGGED IN'", True, "giris yapilmis", 0),
+            ("echo 'Not logged in'", False, "giriş yapılmamış", 1),
+            ("echo 'LOGGED OUT' >&2; exit 1", False, "giriş yapılmamış", 1),
+            ("echo 'Logged out'; echo 'Logged in' >&2", False, "giriş yapılmamış", 1),
+            ("echo 'LOGGED IN'", True, "giriş yapılmış", 0),
             ("echo 'Unexpected status'", None, "bilinmiyor", 0),
             ("echo 'Logged in'; exit 1", None, "bilinmiyor", 0),
             ("echo 'Not logged in'; exit 2", None, "bilinmiyor", 0),
@@ -351,11 +351,11 @@ class TestDoctor(unittest.TestCase):
         code, output = self.run_command()
         self.assertEqual(code, 0)
         self.assertIn(
-            "surum 2.0.0 (farkli, dogrulanmis 1.0.0) | giris yapilmis | roller hakem-codex, editor",
+            "sürüm 2.0.0 (farklı, doğrulanmış 1.0.0) | giriş yapılmış | roller hakem-codex, editor",
             output,
         )
-        self.assertIn("Etkin hakem 1 | editor tanimli | revizor tanimli degil | min_reviewers 3", output)
-        self.assertIn("UYARI | min_reviewers (3) etkin hakem sayisindan (1) buyuk.", output)
+        self.assertIn("Etkin hakem 1 | editör tanımlı | düzeltici tanımlı değil | min_reviewers 3", output)
+        self.assertIn("UYARI | min_reviewers (3) etkin hakem sayısından (1) büyük.", output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_zero_min_reviewers_does_not_trigger_warning(self):
@@ -382,11 +382,11 @@ class TestDoctor(unittest.TestCase):
         self.assertEqual(code, 0)
         report = json.loads(output)
         self.assertEqual(report["config"]["min_reviewers"], 1)
-        self.assertIn("min_reviewers sayi degil: abc", report["warnings"])
+        self.assertIn("min_reviewers sayi değil: abc", report["warnings"])
 
         code, output = self.run_command()
         self.assertEqual(code, 0)
-        self.assertIn("UYARI | min_reviewers sayi degil: abc", output)
+        self.assertIn("UYARI | min_reviewers sayi değil: abc", output)
         self.assertNotIn("Traceback", output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -403,19 +403,19 @@ class TestDoctor(unittest.TestCase):
 
         code, output = self.run_command(config_path=self.tmp / "yok.yaml")
         self.assertEqual(code, 2)
-        self.assertIn("Yapilandirma yok, theaipanel init", output)
+        self.assertIn("Yapılandırma yok, theaipanel init", output)
 
     def test_invalid_yaml_reports_only_one_safe_error_line(self):
         self.config_path.write_text("editor: [gizli-yaml-degeri\n", encoding="utf-8")
         code, output = self.run_command()
         self.assertEqual(code, 2)
-        self.assertEqual(output, f"Yapilandirma okunamadi: {self.config_path}: while parsing a flow sequence\n")
+        self.assertEqual(output, f"Yapılandırma okunamadı: {self.config_path}: while parsing a flow sequence\n")
 
         explicit_path = self.tmp / "bozuk.yaml"
         explicit_path.write_text("editor: *gizli-yaml-degeri\n", encoding="utf-8")
         code, output = self.run_command("--json", config_path=explicit_path)
         self.assertEqual(code, 2)
-        self.assertEqual(output, f"Yapilandirma okunamadi: {explicit_path}: found undefined alias\n")
+        self.assertEqual(output, f"Yapılandırma okunamadı: {explicit_path}: found undefined alias\n")
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_demo_roles_require_no_installation(self):

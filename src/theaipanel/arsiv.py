@@ -46,7 +46,7 @@ def _bos_mu(run_dir: pathlib.Path) -> None:
         with calisma_kilidi(run_dir):
             pass
     except Kilitli:
-        raise ArsivHatasi(_("calisma su an calisiyor; bitince yeniden deneyin",
+        raise ArsivHatasi(_("çalışma şu an çalışıyor; bitince yeniden deneyin",
                             "the work is running; try again when it stops")) from None
 
 
@@ -81,10 +81,10 @@ def sil(run_dir: pathlib.Path) -> str:
 
 def _cop_ogesi(ad: str) -> pathlib.Path:
     if not isinstance(ad, str) or not _COP_AD.fullmatch(ad):
-        raise ArsivHatasi(_("cop kutusunda boyle bir calisma yok", "no such work in the trash"))
+        raise ArsivHatasi(_("çöp kutusunda böyle bir çalışma yok", "no such work in the trash"))
     yol = cop_klasoru() / ad
     if yol.is_symlink() or not yol.is_dir():
-        raise ArsivHatasi(_("cop kutusunda boyle bir calisma yok", "no such work in the trash"))
+        raise ArsivHatasi(_("çöp kutusunda böyle bir çalışma yok", "no such work in the trash"))
     return yol
 
 
@@ -115,7 +115,7 @@ def geri_al(cop_ad: str) -> str:
     ad = _bilgi(yol)["ad"]
     hedef = _kok() / ad
     if hedef.exists() or hedef.is_symlink():
-        raise ArsivHatasi(_(f"'{ad}' adinda bir calisma zaten var", f"a work named '{ad}' already exists"))
+        raise ArsivHatasi(_(f"'{ad}' adında bir çalışma zaten var", f"a work named '{ad}' already exists"))
     (yol / COP_BILGISI).unlink(missing_ok=True)
     yol.rename(hedef)
     return ad

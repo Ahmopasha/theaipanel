@@ -274,7 +274,7 @@ class TestIstem(unittest.TestCase):
                     self.assertEqual(invocation.argv[2], agy.POINTER_PROMPT)
                     self.assertEqual((root / "prompt.md").read_text(encoding="utf-8"), oversized)
                     self.assertEqual(moonshot.build(at_limit, 30, root, root, "k").argv[-1], at_limit)
-                    with self.assertRaisesRegex(ValueError, f"{limit} bayti asiyor"):
+                    with self.assertRaisesRegex(ValueError, f"{limit} baytı aşıyor"):
                         moonshot.build(oversized, 30, root, root, "k")
 
     def test_explicit_argument_limit_overrides_platform_default(self):
@@ -284,7 +284,7 @@ class TestIstem(unittest.TestCase):
             gemini = agy.AgyAdapter("panel-cli.EXE", isolation_root=str(root), max_arg_bytes=10)
             moonshot = kimi.KimiAdapter("panel-cli.EXE", isolation_root=str(root), max_arg_bytes=10)
             self.assertEqual(gemini.build("x" * 11, 30, root, root, "g").argv[2], agy.POINTER_PROMPT)
-            with self.assertRaisesRegex(ValueError, "10 bayti asiyor"):
+            with self.assertRaisesRegex(ValueError, "10 baytı aşıyor"):
                 moonshot.build("x" * 11, 30, root, root, "k")
         default_limit.assert_not_called()
 
@@ -313,7 +313,7 @@ class TestIstem(unittest.TestCase):
                         self.assertEqual(inv.argv[:3], [bins["agy"], "-p", agy.POINTER_PROMPT])
                         self.assertIsNone(inv.stdin_text)
                         self.assertEqual((root / "prompt.md").read_text(encoding="utf-8"), prompt)
-                        with self.assertRaisesRegex(ValueError, r"cmd\.exe enjeksiyonu.*\.exe kullanin"):
+                        with self.assertRaisesRegex(ValueError, r"cmd\.exe enjeksiyonu.*\.exe kullanın"):
                             adapters["kimi"].build(prompt, 30, root, root, "k")
                         self.assertFalse((root / "k.agent.md").exists())
                         for name in ("claude", "codex"):
@@ -331,7 +331,7 @@ class TestIstem(unittest.TestCase):
             cfg = {"bins": {"kimi": str(binary)}, "isolation_root": str(root / "calls")}
             row = preflight.check_one("holdout", {"adapter": "kimi"}, cfg, root / "raw", 10)
             self.assertFalse(row["ok"])
-            self.assertIn(".exe kullanin", row["detail"])
+            self.assertIn(".exe kullanın", row["detail"])
         spawn.assert_not_called()
 
     def test_fake_and_sahte_use_utf8_for_all_streams_under_cp1252(self):

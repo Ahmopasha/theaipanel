@@ -94,10 +94,10 @@ class TestHoldoutFlow(LoopBase):
         run_dir = self.clean_run()
         self.assertEqual(self.cont(run_dir), 0)
         self.assertNotIn("kimi", self.queues, "kapaliyken cagrilmamali")
-        self.assertNotIn("Son sinav", (run_dir / "son-kabul.md").read_text(encoding="utf-8"))
+        self.assertNotIn("Bağımsız hakem", (run_dir / "son-kabul.md").read_text(encoding="utf-8"))
         self.accept(run_dir)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-        self.assertEqual(meta["holdout_note"], "kapali")
+        self.assertEqual(meta["holdout_note"], "kapalı")
         self.assertNotIn("holdout_runs", meta)
 
     def test_enabled_for_one_run_runs_once_before_acceptance(self):
@@ -113,10 +113,10 @@ class TestHoldoutFlow(LoopBase):
         self.assertEqual(rec["counts"]["major"], 1)
         self.assertIn("awaiting_final_acceptance", meta, "son kabul yine beklenmeli")
         son = (run_dir / "son-kabul.md").read_text(encoding="utf-8")
-        self.assertIn("## 6. Son sinav hakemi", son)
-        self.assertIn("H-1 [major]", son)
+        self.assertIn("## 6. Bağımsız hakem", son)
+        self.assertIn("H-1 [önemli]", son)
         md = (run_dir / "holdout" / "holdout.md").read_text(encoding="utf-8")
-        self.assertIn("alinti metinde", md)
+        self.assertIn("alıntı metinde", md)
         self.assertEqual((run_dir / "ledger.json").read_text(encoding="utf-8"), ledger_before, "defter degismemeli")
         prompt = next((run_dir / "holdout").glob("prompt-*.md")).read_text(encoding="utf-8")
         self.assertIn("Hat 3000 metre.", prompt)
@@ -125,7 +125,7 @@ class TestHoldoutFlow(LoopBase):
         self.cont(run_dir)                       # son kabul mesajı; yeniden çağrı yok
         self.accept(run_dir)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-        self.assertIn("buyuk_revizyon", meta["holdout_note"])
+        self.assertIn("büyük düzeltme", meta["holdout_note"])
         self.assertEqual(len(meta["holdout_runs"]), 1)
 
     def test_run_setting_overrides_config(self):
@@ -143,7 +143,7 @@ class TestHoldoutFlow(LoopBase):
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertFalse(meta["holdout_runs"][-1]["ok"])
         self.assertIn("awaiting_final_acceptance", meta)
-        self.assertIn("BASARISIZ", (run_dir / "son-kabul.md").read_text(encoding="utf-8"))
+        self.assertIn("BAŞARISIZ", (run_dir / "son-kabul.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

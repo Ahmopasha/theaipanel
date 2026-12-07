@@ -7,7 +7,7 @@ zaman aşımı ve yeniden deneme akışı gerçek adaptörlerle aynıdır.
 Senaryo (her metinle çalışır):
 - Hakem: metnin işaretlemesiz ilk cümlesini birebir alıntılayıp "major" bir bulgu yazar.
 - Editör: bütün bulguları tek kayıtta birleştirip kabul eder ve bir plan maddesi yazar; bulgu yoksa
-  defterdeki açık kayıtları çözüldü sayar.
+  defterdeki açık maddeleri çözüldü sayar.
 - Revizör: plan maddesindeki «alıntı»yı metinde bulup sonuna kısa bir açıklama ekler.
 - Revize edilmiş metni (sha256) bir durum dosyasına yazar; sonraki turda hakemler o metni görünce kabul verir.
   Böylece iki turda son kabule ulaşılır.
@@ -129,7 +129,7 @@ elif role == "revizor":
     lines = []
     for block in re.split(r"\n\s*\n", plan.strip()):
         pid = re.match(r"(P-\d+)", block.strip())
-        todo = re.search(r"(?:Yapilacak|Action):\s*(.*)", block)
+        todo = re.search(r"(?:Yapılacak|Yapilacak|Action):\s*(.*)", block)
         quote = re.search(r"«(.+?)»", todo.group(1)) if todo else None
         if not pid:
             continue
@@ -158,10 +158,10 @@ class SahteAdapter(Adapter):
     """config: adapter: sahte. Model adı yalnızca kayıt içindir."""
     info = AdapterInfo(
         name="sahte", brand="Sahte (demo)", bin_name=None, install_url=None,
-        data_note="Metin makineden cikmaz.",
+        data_note="Metin makineden çıkmaz.",
         data_note_en="Text never leaves your machine.",
         efforts=(), effort_key="effort", forbidden_efforts={}, prompt_channel="stdin", can_edit=True,
-        isolation=("Yerel Python alt sureci yalitilmis cagri klasorunde calisir.",),
+        isolation=("Yerel Python alt süreci yalıtılmış çağrı klasöründe çalışır.",),
         auth_args=None, models_args=None,
     )
     name = info.name
@@ -175,5 +175,5 @@ class SahteAdapter(Adapter):
         return Invocation([self.bin, "-I", "-c", _SCRIPT, json.dumps(cfg)], stdin_text=prompt_text)
 
     def parse(self, stdout, stderr, exit_code, out_dir, label):
-        error = None if exit_code == 0 else f"sahte adaptor cikis {exit_code}: {stderr.strip()[-200:]}"
+        error = None if exit_code == 0 else f"sahte araç çıkış {exit_code}: {stderr.strip()[-200:]}"
         return stdout.strip(), self.model, {"output_chars": len(stdout)}, error

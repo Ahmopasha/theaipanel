@@ -1,9 +1,9 @@
 """Son sınav (holdout) hakemi: döngüde hiç kullanılmayan bir model son taslağı bir kez inceler.
 
-- Varsayılan kapalı. Çalışma başına açılır (`run.json` → `holdout.enabled`, `theaipanel holdout <çalışma> --ac`)
+- Varsayılan kapalı. Çalışma başına açılır (`run.json` → `holdout.enabled`, `theaipanel holdout <çalışma> --on`)
   ya da config'te bütün çalışmalar için (`holdout.enabled`, önerilmez).
 - Açıksa panelin kendi bitişinde (`loop.conclude`), son kabulden ÖNCE çalışır; sonucu `son-kabul.md`'de görünür.
-  `--simdi` ile istenen anda elle de çalıştırılır.
+  `--now` ile istenen anda elle de çalıştırılır.
 - Hakemle aynı istem şablonu, şema ve alıntı doğrulaması. Girdi: son taslak, o turun brief'i, ölçüt ve yazarın
   önceki kararları ("Çalışma kuralları"). Hakem/editör raporları asla girmez.
 - Bulgular yalnızca raporlanır (`holdout/`): deftere, kapıya ve metne dokunmaz; döngü yeniden başlamaz.
@@ -45,7 +45,7 @@ def set_enabled(run_dir: pathlib.Path, on: bool) -> dict:
     write_json(run_dir / "run.json", meta)
     from . import gunluk
     gunluk.ekle(run_dir, "son_sinav", acik=on)
-    commit_path(run_dir, _(f"{run_dir.name}: son sinav hakemi {'acildi' if on else 'kapatildi'}",
+    commit_path(run_dir, _(f"{run_dir.name}: bağımsız hakem {'açıldı' if on else 'kapatıldı'}",
                            f"{run_dir.name}: holdout reviewer {'enabled' if on else 'disabled'}"))
     return meta
 
@@ -90,7 +90,7 @@ def run_holdout(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out
     """Son taslağı bir kez inceletir; holdout/ altına yazar, run.json → holdout_runs'a ekler."""
     entry = holdout_cfg(cfg)
     if not entry.get("adapter"):
-        raise ValueError(_("config.yaml → holdout.adapter tanimli degil", "config.yaml → holdout.adapter is not set"))
+        raise ValueError(_("config.yaml → holdout.adapter tanımlı değil", "config.yaml → holdout.adapter is not set"))
     hd = run_dir / "holdout"
     (hd / "raw").mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -98,13 +98,13 @@ def run_holdout(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out
     (hd / f"prompt-{stamp}.md").write_text(prompt, encoding="utf-8")
     who = entry.get("model") or entry["adapter"]
     draft = final_draft.relative_to(run_dir)
-    out(_(f"Son sinav hakemi calisiyor ({who}, {draft})...", f"Running holdout reviewer ({who}, {draft})..."))
+    out(_(f"Bağımsız hakem çalışıyor ({who}, {draft})...", f"Running holdout reviewer ({who}, {draft})..."))
     try:
         res = call_with_retry(make_adapter(entry, cfg), prompt, entry.get("timeout") or cfg["timeouts"]["reviewer"],
                               schema=load_schema("review"), retries=cfg.get("retries", 1),
                               raw_dir=hd / "raw", label=f"{LABEL}-{stamp}")
         if res.attempts == 0:   # kullanım sınırı: çağrı yapılmadı; sonuç sayılmaz, sonra yeniden denenebilir
-            out(_("  son sinav calismadi: ", "  holdout did not run: ") + (res.error or ""))
+            out(_("  bağımsız hakem çalışmadı: ", "  holdout did not run: ") + (res.error or ""))
             return None
         ok, error, model, effort = res.ok, res.error, res.model, res.effort
         record_extra = {"attempts": res.attempts, "duration_s": res.duration_s, "attempt_log": res.attempt_log}
@@ -126,54 +126,54 @@ def run_holdout(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out
     meta = load_run(run_dir)
     meta.setdefault("holdout_runs", []).append(record)
     write_json(run_dir / "run.json", meta)
-    commit_path(run_dir, _(f"{run_dir.name}: son sinav hakemi ({'tamam' if ok else 'basarisiz'})",
+    commit_path(run_dir, _(f"{run_dir.name}: bağımsız hakem ({'tamam' if ok else 'başarısız'})",
                            f"{run_dir.name}: holdout reviewer ({'done' if ok else 'failed'})"))
-    out(_("  son sinav: ", "  holdout: ") + note(record))
+    out(_("  bağımsız hakem: ", "  holdout: ") + note(record))
     return record
 
 
 def note(record: dict | None) -> str:
     if not record:
-        return _("calismadi", "did not run")
+        return _("çalışmadı", "did not run")
     who = f"{record.get('model') or record.get('adapter')}" + (f" / {record['effort']}" if record.get("effort") else "")
     if not record.get("ok"):
-        return _(f"{who}: BASARISIZ ({record.get('error')})", f"{who}: FAILED ({record.get('error')})")
+        return _(f"{who}: BAŞARISIZ ({record.get('error')})", f"{who}: FAILED ({record.get('error')})")
     c = record.get("counts") or {}
-    return _(f"{who}: {record['verdict']} · {c.get('kritik', 0)} kritik, {c.get('major', 0)} major, "
-             f"{c.get('minor', 0)} minor ({record.get('md')})",
+    return _(f"{who}: {deger(record['verdict'])} · {c.get('kritik', 0)} kritik, {c.get('major', 0)} önemli, "
+             f"{c.get('minor', 0)} küçük ({record.get('md')})",
              f"{who}: {deger(record['verdict'])} · {c.get('kritik', 0)} critical, {c.get('major', 0)} major, "
              f"{c.get('minor', 0)} minor ({record.get('md')})")
 
 
 def write_holdout_md(run_dir: pathlib.Path, review: dict, record: dict) -> pathlib.Path:
     findings = sorted(review["findings"], key=lambda f: SEV_ORDER.get(f["severity"], 9))
-    L = [_("# Son sinav hakemi", "# Holdout reviewer"), "",
+    L = [_("# Bağımsız hakem", "# Holdout reviewer"), "",
          _(f"**Model:** {record.get('model')} / {record.get('effort') or '?'} · **Taslak:** `{record['draft']}` "
            f"(sha256 {record['draft_sha256'][:12]}) · **Tarih:** {record['at']}  ",
            f"**Model:** {record.get('model')} / {record.get('effort') or '?'} · **Draft:** `{record['draft']}` "
            f"(sha256 {record['draft_sha256'][:12]}) · **Date:** {record['at']}  "),
-         _(f"**Karar:** {review['verdict']}", f"**Verdict:** {deger(review['verdict'])}"), "",
-         _("Bu hakem dongude hic kullanilmadi ve yalnizca son taslagi gordu. Bulgulari defteri, kapiyi ve metni "
-           "degistirmez; dongu kendiliginden yeniden baslamaz. Bir bulguyu islemek isterseniz ayrica karar verin.",
+         _(f"**Karar:** {deger(review['verdict'])}", f"**Verdict:** {deger(review['verdict'])}"), "",
+         _("Bu hakem döngüde hiç kullanılmadı ve yalnızca son taslağı gördü. Bulguları madde listesini, karar adımını ve metni "
+           "değiştirmez; döngü kendiliğinden yeniden başlamaz. Bir bulguyu işlemek isterseniz ayrıca karar verin.",
            "This reviewer saw only the final draft and took no part in the review loop. The findings leave the "
            "ledger, decision gate and draft untouched. To act on a finding, make a separate decision."), "",
-         _("## Ozet", "## Summary"), "", review.get("summary") or "-", ""]
+         _("## Özet", "## Summary"), "", review.get("summary") or "-", ""]
     if review.get("strengths"):
-        L += [_("## Guclu yanlar", "## Strengths"), ""] + [f"- {s}" for s in review["strengths"]] + [""]
+        L += [_("## Güçlü yanlar", "## Strengths"), ""] + [f"- {s}" for s in review["strengths"]] + [""]
     L += [_("## Bulgular", "## Findings"), ""]
     if not findings:
         L += [_("Bulgu yok.", "No findings."), ""]
     for f in findings:
-        qv = {True: _("alinti metinde", "quote verified"), False: _("**alinti metinde YOK**", "**quote not found**"),
-              None: _("alinti yok", "no quote")}[f.get("quote_verified")]
+        qv = {True: _("alıntı metinde", "quote verified"), False: _("**alıntı metinde YOK**", "**quote not found**"),
+              None: _("alıntı yok", "no quote")}[f.get("quote_verified")]
         confidence = f.get("confidence") or "-"
-        L += [_(f"### {f['id']} · {f['severity']} · {f.get('category') or '-'} · guven {confidence}",
+        L += [_(f"### {f['id']} · {deger(f['severity'])} · {f.get('category') or '-'} · güven {deger(confidence)}",
                 f"### {f['id']} · {deger(f['severity'])} · {f.get('category') or '-'} · confidence {deger(confidence)}"),
               "",
               _("- **Yer:** ", "- **Location:** ") + (f.get("location") or "-"),
-              _(f"- **Alinti** ({qv}): «{f.get('quote') or ''}»", f"- **Quote** ({qv}): «{f.get('quote') or ''}»"),
+              _(f"- **Alıntı** ({qv}): «{f.get('quote') or ''}»", f"- **Quote** ({qv}): «{f.get('quote') or ''}»"),
               _("- **Sorun:** ", "- **Problem:** ") + (f.get("problem") or "-"),
-              _("- **Oneri:** ", "- **Suggestion:** ") + (f.get("suggestion") or "-"), ""]
+              _("- **Öneri:** ", "- **Suggestion:** ") + (f.get("suggestion") or "-"), ""]
     path = run_dir / "holdout" / "holdout.md"
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
     return path
@@ -186,7 +186,7 @@ def maybe_run_at_conclusion(run_dir: pathlib.Path, final_draft: pathlib.Path, cf
     try:
         run_holdout(run_dir, final_draft, cfg, out)
     except Exception as e:  # son sınav çalışmanın bitişini engellememeli
-        out(_(f"UYARI: son sinav hakemi calistirilamadi: {e}", f"WARNING: the holdout reviewer could not run: {e}"))
+        out(_(f"UYARI: bağımsız hakem çalıştırılamadı: {e}", f"WARNING: the holdout reviewer could not run: {e}"))
 
 
 def final_review_lines(run_dir: pathlib.Path, final_draft: pathlib.Path) -> list[str]:
@@ -194,13 +194,13 @@ def final_review_lines(run_dir: pathlib.Path, final_draft: pathlib.Path) -> list
     rec = last_result(run_dir, final_draft)
     if not rec:
         return []
-    L = [_("## 6. Son sinav hakemi (holdout)", "## 6. Holdout reviewer"), "", note(rec), ""]
+    L = [_("## 6. Bağımsız hakem (holdout)", "## 6. Holdout reviewer"), "", note(rec), ""]
     if rec.get("ok"):
         review = load_json(run_dir / rec["report"], {})
         serious = [f for f in review.get("findings", []) if f["severity"] in ("kritik", "major")]
         L += [f"- {f['id']} [{deger(f['severity'])}] {f.get('location') or ''}: {f.get('problem') or ''}"
               for f in serious]
-        L += ["", _(f"Ayrinti: `{rec['md']}`. Bulgular deftere islenmedi; islemek isterseniz ayrica karar verin.",
+        L += ["", _(f"Ayrıntı: `{rec['md']}`. Bulgular madde listesine işlenmedi; işlemek isterseniz ayrıca karar verin.",
                     f"Details: `{rec['md']}`. The findings are outside the ledger. Make a separate decision to act on them."),
               ""]
     return L

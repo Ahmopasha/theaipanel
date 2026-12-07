@@ -150,7 +150,7 @@ def load_config(path: str | os.PathLike | None = None, *, allow_missing: bool = 
         cfg["_config_path"] = str(cfg_path)   # çalışma koşulu kaydı (conditions.snapshot) için
     else:
         if path and not allow_missing:
-            raise FileNotFoundError(f"yapilandirma dosyasi yok: {cfg_path}")
+            raise FileNotFoundError(f"yapılandırma dosyası yok: {cfg_path}")
         cfg["_config_path"] = None
     cfg["bins"] = {k: resolve_bin_path(v) for k, v in (cfg.get("bins") or {}).items()}
     cfg["isolation_root"] = expand(cfg.get("isolation_root") or default_isolation_root())
@@ -185,7 +185,7 @@ def _rolleri_hazirla(cfg: dict) -> dict:
 # çalışmayı etkilemez. Dosya yoksa (eski çalışma) genel yapılandırma kullanılır; ilk işten önce kopyalanır.
 CALISMA_AYARI = "ayarlar.yaml"
 CALISMA_ANAHTARLARI = ("reviewers", "editor", "reviser", "holdout", "max_rounds", "min_reviewers", "gate",
-                       "report_language", "keep_awake", "evren")
+                       "keep_awake", "evren")
 
 
 def calisma_ayarlari(run_dir) -> dict | None:
@@ -223,7 +223,7 @@ def calisma_ayarlarini_yaz(run_dir, ayarlar: dict) -> None:
     if isinstance(veri.get("evren"), dict):
         veri["evren"] = {k: veri["evren"].get(k) for k in ("base_url", "api_key_env")}
     gecici = yol.with_name(f".{CALISMA_AYARI}.{os.getpid()}.tmp")
-    gecici.write_text("# Bu calismanin ayarlari (yalnizca bu calismayi etkiler).\n"
+    gecici.write_text("# Bu çalışmanın ayarları (yalnızca bu çalışmayı etkiler).\n"
                       + yaml.safe_dump(veri, allow_unicode=True, sort_keys=False), encoding="utf-8")
     os.replace(gecici, yol)
 
@@ -244,12 +244,18 @@ def has_roles(cfg: dict) -> bool:
 
 def rubric_dirs() -> list[pathlib.Path]:
     """Ölçütlerin arandığı klasörler; önce kullanıcınınki."""
-    return [USER_RUBRICS_DIR, RUBRICS_DIR, RUBRICS_DIR / "en"]
+    return [USER_RUBRICS_DIR, RUBRICS_DIR]
+
+
+# Eski İngilizce paket ölçütü adı: aynı ölçütün Türkçesine gider.
+RUBRIC_ALIASES = {"general": "genel"}
 
 
 def find_rubric(name: str) -> pathlib.Path | None:
     if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", name):
         return None
+    if not (USER_RUBRICS_DIR / f"{name}.md").is_file():
+        name = RUBRIC_ALIASES.get(name, name)
     for d in rubric_dirs():
         p = d / f"{name}.md"
         if p.is_file():
@@ -264,19 +270,16 @@ def user_rubric_text(name: str) -> dict[str, str]:
     if p is None or p.parent != USER_RUBRICS_DIR:
         return {}
     try:
-        return {f"olcut {p.name}": p.read_text(encoding="utf-8")}
+        return {f"ölçüt {p.name}": p.read_text(encoding="utf-8")}
     except (OSError, UnicodeDecodeError):
         return {}
 
 
 def rubric_names() -> list[str]:
-    """Geçerli bütün ölçüt adları (her iki dildeki paket ölçütleri dahil)."""
-    return sorted({p.stem for d in rubric_dirs() if d.is_dir() for p in d.glob("*.md")})
+    """Geçerli bütün ölçüt adları (eski takma adlar dahil)."""
+    return sorted({p.stem for d in rubric_dirs() if d.is_dir() for p in d.glob("*.md")} | set(RUBRIC_ALIASES))
 
 
 def shown_rubric_names() -> list[str]:
-    """Seçim listelerinde gösterilenler: kullanıcının ölçütleri ve paket ölçütlerinin yalnızca arayüz dilindeki kopyası
-    (Türkçe "genel" ile İngilizce "general" aynı ölçüttür; ikisi birden listelenmez). Öteki ad yine geçerlidir."""
-    from . import dil
-    paket = RUBRICS_DIR / "en" if dil.current() == "en" else RUBRICS_DIR
-    return sorted({p.stem for d in (USER_RUBRICS_DIR, paket) if d.is_dir() for p in d.glob("*.md")})
+    """Seçim listelerinde gösterilenler: kullanıcının ve paketin ölçütleri (takma adlar gösterilmez)."""
+    return sorted({p.stem for d in rubric_dirs() if d.is_dir() for p in d.glob("*.md")})

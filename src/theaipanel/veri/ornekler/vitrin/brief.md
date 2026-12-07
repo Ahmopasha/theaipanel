@@ -1,4 +1,4 @@
-# Brief
+# Görev tanımı
 
 ## Amaç
 

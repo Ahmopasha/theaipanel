@@ -1,7 +1,5 @@
 # Yeni bir CLI eklemek
 
-(English: [en/adding-a-cli.md](en/adding-a-cli.md))
-
 Bir CLI eklemek **tek dosyadır**: `src/theaipanel/adapters/<ad>.py`. Paket, `info` taşıyan `Adapter` alt sınıflarını
 kendiliğinden bulur; başka bir dosyaya dokunmanız gerekmez. Modülün üst düzeyi yan etkisiz olmalıdır (yalnızca
 importlar, sabitler, sınıflar ve fonksiyonlar).
@@ -12,7 +10,6 @@ importlar, sabitler, sınıflar ve fonksiyonlar).
 import subprocess
 
 from .base import Adapter, AdapterInfo, Invocation
-
 
 class OrnekAdapter(Adapter):
     info = AdapterInfo(
@@ -62,8 +59,8 @@ sınırlayabiliyorsa verilir.
 ## 3. Testler
 
 - Çevrimdışı: `tests/` altında `build` argümanlarını ve `parse` ayrıştırmasını sahte betiklerle sınayın.
-- Gerçek: yapılandırmanızda CLI'ı bir hakem rolüne verip `theaipanel dogrula` çalıştırın. Yazma, klasör dışı okuma,
-  ağ/`file://` ve bağlam sızıntısı testleri geçmeden adaptörü "destekleniyor" saymayın.
+- Gerçek: yapılandırmanızda CLI'ı bir hakem rolüne verip `theaipanel verify` çalıştırın. Yazma, klasör dışı okuma,
+  ağ/`file://` ve bağlam sızıntısı testleri geçmeden aracı "destekleniyor" saymayın.
 
 ## 4. Gönderirken
 

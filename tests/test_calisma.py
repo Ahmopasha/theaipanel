@@ -94,7 +94,7 @@ class TestCalismaKlasoru(unittest.TestCase):
         (work / "brief.md").write_text("# Brief\n", encoding="utf-8")
         code, out = self.run_cli("review", str(work), "--rubric", "genel")
         self.assertEqual(code, 2)
-        self.assertIn("tek bir metin dosyasi", out)
+        self.assertIn("tek bir metin dosyası", out)
         (work / "metin.md").write_text(DOC, encoding="utf-8")
         (work / "metin.txt").write_text(DOC, encoding="utf-8")
         code, out = self.run_cli("review", str(work), "--olcut", "genel")
@@ -104,7 +104,7 @@ class TestCalismaKlasoru(unittest.TestCase):
         (work / "run.json").write_text("{}", encoding="utf-8")
         code, out = self.run_cli("review", work.name, "--rubric", "genel")   # adla da bulunur
         self.assertEqual(code, 2)
-        self.assertIn("zaten baslatilmis", out)
+        self.assertIn("zaten başlatılmış", out)
 
 
 if __name__ == "__main__":

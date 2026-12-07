@@ -83,7 +83,7 @@ class TestEntegre(unittest.TestCase):
         codex = (self.ev / ".codex" / "config.toml").read_text()
         self.assertIn("[mcp_servers.theaipanel]\ntool_timeout_sec = 900\n", codex)
         self.assertIn("[baska]\na = 1", codex, "oteki tablolar korunur")
-        self.assertIn("Kimi Code cannot ask", cikti.replace("Kimi Code kullaniciya", "Kimi Code cannot ask"))
+        self.assertIn("Kimi Code cannot ask", cikti.replace("Kimi Code kullanıcıya", "Kimi Code cannot ask"))
 
     def test_second_run_keeps_existing_and_kimi_file_is_merged(self):
         (self.ev / ".kimi-code").mkdir()
@@ -126,7 +126,7 @@ class TestEntegre(unittest.TestCase):
         kod, cikti = self.calistir(["kimi"], beceri=False)
         self.assertEqual(kod, 1)
         self.assertEqual(gercek.read_text(), "{}")
-        self.assertIn("symbolic link", cikti.replace("sembolik baglanti", "symbolic link"))
+        self.assertIn("symbolic link", cikti.replace("sembolik bağlantı", "symbolic link"))
 
     def test_forced_skill_keeps_a_backup(self):
         hedef = self.ev / ".claude" / "skills" / "theaipanel" / "SKILL.md"

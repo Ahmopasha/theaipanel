@@ -163,8 +163,8 @@ class TestBriefVersions(LoopBase):
         text = "\n".join(self.out)
         self.assertIn("-Eski amac.", text, "fark gosterilir")
         self.assertIn("+Yeni amac.", text)
-        self.assertEqual(self.asked, ["Brief v2 olarak kaydedilsin mi?"])
-        self.assertIn("Gecerli olacagi ilk tur: 2", text)
+        self.assertEqual(self.asked, ["Görev tanımı v2 olarak kaydedilsin mi?"])
+        self.assertIn("Geçerli olacağı ilk tur: 2", text)
         inp = run_dir / "input"
         self.assertEqual((inp / "brief.v1.md").read_text(encoding="utf-8"), "# Brief\n\nEski amac.\n", "eski surum korunur")
         self.assertEqual((inp / "brief.v2.md").read_text(encoding="utf-8"), "# Brief\n\nYeni amac.\n")
@@ -173,7 +173,7 @@ class TestBriefVersions(LoopBase):
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertEqual([(v["version"], v["from_round"]) for v in meta["brief_versions"]], [(1, 1), (2, 2)])
         self.assertEqual(meta["brief_versions"][1]["reason"], "Okur tanimi netlesti.")
-        self.assertIn("**brief:** v2 (tur 2'den itibaren)", (run_dir / "summary.md").read_text(encoding="utf-8"))
+        self.assertIn("**görev tanımı:** v2 (tur 2'den itibaren)", (run_dir / "summary.md").read_text(encoding="utf-8"))
 
         # Tur 1'in kalan adımı (revizör) v1'i, tur 2'nin hakemleri ve editörü v2'yi görür.
         self.queues["reviser"] = ['<replace>{"file": "not.md", "old": "3000", "new": "950"}']
@@ -201,7 +201,7 @@ class TestBriefVersions(LoopBase):
         before = (run_dir / "run.json").read_text(encoding="utf-8")
         self.assertEqual(self.update(run_dir, "# Brief\n\nBaska.\n", answer=False), 3)
         self.assertEqual(self.update(run_dir, "# Brief\n"), 2)
-        self.assertIn("ayni; bir sey kaydedilmedi", self.out[-1])
+        self.assertIn("aynı; bir şey kaydedilmedi", self.out[-1])
         self.assertEqual(self.update(run_dir, "# Brief\n\nBaska.\n", reason="  "), 2)
         self.assertEqual((run_dir / "run.json").read_text(encoding="utf-8"), before)
         self.assertFalse((run_dir / "input" / "brief.v1.md").exists())
@@ -213,7 +213,7 @@ class TestBriefVersions(LoopBase):
         self.queues["editor"] = [editor([])]
         run_dir = self.start()
         self.assertEqual(self.update(run_dir, "# Brief\n\nUzunluk sınırı: 100 kelime\n"), 0)
-        self.assertIn("Uzunluk siniri degisiyor: 5 → 100 kelime", "\n".join(self.out))
+        self.assertIn("Uzunluk sınırı değişiyor: 5 → 100 kelime", "\n".join(self.out))
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["word_limit"], 100)
         self.assertEqual(brf.word_limit_for_round(meta, 1), 5, "tur 1 eski sinirla tamamlanir")
@@ -235,7 +235,7 @@ class TestBriefVersions(LoopBase):
         buf = io.StringIO()
         with mock.patch("sys.stdin.isatty", return_value=False), redirect_stdout(buf):
             self.assertEqual(cli.main(["brief", str(run_dir), str(new), "--gerekce", "x"]), 3)
-            self.assertIn("--onayla", buf.getvalue())
+            self.assertIn("--confirm", buf.getvalue())
             self.assertEqual(cli.main(["brief", str(run_dir), str(new), "--gerekce", "x", "--onayla"]), 0)
         self.assertEqual((run_dir / "input" / "brief.v2.md").read_text(encoding="utf-8"), "# Brief\n\nCLI.\n")
 
@@ -259,16 +259,16 @@ class TestFinalAcceptance(LoopBase):
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertNotIn("finished", meta)
         self.assertEqual(meta["awaiting_final_acceptance"]["final_draft"], "tur-02/draft.md")
-        self.assertIn("durma kurali tur 1", meta["awaiting_final_acceptance"]["reason"])
+        self.assertIn("durma kuralı tur 1", meta["awaiting_final_acceptance"]["reason"])
         self.assertFalse((run_dir / "son-metin.md").exists())
         text = "\n".join(self.out)
         self.assertIn("Son kabul bekleniyor", text)
         self.assertIn("theaipanel finish", text)
         review_md = (run_dir / "son-kabul.md").read_text(encoding="utf-8")
-        self.assertIn("## 1. Son revizyon (onayli maddeler)", review_md)
+        self.assertIn("## 1. Son düzeltme (onaylı maddeler)", review_md)
         self.assertIn("+Toplam 21 cihaz var ve hepsi calisiyor.", review_md)
         self.assertIn("-Toplam 21 cihaz.", review_md)
-        self.assertIn("Kisaltma yapilmadi.", review_md)
+        self.assertIn("Kısaltma yapılmadı.", review_md)
         self.assertIn("| metinde | P-01 | 1 | «Toplam 21 cihaz var ve hepsi calisiyor.» |", review_md)
         self.assertIn("son kabul bekleniyor", (run_dir / "summary.md").read_text(encoding="utf-8"))
 
@@ -278,7 +278,7 @@ class TestFinalAcceptance(LoopBase):
 
         self.assertEqual(loop.finish_run(run_dir, self.cfg, out=self.out.append), 0)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-        self.assertIn("durma kurali tur 1", meta["finish_reason"], "panelin bitis nedeni korunur")
+        self.assertIn("durma kuralı tur 1", meta["finish_reason"], "panelin bitis nedeni korunur")
         self.assertIn("final_accepted", meta)
         self.assertNotIn("awaiting_final_acceptance", meta)
         self.assertEqual((run_dir / "son-metin.md").read_text(encoding="utf-8"),
@@ -292,10 +292,10 @@ class TestFinalAcceptance(LoopBase):
         self.assertEqual(self.cont(run_dir), 0)
         self.assertNotIn("finished", json.loads((run_dir / "run.json").read_text(encoding="utf-8")))
         review_md = (run_dir / "son-kabul.md").read_text(encoding="utf-8")
-        self.assertIn("tur-01/changes-bitis.diff` — bitis kisaltmasi (otomatik) — 12 → 9 kelime", review_md)
-        self.assertIn("-Hat 3000 metre.", review_md.split("## 2. Kisaltma")[1])
+        self.assertIn("tur-01/changes-bitis.diff` — bitiş kısaltması (otomatik) — 12 → 9 kelime", review_md)
+        self.assertIn("-Hat 3000 metre.", review_md.split("## 2. Kısaltma")[1])
         self.assertIn("| metinde | P-01 |", review_md)
-        self.assertIn("(9 kelime, sinir 10)", review_md)
+        self.assertIn("(9 kelime, sınır 10)", review_md)
 
     def test_lost_protected_sentence_is_flagged(self):
         run_dir = self.stop_after_round1()
@@ -303,7 +303,7 @@ class TestFinalAcceptance(LoopBase):
         draft = run_dir / "tur-02" / "draft.md"
         draft.write_text(DOC, encoding="utf-8")       # korunan cümle sonradan kayboldu
         path = loop.write_final_review(run_dir, draft, "deneme")
-        self.assertIn("| **EKSIK** | P-01 |", path.read_text(encoding="utf-8"))
+        self.assertIn("| **EKSİK** | P-01 |", path.read_text(encoding="utf-8"))
 
     def test_auto_gate_finishes_directly(self):
         self.reviewers(review("Toplam 21 cihaz.", "minor"), CLEAN, CLEAN)
@@ -332,7 +332,7 @@ class TestNoteReachesReviser(LoopBase):
                                          item("I-002", "minor", "kullaniciya_sor", ["A-1"])])]
         run_dir = self.start()
         header = (run_dir / "tur-01" / "decisions.yaml").read_text(encoding="utf-8")
-        self.assertIn("revizore de 'Yazarin notu' olarak iletilir", header)
+        self.assertIn("düzelticiye de 'Yazarın notu' olarak iletilir", header)
         d = self.decisions(run_dir, 1)
         d["plan"][0]["note"] = "Terimi kalin yaz."
         d["ask"][0].update(decision="kabul", note="Kisa tut.")
@@ -342,7 +342,7 @@ class TestNoteReachesReviser(LoopBase):
         self.cont(run_dir)
         prompt = (run_dir / "tur-01" / "prompts" / "reviser.md").read_text(encoding="utf-8")
         for note in ("Terimi kalin yaz.", "Kisa tut.", "Kitabin baslik bicimi."):
-            self.assertIn(f"Yazarin notu (uygularken dikkate al): {note}", prompt)
+            self.assertIn(f"Yazarın notu (uygularken dikkate al): {note}", prompt)
 
 
 if __name__ == "__main__":

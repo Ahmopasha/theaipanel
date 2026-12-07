@@ -91,7 +91,7 @@ sakin, güvenilir, ağırbaşlı; bir laboratuvar defteri ya da iyi bir editör 
 güven. Yoğun bilgi rahat okunmalı; asıl renk **kararlara** (kabul/ret, durum rozetleri) ayrılır.
 
 Sabit kısıtlar (tasarım bunların içinde yapılır): derleme adımı yok, dış CDN ve dış font yok (her dosya paketle gelir),
-sıkı CSP (satır içi stil/betik yok), `innerHTML` yok. Türkçe ve İngilizce aynı düzende çalışır (Türkçe metinler daha
+sıkı CSP (satır içi stil/betik yok), `innerHTML` yok. Arayüz yalnızca Türkçedir (Türkçe metinler
 uzundur; düzen buna göre esner). Açık ve koyu tema sistem tercihini izler.
 
 ## Colors
@@ -132,7 +132,7 @@ Köşeler: düğme ve alan `sm`, kart/madde `md`, panel `lg`; rozetler `pill`. B
 - **Düğmeler:** birincil (vurgu dolgu) ekranda bir tane; ikincil kenarlı. Her düğme eylemini söyler ("Kaydet ve devam
   et", "Son kabulü ver"). Durumlar: hover, odak halkası (vurgu, 2px, kaydırmalı), devre dışı (soluk, imleç değişir),
   çalışırken metin değişir ("Kaydediliyor…").
-- **Durum rozetleri:** her çalışma durumunun sabit rengi: kapıda/karar bekliyor = uyarı; bitti = vurgu-zemin;
+- **Durum rozetleri:** her çalışma durumunun sabit rengi: karar adımında/karar bekliyor = uyarı; bitti = vurgu-zemin;
   hata = hata-zemin; diğerleri nötr.
 - **Karar kartı:** başlık + önem rozeti üstte; yapılacak iş ve yer; kabul/ret iki durumlu düğme çifti (seçili olan
   dolgu). Reddedilen kart soluklaşır, kabul edilen kartın kenarı vurgu tonuna döner (tek taraflı şerit yok).

@@ -143,23 +143,20 @@ def disa_aktar(kaynak: pathlib.Path, hedef: pathlib.Path) -> list[str]:
 def wheel_denetle(kok: pathlib.Path) -> list[str]:
     """Wheel derlenir; eksik veri dosyalarının listesini döndürür (boşsa tamam)."""
     gerekli = ["theaipanel/veri/varsayilanlar.yaml", "theaipanel/veri/istemler/reviewer.md",
-               "theaipanel/veri/istemler/en/reviewer.md", "theaipanel/veri/semalar/review.json",
-               "theaipanel/veri/olcutler/genel.md", "theaipanel/veri/olcutler/en/general.md",
+               "theaipanel/veri/semalar/review.json", "theaipanel/veri/olcutler/genel.md",
                "theaipanel/veri/sablonlar/brief.md", "theaipanel/veri/ornekler/vitrin/metin.md",
-               "theaipanel/veri/ornekler/en/config-sahte.yaml", "theaipanel/veri/dogrulanmis-surumler.json",
-               "theaipanel/veri/onerilen-modeller.yaml"]
-    gerekli += ["theaipanel/veri/ornekler/en/vitrin/metin.md", "theaipanel/veri/ornekler/en/vitrin/cevap-anahtari.md",
-                "theaipanel/veri/ornekler/vitrin/cevap-anahtari.md"]
+               "theaipanel/veri/ornekler/config-sahte.yaml", "theaipanel/veri/dogrulanmis-surumler.json",
+               "theaipanel/veri/onerilen-modeller.yaml", "theaipanel/veri/ornekler/vitrin/cevap-anahtari.md"]
     with tempfile.TemporaryDirectory(prefix="theaipanel-wheel-") as tmp:
         kopya = pathlib.Path(tmp) / "kaynak"          # derleme artıkları (build/, *.egg-info) hedefe düşmesin
         shutil.copytree(kok, kopya, ignore=shutil.ignore_patterns(".git"))
         res = subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "-q",
                               "-w", tmp, str(kopya)], capture_output=True, text=True, timeout=600)
         if res.returncode != 0:
-            return [f"pip wheel basarisiz: {res.stderr.strip()[-300:]}"]
+            return [f"pip wheel başarısız: {res.stderr.strip()[-300:]}"]
         wheels = list(pathlib.Path(tmp).glob("theaipanel-*.whl"))
         if not wheels:
-            return ["wheel uretilmedi"]
+            return ["wheel üretilmedi"]
         with zipfile.ZipFile(wheels[0]) as z:
             adlar = set(z.namelist())
         return [g for g in gerekli if g not in adlar]
@@ -168,10 +165,10 @@ def wheel_denetle(kok: pathlib.Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Temiz yayin deposu hazirlar (commit/push yapmaz).")
     ap.add_argument("--kaynak", default=str(pathlib.Path(__file__).resolve().parent.parent),
-                    help="gelistirme deposu (varsayilan: bu betigin deposu)")
-    ap.add_argument("--hedef", default="yayin", help="yayin klasoru (goreli ise kaynaga gore; varsayilan: yayin)")
-    ap.add_argument("--desenler", help="kullaniciya ozel desen dosyasi (satir basina bir metin; depoya girmez)")
-    ap.add_argument("--zorla", action="store_true", help="commit'lenmemis degisiklik ya da dolu hedef klasorde devam et")
+                    help="gelistirme deposu (varsayılan: bu betigin deposu)")
+    ap.add_argument("--hedef", default="yayin", help="yayin klasörü (goreli ise kaynaga göre; varsayılan: yayin)")
+    ap.add_argument("--desenler", help="kullanıcıya özel desen dosyası (satır başına bir metin; depoya girmez)")
+    ap.add_argument("--zorla", action="store_true", help="commit'lenmemis değişiklik ya da dolu hedef klasorde devam et")
     ap.add_argument("--wheel-yok", action="store_true", help="wheel denetimini atla")
     args = ap.parse_args(argv)
 
@@ -185,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
 def _guvenli_hedef(kaynak: pathlib.Path, hedef: pathlib.Path) -> str | None:
     """Hedef kaynağın kendisi, kaynağın bir atası, ev dizini ya da kök olamaz (içeriği silinir)."""
     if hedef == kaynak or hedef in kaynak.parents:
-        return "hedef kaynak deponun kendisi ya da onu iceren bir klasor olamaz"
+        return "hedef kaynak deponun kendisi ya da onu iceren bir klasör olamaz"
     if hedef == pathlib.Path.home().resolve() or hedef == pathlib.Path(hedef.anchor):
         return "hedef ev dizini ya da kok dizin olamaz"
     if hedef.exists() and not hedef.is_dir():
@@ -195,37 +192,37 @@ def _guvenli_hedef(kaynak: pathlib.Path, hedef: pathlib.Path) -> str | None:
 
 def _calistir(args) -> int:
     if not hasattr(tarfile, "data_filter"):
-        print("Bu Python surumunde guvenli arsiv acma (tarfile data_filter) yok; Python 3.10.12+ kullanin.")
+        print("Bu Python surumunde guvenli arsiv acma (tarfile data_filter) yok; Python 3.10.12+ kullanın.")
         return 2
     kaynak = pathlib.Path(args.kaynak).resolve()
     hedef = pathlib.Path(args.hedef)
     hedef = (hedef if hedef.is_absolute() else kaynak / hedef).resolve()
     sorun = _guvenli_hedef(kaynak, hedef)
     if sorun:
-        print(f"Gecersiz hedef: {hedef} ({sorun})")
+        print(f"Geçersiz hedef: {hedef} ({sorun})")
         return 2
     desen_dosyasi = pathlib.Path(args.desenler).expanduser() if args.desenler else None
     if desen_dosyasi is not None and not desen_dosyasi.is_file():
-        print(f"Desen dosyasi yok: {desen_dosyasi}")
+        print(f"Desen dosyası yok: {desen_dosyasi}")
         return 2
     try:
         kirli = _git(kaynak, "status", "--porcelain", "--untracked-files=no").strip()
     except (RuntimeError, OSError) as e:
-        print(f"Kaynak bir git deposu degil ya da git calismiyor: {e}")
+        print(f"Kaynak bir git deposu değil ya da git calismiyor: {e}")
         return 2
     if kirli and not args.zorla:
-        print("Gelistirme deposunda commit'lenmemis degisiklik var; once commit edin (ya da --zorla).")
+        print("Gelistirme deposunda commit'lenmemis değişiklik var; önce commit edin (ya da --zorla).")
         return 2
 
     yeni = not hedef.exists()
     if hedef.exists() and not (hedef / ".git").is_dir() and any(hedef.iterdir()) and not args.zorla:
-        print(f"Hedef bos degil ve bir git deposu degil: {hedef} (--zorla ile icerigi silinir)")
+        print(f"Hedef boş değil ve bir git deposu değil: {hedef} (--zorla ile icerigi silinir)")
         return 2
     hedef.mkdir(parents=True, exist_ok=True)
     yazilan = disa_aktar(kaynak, hedef)
     if not (hedef / ".git").is_dir():
         subprocess.run(["git", "init", "-q", "-b", "main", str(hedef)], check=True, timeout=60)
-    print(f"Yayin klasoru {'olusturuldu' if yeni else 'guncellendi'}: {hedef} ({len(yazilan)} dosya)")
+    print(f"Yayin klasörü {'olusturuldu' if yeni else 'guncellendi'}: {hedef} ({len(yazilan)} dosya)")
 
     ozel = desenleri_oku(desen_dosyasi)
     if desen_dosyasi is None:
@@ -235,7 +232,7 @@ def _calistir(args) -> int:
     if atlanan:
         print(f"Not: metin olmayan {len(atlanan)} dosya taranmadi: " + ", ".join(atlanan[:10]))
     if bulgular:
-        print(f"KISISEL IZ: {len(bulgular)} bulgu (eslesen metin gosterilmez):")
+        print(f"KISISEL IZ: {len(bulgular)} bulgu (eslesen metin gösterilmez):")
         for rel, no, sinif in bulgular:
             print(f"  {rel}:{no}  [{sinif}]")
     else:
@@ -243,12 +240,12 @@ def _calistir(args) -> int:
 
     eksik = [] if args.wheel_yok else wheel_denetle(hedef)
     if eksik:
-        print("Wheel denetimi basarisiz:")
+        print("Wheel denetimi başarısız:")
         for e in eksik:
             print(f"  eksik: {e}")
     elif not args.wheel_yok:
-        print("Wheel derlendi; veri dosyalari tamam.")
-    print("Commit yapilmadi. Ilk commit'i ve kimliginizi GitHub Desktop'ta secin.")
+        print("Wheel derlendi; veri dosyaları tamam.")
+    print("Commit yapılmadı. İlk commit'i ve kimliginizi GitHub Desktop'ta seçin.")
     return 1 if bulgular or eksik else 0
 
 

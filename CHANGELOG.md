@@ -1,6 +1,40 @@
-# Sürüm notları / Changelog
+# Sürüm notları
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
+
+## [0.6.0] - 2026-12-08
+
+### Değişti
+- Panel artık yalnızca Türkçe konuşur: terminal iletileri, uyarılar, hatalar, ilerleme satırları, `--help`, raporlar,
+  istemler, web arayüzü ve ajan araçlarında açılan soru pencereleri doğru Türkçe harflerle yazılır. Yalnızca komut ve
+  seçenek adları İngilizcedir (`review`, `continue`, `--rubric`, `--fake` …); eski Türkçe adlar gizli takma ad olarak
+  çalışmaya devam eder. Ajan araçlarına (MCP) dönen yanıtlar İngilizcedir.
+- `ui_language`, `report_language` ayarları ve `THEAIPANEL_LANG` değişkeni yok sayılır. İngilizce belgeler, istemler,
+  ölçüt ve örnekler kaldırıldı; `--rubric general` `genel` ölçütüne gider.
+- Terimler sadeleşti: görev tanımı (brief), değerlendirme ölçütü, karar adımı (kapı), madde listesi (defter),
+  düzeltici (revizör), bağımsız hakem (son sınav hakemi), yapay zekâ aracı (adaptör), çaba düzeyi (efor), hazır ayar,
+  kullanım hakkı (kota). Ekranda değerler Türkçedir: önemli/küçük, küçük/büyük düzeltme, açık/çözüldü; elle karar
+  modu "Siz karar verirsiniz" diye görünür. Dosyalardaki değerler (`major`, `minor`, `manual` …) değişmedi; eski
+  çalışmalar olduğu gibi açılır.
+- `theaipanel doctor --json` Türkçe harfleri kaçış dizisine çevirmeden yazar.
+
+### Düzeltildi
+- Uzun süre açık kalan web arayüzü ya da MCP sunucusu, bir CLI güncellendikten sonra eski sürümü bildirmiyor (ör.
+  "codex: 0.174.0 → 0.170.0" yanlış uyarısı). Sürüm, ikilinin gerçek dosyası değişince yeniden okunur.
+- Onaylı bir madde korunan bir cümleyi bilerek kısalttığında (gerekçesi başka yere taşındığında) "korunan cümle
+  düzeltmeden sonra metinde yok" yanlış uyarısı çıkmıyor; değişim bilgi olarak, eski ve yeni cümleyle bildirilir.
+- Biten bir çalışma listede hiç çalışmamış bir turu göstermiyor; kullanım özetinde satırlar birbirine yapışmıyor.
+
+### Eklendi
+- Hiç rapor vermeyen hakem için çalışma sonunda ayrı geri bildirim: bir hakem çalışmanın bütün turlarında rapor
+  veremediyse panel bunu çalışma bitince bir kez söyler (terminalde "Hakem geri bildirimi", `summary.md`'de "Hiç rapor
+  vermeyen hakemler"), son hatayı gösterir ve o hakemi sonraki çalışmaların ayarlarından çıkarmayı önerir. Ayarlara
+  dokunmaz; karar sizindir. Bilgi `run.json`'da `silent_reviewers` alanına da yazılır.
+- Son kabulde son taslağı tarayıcıda düzenleme: web arayüzünün son kabul ekranında "Son taslağı düzenle" ile taslak
+  açılır; `[YAZAR: ...]` notları sayılır ve "Sonraki [YAZAR] notuna git" ile sırayla seçilir. Kaydedince son kabul
+  raporu yenilenir, panelin ilk hâli `draft.panel.md` olarak saklanır ve karar günlüğüne "son taslak elle düzenlendi"
+  yazılır. Sayfa açıkken taslak başka yerde değişmişse kayıt reddedilir. Düzenleme hiçbir modele gönderilmez.
+- Biten çalışmanın sayfası "Son metin" sekmesiyle açılır: son metin okunur biçimde, dosyanın yeriyle gösterilir.
 
 ## [0.5.0] - 2026-12-07
 

@@ -66,7 +66,7 @@ class IsYoneticisi:
         for k in bitmis[:max(0, len(self._isler) - _MAX_IS)]:
             self._isler.pop(k, None)
 
-    def baslat(self, run_dir, tur: str, fonksiyon, istem_dili: str | None = None) -> Is:
+    def baslat(self, run_dir, tur: str, fonksiyon) -> Is:
         """fonksiyon(out) -> çıkış kodu. Çalışma kilitliyse (komut satırı ya da başka iş) Kilitli yükseltir."""
         with self._kilit:
             if self.calisiyor_mu(run_dir.name):
@@ -76,8 +76,6 @@ class IsYoneticisi:
             hata: list[BaseException] = []
 
             def calistir():
-                from ..prompts import is_dili_ayarla
-                is_dili_ayarla(istem_dili)          # ayarlar iş sürerken değişse de bu iş kendi diliyle biter
                 sonuc = ("hata", 1)
                 try:
                     with calisma_kilidi(run_dir):

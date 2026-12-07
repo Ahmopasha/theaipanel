@@ -174,7 +174,7 @@ class TestMcp(unittest.TestCase):
         self.assertTrue(hata)
         self.assertIn("did not confirm", s)
         self.assertFalse((self.works / ad / "run.json").exists())
-        self.assertIn("providers", i.sorular[-1]["params"]["message"])
+        self.assertIn("sağlayıcılara", i.sorular[-1]["params"]["message"])   # pencere kişiye: Türkçe
 
     def test_without_elicitation_gate_tools_refuse(self):
         i = self.istemci(elicitation=False)

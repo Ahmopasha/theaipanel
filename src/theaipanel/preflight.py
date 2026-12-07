@@ -36,7 +36,7 @@ def watch_agy_models(cfg: dict, list_text: str | None = None) -> list[str]:
         bin_path = cfg["bins"].get("agy")
         models = ADAPTERS["agy"].list_models(bin_path) if bin_path else None
         if models is None:
-            return [_("agy models calistirilamadi", "Could not run agy models")]
+            return [_("agy models çalıştırılamadı", "Could not run agy models")]
     lines = []
     for name in watch:
         needle = name.lower()
@@ -58,7 +58,7 @@ def check_one(name: str, entry: dict, cfg: dict, raw_dir: pathlib.Path, timeout:
     row = {"name": name, "adapter": entry["adapter"], "model": entry.get("model")}
     bin_path = cfg["bins"].get(entry["adapter"])
     if not _bin_available(bin_path):
-        return row | {"ok": False, "detail": _(f"ikili yok ya da calistirilamiyor: {bin_path}",
+        return row | {"ok": False, "detail": _(f"ikili yok ya da çalıştırılamıyor: {bin_path}",
                                              f"binary is missing or not executable: {bin_path}")}
     try:
         adapter = make_adapter(entry, cfg)
@@ -75,31 +75,31 @@ def run_preflight(cfg: dict, timeout: float = 180) -> bool:
     items = targets(cfg)
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(items) or 1) as pool:
         rows = list(pool.map(lambda it: check_one(*it, cfg, raw_dir, timeout), items))
-    print(f"{_('rol', 'role'):<10} {_('adaptor', 'adapter'):<8} {'model':<22} {_('efor', 'effort'):<6} "
-          f"{_('durum', 'status'):<6} {_('sure', 'time'):>7}  {_('ayrinti', 'detail')}")
+    print(f"{_('rol', 'role'):<10} {_('araç', 'adapter'):<8} {'model':<22} {_('çaba düzeyi', 'effort'):<6} "
+          f"{_('durum', 'status'):<6} {_('süre', 'time'):>7}  {_('ayrıntı', 'detail')}")
     for r in rows:
         dur = f"{r['duration_s']:.1f}s" if r.get("duration_s") is not None else "-"
         status = "OK" if r["ok"] else _("HATA", "ERROR")
-        model = str(r["model"] or _("varsayilan", "default"))
+        model = str(r["model"] or _("varsayılan", "default"))
         print(f"{r['name']:<10} {r['adapter']:<8} {model:<22} "
               f"{str(r.get('effort') or '-'):<6} {status:<6} {dur:>7}  {r['detail']}")
     from .conditions import drift, installed_versions, load_verified
     installed, verified = installed_versions(cfg), load_verified()
-    print(f"\n{'cli':<8} {_('kurulu', 'installed'):<14} {_('dogrulanmis', 'verified'):<14} {_('durum', 'status')}")
+    print(f"\n{'cli':<8} {_('kurulu', 'installed'):<14} {_('doğrulanmış', 'verified'):<14} {_('durum', 'status')}")
     for cli, ver in installed.items():
         known = (verified.get(cli) or {}).get("version")
         state = (_("tamam", "verified") if ver and ver == known else
-                 _("DOGRULANMADI", "UNVERIFIED") if ver else _("okunamadi", "unavailable"))
+                 _("DOĞRULANMADI", "UNVERIFIED") if ver else _("okunamadı", "unavailable"))
         print(f"{cli:<8} {str(ver or '-'):<14} {str(known or '-'):<14} {state}")
     if drift(cfg, installed, verified):
-        print(_("Surum degisti: yalitim yeni surumde sinanmadi. theaipanel dogrula (gercek testler, kota harcar)",
+        print(_("Sürüm değişti: yalıtım yeni sürümde sınanmadı. theaipanel verify (gerçek testler, kullanım hakkı harcar)",
                 "Version drift: isolation is untested on the installed version. "
                 "Run theaipanel verify (real tests, uses quota)."))
     if any(r["name"] == "holdout*" for r in rows):
-        print(_("\n* holdout: son sinav hakemi kurulu ama kapali; calisma basina acilir "
-                "(theaipanel holdout <calisma> --ac)",
+        print(_("\n* holdout: bağımsız hakem kurulu ama kapalı; çalışma başına açılır "
+                "(theaipanel holdout <calisma> --on)",
                 "\n* holdout: installed and disabled. Enable it per work with theaipanel holdout <work> --on."))
     for line in watch_agy_models(cfg):
         print(f"\n{_('agy model takibi', 'agy model watch')}: {line}")
-    print(f"\n{_('Ham ciktilar', 'Raw outputs')}: {raw_dir}")
+    print(f"\n{_('Ham çıktılar', 'Raw outputs')}: {raw_dir}")
     return all(r["ok"] for r in rows)

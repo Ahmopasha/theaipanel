@@ -28,16 +28,16 @@ DISABLED_FEATURES = (
 class CodexAdapter(Adapter):
     info = AdapterInfo(
         name="codex", brand="Codex", bin_name="codex", install_url="https://github.com/openai/codex",
-        data_note="Metin OpenAI'a gonderilir.",
+        data_note="Metin OpenAI'a gönderilir.",
         data_note_en="Text is sent to OpenAI.",
         endpoint_env=("OPENAI_BASE_URL",), default_hosts=("api.openai.com", "api.openai.com:443"),
         efforts=(), effort_key="reasoning_effort",
         forbidden_efforts={"ultra": "ultra alt ajan (otomatik görev devri) başlatır; hakem yalıtımını bozar"},
         prompt_channel="stdin", can_edit=True, text_edit=True,
         isolation=("Salt okunur ve gecici oturum.",
-                   "Kabuk, dosya, tarayici, eklenti ve alt ajan ozellikleri kapali.",
-                   "Kullanici yapilandirmasi ve execpolicy kurallari yuklenmez.",
-                   "Revizorde de arac yok: duzeltilmis metni yanitinda verir, dosyayi panel yazar."),
+                   "Kabuk, dosya, tarayıcı, eklenti ve alt ajan özellikleri kapalı.",
+                   "Kullanıcı yapılandırması ve execpolicy kuralları yüklenmez.",
+                   "Düzelticide de araç yok: düzeltilmiş metni yanıtında verir, dosyayı panel yazar."),
         auth_args=("login", "status"), models_args=None,
         # Codex'in güncel modellerinin desteklediği düzeyler (ultra yasak); yapılandırmada başka değer de yazılabilir.
         effort_choices=("low", "medium", "high", "xhigh", "max"),

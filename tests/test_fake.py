@@ -46,19 +46,19 @@ class TestAdapterBasics(FakeTestBase):
         t0 = time.monotonic()
         r = self.fake(delay_s=30).run("x", 1, raw_dir=self.raw)
         self.assertFalse(r.ok)
-        self.assertIn("zaman asimi", r.error)
+        self.assertIn("zaman aşımı", r.error)
         self.assertLess(time.monotonic() - t0, 10)
 
     def test_nonzero_exit(self):
         r = self.fake("bir sey", exit_code=3).run("x", 10, raw_dir=self.raw)
         self.assertFalse(r.ok)
         self.assertEqual(r.exit_code, 3)
-        self.assertIn("cikis kodu 3", r.error)
+        self.assertIn("çıkış kodu 3", r.error)
 
     def test_empty_output(self):
         r = self.fake("   ").run("x", 10, raw_dir=self.raw)
         self.assertFalse(r.ok)
-        self.assertIn("bos cikti", r.error)
+        self.assertIn("boş çıktı", r.error)
 
     def test_missing_binary(self):
         a = self.fake()
@@ -86,7 +86,7 @@ class TestRetryAndSchema(FakeTestBase):
         r = call_with_retry(self.fake(json.dumps(bad)), "x", 10, schema=self.schema,
                             retries=0, raw_dir=self.raw)
         self.assertFalse(r.ok)
-        self.assertIn("sema hatasi (verdict)", r.error)
+        self.assertIn("şema hatası (verdict)", r.error)
 
     def test_retry_recovers_with_fenced_json(self):
         fenced = "Iste rapor:\n```json\n" + json.dumps(VALID_REVIEW, ensure_ascii=False) + "\n```\n"

@@ -157,16 +157,16 @@ def _engelleyici():
     if sys.platform == "darwin":
         if os.path.exists("/usr/bin/caffeinate"):
             return _Surecli(["/usr/bin/caffeinate", "-i", "-w", pid]), None
-        return None, _("caffeinate bulunamadi", "caffeinate was not found")
+        return None, _("caffeinate bulunamadı", "caffeinate was not found")
     if os.name == "nt":
         return _Windows(), None
     si = shutil.which("systemd-inhibit")
     if si:
         # Panel süreci yaşadıkça bekler; panel öldürülse bile engel kendiliğinden kalkar.
         bekle = f"while kill -0 {pid} 2>/dev/null; do sleep 15; done"
-        return _Surecli([si, "--what=sleep:idle", "--who=The AI Panel", "--why=panel calismasi suruyor",
+        return _Surecli([si, "--what=sleep:idle", "--who=The AI Panel", "--why=panel çalışması sürüyor",
                          "--mode=block", "/bin/sh", "-c", bekle]), None
-    return None, _("systemd-inhibit bulunamadi; uyku engellenemiyor",
+    return None, _("systemd-inhibit bulunamadı; uyku engellenemiyor",
                    "systemd-inhibit was not found; sleep cannot be blocked")
 
 
@@ -209,7 +209,7 @@ class _Yonetici:
         if pilde and yuzde is not None and yuzde <= self.esik:
             if self.engel is not None:
                 self._kaldir()
-                print(_(f"Pil %{yuzde}: uyku engeli kaldirildi, bilgisayar uyuyabilir.",
+                print(_(f"Pil %{yuzde}: uyku engeli kaldırıldı, bilgisayar uyuyabilir.",
                         f"Battery at {yuzde}%: the computer may sleep now."), file=sys.stderr, flush=True)
             self.durum_kodu = "pil_dusuk"
             return
@@ -219,7 +219,7 @@ class _Yonetici:
                 self.engel, self.durum_kodu, self.neden = engel, "tutuluyor", None
             else:
                 self.durum_kodu = "desteklenmiyor"
-                self.neden = neden or _("uyku engeli konamadi", "sleep could not be blocked")
+                self.neden = neden or _("uyku engeli konamadı", "sleep could not be blocked")
 
     def _kaldir(self) -> None:
         if self.engel is not None:

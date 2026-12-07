@@ -119,7 +119,7 @@ def add_user_items(ledger: list[dict], n: int, items: list[dict]) -> list[dict]:
         ledger.append({"id": it["ledger_id"], "first_round": n, "title": it["title"], "severity": it["severity"],
                        "category": "kullanici", "status": "acik", "source": "kullanici",
                        "history": [{"round": n, "raised_by": ["kullanici"], "editor_decision": None,
-                                    "rationale": istem("Kullanicinin kendi plan maddesi.", "The author's own plan item."),
+                                    "rationale": istem("Kullanıcının kendi plan maddesi.", "The author's own plan item."),
                                     "oscillation": False,
                                     "plan": it["plan"], "plan_id": it["plan_id"], "user_decision": "kabul",
                                     "applied": True, **({"user_note": it["note"]} if it.get("note") else {})}]})
@@ -134,13 +134,13 @@ def user_decided_text(ledger: list[dict]) -> str:
         decided = [h for h in e["history"] if h.get("user_decision")]
         if decided:
             h = decided[-1]
-            dup = (istem(f", {h['duplicate_of']} kaydinin tekrari", f", duplicate of {h['duplicate_of']}")
+            dup = (istem(f", {h['duplicate_of']} kaydının tekrarı", f", duplicate of {h['duplicate_of']}")
                    if h.get("duplicate_of") else "")
             lines.append(istem(f"- {e['id']} — {e['title']} — karar: {h['user_decision']} (tur {h['round']}{dup}); "
                                f"durum: {e['status']}",
                                f"- {e['id']} — {e['title']} — decision: {h['user_decision']} (round {h['round']}{dup}), "
                                f"status: {e['status']}"))
-    return "\n".join(lines) or istem("Henuz yok.", "None yet.")
+    return "\n".join(lines) or istem("Henüz yok.", "None yet.")
 
 
 _FINDING_ID = re.compile(r"\b(?![IP]-)[A-Z]-\d+\b")  # hakem bulgu kimlikleri (A-1, C-7); I-/P- değil

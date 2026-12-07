@@ -11,7 +11,7 @@ Sınırlar (yapılandırmada `limits`, varsayılan kapalı):
       calls_per_work: 60        # çalışma başına en fazla model çağrısı (denemeler dahil)
       tokens_per_work: 2000000  # çalışma başına en fazla girdi + çıktı token'ı (bildirilenler)
 Sınır %80'e gelince turun başında uyarı basılır; aşılınca panel sonraki çağrıyı yapmaz, çağrı "başarısız"
-sayılır ve iş durur. Sürdürmek için sınırı yükseltin ya da `theaipanel continue <çalışma> --sinir-asimi`
+sayılır ve iş durur. Sürdürmek için sınırı yükseltin ya da `theaipanel continue <çalışma> --over-limit`
 ile bu seferlik onay verin.
 """
 from __future__ import annotations
@@ -177,8 +177,8 @@ def durum(run_dir: pathlib.Path, limits: dict) -> list[dict]:
 
 def sinir_adi(ad: str) -> str:
     from .dil import _
-    return {"calls_per_work": _("cagri", "calls"), "tokens_per_work": _("token", "tokens"),
-            "kayit": _("kullanim kaydi yazilamadi", "usage record could not be written")}.get(ad, ad)
+    return {"calls_per_work": _("çağrı", "calls"), "tokens_per_work": _("token", "tokens"),
+            "kayit": _("kullanım kaydı yazılamadı", "usage record could not be written")}.get(ad, ad)
 
 
 def ayir() -> str | None:
@@ -216,8 +216,8 @@ def _engel_metni(b: _Baglam, asilan: list[dict], gunluge: bool) -> str:
         gunluk.ekle(b.run_dir, "kota_asildi", sinirlar={d["ad"]: [d["kullanilan"], d["sinir"]] for d in asilan})
     ayrinti = ", ".join(f"{sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']}" for d in asilan)
     # İlk satır kullanıcıya gösterilir (web arayüzü de); ikinci satır komut satırı yönergesidir.
-    return _(f"kullanim siniri asildi ({ayrinti}); cagri yapilmadi. Sinirlari yapilandirmadaki limits ile yukseltin.\n"
-             f"Bu seferlik gecmek icin: theaipanel continue {b.run_dir.name} --sinir-asimi",
+    return _(f"kullanım sınırı aşıldı ({ayrinti}); çağrı yapılmadı. Sınırları yapılandırmadaki limits ile yükseltin.\n"
+             f"Bu seferlik geçmek için: theaipanel continue {b.run_dir.name} --over-limit",
              f"usage limit reached ({ayrinti}); no call was made. Raise limits in the configuration.\n"
              f"To go past it for this run only: theaipanel continue {b.run_dir.name} --over-limit")
 
@@ -229,7 +229,7 @@ def uyarilar(run_dir: pathlib.Path, cfg: dict) -> list[str]:
     for d in durum(run_dir, limitler(cfg)):
         if d["oran"] >= UYARI_ORANI:
             yuzde = int(d["oran"] * 100)
-            out.append(_(f"UYARI: kullanim sinirinin %{yuzde}'i doldu ({sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']}).",
+            out.append(_(f"UYARI: kullanım sınırının %{yuzde}'i doldu ({sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']}).",
                          f"WARNING: {yuzde}% of the usage limit is used ({sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']})."))
     return out
 
@@ -245,30 +245,33 @@ def satirlar(run_dir: pathlib.Path, cfg: dict | None = None) -> list[str]:
     t = o["toplam"]
     if not t["cagri"]:
         if (pathlib.Path(run_dir) / "tur-01" / "mapping.json").exists():
-            return [_("## Kullanim", "## Usage"), "",
-                    _("Bu calisma icin kullanim kaydi yok (kayit daha sonraki bir surumle basladi).",
+            return [_("## Kullanım", "## Usage"), "",
+                    _("Bu çalışma için kullanım kaydı yok (kayıt daha sonraki bir sürümle başladı).",
                       "No usage records for this work (recording started in a later version).")]
         return []
-    out = [_("## Kullanim", "## Usage"), "",
-           _(f"Model cagrisi: {t['cagri']} (denemeler dahil) | token (girdi + cikti): {_bin(t['token'])} "
-             f"| onbellekten okunan girdi: {_bin(t['onbellek'])}",
+    out = [_("## Kullanım", "## Usage"), "",
+           _(f"Model çağrısı: {t['cagri']} (denemeler dahil) | token (girdi + çıktı): {_bin(t['token'])} "
+             f"| önbellekten okunan girdi: {_bin(t['onbellek'])}",
              f"Model calls: {t['cagri']} (including retries) | tokens (input + output): {_bin(t['token'])} "
              f"| cached input read: {_bin(t['onbellek'])}")]
     if t["token_bilinmeyen"]:
-        out.append(_(f"{t['token_bilinmeyen']} cagrida CLI token sayisi bildirmedi (toplama girmedi).",
-                     f"For {t['token_bilinmeyen']} call(s) the CLI did not report token counts (not in the total)."))
+        out += ["", _(f"{t['token_bilinmeyen']} çağrıda CLI token sayısı bildirmedi (toplama girmedi).",
+                     f"For {t['token_bilinmeyen']} call(s) the CLI did not report token counts (not in the total).")]
     if t["maliyet_usd"]:
         tutar = f"${t['maliyet_usd']:.2f}" if t["maliyet_usd"] >= 0.01 else "<$0.01"
-        out.append(_(f"CLI'in bildirdigi tahmini maliyet: {tutar} (abonelikte faturaniz degildir).",
-                     f"Estimated cost reported by the CLI: {tutar} (not your bill on a subscription)."))
+        out += ["", _(f"CLI'in bildirdiği tahmini maliyet: {tutar} (abonelikte faturanız değildir).",
+                     f"Estimated cost reported by the CLI: {tutar} (not your bill on a subscription).")]
     if (pathlib.Path(run_dir) / "tur-01" / "mapping.json").exists() and "1" not in o["turlar"]:
-        out.append(_("Bu calismanin ilk cagrilari sayilmadi (kullanim kaydi daha sonra basladi).",
-                     "The first calls of this work were not counted (usage recording started later)."))
-    out += ["", _("| Tur | Cagri | Token |", "| Round | Calls | Tokens |"), "|---|---|---|"]
+        out += ["", _("Bu çalışmanın ilk çağrıları sayılmadı (kullanım kaydı daha sonra başladı).",
+                     "The first calls of this work were not counted (usage recording started later).")]
+    out += ["", _("| Tur | Çağrı | Token |", "| Round | Calls | Tokens |"), "|---|---|---|"]
     for tur, d in sorted(o["turlar"].items(), key=lambda x: (not x[0].isdigit(), int(x[0]) if x[0].isdigit() else 0)):
         out.append(f"| {tur} | {d['cagri']} | {_bin(d['token'])} |")
     if cfg is not None:
-        for d in durum(run_dir, limitler(cfg)):
-            out.append(_(f"Sinir: {sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']} (%{int(d['oran'] * 100)})",
-                         f"Limit: {sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']} ({int(d['oran'] * 100)}%)"))
+        sinirlar = durum(run_dir, limitler(cfg))
+        if sinirlar:
+            out.append("")                              # tablodan ayrı paragraf
+        for d in sinirlar:
+            out.append(_(f"- Sınır: {sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']} (%{int(d['oran'] * 100)})",
+                         f"- Limit: {sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']} ({int(d['oran'] * 100)}%)"))
     return out

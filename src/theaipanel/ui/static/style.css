@@ -890,3 +890,24 @@ h2[tabindex="-1"]:focus {
   gap: var(--bosluk-sm);
   margin-top: var(--bosluk-sm);
 }
+
+/* Son kabul: son taslağı düzenleme */
+.son-taslak textarea {
+  inline-size: 100%;
+  font-family: var(--mono-ailesi);
+  line-height: 1.5;
+}
+
+.son-taslak-alanlari {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.son-taslak .eylemler {
+  margin-top: var(--bosluk-sm);
+}
+
+.sekme-icerigi .duz-metin {
+  white-space: pre-wrap;
+}

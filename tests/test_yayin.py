@@ -127,13 +127,13 @@ class TestYayinHazirla(unittest.TestCase):
                 with redirect_stdout(buf):
                     code = yh.main(["--kaynak", str(self.src), "--hedef", str(hedef), "--wheel-yok"])
                 self.assertEqual(code, 2)
-                self.assertIn("Gecersiz hedef", buf.getvalue())
+                self.assertIn("Geçersiz hedef", buf.getvalue())
         self.assertTrue((self.src / "ekip" / "gorev.md").is_file(), "kaynak silinmemeli")
 
     def test_missing_pattern_file_is_clean_error(self):
         code, out = self.run_script("--desenler", str(self.tmp / "yok.txt"))
         self.assertEqual(code, 2)
-        self.assertIn("Desen dosyasi yok", out)
+        self.assertIn("Desen dosyası yok", out)
         self.assertNotIn("Traceback", out)
 
     def test_more_key_formats_binary_and_high_risk_files(self):

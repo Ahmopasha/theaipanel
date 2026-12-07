@@ -231,7 +231,7 @@ class TestUiIstemci(unittest.TestCase):
         sozluk = re.search(r"(?ms)^const T = \{\n(.*?)^\};", kaynak)
         self.assertIsNotNone(sozluk)
         anahtarlar = {}
-        for dil in ("tr", "en"):
+        for dil in ("tr",):
             with self.subTest(dil=dil):
                 bolum = re.search(rf"(?ms)^  {dil}: \{{\n(.*?)^  \}},", sozluk[1])
                 self.assertIsNotNone(bolum)
@@ -243,9 +243,10 @@ class TestUiIstemci(unittest.TestCase):
                 anahtarlar[dil] = set(bulunan)
         return anahtarlar
 
-    def test_iki_dilin_sozluk_anahtarlari_ayni(self):
-        anahtarlar = self.sozluk_anahtarlari(self.oku("app.js"))
-        self.assertEqual(anahtarlar["tr"], anahtarlar["en"])
+    def test_yalniz_turkce_sozluk_var(self):
+        kaynak = self.oku("app.js")
+        self.assertEqual(set(self.sozluk_anahtarlari(kaynak)), {"tr"})
+        self.assertNotRegex(kaynak, r"(?m)^  en: \{")
 
     def test_yazi_anahtarlari_iki_sozlukte_de_var(self):
         kaynak = self.oku("app.js")
@@ -325,8 +326,8 @@ class TestUiIstemci(unittest.TestCase):
           const bosSecici = alaniBul(bos.kutu, "model");
           const [varsayilan, diger] = bosSecici.options;
           assert.equal(bosSecici.options.length, 2);
-          assert.equal(varsayilan.textContent, "CLI varsayilani");
-          assert.equal(diger.textContent, "Diger (elle yaz)");
+          assert.equal(varsayilan.textContent, "CLI varsayılanı");
+          assert.equal(diger.textContent, "Diğer (elle yaz)");
           assert.equal(bos.oku(), "eski-model");
 
           const bilgi = {ad: "agy", eforlar: ["low"], modeller: [
@@ -340,7 +341,7 @@ class TestUiIstemci(unittest.TestCase):
           assert.equal(model.options[1].textContent, "Gemini (High)");
           assert.equal(efor.disabled, true);
           assert.equal(efor.value, "high");
-          assert.equal(eforNotu.textContent, "Modelin icinde: high");
+          assert.equal(eforNotu.textContent, "Modelin içinde: high");
           assert.deepEqual(rol.oku(), {adapter: "agy", model: "gemini-high", effort: null});
 
           model.value = "gemini";
@@ -465,8 +466,7 @@ class TestUiIstemci(unittest.TestCase):
 
     def test_nasil_sayfasi_paralel_adimlar_ve_tek_birincil_eylem_gosterir(self):
         self.javascript_calistir("""
-          for (const etkinDil of ["tr", "en"]) {
-            dil = etkinDil;
+          for (const etkinDil of ["tr"]) {
             const sayfa = nasilSayfasi();
             const birinciller = [];
             dugumBul(sayfa, (dugum) => {
@@ -499,7 +499,7 @@ class TestUiIstemci(unittest.TestCase):
               kaynak: "son_calisma", calisma: "onceki",
               adaptorler: [{ad: "claude", kurulu: true, modeller: []}],
               ayarlar: {reviewers: [], max_rounds: 4, min_reviewers: 1, gate: "manual",
-                report_language: "tr", keep_awake: true},
+                keep_awake: true},
             })};
             assert.equal(url, "/api/calismalar");
             assert.equal(method, "POST");
@@ -725,7 +725,7 @@ class TestUiIstemci(unittest.TestCase):
           await ekle.tetikle("click");
           const kimlik = alaniBul(sayfa, "id");
           assert.equal(kimlik.value, "");
-          assert.equal(kimlik.placeholder, "or. hakem-claude");
+          assert.equal(kimlik.placeholder, "ör. hakem-claude");
           const form = dugumBul(sayfa, (dugum) => dugum.tur === "form");
           const ust = sayfa.children[2];
           const [basari, hata] = ust.children;
@@ -753,8 +753,7 @@ class TestUiIstemci(unittest.TestCase):
     def test_403_kodlari_ayristirilir_ve_belirtec_basliktadir(self):
         self.javascript_calistir("""
           belirtec = "sahte-belirtec";
-          for (const etkinDil of ["tr", "en"]) {
-            dil = etkinDil;
+          for (const etkinDil of ["tr"]) {
             for (const kod of ["oturum_yok", "origin"]) {
               globalThis.fetch = async (url, secenekler) => {
                 assert.equal(url, "/api/ayarlar");

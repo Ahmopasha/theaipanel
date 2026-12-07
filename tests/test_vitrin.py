@@ -36,8 +36,8 @@ class TestVitrin(unittest.TestCase):
             code = cli.main(["--config", str(self.cfg), *argv])
         return code, buf.getvalue()
 
-    def test_files_exist_in_both_languages(self):
-        for base in (EXAMPLES_DIR / "vitrin", EXAMPLES_DIR / "en" / "vitrin"):
+    def test_files_exist(self):
+        for base in (EXAMPLES_DIR / "vitrin",):
             for name in ("metin.md", "brief.md", "cevap-anahtari.md"):
                 self.assertTrue((base / name).is_file(), base / name)
 
@@ -61,13 +61,12 @@ class TestVitrin(unittest.TestCase):
             self.assertNotIn("Cevap anahtarı", text, prompt.name)
             self.assertNotIn("hakemlere verilmez", text, prompt.name)
 
-    def test_english_showcase(self):
+    def test_english_showcase_flag(self):
         self.cfg.write_text(f"works_dir: {self.works}\n", encoding="utf-8")
-        code, out = self.run_cli("new", "backup", "--showcase", lang="en")
+        code, out = self.run_cli("new", "backup", "--showcase")
         self.assertEqual(code, 0, out)
         work = next(self.works.iterdir())
-        self.assertIn("Weekly backup", (work / "metin.md").read_text(encoding="utf-8"))
-        self.assertIn("Answer key", (work / "cevap-anahtari.md").read_text(encoding="utf-8"))
+        self.assertIn("Haftalık yedekleme", (work / "metin.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

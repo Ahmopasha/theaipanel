@@ -28,8 +28,8 @@ def print_timeout(timeout: float) -> int:
     return max(int(timeout - max(10, timeout * 0.025)), 10)
 
 
-POINTER_PROMPT = ("Calisma klasorundeki prompt.md dosyasini oku ve oradaki talimatlari eksiksiz uygula. "
-                  "Yanitin yalnizca o dosyanin istedigi cikti olsun.")
+POINTER_PROMPT = ("Çalışma klasöründeki prompt.md dosyasını oku ve oradaki talimatları eksiksiz uygula. "
+                  "Yanıtın yalnızca o dosyanın istediği çıktı olsun.")
 POLICY_BLOCK = "The prompt could not be submitted"
 
 
@@ -48,13 +48,13 @@ class AgyAdapter(Adapter):
     çelişirse hata. Eki olmayan modellerde (ör. ileride Argon) --effort gönderilir."""
     info = AdapterInfo(
         name="agy", brand="Antigravity (Gemini)", bin_name="agy", install_url="https://antigravity.google",
-        data_note="Metin Google'a gonderilir.",
+        data_note="Metin Google'a gönderilir.",
         data_note_en="Text is sent to Google.",
         efforts=("low", "medium", "high", "xhigh", "max"), effort_key="effort", forbidden_efforts={},
         prompt_channel="arguman+prompt.md", can_edit=True, text_edit=True,
-        isolation=("--sandbox ile terminal kisitli.", "--mode plan ile dosya yazma kapali.",
-                   "Onay gerektiren araclar basiz modda reddedilir.",
-                   "Revizorde de arac yok: duzeltilmis metni yanitinda verir, dosyayi panel yazar."),
+        isolation=("--sandbox ile terminal kısıtlı.", "--mode plan ile dosya yazma kapalı.",
+                   "Onay gerektiren araçlar başsız modda reddedilir.",
+                   "Düzelticide de araç yok: düzeltilmiş metni yanıtında verir, dosyayı panel yazar."),
         auth_args=None, models_args=("models",),
     )
     name = info.name
@@ -62,7 +62,7 @@ class AgyAdapter(Adapter):
     def effective_effort(self):
         wanted, suffix = super().effective_effort(), model_effort(self.model)
         if suffix and wanted and wanted != suffix:
-            raise ValueError(f"agy: model adi '{self.model}' eforu {suffix} diyor, config effort={wanted}; "
+            raise ValueError(f"agy: model adı '{self.model}' çaba düzeyi {suffix} diyor, config effort={wanted}; "
                              f"celiskili ayar verilmez")
         return suffix or wanted
 
@@ -88,9 +88,9 @@ class AgyAdapter(Adapter):
         try:
             data = json.loads(stdout)
         except json.JSONDecodeError:
-            return stdout, None, None, f"agy JSON ciktisi okunamadi (cikis {exit_code}) {stderr.strip()[-200:]}"
+            return stdout, None, None, f"agy JSON çıktısı okunamadı (çıkış {exit_code}) {stderr.strip()[-200:]}"
         if not isinstance(data, dict):
-            return "", None, None, f"agy beklenmeyen cikti zarfi ({type(data).__name__})"
+            return "", None, None, f"agy beklenmeyen çıktı zarfı ({type(data).__name__})"
         text = data.get("response") or ""
         error = None
         if data.get("status") != "SUCCESS":
@@ -102,5 +102,5 @@ class AgyAdapter(Adapter):
             detail = "; ".join(d for d in detail if d)
             error = f"agy durum: {data.get('status')}" + (f" — {detail[:300]}" if detail else "")
         elif text.startswith(POLICY_BLOCK):
-            error = "agy icerik politikasi istemi reddetti"
+            error = "agy içerik politikası istemi reddetti"
         return text, None, data.get("usage"), error

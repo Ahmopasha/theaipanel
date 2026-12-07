@@ -79,12 +79,14 @@ class TestBeceri(unittest.TestCase):
     def test_options_named_in_rules_exist_on_their_commands(self):
         yardim = {k: calistir(k, "--help")[1] for k in ("review", "continue", "holdout")}
         self.assertIn("--gate", yardim["review"])
-        for secenek in ("--sinir-asimi", "--over-limit", "--eksik-hakemle", "--partial-reviewers", "--brief-turu",
-                        "--dogrulama-turu", "--retry-reviewers"):
+        for secenek in ("--over-limit", "--partial-reviewers", "--brief-round", "--verify-round", "--retry-reviewers"):
             with self.subTest(secenek=secenek):
                 self.assertIn(secenek, BECERI)
                 self.assertIn(secenek, yardim["continue"])
-        self.assertIn("--simdi", yardim["holdout"])
+        self.assertIn("--now", yardim["holdout"])
+        for eski in ("--sinir-asimi", "--eksik-hakemle", "--brief-turu", "--dogrulama-turu", "--simdi"):
+            with self.subTest(eski=eski):                 # eski Türkçe adlar çalışır ama yardımda görünmez
+                self.assertNotIn(eski, yardim["continue"] + yardim["holdout"])
 
     def test_symlinked_target_is_refused(self):
         dis = self.tmp / "dis"

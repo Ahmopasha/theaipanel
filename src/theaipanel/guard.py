@@ -55,22 +55,22 @@ def check_inputs(texts: dict[str, str], cfg: dict, *, assume_yes: bool = False,
     for name, text in texts.items():
         rep = scan(text, guard.get("patterns") or [])
         if rep.blocked:
-            out(_(f"VERI KORUMA: {name} icinde {len(rep.table_rows)} tablo/CSV benzeri kimlik satiri var; "
-                  f"calistirilmiyor. Ilk satirlar:",
+            out(_(f"VERI KORUMA: {name} içinde {len(rep.table_rows)} tablo/CSV benzeri kimlik satırı var; "
+                  f"çalıştırılmıyor. İlk satırlar:",
                   f"DATA GUARD: {name} contains {len(rep.table_rows)} table/CSV-like rows with identifiers. "
                   f"Run blocked. First rows:"))
             for no, line in rep.table_rows[:5]:
                 out(f"  {no}: {line[:120]}")
             return False
         if rep.needs_confirmation:
-            out(_(f"VERI KORUMA: {name} icinde korunan desenler geciyor:",
+            out(_(f"VERI KORUMA: {name} içinde korunan desenler geçiyor:",
                   f"DATA GUARD: {name} contains protected patterns:"))
             for no, line in rep.pattern_hits[:20]:
                 out(f"  {no}: {line[:160]}")
             if assume_yes:
                 out(_("  (--yes verildi, devam ediliyor)", "  (--yes supplied, continuing)"))
                 continue
-            answer = ask(_("Bu satirlar korunan veri icermiyor ve secili saglayicilara gonderilebilir mi? [evet/HAYIR] ",
+            answer = ask(_("Bu satırlar korunan veri içermiyor ve seçili sağlayıcılara gönderilebilir mi? [evet/HAYIR] ",
                            "Are these lines free of protected data and safe to send to the selected providers? [yes/NO] "))
             ok = ok and answer.strip().lower() in ("evet", "e", "yes", "y")
             if not ok:

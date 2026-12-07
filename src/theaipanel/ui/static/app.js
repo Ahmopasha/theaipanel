@@ -2,116 +2,112 @@
 
 const T = {
   tr: {
-    nasil: "Nasil calisir?",
-    rehber_giris: "The AI Panel, metninizi kurulu yapay zeka CLI'larinizla birden cok modele inceletir ve onayladiginiz duzeltmeleri uygulatir.",
+    nasil: "Nasıl çalışır?",
+    rehber_giris: "The AI Panel, metninizi kurulu yapay zekâ CLI'larınızla birden çok modele inceletir ve onayladığınız düzeltmeleri uygulatır.",
     rehber_roller: "Roller",
-    rehber_hakem: "Taslagi brief ve olcute gore inceler, bulgularini bildirir.",
-    rehber_editor: "Hakem raporlarini birlestirip bir duzeltme plani onerir.",
-    rehber_revizor: "Onaylanan plani taslaga uygular.",
-    rehber_son_sinav: "Etkinse son taslagi onceki raporlari gormeden bagimsiz olarak inceler.",
-    rehber_tur: "Bir tur nasil ilerler?",
-    rehber_tur_hakem: "Hakemler birbirlerinin istem ve raporlarini gormeden taslagi inceler.",
-    rehber_tur_editor: "Editor bulgulari birlestirir ve karar kapisina bir plan getirir.",
-    rehber_tur_kapi: "Elle onay modunda karar kapisinda maddeleri kabul eder, reddeder veya duzenlersiniz. Kendi maddenizi de ekleyebilirsiniz.",
-    rehber_tur_revizor: "Revizor kabul edilen degisiklikleri uygular.",
-    rehber_tur_durma: "Acik veya yeni kritik ya da onemli bulgu ve kararsiz kalan celiskili madde kalmadiginda durma kurali saglanir. Azami tur sayisi da turlari sinirlar.",
-    rehber_tur_son: "Son taslagi ve varsa son sinav raporunu inceleyin. Elle onay modunda son kabulu siz verirsiniz.",
-    rehber_ilk_adimlar: "Ilk adimlar",
-    rehber_ilk_ayarlar: "Ikinci adimda bu calismanin rollerini ve modellerini secin. Bu ayarlar yalnizca o calismayi etkiler; sonra calisma sayfasindaki Ayarlar baglantisindan degistirebilirsiniz.",
-    rehber_ilk_calisma: "Metni ekleyin, brief'i doldurun ve olcutu secin.",
-    rehber_ilk_tur: "Calismayi olustururken ilk turu baslatin veya calisma sayfasinda 1. turu baslatin.",
-    rehber_ilk_kapi: "Karar kapisinda maddeleri inceleyip Kaydet ve devam et dugmesine basin.",
-    rehber_veri: "Yalitim ve veri",
-    rehber_veri_notu: "Her model cagrisi ayri bir gecici klasorde calisir ve rolunun gerektirdigi icerigi alir. Bu icerik secilen saglayicilara gonderilir. Veri koruma desenleriyle eslesen satirlar icin gonderimden once onayiniz istenir.",
-    rehber_kota: "Her tur birden cok model cagrisi yapar ve CLI aboneliklerinizin kotalarini kullanir.",
-    calismalar: "Calismalar",
-    yeni_calisma: "Yeni calisma",
-    kurulum: "Calismaya baslamak icin rolleri tanimlayin.",
+    rehber_hakem: "Taslağı görev tanımı ve ölçüte göre inceler, bulgularını bildirir.",
+    rehber_editor: "Hakem raporlarını birleştirip bir düzeltme planı önerir.",
+    rehber_revizor: "Onaylanan planı taslağa uygular.",
+    rehber_son_sinav: "Etkinse son taslağı önceki raporları görmeden bağımsız olarak inceler.",
+    rehber_tur: "Bir tur nasıl ilerler?",
+    rehber_tur_hakem: "Hakemler birbirlerinin istem ve raporlarını görmeden taslağı inceler.",
+    rehber_tur_editor: "Editör bulguları birleştirir ve karar adımına bir plan getirir.",
+    rehber_tur_kapi: "Karar adımı modu \"Siz karar verirsiniz\" ise karar adımında maddeleri kabul eder, reddeder veya düzenlersiniz. Kendi maddenizi de ekleyebilirsiniz.",
+    rehber_tur_revizor: "Düzeltici kabul edilen değişiklikleri uygular.",
+    rehber_tur_durma: "Açık veya yeni kritik ya da önemli bulgu ve kararsız kalan çelişkili madde kalmadığında durma kuralı sağlanır. Azami tur sayısı da turları sınırlar.",
+    rehber_tur_son: "Son taslağı ve varsa bağımsız hakem raporunu inceleyin. Bu modda son kabulü de siz verirsiniz.",
+    rehber_ilk_adimlar: "İlk adımlar",
+    rehber_ilk_ayarlar: "İkinci adımda bu çalışmanın rollerini ve modellerini seçin. Bu ayarlar yalnızca o çalışmayı etkiler; sonra çalışma sayfasındaki Ayarlar bağlantısından değiştirebilirsiniz.",
+    rehber_ilk_calisma: "Metni ekleyin, görev tanımını doldurun ve ölçütü seçin.",
+    rehber_ilk_tur: "Çalışmayı oluştururken ilk turu başlatın veya çalışma sayfasında 1. turu başlatın.",
+    rehber_ilk_kapi: "Karar adımında maddeleri inceleyip Kaydet ve devam et düğmesine basın.",
+    rehber_veri: "Yalıtım ve veri",
+    rehber_veri_notu: "Her model çağrısı ayrı bir geçici klasörde çalışır ve rolünün gerektirdiği içeriği alır. Bu içerik seçilen sağlayıcılara gönderilir. Veri koruma desenleriyle eşleşen satırlar için gönderimden önce onayınız istenir.",
+    rehber_kota: "Her tur birden çok model çağrısı yapar ve CLI aboneliklerinizin kullanım haklarını kullanır.",
+    calismalar: "Çalışmalar",
+    yeni_calisma: "Yeni çalışma",
+    kurulum: "Çalışmaya başlamak için rolleri tanımlayın.",
     ayarlar: "Ayarlar",
     reviewers: "Hakemler",
     reviewer: "Hakem",
     hakem_ekle: "Hakem ekle",
     hakem_sil: "Hakemi sil",
-    id: "Hakem kimligi",
-    hakem_kimlik_ornegi: "or. hakem-claude",
+    id: "Hakem kimliği",
+    hakem_kimlik_ornegi: "ör. hakem-claude",
     enabled: "Etkin",
-    editor: "Editor",
-    reviser: "Revizor",
-    holdout: "Son sinav hakemi",
+    editor: "Editör",
+    reviser: "Düzeltici",
+    holdout: "Bağımsız hakem",
     genel: "Genel",
     evren: "EVREN",
-    evren_aciklama: "Panel EVREN API'sine dogrudan baglanir (arada CLI yok). Anahtar buraya yazilmaz: kabukta asagidaki ortam degiskenine koyun ve theaipanel ui'yi o kabuktan baslatin. Model listesi anahtar tanimliyken EVREN'den gelir.",
-    base_url: "Baglanti adresi (https ile baslar)",
-    api_key_env: "Anahtari tutan ortam degiskeninin ADI (anahtarin kendisi degil; ornek: EVREN_API_KEY)",
-    anahtar_degil_ad: "Bu kutuya anahtarin kendisi degil, onu tutan ortam degiskeninin ADI yazilir (EVREN ile baslar, ornek: EVREN_API_KEY). Anahtari yapistirdiysaniz kutu temizlendi ve kaydedilmedi; anahtari terminalde export EVREN_API_KEY='...' ile tanimlayin.",
-    evren_hazir: "Hazir: adres tanimli, anahtar degiskeni bulundu.",
-    adapter: "Adaptor",
-    adaptor_sec: "Adaptor secin",
-    kurulu_degil: "Kurulu olmayan adaptorler",
-    kullanilamiyor: "Kullanilamiyor",
+    evren_aciklama: "Panel EVREN API'sine doğrudan bağlanır (arada CLI yok). Anahtar buraya yazılmaz: kabukta aşağıdaki ortam değişkenine koyun ve theaipanel ui'yi o kabuktan başlatın. Model listesi anahtar tanımlıyken EVREN'den gelir.",
+    base_url: "Bağlantı adresi (https ile başlar)",
+    api_key_env: "Anahtarı tutan ortam değişkeninin ADI (anahtarın kendisi değil; örnek: EVREN_API_KEY)",
+    anahtar_degil_ad: "Bu kutuya anahtarın kendisi değil, onu tutan ortam değişkeninin ADI yazılır (EVREN ile başlar, örnek: EVREN_API_KEY). Anahtarı yapıştırdıysanız kutu temizlendi ve kaydedilmedi; anahtarı terminalde export EVREN_API_KEY='...' ile tanımlayın.",
+    evren_hazir: "Hazır: adres tanımlı, anahtar değişkeni bulundu.",
+    adapter: "Araç",
+    adaptor_sec: "Araç seçin",
+    kurulu_degil: "Kurulu olmayan yapay zekâ araçları",
+    kullanilamiyor: "Kullanılamıyor",
     model: "Model",
-    ozel_model: "Diger (elle yaz)",
-    ozel_model_adi: "Model adi",
-    cli_varsayilani: "CLI varsayilani",
-    effort: "Efor",
-    modeldeki_efor: "Modelin icinde",
-    kapali: "Kapali",
-    max_rounds: "Azami tur sayisi",
-    min_reviewers: "Asgari hakem sayisi",
-    gate: "Kapi modu",
-    manual: "Elle onay",
+    ozel_model: "Diğer (elle yaz)",
+    ozel_model_adi: "Model adı",
+    cli_varsayilani: "CLI varsayılanı",
+    effort: "Çaba düzeyi",
+    modeldeki_efor: "Modelin içinde",
+    kapali: "Kapalı",
+    max_rounds: "Azami tur sayısı",
+    min_reviewers: "Asgari hakem sayısı",
+    gate: "Karar adımı modu",
+    manual: "Siz karar verirsiniz",
     auto: "Otomatik",
-    report_language: "Rapor dili",
-    ui_language: "Arayuz dili",
-    keep_awake: "Panel calisirken bilgisayar uyumasin",
-    acik: "Acik",
-    uyanik_tutuluyor: "Panel calistigi icin bilgisayar uyku moduna gecmiyor (ekran kapanabilir).",
-    uyanik_pil_dusuk: "Pil %{pil}: bilgisayarin uyumasina izin verildi. Sarj aleti takilinca engel geri gelir.",
-    uyanik_desteklenmiyor: "Bu bilgisayarda uyku engellenemiyor: {neden}. Calisma surerken bilgisayari uyutmayin.",
-    tr: "Turkce",
-    en: "Ingilizce",
+    keep_awake: "Panel çalışırken bilgisayar uyumasın",
+    acik: "Açık",
+    uyanik_tutuluyor: "Panel çalıştığı için bilgisayar uyku moduna geçmiyor (ekran kapanabilir).",
+    uyanik_pil_dusuk: "Pil %{pil}: bilgisayarın uyumasına izin verildi. Şarj aleti takılınca engel geri gelir.",
+    uyanik_desteklenmiyor: "Bu bilgisayarda uyku engellenemiyor: {neden}. Çalışma sürerken bilgisayarı uyutmayın.",
     ayarlar_kaydedildi: "Ayarlar kaydedildi",
-    yukleniyor: "Yukleniyor...",
-    calisma_yok: "Henuz calisma yok.",
-    hakem_yok: "Henuz hakem yok. Baslamak icin bir hakem ekleyin.",
-    bulunamadi: "Sayfa bulunamadi.",
-    baglanti_hatasi: "Sunucudan yanit alinamadi.",
-    oturum_yok: "Oturum anahtari bulunamadi: sayfayi terminalde yazan adresle yeniden acin (sunucu yeniden baslatildiysa adres degismistir).",
-    origin: "Istek bu sayfadan gelmiyor gibi gorunuyor. Sayfayi terminaldeki adresle yeniden acin.",
+    yukleniyor: "Yükleniyor...",
+    calisma_yok: "Henüz çalışma yok.",
+    hakem_yok: "Henüz hakem yok. Başlamak için bir hakem ekleyin.",
+    bulunamadi: "Sayfa bulunamadı.",
+    baglanti_hatasi: "Sunucudan yanıt alınamadı.",
+    oturum_yok: "Oturum anahtarı bulunamadı: sayfayı terminalde yazan adresle yeniden açın (sunucu yeniden başlatıldıysa adres değişmiştir).",
+    origin: "İstek bu sayfadan gelmiyor gibi görünüyor. Sayfayı terminaldeki adresle yeniden açın.",
     tekrar_dene: "Tekrar dene",
     durum: "Durum",
     tur: "Tur",
-    guncelleme: "Guncelleme",
-    hazirlik: "Hazirlik",
-    kapida: "Karar kapisinda",
+    guncelleme: "Güncelleme",
+    hazirlik: "Hazırlık",
+    kapida: "Karar adımında",
     karar_bekliyor: "Karar bekliyor",
     yazar_bilgisi: "Yazar bilgisi bekleniyor",
-    brief_bekliyor: "Brief bekleniyor",
-    kisaltma: "Kisaltma bekleniyor",
+    brief_bekliyor: "Görev tanımı bekleniyor",
+    kisaltma: "Kısaltma bekleniyor",
     son_kabul: "Son kabul",
     bitti: "Bitti",
-    calisiyor: "Calisiyor",
+    calisiyor: "Çalışıyor",
     hata: "Hata",
     bilinmiyor: "Bilinmiyor",
-    karar_kapisi: "Karar kapisi",
-    plan: "Editorun plani",
-    ask: "Kararinizi bekleyen maddeler",
+    karar_kapisi: "Karar adımı",
+    plan: "Editörün planı",
+    ask: "Kararınızı bekleyen maddeler",
     user_items: "Kendi maddeleriniz",
     madde: "Yeni madde",
-    madde_yok: "Bu turda editor maddesi yok. Isterseniz kendi maddenizi ekleyin.",
+    madde_yok: "Bu turda editör maddesi yok. İsterseniz kendi maddenizi ekleyin.",
     madde_ekle: "Kendi maddeni ekle",
-    kaldir: "Maddeyi kaldir",
-    action: "Yapilacak is",
+    kaldir: "Maddeyi kaldır",
+    action: "Yapılacak iş",
     location: "Yer",
-    title: "Baslik",
-    severity: "Onem",
+    title: "Başlık",
+    severity: "Önem",
     kritik: "Kritik",
-    major: "Onemli",
-    minor: "Dusuk",
+    major: "Önemli",
+    minor: "Küçük",
     note: "Not",
     author_input: "Yazar bilgisi",
-    duplicate_of: "Tekrari olan kaydin kimligi",
-    gerekce: "Gerekce",
+    duplicate_of: "Tekrarı olan kaydın kimliği",
+    gerekce: "Gerekçe",
     soru: "Yazara soru",
     kabul: "Kabul",
     ret: "Ret",
@@ -119,269 +115,90 @@ const T = {
     kaydet_ve_devam: "Kaydet ve devam et",
     kaydediliyor: "Kaydediliyor...",
     kaydedildi: "Kararlar kaydedildi.",
-    eski_sekme: "Bu sekmedeki tur bilgisi eski olabilir. Kararlari kaydetmeden once sayfayi yenileyin.",
-    belgeler: "Calisma belgeleri",
-    editor_md: "Editor raporu",
-    ozet_md: "Ozet",
-    gunluk_md: "Karar gunlugu",
+    eski_sekme: "Bu sekmedeki tur bilgisi eski olabilir. Kararları kaydetmeden önce sayfayı yenileyin.",
+    belgeler: "Çalışma belgeleri",
+    editor_md: "Editör raporu",
+    ozet_md: "Özet",
+    gunluk_md: "Karar günlüğü",
     metin: "Metin",
     son_kabul_md: "Son kabul",
-    arsivle: "Arsivle",
+    arsivle: "Arşivle",
     arsivden_cikar: "Listeye geri al",
     sil: "Sil",
-    arsiv: "Arsiv",
-    cop_kutusu: "Cop kutusu",
-    arsiv_bos: "Arsivde calisma yok.",
-    cop_bos: "Cop kutusu bos.",
+    arsiv: "Arşiv",
+    cop_kutusu: "Çöp kutusu",
+    arsiv_bos: "Arşivde çalışma yok.",
+    cop_bos: "Çöp kutusu boş.",
     geri_al: "Geri al",
-    kalici_sil: "Kalici olarak sil",
-    sil_soru: "\"{ad}\" cop kutusuna tasinsin mi? {gun} gun icinde geri alabilirsiniz; sonra kalici olarak silinir.",
-    kalici_sil_soru: "\"{ad}\" kalici olarak silinsin mi? Bu geri alinamaz.",
-    kalan_gun: "{gun} gun sonra kalici silinir",
-    vazgec: "Vazgec",
-    evet_sil: "Evet, cop kutusuna tasi",
-    evet_kalici_sil: "Evet, kalici olarak sil",
-    calisiyor_islem_yok: "Calisiyor; bitince arsivlenebilir ya da silinebilir.",
-    ileri_ayarlar: "Ileri: ayarlar",
+    kalici_sil: "Kalıcı olarak sil",
+    sil_soru: "\"{ad}\" çöp kutusuna taşınsın mi? {gun} gün içinde geri alabilirsiniz; sonra kalıcı olarak silinir.",
+    kalici_sil_soru: "\"{ad}\" kalıcı olarak silinsin mi? Bu geri alınamaz.",
+    kalan_gun: "{gun} gün sonra kalıcı silinir",
+    vazgec: "Vazgeç",
+    evet_sil: "Evet, çöp kutusuna taşı",
+    evet_kalici_sil: "Evet, kalıcı olarak sil",
+    calisiyor_islem_yok: "Çalışıyor; bitince arşivlenebilir ya da silinebilir.",
+    ileri_ayarlar: "İleri: ayarlar",
     geri: "Geri",
-    adim_metin: "1. Metin ve gorev tanimi",
-    adim_ayarlar: "2. Bu calismanin ayarlari",
-    ayar_kaynagi_son: "Baslangic degerleri son calismanizdan geldi: {ad}. Degistirdikleriniz yalnizca bu calismayi etkiler.",
-    ayar_kaynagi_genel: "Baslangic degerleri kurulumda yazilan ayarlardan geldi. Degistirdikleriniz yalnizca bu calismayi etkiler.",
-    calisma_ayarlari: "Calismanin ayarlari",
-    calisma_ayarlari_notu: "Bu ayarlar yalnizca bu calismayi etkiler.",
-    ayarlar_kilitli: "Calisma su an calisiyor; ayarlar is bitince degistirilebilir.",
-    calismaya_don: "Calismaya don",
-    olustur_ve_baslat: "Calismayi olustur",
-    sira_sizde: "Sira sizde",
+    adim_metin: "1. Metin ve görev tanımı",
+    adim_ayarlar: "2. Bu çalışmanın ayarları",
+    ayar_kaynagi_son: "Başlangıç değerleri son çalışmanızdan geldi: {ad}. Değiştirdikleriniz yalnızca bu çalışmayı etkiler.",
+    ayar_kaynagi_genel: "Başlangıç değerleri kurulumda yazılan ayarlardan geldi. Değiştirdikleriniz yalnızca bu çalışmayı etkiler.",
+    calisma_ayarlari: "Çalışmanın ayarları",
+    calisma_ayarlari_notu: "Bu ayarlar yalnızca bu çalışmayı etkiler.",
+    ayarlar_kilitli: "Çalışma şu an çalışıyor; ayarlar iş bitince değiştirilebilir.",
+    calismaya_don: "Çalışmaya dön",
+    olustur_ve_baslat: "Çalışmayı oluştur",
+    sira_sizde: "Sıra sizde",
     tamam: "Tamam",
-    taslak_geri_yuklendi: "Bu sayfada kaydetmediginiz bir taslak vardi; geri yuklendi.",
-    taslagi_at: "Taslagi at",
+    taslak_geri_yuklendi: "Bu sayfada kaydetmediğiniz bir taslak vardı; geri yüklendi.",
+    taslagi_at: "Taslağı at",
     kopyala: "Kopyala",
-    kopyalandi: "Kopyalandi",
-    kopyalanamadi: "Kopyalanamadi; metni secip elle kopyalayin",
+    kopyalandi: "Kopyalandı",
+    kopyalanamadi: "Kopyalanamadı; metni seçip elle kopyalayın",
     son_metin: "Son metin",
-    belge_yok: "Bu belge henuz yok. Diger belgeler icin ustteki sekmeleri kullanin.",
-    son_kabul_ver: "Son kabulu ver",
-    dogrulama: "Dogrulama turu ac",
-    brief_turu_ac: "Yeni brief ile tur ac",
+    son_taslak: "Son taslak",
+    son_taslak_aciklama: "Kabul etmeden önce son taslakta düzeltme yapabilirsiniz; örneğin [YAZAR: ...] notlarını doldurabilir ya da silebilirsiniz. Yaptığınız değişiklik yalnızca bu bilgisayarda kalır; hiçbir modele gönderilmez.",
+    son_taslagi_duzenle: "Son taslağı düzenle",
+    sonraki_yazar_notu: "Sonraki [YAZAR] notuna git",
+    yazar_notu_yok: "Taslakta [YAZAR] notu yok.",
+    yazar_notu_var: "Taslakta {n} [YAZAR] notu var.",
+    son_taslak_kaydedildi: "Son taslak kaydedildi. Son kabul raporu güncellendi.",
+    son_taslak_degismedi: "Değişiklik yok; bir şey kaydedilmedi.",
+    duzenleme_suruyor: "Düzenlemeyi kaydedin ya da vazgeçin; sonra son kabulü verebilirsiniz.",
+    panel_hali_saklandi: "Panelin ürettiği ilk hâl yanında saklanıyor: {yol}",
+    son_metin_konumu: "Dosya: {yol}",
+    son_metin_dosyasi: "Bilgisayarınızdaki dosya: {yol}",
+    belge_yok: "Bu belge henüz yok. Diğer belgeler için üstteki sekmeleri kullanın.",
+    son_kabul_ver: "Son kabulü ver",
+    dogrulama: "Doğrulama turu aç",
+    brief_turu_ac: "Yeni görev tanımı ile tur aç",
     devam_et: "Devam et",
     bitir: "Bitir",
-    aciklarla_bitir: "Acik kayitlarla bitir",
-    is_gunlugu: "Is gunlugu",
-    gunluk_bos: "Henuz gunluk kaydi yok.",
-    is_calisiyor: "Arka planda calisiyor...",
-    is_hata: "Is hatayla bitti",
-    cikis_kodu: "Cikis kodu",
-    ad: "Calisma adi",
-    dosya: "Dosyadan yukle (.md, .txt, .tex)",
-    uzanti: "Dosya bicimi",
-    brief: "Brief",
-    olcut: "Olcut",
-    baslat: "Olusturunca ilk turu baslat",
-    ilk_turu_baslat: "1. turu baslat",
-    baslatiliyor: "Baslatiliyor...",
+    aciklarla_bitir: "Açık maddelerle bitir",
+    is_gunlugu: "İş günlüğü",
+    gunluk_bos: "Henüz günlük kaydı yok.",
+    is_calisiyor: "Arka planda çalışıyor...",
+    is_hata: "İş hatayla bitti",
+    cikis_kodu: "Çıkış kodu",
+    ad: "Çalışma adı",
+    dosya: "Dosyadan yükle (.md, .txt, .tex)",
+    uzanti: "Dosya biçimi",
+    brief: "Görev tanımı",
+    olcut: "Ölçüt",
+    baslat: "Oluşturunca ilk turu başlat",
+    ilk_turu_baslat: "1. turu başlat",
+    baslatiliyor: "Başlatılıyor...",
     bitiriliyor: "Bitiriliyor...",
-    olustur: "Calisma olustur",
-    olusturuluyor: "Olusturuluyor...",
+    olustur: "Çalışma oluştur",
+    olusturuluyor: "Oluşturuluyor...",
     dosya_okunuyor: "Dosya okunuyor...",
-    dosya_hatasi: "Dosya okunamadi.",
-    uzanti_hatasi: "Bir .md, .txt ya da .tex dosyasi secin.",
-    veri_onay_soru: "Bu satirlar korunan veri icermiyor ve secili saglayicilara gonderilebilir mi?",
-    veri_onay: "Onayla ve yeniden gonder",
-    gonderim_soru: "Metin, brief ve olcut yukaridaki saglayicilara gonderilsin mi? Bir tur kota harcar.",
-    gonderim_onay: "Evet, gonder ve baslat",
-  },
-  en: {
-    nasil: "How does it work?",
-    rehber_giris: "The AI Panel uses your installed AI CLIs to review your text with several models and apply the changes you approve.",
-    rehber_roller: "Roles",
-    rehber_hakem: "Reviews the draft against the brief and rubric and reports findings.",
-    rehber_editor: "Combines the reviewers' reports and proposes a revision plan.",
-    rehber_revizor: "Applies the approved plan to the draft.",
-    rehber_son_sinav: "When enabled, independently reviews the final draft without seeing earlier reports.",
-    rehber_tur: "How does a round work?",
-    rehber_tur_hakem: "Reviewers examine the draft without seeing each other's prompts or reports.",
-    rehber_tur_editor: "The editor combines the findings and brings a plan to the decision gate.",
-    rehber_tur_kapi: "In manual approval mode, accept, reject or edit items at the decision gate. You can add your own items too.",
-    rehber_tur_revizor: "The reviser applies the accepted changes.",
-    rehber_tur_durma: "The stopping rule is met when no open or new critical or major findings remain and any conflicting items have been decided. The round limit also bounds the review.",
-    rehber_tur_son: "Read the final draft and any holdout report. In manual approval mode, you give final acceptance.",
-    rehber_ilk_adimlar: "First steps",
-    rehber_ilk_ayarlar: "In step 2, choose the roles and models for this work. They affect only this work; you can change them later from the Settings link on the work page.",
-    rehber_ilk_calisma: "Add your text, fill in the brief and choose a rubric.",
-    rehber_ilk_tur: "Start round 1 when creating the work or start it from the work page.",
-    rehber_ilk_kapi: "Review the items at the decision gate and select Save and continue.",
-    rehber_veri: "Isolation and data",
-    rehber_veri_notu: "Each model call runs in a separate temporary directory and receives the content its role needs. That content goes to the selected providers. The panel asks for your approval before sending lines that match your data protection patterns.",
-    rehber_kota: "Each round makes several model calls and uses your CLI subscription quotas.",
-    calismalar: "Works",
-    yeni_calisma: "New work",
-    kurulum: "Configure roles to start a work.",
-    ayarlar: "Settings",
-    reviewers: "Reviewers",
-    reviewer: "Reviewer",
-    hakem_ekle: "Add reviewer",
-    hakem_sil: "Remove reviewer",
-    id: "Reviewer ID",
-    hakem_kimlik_ornegi: "e.g. reviewer-claude",
-    enabled: "Enabled",
-    editor: "Editor",
-    reviser: "Reviser",
-    holdout: "Holdout reviewer",
-    genel: "General",
-    evren: "EVREN",
-    evren_aciklama: "The panel connects to the EVREN API directly (no CLI in between). The key is not written here: put it in the environment variable below and start theaipanel ui from that shell. The model list comes from EVREN while the key is set.",
-    base_url: "Connection address (starts with https)",
-    api_key_env: "NAME of the environment variable holding the key (not the key itself; e.g. EVREN_API_KEY)",
-    anahtar_degil_ad: "This box takes the NAME of the environment variable holding the key, not the key itself (starts with EVREN, e.g. EVREN_API_KEY). If you pasted the key, the box was cleared and nothing was saved; set the key in the terminal with export EVREN_API_KEY='...'.",
-    evren_hazir: "Ready: the address is set and the key variable was found.",
-    adapter: "Adapter",
-    adaptor_sec: "Select an adapter",
-    kurulu_degil: "Adapters that are not installed",
-    kullanilamiyor: "Unavailable",
-    model: "Model",
-    ozel_model: "Other (enter manually)",
-    ozel_model_adi: "Model name",
-    cli_varsayilani: "CLI default",
-    effort: "Effort",
-    modeldeki_efor: "Built into the model",
-    kapali: "Off",
-    max_rounds: "Maximum rounds",
-    min_reviewers: "Minimum reviewers",
-    gate: "Gate mode",
-    manual: "Manual approval",
-    auto: "Automatic",
-    report_language: "Report language",
-    ui_language: "Interface language",
-    keep_awake: "Keep the computer awake while the panel works",
-    acik: "On",
-    uyanik_tutuluyor: "The computer will not sleep while the panel works (the screen may turn off).",
-    uyanik_pil_dusuk: "Battery at {pil}%: the computer may sleep. Plug in the charger to keep it awake again.",
-    uyanik_desteklenmiyor: "Sleep cannot be blocked on this computer: {neden}. Do not let it sleep during the work.",
-    tr: "Turkish",
-    en: "English",
-    ayarlar_kaydedildi: "Settings saved",
-    yukleniyor: "Loading...",
-    calisma_yok: "No works yet.",
-    hakem_yok: "No reviewers yet. Add a reviewer to get started.",
-    bulunamadi: "Page not found.",
-    baglanti_hatasi: "No response from the server.",
-    oturum_yok: "No session key was found. Reopen the page using the address shown in the terminal. The address changed if the server was restarted.",
-    origin: "The request does not appear to come from this page. Reopen the page using the address shown in the terminal.",
-    tekrar_dene: "Try again",
-    durum: "Status",
-    tur: "Round",
-    guncelleme: "Updated",
-    hazirlik: "Preparing",
-    kapida: "At the decision gate",
-    karar_bekliyor: "Awaiting a decision",
-    yazar_bilgisi: "Awaiting author input",
-    brief_bekliyor: "Awaiting brief review",
-    kisaltma: "Awaiting shortening",
-    son_kabul: "Final acceptance",
-    bitti: "Finished",
-    calisiyor: "Running",
-    hata: "Failed",
-    bilinmiyor: "Unknown",
-    karar_kapisi: "Decision gate",
-    plan: "Editor's plan",
-    ask: "Items awaiting your decision",
-    user_items: "Your own items",
-    madde: "New item",
-    madde_yok: "No editor items this round. You can add your own.",
-    madde_ekle: "Add your own item",
-    kaldir: "Remove item",
-    action: "Action",
-    location: "Location",
-    title: "Title",
-    severity: "Severity",
-    kritik: "Critical",
-    major: "Major",
-    minor: "Minor",
-    note: "Note",
-    author_input: "Author input",
-    duplicate_of: "ID of duplicated item",
-    gerekce: "Rationale",
-    soru: "Question for the author",
-    kabul: "Accept",
-    ret: "Reject",
-    kaydet: "Save",
-    kaydet_ve_devam: "Save and continue",
-    kaydediliyor: "Saving...",
-    kaydedildi: "Decisions saved.",
-    eski_sekme: "This tab may show an older round. Reload the page before saving decisions.",
-    belgeler: "Work documents",
-    editor_md: "Editor's report",
-    ozet_md: "Summary",
-    gunluk_md: "Decision log",
-    metin: "Draft",
-    son_kabul_md: "Final acceptance",
-    arsivle: "Archive",
-    arsivden_cikar: "Back to the list",
-    sil: "Delete",
-    arsiv: "Archive",
-    cop_kutusu: "Trash",
-    arsiv_bos: "No archived works.",
-    cop_bos: "The trash is empty.",
-    geri_al: "Restore",
-    kalici_sil: "Delete for good",
-    sil_soru: "Move \"{ad}\" to the trash? You can restore it for {gun} days; then it is deleted for good.",
-    kalici_sil_soru: "Delete \"{ad}\" for good? This cannot be undone.",
-    kalan_gun: "deleted for good in {gun} days",
-    vazgec: "Cancel",
-    evet_sil: "Yes, move to the trash",
-    evet_kalici_sil: "Yes, delete for good",
-    calisiyor_islem_yok: "Running; you can archive or delete it when it stops.",
-    ileri_ayarlar: "Next: settings",
-    geri: "Back",
-    adim_metin: "1. Text and brief",
-    adim_ayarlar: "2. Settings for this work",
-    ayar_kaynagi_son: "Starting values come from your last work: {ad}. Changes affect only this work.",
-    ayar_kaynagi_genel: "Starting values come from the settings written at setup. Changes affect only this work.",
-    calisma_ayarlari: "Work settings",
-    calisma_ayarlari_notu: "These settings affect only this work.",
-    ayarlar_kilitli: "The work is running; you can change its settings when it stops.",
-    calismaya_don: "Back to the work",
-    olustur_ve_baslat: "Create the work",
-    sira_sizde: "Your turn",
-    tamam: "OK",
-    taslak_geri_yuklendi: "You had an unsaved draft on this page; it was restored.",
-    taslagi_at: "Discard the draft",
-    kopyala: "Copy",
-    kopyalandi: "Copied",
-    kopyalanamadi: "Could not copy; select the text and copy it by hand",
-    son_metin: "Final text",
-    belge_yok: "This document is not available yet. Use the tabs above to open other documents.",
-    son_kabul_ver: "Give final acceptance",
-    dogrulama: "Start a verification round",
-    brief_turu_ac: "Start a round with the new brief",
-    devam_et: "Continue",
-    bitir: "Finish",
-    aciklarla_bitir: "Finish with open items",
-    is_gunlugu: "Job log",
-    gunluk_bos: "No log entries yet.",
-    is_calisiyor: "Running in the background...",
-    is_hata: "Job failed",
-    cikis_kodu: "Exit code",
-    ad: "Work name",
-    dosya: "Load from a file (.md, .txt, .tex)",
-    uzanti: "File format",
-    brief: "Brief",
-    olcut: "Rubric",
-    baslat: "Start the first round on creation",
-    ilk_turu_baslat: "Start round 1",
-    baslatiliyor: "Starting...",
-    bitiriliyor: "Finishing...",
-    olustur: "Create work",
-    olusturuluyor: "Creating...",
-    dosya_okunuyor: "Reading file...",
-    dosya_hatasi: "The file could not be read.",
-    uzanti_hatasi: "Choose a .md, .txt or .tex file.",
-    veri_onay_soru: "Are these lines free of protected data and safe to send to the selected providers?",
-    veri_onay: "Confirm and resend",
-    gonderim_soru: "Send the text, brief and rubric to the providers above? A round uses quota.",
-    gonderim_onay: "Yes, send and start",
+    dosya_hatasi: "Dosya okunamadı.",
+    uzanti_hatasi: "Bir .md, .txt ya da .tex dosyası seçin.",
+    veri_onay_soru: "Bu satırlar korunan veri içermiyor ve seçili sağlayıcılara gönderilebilir mi?",
+    veri_onay: "Onayla ve yeniden gönder",
+    gonderim_soru: "Metin, görev tanımı ve ölçüt yukarıdaki sağlayıcılara gönderilsin mi? Bir tur kullanım hakkı harcar.",
+    gonderim_onay: "Evet, gönder ve başlat",
   },
 };
 
@@ -394,7 +211,7 @@ const durumlar = [
 ];
 const onemler = ["kritik", "major", "minor"];
 const uzantilar = ["md", "txt", "tex"];
-let dil = "tr";
+const dil = "tr";
 let belirtec;
 let etkinSayfa;
 
@@ -896,7 +713,10 @@ function sekmeler(veri, secili, degisti) {
   icerik.id = "belge-icerigi";
   icerik.tabIndex = 0;
   icerik.setAttribute("role", "tabpanel");
-  const tuslar = ["editor_md", "ozet_md", "metin", "son_kabul_md", "gunluk_md"].map((anahtar) => {
+  const anahtarlar = ["editor_md", "ozet_md", "metin", "son_kabul_md", "gunluk_md"];
+  if (veri.son_metin) anahtarlar.unshift("son_metin");
+  if (!anahtarlar.includes(secili)) secili = anahtarlar[0];
+  const tuslar = anahtarlar.map((anahtar) => {
     const tus = dugme(anahtar, () => sec(anahtar));
     tus.id = "belge-" + anahtar;
     tus.setAttribute("role", "tab");
@@ -915,11 +735,15 @@ function sekmeler(veri, secili, degisti) {
       tus.tabIndex = etkin ? 0 : -1;
     }
     icerik.setAttribute("aria-labelledby", "belge-" + anahtar);
-    icerik.replaceChildren(markdown(veri[anahtar]));
-    if (anahtar === "metin" && veri.son_metin && veri.son_metin !== veri.metin) {
-      const son = oge("details", null, "son-metin");
-      son.append(oge("summary", yazi("son_metin")), oge("pre", veri.son_metin));
-      icerik.append(son);
+    if (anahtar === "son_metin") {
+      // Bitmiş çalışmanın son metni: Markdown ise biçimli, değilse (ör. .tex) olduğu gibi gösterilir.
+      const md = !veri.son_metin_yol || /\.md$/i.test(veri.son_metin_yol);
+      icerik.replaceChildren(md ? markdown(veri.son_metin) : oge("pre", veri.son_metin, "duz-metin"));
+      if (veri.son_metin_tam_yol) {
+        icerik.prepend(oge("p", yazi("son_metin_dosyasi").replace("{yol}", veri.son_metin_tam_yol), "ikincil-metin"));
+      }
+    } else {
+      icerik.replaceChildren(markdown(veri[anahtar]));
     }
     degisti(anahtar);
   }
@@ -983,7 +807,7 @@ function secici(degerler, deger, etiketle = (v) => v) {
 }
 
 function olcutSecici(olcutler) {
-  const varsayilan = dil === "en" ? "general" : "genel";
+  const varsayilan = "genel";
   const olcut = secici(olcutler, olcutler.includes(varsayilan) ? varsayilan : olcutler[0]);
   olcut.required = true;
   return olcut;
@@ -1394,6 +1218,123 @@ async function kararPenceresi(veri) {
   }
 }
 
+const YAZAR_NOTU = /\[YAZAR:[^\]]*\]/g;
+
+function yazarNotuSayisi(metin) {
+  return (metin.match(YAZAR_NOTU) ?? []).length;
+}
+
+// Son kabul ekranında son taslağı tarayıcıda düzenleme. Kaydedilmemiş metin tarayıcıda taslak olarak saklanır;
+// düzenleme sürerken son kabul düğmeleri kapalıdır (eski taslak kabul edilmesin).
+function sonTaslakDuzenleyici(sonTaslak, kaydet, eylemAlanlari, kaydedilince, taslakAdi) {
+  const bolum = oge("section", null, "panel son-taslak");
+  const bildirimler = oge("div", null, "ust-bildirimler");
+  const hataKutusu = bildirim();
+  const durumKutusu = bildirim("status");
+  bildirimler.append(hataKutusu, durumKutusu);
+  const sayac = oge("p", null, "ikincil-metin");
+  sayac.setAttribute("aria-live", "polite");
+  function sayaciGoster(metin) {
+    const n = yazarNotuSayisi(metin);
+    sayac.textContent = n ? yazi("yazar_notu_var").replace("{n}", n) : yazi("yazar_notu_yok");
+  }
+  sayaciGoster(sonTaslak.metin);
+  const konum = oge("p", yazi("son_metin_konumu").replace("{yol}", sonTaslak.yol), "ikincil-metin");
+  bolum.append(oge("h2", yazi("son_taslak")), oge("p", yazi("son_taslak_aciklama")), konum, sayac, bildirimler);
+  if (sonTaslak.panel_hali_var) {
+    const yol = sonTaslak.yol.replace(/(\.[^./]+)$/, ".panel$1");
+    bolum.append(oge("p", yazi("panel_hali_saklandi").replace("{yol}", yol), "ikincil-metin"));
+  }
+
+  const alanlar = oge("fieldset", null, "son-taslak-alanlari");
+  const metinAlani = oge("textarea");
+  metinAlani.rows = 24;
+  metinAlani.setAttribute("aria-label", yazi("son_taslak"));
+  metinAlani.lang = "tr";
+  const kaydetTus = dugme("kaydet", null, "birincil");
+  kaydetTus.type = "submit";
+  const vazgecTus = dugme("vazgec", () => kapat());
+  const sonrakiTus = dugme("sonraki_yazar_notu", () => {
+    const metin = metinAlani.value;
+    YAZAR_NOTU.lastIndex = metinAlani.selectionEnd;
+    let bulunan = YAZAR_NOTU.exec(metin);
+    if (!bulunan) {
+      YAZAR_NOTU.lastIndex = 0;
+      bulunan = YAZAR_NOTU.exec(metin);
+    }
+    YAZAR_NOTU.lastIndex = 0;
+    if (!bulunan) return;
+    metinAlani.focus();
+    metinAlani.setSelectionRange(bulunan.index, bulunan.index + bulunan[0].length);
+  });
+  const eylemler = oge("div", null, "eylemler");
+  eylemler.append(kaydetTus, sonrakiTus, vazgecTus);
+  alanlar.append(metinAlani, eylemler);
+  const form = oge("form", null, "son-taslak-formu");
+  form.append(alanlar);
+  form.hidden = true;
+  const acTus = dugme("son_taslagi_duzenle", () => ac());
+  const duzenlemeNotu = oge("p", yazi("duzenleme_suruyor"), "ikincil-metin");
+  duzenlemeNotu.hidden = true;
+  bolum.append(acTus, form, duzenlemeNotu);
+
+  function ac(metin = sonTaslak.metin) {
+    metinAlani.value = metin;
+    form.hidden = false;
+    acTus.hidden = true;
+    duzenlemeNotu.hidden = false;
+    if (eylemAlanlari) eylemAlanlari.disabled = true;
+    sayaciGoster(metin);
+    metinAlani.focus();
+  }
+  function kapat() {
+    taslakSil(taslakAdi);
+    form.hidden = true;
+    acTus.hidden = false;
+    duzenlemeNotu.hidden = true;
+    if (eylemAlanlari) eylemAlanlari.disabled = false;
+    sayaciGoster(sonTaslak.metin);
+    acTus.focus();
+  }
+
+  let taslakZamani;
+  metinAlani.addEventListener("input", () => {
+    sayaciGoster(metinAlani.value);
+    clearTimeout(taslakZamani);
+    taslakZamani = setTimeout(() => taslakYaz(taslakAdi, {sha256: sonTaslak.sha256, metin: metinAlani.value}), 300);
+  });
+
+  form.addEventListener("submit", (olay) => {
+    olay.preventDefault();
+    durumKutusu.textContent = "";
+    clearTimeout(taslakZamani);
+    return eylemCalistir(alanlar, hataKutusu, kaydetTus, "kaydediliyor", async () => {
+      const yanit = await kaydet({metin: metinAlani.value, beklenen_sha256: sonTaslak.sha256});
+      taslakSil(taslakAdi);
+      if (!yanit.degisti) {
+        durumKutusu.textContent = yazi("son_taslak_degismedi");
+        kapat();
+        return;
+      }
+      await kaydedilince(yazi("son_taslak_kaydedildi"));
+    });
+  });
+
+  const taslak = taslakOku(taslakAdi);
+  if (taslak && taslak.sha256 === sonTaslak.sha256 && taslak.metin !== sonTaslak.metin) {
+    kirliTaslaklar.add(taslakAdi);
+    ac(taslak.metin);
+    const atTus = dugme("taslagi_at", () => {
+      durumKutusu.replaceChildren();
+      kapat();
+    });
+    durumKutusu.replaceChildren(yazi("taslak_geri_yuklendi") + " ", atTus);
+  } else if (taslak) {
+    taslakSil(taslakAdi);
+  }
+  return bolum;
+}
+
 const EYLEM_BEKLEME_ETIKETLERI = {
   devam: "baslatiliyor",
   bitir: "bitiriliyor",
@@ -1436,6 +1377,7 @@ async function calismaSayfasi(ad, signal) {
     }
 
     const govde = document.createDocumentFragment();
+    let eylemAlanlari = null;
     if (veri.durum === "hazirlik") {
       govde.append(baslatmaFormu(olcutler, iseBasla));
     } else if (["kapida", "karar_bekliyor", "yazar_bilgisi"].includes(veri.durum) && veri.kararlar) {
@@ -1451,6 +1393,7 @@ async function calismaSayfasi(ad, signal) {
         "karar:" + ad));
     } else if (Object.hasOwn(DURUM_EYLEMLERI, veri.durum)) {
       const alanlar = oge("fieldset", null, "eylemler");
+      eylemAlanlari = alanlar;
       const eylemler = DURUM_EYLEMLERI[veri.durum].map(([etiket, eylem, body], sira) => {
         const bekleme = EYLEM_BEKLEME_ETIKETLERI[eylem];
         const tus = dugme(etiket, () => eylemCalistir(alanlar, eylemHatasi, tus, bekleme, () => iseBasla(eylem, body)),
@@ -1460,7 +1403,17 @@ async function calismaSayfasi(ad, signal) {
       alanlar.append(...eylemler);
       govde.append(alanlar);
     }
+    if (veri.durum === "son_kabul" && veri.son_taslak) {
+      const kaydet = (body) => istek(api + "/son-taslak", {method: "PUT", body});
+      govde.append(sonTaslakDuzenleyici(veri.son_taslak, kaydet, eylemAlanlari, async (mesaj) => {
+        await yenile();
+        eylemHatasi.textContent = "";
+        const kutu = document.querySelector(".son-taslak [role=status]");
+        if (kutu) kutu.textContent = mesaj;
+      }, "sontaslak:" + ad));
+    }
     if (veri.durum === "son_kabul" && sonDurum !== "son_kabul") seciliSekme = "son_kabul_md";
+    if (veri.durum === "bitti" && sonDurum !== "bitti" && veri.son_metin) seciliSekme = "son_metin";
     if (KARAR_DURUMLARI.includes(veri.durum) && sonDurum !== veri.durum) kararPenceresi(veri);
     sonDurum = veri.durum;
     govde.append(sekmeler(veri, seciliSekme, (sekme) => { seciliSekme = sekme; }));
@@ -1904,8 +1857,7 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji, 
   const genelAlanlar = oge("div", null, "ayar-alanlari");
   const genelDegerler = {};
   for (const [anahtar, secenekler] of [
-    ["max_rounds"], ["min_reviewers"], ["gate", ["manual", "auto"]], ["report_language", ["tr", "en"]],
-    ...(formSecenekleri.calismaya ? [] : [["ui_language", ["tr", "en", "auto"]]]), ["keep_awake", ["acik", "kapali"]],
+    ["max_rounds"], ["min_reviewers"], ["gate", ["manual", "auto"]], ["keep_awake", ["acik", "kapali"]],
   ]) {
     const deger = anahtar === "keep_awake" ? (ayarlar.keep_awake === false ? "kapali" : "acik") : ayarlar[anahtar];
     const giris = secenekler ? secici(secenekler, deger, yazi) : oge("input");
@@ -2079,12 +2031,6 @@ async function ayarlarSayfasi(signal) {
     const form = ayarFormu(guncel, signal, async (ayarlar) => {
       const yanit = await istek("/api/ayarlar", {method: "PUT", body: {ayarlar}, signal});
       if (signal.aborted) return;
-      if (yanit.ayarlar.ui_language !== guncel.ayarlar.ui_language) {
-        // Etkin dili, otomatik seçim ve ortam değişkeni de hesaba katılarak sunucu belirler.
-        const durum = await istek("/api/durum", {signal}).catch(() => null);
-        if (signal.aborted) return;
-        if (durum) arayuzDiliniGoster(durum.dil, location.hash);
-      }
       const yol = yanit.yol || guncel.yol;
       const mesaj = yazi("ayarlar_kaydedildi") + (yol ? " — " + yol : ".");
       const yeniForm = goster(yanit, mesaj);
@@ -2175,8 +2121,7 @@ function belirteciAl() {
 }
 
 function arayuzDiliniGoster(etkinDil, yol) {
-  dil = etkinDil === "en" ? "en" : "tr";
-  document.documentElement.lang = dil;
+  document.documentElement.lang = "tr";
   for (const [dugum, anahtar, hedef] of [
     [anaBaglanti, "calismalar", "#/"], [yeniBaglanti, "yeni_calisma", "#/yeni"],
   ]) {

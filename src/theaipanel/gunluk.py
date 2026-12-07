@@ -47,11 +47,11 @@ _yazma_kilidi = threading.Lock()          # aynı süreçteki iş parçacıklar�
 def _ac(yol: pathlib.Path, bayraklar: int) -> int:
     """Sembolik bağı izlemeden açar ve normal dosya olduğunu doğrular."""
     if yol.is_symlink():                  # O_NOFOLLOW olmayan platformlar için de
-        raise OSError(f"{yol.name} sembolik bag")
+        raise OSError(f"{yol.name} sembolik bağ")
     fd = os.open(yol, bayraklar | _NOFOLLOW, 0o600)
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise OSError(f"{yol.name} normal dosya degil")
+            raise OSError(f"{yol.name} normal dosya değil")
     except BaseException:
         os.close(fd)
         raise
@@ -104,7 +104,7 @@ def guvenli_ekle(yol: pathlib.Path, kayit_yap) -> dict | None:
             finally:
                 os.close(fd)
     except OSError as e:
-        print(f"UYARI: kayit dosyasina yazilamadi ({yol}): {e}", file=sys.stderr)
+        print(f"UYARI: kayıt dosyasına yazılamadı ({yol}): {e}", file=sys.stderr)
         return None
 
 
@@ -161,20 +161,21 @@ def dogrula(run_dir: pathlib.Path, *, dosya: str = DOSYA) -> dict:
 
 
 _OLAYLAR = {
-    "calisma_basladi": ("calisma basladi", "work started"),
-    "tur_basladi": ("tur basladi", "round started"),
+    "calisma_basladi": ("çalışma başladı", "work started"),
+    "tur_basladi": ("tur başladı", "round started"),
     "kararlar_kaydedildi": ("kararlar kaydedildi", "decisions saved"),
-    "kararlar_uygulandi": ("kararlar uygulandi", "decisions applied"),
-    "brief_guncellendi": ("brief guncellendi", "brief updated"),
-    "brief_ek_tur": ("brief icin ek tur", "extra round for the brief"),
-    "dogrulama_turu": ("dogrulama turu acildi", "verification round opened"),
-    "son_sinav": ("son sinav hakemi", "holdout reviewer"),
+    "kararlar_uygulandi": ("kararlar uygulandı", "decisions applied"),
+    "brief_guncellendi": ("görev tanımı güncellendi", "brief updated"),
+    "brief_ek_tur": ("görev tanımı için ek tur", "extra round for the brief"),
+    "dogrulama_turu": ("doğrulama turu açıldı", "verification round opened"),
+    "son_sinav": ("bağımsız hakem", "holdout reviewer"),
     "son_kabul_istendi": ("son kabul istendi", "final acceptance requested"),
     "son_kabul_verildi": ("son kabul verildi", "final acceptance given"),
-    "bitti": ("calisma bitti", "work finished"),
-    "kota_asildi": ("kullanim siniri asildi", "usage limit reached"),
+    "son_taslak_duzenlendi": ("son taslak elle düzenlendi", "final draft edited by hand"),
+    "bitti": ("çalışma bitti", "work finished"),
+    "kota_asildi": ("kullanım sınırı aşıldı", "usage limit reached"),
     "ayarlar_kaydedildi": ("ayarlar kaydedildi", "settings saved"),
-    "sinir_asimi_onaylandi": ("kullanim siniri bu sefer icin gecildi", "usage limit overridden for this run"),
+    "sinir_asimi_onaylandi": ("kullanım sınırı bu seferlik aşıldı", "usage limit overridden for this run"),
 }
 
 
@@ -189,7 +190,7 @@ def satir(k: dict) -> str:
         parcalar.append(_(f"kabul {len(k.get('kabul') or [])}, ret {len(k.get('ret') or [])}",
                           f"accepted {len(k.get('kabul') or [])}, rejected {len(k.get('ret') or [])}"))
     if "acik" in k:
-        parcalar.append(_("acildi", "on") if k["acik"] else _("kapatildi", "off"))
+        parcalar.append(_("açıldı", "on") if k["acik"] else _("kapatıldı", "off"))
     if k.get("surum"):
         parcalar.append(f"v{k['surum']}")
     if isinstance(k.get("sinirlar"), dict):
@@ -198,7 +199,7 @@ def satir(k: dict) -> str:
                                   if isinstance(v, list) and len(v) == 2))
     if k.get("neden"):
         parcalar.append(str(k["neden"]))
-    kaynak_adi = {"cli": _("komut satiri", "command line"), "arayuz": _("web arayuzu", "web interface")}
+    kaynak_adi = {"cli": _("komut satırı", "command line"), "arayuz": _("web arayüzü", "web interface")}
     parcalar.append(f"({kaynak_adi.get(k.get('kaynak'), k.get('kaynak'))})")
     return _temiz(" | ".join(str(p) for p in parcalar if p))
 
@@ -211,11 +212,11 @@ def _temiz(metin: str) -> str:
 def markdown(kayitlar: list[dict], zincir: dict) -> str:
     """Arayüzün "Karar günlüğü" sekmesi: en yeni kayıt üstte."""
     from .dil import _
-    satirlar = [_("# Karar gunlugu", "# Decision log"), "",
-                _(f"Yalnizca ekleme yapilan kayit ({DOSYA}); en yeni ustte.",
+    satirlar = [_("# Karar günlüğü", "# Decision log"), "",
+                _(f"Yalnızca ekleme yapılan kayıt ({DOSYA}); en yeni üstte.",
                   f"Append-only record ({DOSYA}); newest first."), ""]
     if not zincir.get("saglam"):
-        satirlar += [_(f"UYARI: zincir {zincir.get('kirik')}. kayitta kirik (kayit silinmis ya da degistirilmis).",
+        satirlar += [_(f"UYARI: zincir {zincir.get('kirik')}. kayıtta kırık (kayıt silinmiş ya da değiştirilmiş).",
                        f"WARNING: the chain breaks at record {zincir.get('kirik')} (a record was removed or changed)."), ""]
-    satirlar += [f"- {satir(k)}" for k in reversed(kayitlar)] or [_("(okunabilir kayit yok)", "(no readable records)")]
+    satirlar += [f"- {satir(k)}" for k in reversed(kayitlar)] or [_("(okunabilir kayıt yok)", "(no readable records)")]
     return "\n".join(satirlar) + "\n"

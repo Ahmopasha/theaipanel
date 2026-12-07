@@ -162,10 +162,10 @@ class TestEffortInRunFiles(unittest.TestCase):
             self.assertEqual(efforts["gemini"], ("gemini-4-neon-high", "high"))
             self.assertEqual(json.loads((rd / "editor_call.json").read_text(encoding="utf-8"))["effort"], "high")
             summary = (run_dir / "summary.md").read_text(encoding="utf-8")
-            self.assertIn("## Modeller ve eforlar", summary)
+            self.assertIn("## Modeller ve çaba düzeyleri", summary)
             self.assertIn("openai: gpt-6.2-sol / max", summary)
             self.assertIn("| claude-opus-5-5 / high |", summary)
-            self.assertIn("| Efor |", (rd / "editor.md").read_text(encoding="utf-8"))
+            self.assertIn("| Çaba düzeyi |", (rd / "editor.md").read_text(encoding="utf-8"))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

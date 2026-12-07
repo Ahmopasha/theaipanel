@@ -24,6 +24,39 @@ def _rounds(run_dir: pathlib.Path) -> list[tuple[int, pathlib.Path]]:
     return out
 
 
+def silent_reviewers(run_dir: pathlib.Path) -> list[dict]:
+    """Çalıştığı turların hiçbirinde rapor veremeyen hakemler (ör. her turda zaman aşımı ya da 503).
+
+    Bir turda en az bir kez rapor veren hakem listeye girmez. Her öge: id, adapter, model, tur sayısı ve son hata."""
+    seen: dict[str, dict] = {}
+    for _n, d in _rounds(run_dir):
+        for m in (_load(d / "mapping.json", {}) or {}).values():
+            rid = m.get("reviewer")
+            if not rid:
+                continue
+            e = seen.setdefault(rid, {"id": rid, "adapter": m.get("adapter"), "model": m.get("model"),
+                                      "rounds": 0, "ok": False, "last_error": None})
+            e["rounds"] += 1
+            e["ok"] = e["ok"] or bool(m.get("ok"))
+            if not m.get("ok") and m.get("error"):
+                e["last_error"] = str(m["error"])[:200]
+    return [{k: v for k, v in e.items() if k != "ok"} for e in seen.values() if not e["ok"]]
+
+
+def silent_reviewer_lines(entries: list[dict]) -> list[str]:
+    """Rapor vermeyen hakemler için kullanıcıya ayrı geri bildirim (öneri; karar kullanıcınındır)."""
+    lines = []
+    for e in entries:
+        ne = f"{e['id']} ({e.get('adapter') or '?'})"
+        hata = _(f" Son hata: {e['last_error']}.", f" Last error: {e['last_error']}.") if e.get("last_error") else ""
+        lines.append(_(f"- {ne} bu çalışmanın {e['rounds']} turunun hiçbirinde rapor veremedi.{hata}",
+                       f"- {ne} produced no report in any of this work's {e['rounds']} round(s).{hata}"))
+    if lines:
+        lines.append(_("Bu hakemi sonraki çalışmaların ayarlarından çıkarmayı düşünebilirsiniz; karar sizin.",
+                       "You may want to remove this reviewer from the settings of future works; the choice is yours."))
+    return lines
+
+
 def reviewer_contributions(run_dir: pathlib.Path) -> dict[str, dict]:
     """Hakem başına (tüm turlar): editörün kabul ettiği kayıtlara bağlanan bulgu sayısı ve
     bunlardan yalnızca o hakemin dile getirdiği kayıtlara ait olanlar."""
@@ -56,11 +89,11 @@ def reviewer_contributions(run_dir: pathlib.Path) -> dict[str, dict]:
 def write_summary(run_dir: pathlib.Path) -> str:
     meta = _load(run_dir / "run.json")
     ledger = _load(run_dir / "ledger.json", [])
-    lines = [f"# {_('Ozet', 'Summary')} — {run_dir.name}", ""]
+    lines = [f"# {_('Özet', 'Summary')} — {run_dir.name}", ""]
     markers = meta.get("remaining_author_markers") or []
     if meta.get("finished") and markers:
-        lines += [_(f"> **UYARI:** Son taslakta {len(markers)} [YAZAR] isareti kaldi; metin bu hâliyle "
-                    f"gonderilmeye hazir degil.",
+        lines += [_(f"> **UYARI:** Son taslakta {len(markers)} [YAZAR] işareti kaldı; metin bu hâliyle "
+                    f"gönderilmeye hazır değil.",
                     f"> **WARNING:** The final draft still has {len(markers)} [YAZAR] markers. "
                     f"The text is not ready to submit."), ">"]
         lines += [f"> - {m}" for m in markers] + [""]
@@ -76,14 +109,14 @@ def write_summary(run_dir: pathlib.Path) -> str:
         info = meta["awaiting_final_acceptance"]
         words = word_count(run_dir / info["final_draft"])
         lines.append(_(f"**Durum:** son kabul bekleniyor — {info['reason']}. Son taslak: `{info['final_draft']}` "
-                       f"({words} kelime). `son-kabul.md`'yi okuyup kabul icin `theaipanel finish {run_dir.name}`.",
+                       f"({words} kelime). `son-kabul.md`'yi okuyup kabul için `theaipanel finish {run_dir.name}`.",
                        f"**Status:** awaiting final acceptance — {info['reason']}. Final draft: `{info['final_draft']}` "
                        f"({words} words). Read `son-kabul.md`, then run `theaipanel finish {run_dir.name}` to accept."))
     elif meta.get("awaiting_brief_review"):
         info = meta["awaiting_brief_review"]
-        lines.append(_(f"**Durum:** karar bekleniyor — brief v{info['version']} hicbir turda incelenmedi "
-                       f"(tur {info['round']}: {info['reason']}). Yeni surumle ek tur icin "
-                       f"`theaipanel continue {run_dir.name} --brief-turu`; incelemeden bitirmek icin "
+        lines.append(_(f"**Durum:** karar bekleniyor — görev tanımı v{info['version']} hiçbir turda incelenmedi "
+                       f"(tur {info['round']}: {info['reason']}). Yeni sürümle ek tur için "
+                       f"`theaipanel continue {run_dir.name} --brief-round`; incelemeden bitirmek için "
                        f"`theaipanel finish {run_dir.name}`.",
                        f"**Status:** awaiting a decision — brief v{info['version']} has not been reviewed "
                        f"(round {info['round']}: {info['reason']}). For another round with the new version, run "
@@ -93,8 +126,8 @@ def write_summary(run_dir: pathlib.Path) -> str:
         info = meta["awaiting_author"]
         items = ", ".join(w["plan_id"] + "/" + w["ledger_id"] for w in info["items"])
         lines.append(_(f"**Durum:** yazar bilgisi bekleniyor (tur {info['round']}) — {items}. "
-                       f"Bilgiyi decisions.yaml → author_input'a yazip `theaipanel continue {run_dir.name}`; "
-                       f"bilgisiz bitirmek icin `theaipanel finish {run_dir.name}`.",
+                       f"Bilgiyi decisions.yaml → author_input'a yazıp `theaipanel continue {run_dir.name}`; "
+                       f"bilgisiz bitirmek için `theaipanel finish {run_dir.name}`.",
                        f"**Status:** awaiting author input (round {info['round']}) — {items}. "
                        f"Enter your answers in decisions.yaml → author_input and run `theaipanel continue {run_dir.name}`. "
                        f"To finish without answering, run `theaipanel finish {run_dir.name}`."))
@@ -102,29 +135,29 @@ def write_summary(run_dir: pathlib.Path) -> str:
         info = meta["awaiting_decision"]
         ids = ", ".join(info["open_blocking"])
         path = f"tur-{info['round']:02d}/decisions.yaml"
-        lines.append(_(f"**Durum:** karar bekleniyor (tur {info['round']}) — {info['reason']}: {ids}. {path}'da kaydi "
-                       f"reddedin ya da action'i yeniden yazip `theaipanel continue {run_dir.name}`; "
-                       f"acik kayitlarla bitirmek icin `theaipanel finish {run_dir.name}`.",
+        lines.append(_(f"**Durum:** karar bekleniyor (tur {info['round']}) — {info['reason']}: {ids}. {path}'da kaydı "
+                       f"reddedin ya da action'i yeniden yazıp `theaipanel continue {run_dir.name}`; "
+                       f"açık maddelerle bitirmek için `theaipanel finish {run_dir.name}`.",
                        f"**Status:** awaiting a decision (round {info['round']}) — {info['reason']}: {ids}. Reject the "
                        f"item or edit its action in {path}, then run `theaipanel continue {run_dir.name}`. "
                        f"To finish with open items, run `theaipanel finish {run_dir.name}`."))
     else:
         rounds = _rounds(run_dir)
         n = rounds[-1][0] if rounds else 1
-        lines.append(_(f"**Durum:** devam ediyor — tur {n} kapida (`theaipanel continue {run_dir.name}`)",
+        lines.append(_(f"**Durum:** devam ediyor — tur {n} karar adımında (`theaipanel continue {run_dir.name}`)",
                        f"**Status:** in progress — round {n} awaiting decisions (`theaipanel continue {run_dir.name}`)"))
     limit = meta.get("word_limit")
     versions = meta.get("brief_versions") or []
     brief = ""
     if versions:
         last = versions[-1]
-        brief = _(f" · **brief:** v{last['version']} (tur {last['from_round']}'den itibaren)",
+        brief = _(f" · **görev tanımı:** v{last['version']} (tur {last['from_round']}'den itibaren)",
                   f" · **brief:** v{last['version']} (from round {last['from_round']})")
     limit_text = _(f"{limit} kelime", f"{limit} words") if limit else _("yok", "none")
-    lines += [f"**{_('Olcut', 'Rubric')}:** {meta['rubric']} · **max_rounds:** {meta['max_rounds']} "
-              f"· **gate:** {meta['gate']} · **{_('uzunluk siniri', 'word limit')}:** {limit_text}{brief}", ""]
+    lines += [f"**{_('Ölçüt', 'Rubric')}:** {meta['rubric']} · **max_rounds:** {meta['max_rounds']} "
+              f"· **gate:** {meta['gate']} · **{_('uzunluk sınırı', 'word limit')}:** {limit_text}{brief}", ""]
 
-    lines += [_('| Tur | Hakem kararlari | Yeni K/M/m | Acik K/M | Cozulen | Eksik hakem | Sure | Kelime |',
+    lines += [_('| Tur | Hakem kararları | Yeni K/M/m | Açık K/M | Çözülen | Eksik hakem | Süre | Kelime |',
                 '| Round | Reviewer verdicts | New C/M/m | Open C/M | Resolved | Missing reviewers | Time | Words |'),
               "|---|---|---|---|---|---|---|---|"]
     for n, rd in _rounds(run_dir):
@@ -133,7 +166,7 @@ def write_summary(run_dir: pathlib.Path) -> str:
         rmeta = _load(rd / "round.json", {})
         verdicts = []
         for m in mapping.values():
-            verdict = schema_value(m["verdict"]) if m.get("verdict") else _("EKSIK", "MISSING")
+            verdict = schema_value(m["verdict"]) if m.get("verdict") else _("EKSİK", "MISSING")
             flags = call_flags(m)
             verdicts.append(f"{m['reviewer']}: {verdict}" + (f" ({', '.join(flags)})" if flags else ""))
         missing = sum(not m["ok"] for m in mapping.values())
@@ -150,21 +183,21 @@ def write_summary(run_dir: pathlib.Path) -> str:
         unit = _("sn", "s")
         lines.append(f"| {n} | {', '.join(verdicts)} | {new_kmm} | {open_km} | {resolved} | {missing} | "
                      f"{total:.0f} {unit} | {words} |")
-    lines += ["", _("*Yeni K/M/m: bu turda acilan ve editorun reddetmedigi kayitlar. "
-                     "Acik K/M: turun kapisindan sonra acik ya da beklemede kritik/major kayit sayisi. "
-                     "Kelime: o turda incelenen taslagin kelime sayisi ([YAZAR] isaretleri haric).*",
+    lines += ["", _("*Yeni K/M/m: bu turda açılan ve editörün reddetmediği kayıtlar. "
+                     "Açık K/M: turun karar adımından sonra açık ya da beklemede kritik/önemli kayıt sayısı. "
+                     "Kelime: o turda incelenen taslağın kelime sayısı ([YAZAR] işaretleri hariç).*",
                      "*New C/M/m: items opened this round that the editor did not reject. Open C/M: critical/major "
                      "items still open or pending after decisions. Words: the draft's word count in that round, "
                      "excluding [YAZAR] markers.*"), ""]
 
-    lines += [_('## Hakem katkisi (tum turlar)', '## Reviewer contributions (all rounds)'), "",
-              _('| Hakem | Model | Toplam bulgu | Editorun kabul ettigi | Yalnizca o hakemin buldugu |',
+    lines += [_('## Hakem katkısı (tüm turlar)', '## Reviewer contributions (all rounds)'), "",
+              _('| Hakem | Model | Toplam bulgu | Editörün kabul ettiği | Yalnızca o hakemin bulduğu |',
                 '| Reviewer | Model | Total findings | Accepted by the editor | Raised by this reviewer alone |'),
               "|---|---|---|---|---|"]
     for who, s in reviewer_contributions(run_dir).items():
         lines.append(f"| {who} | {s['model'] or '?'} | {s['findings']} | {s['accepted']} | {s['unique']} |")
-    lines += ["", _("*Editorun kabul ettigi: kabul edilen kayitlara baglanan bulgulari. Yalnizca o hakemin "
-                     "buldugu: bunlardan, kayda baska hicbir hakemin bulgusu baglanmamis olanlar.*",
+    lines += ["", _("*Editörün kabul ettiği: kabul edilen kayıtlara bağlanan bulguları. Yalnızca o hakemin "
+                     "bulduğu: bunlardan, kayda başka hiçbir hakemin bulgusu bağlanmamış olanlar.*",
                      "*Accepted by the editor: findings linked to accepted items. Raised by this reviewer alone: "
                      "accepted findings whose items have no findings from other reviewers.*"), ""]
 
@@ -181,18 +214,21 @@ def write_summary(run_dir: pathlib.Path) -> str:
                     + (f" — {_('beklenen bilgi', 'input needed')}: {question}" if lacks and question else ""))
             (missing if lacks or not last.get("applied") else unverified).append(line)
         if missing:
-            lines += [_('## Yazar bilgisi olmadan acik birakildi', '## Left open without author input'), ""] + missing + [""]
+            lines += [_('## Yazar bilgisi olmadan açık bırakıldı', '## Left open without author input'), ""] + missing + [""]
         if unverified:
-            lines += [_('## Son revizyonda uygulandi, hakemlerce dogrulanmadi',
+            lines += [_('## Son düzeltmede uygulandı, hakemlerce doğrulanmadı',
                         '## Applied in the final revision without reviewer verification'), "",
-                      _('*Run bu revizyondan sonra bittigi icin bu kayitlari kapatacak bir hakem turu olmadi.*',
+                      _('*Run bu düzeltmeden sonra bittiği için bu kayıtları kapatacak bir hakem turu olmadı.*',
                         '*The run ended after this revision, before reviewers could verify and close these items.*'), ""]
             lines += unverified + [""]
     lines += model_effort_table(run_dir)
     counts = {st: sum(e["status"] == st for e in ledger) for st in ("acik", "beklemede", "cozuldu", "reddedildi")}
-    lines += [_('## Defter', '## Ledger'), "", " · ".join(f"{schema_value(k)}: {v}" for k, v in counts.items()), ""]
+    lines += [_('## Madde listesi', '## Ledger'), "", " · ".join(f"{schema_value(k)}: {v}" for k, v in counts.items()), ""]
     if meta.get("holdout_note"):
-        lines += [f"**{_('Son sinav', 'Holdout review')}:** {meta['holdout_note']}", ""]
+        lines += [f"**{_('Bağımsız hakem', 'Holdout review')}:** {meta['holdout_note']}", ""]
+    if meta.get("finished") and meta.get("silent_reviewers"):
+        lines += [_('## Hiç rapor vermeyen hakemler', '## Reviewers that never reported'), ""]
+        lines += silent_reviewer_lines(meta["silent_reviewers"]) + [""]
     from .kullanim import satirlar as kullanim_satirlari
     kullanim = kullanim_satirlari(run_dir)
     if kullanim:
@@ -214,12 +250,12 @@ def _call_quality(run_dir: pathlib.Path) -> list[str]:
             s["eksik"] += not m["ok"]
     if not any(s["yedek"] or s["kisa"] or s["eksik"] for s in stats.values()):
         return []
-    lines = [_('## Hakem cagrilarinin niteligi (tum turlar)', '## Reviewer call quality (all rounds)'), "",
-             _('| Hakem | Tur | Yedek model | Kisa yanit | Rapor yok |',
+    lines = [_('## Hakem çağrılarının niteliği (tüm turlar)', '## Reviewer call quality (all rounds)'), "",
+             _('| Hakem | Tur | Yedek model | Kısa yanıt | Rapor yok |',
                '| Reviewer | Rounds | Fallback model | Short response | No report |'), "|---|---|---|---|---|"]
     lines += [f"| {who} | {s['tur']} | {s['yedek']} | {s['kisa']} | {s['eksik']} |" for who, s in stats.items()]
-    return lines + ["", _(f"*Kisa yanit: rapor veren deneme {QUICK_REPLY_S} sn altinda. Bilgi amaclidir; kalite hukmu "
-                          f"degildir, raporun kapsamini ayrica kontrol edin.*",
+    return lines + ["", _(f"*Kısa yanıt: rapor veren deneme {QUICK_REPLY_S} sn altında. Bilgi amaçlıdır; kalite hükmü "
+                          f"değildir, raporun kapsamını ayrıca kontrol edin.*",
                           f"*Short response: the attempt that produced the report took less than {QUICK_REPLY_S} s. "
                           f"Check the report's coverage separately.*"), ""]
 
@@ -253,10 +289,10 @@ def model_effort_table(run_dir: pathlib.Path) -> list[str]:
                     f"{', '.join(revisers) or '—'} |")
     if not rows:
         return []
-    return [_('## Modeller ve eforlar', '## Models and effort'), "",
-            _('| Tur | Hakemler (model / efor) | Editor | Revizor |', '| Round | Reviewers (model / effort) | Editor | Reviser |'),
+    return [_('## Modeller ve çaba düzeyleri', '## Models and effort'), "",
+            _('| Tur | Hakemler (model / çaba düzeyi) | Editör | Düzeltici |', '| Round | Reviewers (model / effort) | Editör | Reviser |'),
             "|---|---|---|---|", *rows, "",
-            _("*Efor '?' ise o turun kaydinda efor alani yoktu (bu ozellikten onceki turlar).*",
+            _("*Çaba düzeyi '?' ise o turun kaydında çaba düzeyi alanı yoktu (bu özellikten önceki turlar).*",
               "*Effort marked '?' means the round has no recorded effort (rounds before this feature).*"), ""]
 
 

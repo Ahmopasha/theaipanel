@@ -97,14 +97,14 @@ def create_run(draft: pathlib.Path, brief: pathlib.Path, rubric: str, cfg: dict,
     if rubric_path is None:
         from .config import rubric_names
         available = ", ".join(rubric_names()) or _("yok", "none")
-        raise FileNotFoundError(_(f"olcut yok: {rubric} (mevcut: {available})",
+        raise FileNotFoundError(_(f"ölçüt yok: {rubric} (mevcut: {available})",
                                   f"Rubric not found: {rubric} (available: {available})"))
     if run_dir is None:
         run_dir = new_work_dir(draft.stem)
     run_dir.mkdir(parents=True, exist_ok=True)
     if (run_dir / "run.json").exists():
-        raise FileExistsError(_(f"bu calisma zaten baslatilmis: {run_dir.name} "
-                                f"(devam icin: theaipanel continue {run_dir.name})",
+        raise FileExistsError(_(f"bu çalışma zaten başlatılmış: {run_dir.name} "
+                                f"(devam için: theaipanel continue {run_dir.name})",
                                 f"This work has already started: {run_dir.name} "
                                 f"(to continue: theaipanel continue {run_dir.name})"))
     for src, top in ((draft, run_dir / f"metin{draft.suffix or '.md'}"), (brief, run_dir / "brief.md")):
@@ -179,9 +179,9 @@ def run_reviews(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict:
     t0 = time.monotonic()
     if reuse:
         labels = ", ".join(sorted(reuse))
-        out(_(f"Tur {n}: yarim kalan hakem turu suruyor; tamamlanmis raporlar korunuyor ({labels}).",
+        out(_(f"Tur {n}: yarım kalan hakem turu sürüyor; tamamlanmış raporlar korunuyor ({labels}).",
               f"Round {n}: resuming interrupted reviews with completed reports retained ({labels})."))
-    out(_(f"Tur {n}: {len(todo)} hakem paralel calisiyor...",
+    out(_(f"Tur {n}: {len(todo)} hakem paralel çalışıyor...",
           f"Round {n}: {len(todo)} reviewers running in parallel..."))
     mapping = dict(reuse)
     if todo:
@@ -221,7 +221,7 @@ def _assignment(rd: pathlib.Path, reviewers: list[dict], brief_sha: str, out=pri
         dest.mkdir(parents=True, exist_ok=True)
         for p in stale:
             p.replace(dest / p.name)
-        out(_(f"  esleme kaydi olmayan {len(stale)} eski rapor editore gitmeyecek: {rd.name}/raw/eski-raporlar/",
+        out(_(f"  eşleme kaydı olmayan {len(stale)} eski rapor editöre gitmeyecek: {rd.name}/raw/eski-raporlar/",
               f"  {len(stale)} old reports without an assignment will be excluded: {rd.name}/raw/eski-raporlar/"))
     return assigned, reuse
 
@@ -237,14 +237,14 @@ def rerun_failed_reviews(run_dir: pathlib.Path, n: int, cfg: dict, out=print) ->
     for lb in failed:
         if lb not in assigned:
             reviewer = mapping[lb]["reviewer"]
-            out(_(f"  {lb}: hakem {reviewer} config'te yok; yeniden cagrilmadi",
+            out(_(f"  {lb}: hakem {reviewer} config'te yok; yeniden çağrılmadı",
                   f"  {lb}: reviewer {reviewer} is missing from the config and was skipped"))
     if not assigned:
         return mapping
     prompts = {lb: read(rd / "prompts" / f"{lb}.md") for lb in assigned}
     tags = {lb: f"-r{mapping[lb].get('reruns', 0) + 1}" for lb in assigned}
     labels = ", ".join(sorted(assigned))
-    out(_(f"Tur {n}: eksik {len(assigned)} hakem yeniden cagriliyor ({labels})...",
+    out(_(f"Tur {n}: eksik {len(assigned)} hakem yeniden çağrılıyor ({labels})...",
           f"Round {n}: retrying {len(assigned)} missing reviewers ({labels})..."))
     fresh = _call_reviewers(rd, assigned, prompts, run_inputs(run_dir, n)["document"], cfg, out, tags)
     for lb, m in fresh.items():
@@ -292,10 +292,10 @@ def _call_reviewers(rd: pathlib.Path, assigned: dict, prompts: dict, document: s
             else:
                 (rd / "reviews" / f"{label}.json").unlink(missing_ok=True)  # önceki denemeden kalmasın
             write_json(rd / "calls" / f"{label}.json", mapping[label])     # raporla eşleşen tamamlanma kaydı
-            status = _("tamam", "done") if res.ok else _(f"EKSIK ({res.error})", f"MISSING ({res.error})")
+            status = _("tamam", "done") if res.ok else _(f"EKSİK ({res.error})", f"MISSING ({res.error})")
             if res.fallback_used:
                 status += _(f" · yedek model {res.model}", f" · fallback model {res.model}")
-            flag = _(" · kisa yanit", " · short response") if res.ok and quick_reply(mapping[label]) else ""
+            flag = _(" · kısa yanıt", " · short response") if res.ok and quick_reply(mapping[label]) else ""
             attempts = _("deneme", "attempts")
             out(f"  {label}: {status}{flag} · {durations_text(mapping[label])} · {attempts} {res.attempts}")
     return dict(sorted(mapping.items()))
@@ -335,15 +335,15 @@ def editor_validator(reviews: dict[str, dict], ledger: list[dict]):
         covered = {fid for it in data["items"] for fid in it["merged_from"]}
         uncovered = sorted(finding_ids - covered, key=lambda x: (x.split("-")[0], int(x.split("-")[1])))
         if uncovered:
-            errs.append(istem(f"hicbir kayda baglanmayan bulgular {uncovered} (her bulgu bir items kaydinin "
-                              f"merged_from'unda olmali)",
+            errs.append(istem(f"hiçbir kayda bağlanmayan bulgular {uncovered} (her bulgu bir items kaydının "
+                              f"merged_from'unda olmalı)",
                               f"unlinked findings {uncovered} (include each finding in an items entry's merged_from)"))
         # Çözülen bir kaydı yeniden getiren bulgunun reddedilmesi meşrudur; çelişki yalnızca
         # aynı turda hem kabul edilip (ya da sorulup) hem çözüldü sayılan kayıttır.
         both = sorted({it["ledger_id"] for it in data["items"] if it["decision"] != "ret"}
                       & set(data["resolved"]) - orch_ids)
         if both:
-            errs.append(istem(f"hem items hem resolved icinde olan kayitlar {both}",
+            errs.append(istem(f"hem items hem resolved içinde olan kayıtlar {both}",
                               f"entries appearing in both items and resolved {both}"))
         # Bir bulgu birden çok kayda bölünebilir, ama kayıtlardan biri onu reddedip öbürü kabul
         # edemez (ya da soramaz): bulgunun akıbeti çelişkili olur.
@@ -351,17 +351,17 @@ def editor_validator(reviews: dict[str, dict], ledger: list[dict]):
         for it in data["items"]:
             for fid in it["merged_from"]:
                 fate.setdefault(fid, {}).setdefault(it["decision"] == "ret", []).append(it["ledger_id"])
-        other = istem("diger", "other")
+        other = istem("diğer", "other")
         split = sorted(f"{fid} (ret: {', '.join(d[True])}; {other}: {', '.join(d[False])})"
                        for fid, d in fate.items() if len(d) == 2)
         if split:
-            errs.append(istem(f"ayni bulgu hem reddedilip hem kabul edilmis/sorulmus: {split}; "
-                              f"bulguyu tek karara baglayin",
+            errs.append(istem(f"aynı bulgu hem reddedilip hem kabul edilmis/sorulmus: {split}; "
+                              f"bulguyu tek karara bağlayın",
                               f"conflicting decisions for the same finding: {split}; use one decision per finding"))
         for it in data["items"]:
             lid = it["ledger_id"]
             if lid in seen:
-                errs.append(istem(f"{lid} birden fazla kez var", f"{lid} appears more than once"))
+                errs.append(istem(f"{lid} birden fazla kez var", f"{lid} appears more than önce"))
             seen.add(lid)
             unknown = [x for x in it["merged_from"] if x not in finding_ids]
             if unknown:
@@ -370,12 +370,12 @@ def editor_validator(reviews: dict[str, dict], ledger: list[dict]):
             if it["decision"] == "kabul" and not it["plan"]:
                 errs.append(istem(f"{lid}: kabul edildi ama plan yok", f"{lid}: accepted without a plan"))
             if it["is_new"] and lid in ledger_ids:
-                errs.append(istem(f"{lid}: is_new=true ama defterde var", f"{lid}: is_new=true but already in the ledger"))
+                errs.append(istem(f"{lid}: is_new=true ama madde listesinde var", f"{lid}: is_new=true but already in the ledger"))
             if not it["is_new"] and lid not in ledger_ids:
-                errs.append(istem(f"{lid}: is_new=false ama defterde yok", f"{lid}: is_new=false but missing from the ledger"))
+                errs.append(istem(f"{lid}: is_new=false ama madde listesinde yok", f"{lid}: is_new=false but missing from the ledger"))
         bad_resolved = [x for x in data["resolved"] if x not in open_ids]
         if bad_resolved:
-            errs.append(istem(f"resolved icinde acik olmayan kayitlar {bad_resolved}",
+            errs.append(istem(f"resolved içinde açık olmayan kayıtlar {bad_resolved}",
                               f"entries in resolved that are not open {bad_resolved}"))
         return "; ".join(errs)[:500] or None
     return validate
@@ -389,11 +389,11 @@ def run_editor(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict | No
     ledger = json.loads(read(run_dir / "ledger.json"))
     missing = [lb for lb, m in mapping.items() if not m["ok"]]
     if not reviews:
-        out(_("Hicbir hakem raporu gelmedi; editor calistirilmiyor.",
+        out(_("Hiçbir hakem raporu gelmedi; editör çalıştırılmıyor.",
               "No reviewer reports received. Skipping the editor."))
         return None
     missing_note = (istem(f"Bu turda {len(mapping)} hakemden {len(missing)} tanesinin raporu eksik "
-                          f"(zaman asimi ya da gecersiz cikti); yalnizca gelen {len(reviews)} rapor asagida.",
+                          f"(zaman aşımı ya da geçersiz çıktı); yalnızca gelen {len(reviews)} rapor aşağıda.",
                           f"This round is missing {len(missing)} of {len(mapping)} reviewer reports "
                           f"(timeout or invalid output). Only the {len(reviews)} received reports are below.")
                     if missing else istem(f"Bu turda {len(reviews)} hakemin hepsinin raporu geldi.",
@@ -406,13 +406,13 @@ def run_editor(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict | No
         "length_note": length_note(limit, count_words(inputs["document"]), rec["id"] if rec else None, editor=True),
         "round": n, "missing_note": missing_note,
         "schema": json.dumps(schema, ensure_ascii=False, indent=2),
-        "ledger": json.dumps(ledger, ensure_ascii=False, indent=2) if ledger else istem("[] (bos: ilk tur)",
+        "ledger": json.dumps(ledger, ensure_ascii=False, indent=2) if ledger else istem("[] (boş: ilk tur)",
                                                                                       "[] (empty: first round)"),
         "reviews": json.dumps(reviews, ensure_ascii=False, indent=2),
         "report_language": language(cfg), **inputs})
     (rd / "prompts" / "editor.md").write_text(prompt, encoding="utf-8")
 
-    out(_("Editor calisiyor...", "Editor running..."))
+    out(_("Editör çalışıyor...", "Editor running..."))
     res = call_with_retry(make_adapter(cfg["editor"], cfg), prompt, cfg["timeouts"]["editor"],
                           schema=schema, validate=editor_validator(reviews, ledger),
                           retries=cfg.get("retries", 1), raw_dir=rd / "raw", label="editor")
@@ -421,10 +421,10 @@ def run_editor(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict | No
     write_json(rd / "editor_call.json", meta)
     update_round_meta(rd, editor_s=res.duration_s)
     if not res.ok:
-        out(_(f"  editor BASARISIZ: {res.error}", f"  editor FAILED: {res.error}"))
-        commit_path(run_dir, f"{run_dir.name} r{n:02d}: editor basarisiz")
+        out(_(f"  editör BAŞARISIZ: {res.error}", f"  editor FAILED: {res.error}"))
+        commit_path(run_dir, f"{run_dir.name} r{n:02d}: editör başarısız")
         return None
-    out(_(f"  editor: tamam · {res.duration_s:.0f} sn · deneme {res.attempts}",
+    out(_(f"  editör: tamam · {res.duration_s:.0f} sn · deneme {res.attempts}",
           f"  editor: done · {res.duration_s:.0f} s · attempts {res.attempts}"))
     write_json(rd / "editor_raw.json", res.data)
     return finalize_editor(run_dir, n, cfg, out)
@@ -438,11 +438,11 @@ def finalize_editor(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict
     downgraded = enforce_downgrade_rule(editor, load_reviews(rd), blocking_severities(cfg), ledger=ledger, n=n)
     if downgraded:
         ids = ", ".join(downgraded)
-        out(_(f"  dereceyi dusurulen kayitlar size soruluyor: {ids}",
+        out(_(f"  dereceyi düşürülen kayıtlar size soruluyor: {ids}",
               f"  downgraded items awaiting your decision: {ids}"))
     write_json(rd / "editor.json", editor)
     render_gate(run_dir, n, cfg)
-    commit_path(run_dir, f"{run_dir.name} r{n:02d}: editor")
+    commit_path(run_dir, f"{run_dir.name} r{n:02d}: editör")
     return editor
 
 
@@ -453,7 +453,7 @@ def recover_gate(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> bool:
     if not (rd / "editor.json").exists():
         if not (rd / "editor_raw.json").exists():
             return False
-        out(_(f"Tur {n}: editor ciktisi var ama islenmemis; kapi dosyalari yeniden uretiliyor.",
+        out(_(f"Tur {n}: editör çıktısı var ama işlenmemiş; karar adımı dosyaları yeniden üretiliyor.",
               f"Round {n}: regenerating decision files from unprocessed editor output."))
         finalize_editor(run_dir, n, cfg, out)
         return True
@@ -461,10 +461,10 @@ def recover_gate(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> bool:
     if not missing:
         return False
     files = ", ".join(missing)
-    out(_(f"Tur {n}: eksik kapi dosyalari yeniden uretiliyor: {files}",
+    out(_(f"Tur {n}: eksik karar adımı dosyaları yeniden üretiliyor: {files}",
           f"Round {n}: regenerating missing decision files: {files}"))
     render_gate(run_dir, n, cfg, overwrite_decisions=False)
-    commit_path(run_dir, f"{run_dir.name} r{n:02d}: kapi dosyalari yeniden uretildi")
+    commit_path(run_dir, f"{run_dir.name} r{n:02d}: karar adımı dosyaları yeniden üretildi")
     return True
 
 

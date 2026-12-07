@@ -23,7 +23,7 @@ from .api import ApiHatasi
 DEGER = re.compile(r"^[A-Za-z0-9._][A-Za-z0-9._/-]{0,199}$")     # baştaki '-' yok: CLI bayrağı gibi okunamaz
 KIMLIK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$")
 ROL_ANAHTARLARI = ("reviewers", "editor", "reviser", "holdout")
-GENEL = ("max_rounds", "min_reviewers", "gate", "report_language", "ui_language", "keep_awake")
+GENEL = ("max_rounds", "min_reviewers", "gate", "keep_awake")
 _model_onbellek: dict[tuple, list | None] = {}
 _kilit = threading.Lock()            # model önbelleği
 _kayit_kilidi = threading.Lock()     # aynı anda tek ayar kaydı (okuma-yedek-yazma-yeniden yükleme)
@@ -173,8 +173,7 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
                         "reviser": _rol_disari(cfg.get("reviser")),
                         "holdout": _rol_disari(cfg.get("holdout"), holdout=True),
                         "max_rounds": cfg.get("max_rounds"), "min_reviewers": cfg.get("min_reviewers"),
-                        "gate": cfg.get("gate"), "report_language": cfg.get("report_language"),
-                        "ui_language": cfg.get("ui_language"), "keep_awake": cfg.get("keep_awake", True) is not False,
+                        "gate": cfg.get("gate"), "keep_awake": cfg.get("keep_awake", True) is not False,
                         "evren": _evren_disari(cfg)}}
 
 
@@ -194,54 +193,54 @@ def _evren(gelen) -> dict | None:
     if gelen is None:
         return None
     if not isinstance(gelen, dict):
-        _hata("evren nesne olmali", "evren must be an object", "evren")
+        _hata("evren nesne olmalı", "evren must be an object", "evren")
     adres = gelen.get("base_url")
     if adres in (None, ""):
         adres = VARSAYILAN_ADRES                       # boş: EVREN'in bilinen API adresi
     elif not isinstance(adres, str) or len(adres) > 500 or not _guvenli_adres(adres.strip()) \
             or endpoint_host(adres.strip()) in (None, "?") or any(c.isspace() for c in adres.strip()):
-        _hata("EVREN adresi https:// ile baslayan gecerli bir adres olmali (http yalnizca localhost icin)",
+        _hata("EVREN adresi https:// ile başlayan geçerli bir adres olmalı (http yalnızca localhost için)",
               "the EVREN address must be a valid https:// address (http only for localhost)", "evren.base_url")
     else:
         adres = adres.strip()
     degisken = gelen.get("api_key_env")
     degisken = VARSAYILAN_ANAHTAR_DEGISKENI if degisken in (None, "") else degisken
     if not isinstance(degisken, str) or not _DEGISKEN_ADI.fullmatch(degisken):
-        _hata("anahtar degiskeninin adi gecersiz (ornek: EVREN_API_KEY)",
+        _hata("anahtar değişkeninin adı geçersiz (örnek: EVREN_API_KEY)",
               "invalid key variable name (example: EVREN_API_KEY)", "evren.api_key_env")
     return {"base_url": adres, "api_key_env": degisken}
 
 
 def _rol(gelen, alan: str, bins: dict, *, revizor=False, holdout=False) -> dict:
     if not isinstance(gelen, dict):
-        _hata("rol nesne olmali", "role must be an object", alan)
+        _hata("rol nesne olmalı", "role must be an object", alan)
     ad = gelen.get("adapter")
     if ad in (None, ""):
-        _hata("bir adaptor secin", "select an adapter", f"{alan}.adapter")
+        _hata("bir araç seçin", "select an adapter", f"{alan}.adapter")
     if ad not in ADAPTERS:
-        _hata("bilinmeyen adaptor", "unknown adapter", f"{alan}.adapter")
+        _hata("bilinmeyen araç", "unknown adapter", f"{alan}.adapter")
     info = ADAPTERS[ad].info
     if "enabled" in gelen and not isinstance(gelen["enabled"], bool):
         _hata("enabled true ya da false olmali", "enabled must be true or false", f"{alan}.enabled")
     kapali_holdout = holdout and gelen.get("enabled") is not True
     if _kurulu(info, bins) is None and not kapali_holdout:   # kapalı son sınav hakemi kurulu olmasa da saklanabilir
-        _hata(f"{info.brand} kurulu degil", f"{info.brand} is not installed", f"{alan}.adapter")
+        _hata(f"{info.brand} kurulu değil", f"{info.brand} is not installed", f"{alan}.adapter")
     if revizor and not info.can_edit:
-        _hata(f"{info.brand} revizor olamaz", f"{info.brand} cannot be the reviser", f"{alan}.adapter")
+        _hata(f"{info.brand} düzeltici olamaz", f"{info.brand} cannot be the reviser", f"{alan}.adapter")
     sonuc = {"adapter": ad}
     for anahtar in ("model", "effort"):
         v = gelen.get(anahtar)
         if v in (None, ""):
             continue
         if not isinstance(v, str) or not DEGER.fullmatch(v):
-            _hata(f"gecersiz {anahtar}", f"invalid {anahtar}", f"{alan}.{anahtar}")
+            _hata(f"geçersiz {anahtar}", f"invalid {anahtar}", f"{alan}.{anahtar}")
     model, efor = gelen.get("model") or None, gelen.get("effort") or None
     if efor is not None:
         efor = efor.lower()
         if efor in info.forbidden_efforts:
-            _hata(f"bu efor kullanilamaz: {efor}", f"effort not allowed: {efor}", f"{alan}.effort")
+            _hata(f"bu çaba düzeyi kullanılamaz: {efor}", f"effort not allowed: {efor}", f"{alan}.effort")
         if info.efforts and efor not in info.efforts:
-            _hata(f"efor {', '.join(info.efforts)} olmali", f"effort must be one of {', '.join(info.efforts)}",
+            _hata(f"çaba düzeyi {', '.join(info.efforts)} olmalı", f"effort must be one of {', '.join(info.efforts)}",
                   f"{alan}.effort")
     if model:
         sonuc["model"] = model
@@ -256,7 +255,7 @@ def _rol(gelen, alan: str, bins: dict, *, revizor=False, holdout=False) -> dict:
 
 def _dogrula(gelen: dict, cfg: dict) -> dict:
     if not isinstance(gelen, dict):
-        raise ApiHatasi(400, _("gecersiz govde", "invalid body"))
+        raise ApiHatasi(400, _("geçersiz gövde", "invalid body"))
     bins = cfg.get("bins") or {}
     hakemler = gelen.get("reviewers")
     if not isinstance(hakemler, list) or not hakemler:
@@ -265,12 +264,12 @@ def _dogrula(gelen: dict, cfg: dict) -> dict:
     for i, h in enumerate(hakemler):
         alan = f"reviewers.{i}"
         if not isinstance(h, dict):
-            _hata("hakem nesne olmali", "reviewer must be an object", alan)
+            _hata("hakem nesne olmalı", "reviewer must be an object", alan)
         kimlik = h.get("id")
         if not isinstance(kimlik, str) or not KIMLIK.fullmatch(kimlik) or kimlik in (".", ".."):
-            _hata("gecersiz hakem kimligi", "invalid reviewer id", f"{alan}.id")
+            _hata("geçersiz hakem kimliği", "invalid reviewer id", f"{alan}.id")
         if kimlik in kimlikler:
-            _hata("hakem kimligi tekrarlaniyor", "duplicate reviewer id", f"{alan}.id")
+            _hata("hakem kimliği tekrarlanıyor", "duplicate reviewer id", f"{alan}.id")
         kimlikler.add(kimlik)
         yeni_hakemler.append({"id": kimlik, **_rol(h, alan, bins), "enabled": h.get("enabled") is not False})
     etkin = sum(1 for h in yeni_hakemler if h["enabled"])
@@ -285,19 +284,15 @@ def _dogrula(gelen: dict, cfg: dict) -> dict:
                                                                       holdout=True)}
     mr, mn = gelen.get("max_rounds"), gelen.get("min_reviewers")
     if not isinstance(mr, int) or isinstance(mr, bool) or not 1 <= mr <= 20:
-        _hata("max_rounds 1-20 arasinda olmali", "max_rounds must be 1-20", "max_rounds")
+        _hata("max_rounds 1-20 arasında olmalı", "max_rounds must be 1-20", "max_rounds")
     if not isinstance(mn, int) or isinstance(mn, bool) or not 1 <= mn <= etkin:
-        _hata(f"min_reviewers 1-{etkin} arasinda olmali", f"min_reviewers must be 1-{etkin}", "min_reviewers")
+        _hata(f"min_reviewers 1-{etkin} arasında olmalı", f"min_reviewers must be 1-{etkin}", "min_reviewers")
     if gelen.get("gate") not in ("manual", "auto"):
-        _hata("gecersiz kapi modu", "invalid gate mode", "gate")
-    if gelen.get("report_language") not in ("tr", "en"):
-        _hata("gecersiz rapor dili", "invalid report language", "report_language")
-    if gelen.get("ui_language") not in ("tr", "en", "auto"):
-        _hata("gecersiz arayuz dili", "invalid interface language", "ui_language")
+        _hata("geçersiz karar adımı modu", "invalid gate mode", "gate")
     if gelen.get("keep_awake") is None:          # eski sayfa alanı göndermediyse varsayılan: açık
         gelen = {**gelen, "keep_awake": True}
     if not isinstance(gelen.get("keep_awake"), bool):
-        _hata("uyku ayari acik ya da kapali olmali", "the sleep setting must be on or off", "keep_awake")
+        _hata("uyku ayarı açık ya da kapalı olmalı", "the sleep setting must be on or off", "keep_awake")
     sonuc.update({k: gelen.get(k) for k in GENEL})
     sonuc["evren"] = _evren(gelen.get("evren"))
     # Son adım: her rol için gerçek adaptör kurulabilmeli (efor/model kuralları adaptörün kendisinde de denetlenir).
@@ -316,8 +311,8 @@ def _dogrula(gelen: dict, cfg: dict) -> dict:
         try:
             make_adapter(e, deneme)
         except (ValueError, KeyError) as ex:
-            print(f"theaipanel ui: ayar dogrulama ({alan}): {ex}")      # ayrıntı yalnızca terminale
-            _hata(f"bu rol bu ayarlarla kurulamadi: {ex}", f"this role cannot be set up with these settings: {ex}", alan)
+            print(f"theaipanel ui: ayar doğrulama ({alan}): {ex}")      # ayrıntı yalnızca terminale
+            _hata(f"bu rol bu ayarlarla kurulamadı: {ex}", f"this role cannot be set up with these settings: {ex}", alan)
     return sonuc
 
 
@@ -345,16 +340,16 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
     yeni = _dogrula((govde or {}).get("ayarlar"), uyg.cfg)
     hedef = hedef_yol(uyg)
     if hedef.is_symlink():
-        raise ApiHatasi(409, _("yapilandirma dosyasi sembolik bag; elle duzenleyin",
+        raise ApiHatasi(409, _("yapılandırma dosyası sembolik bağ; elle düzenleyin",
                                "the configuration file is a symlink; edit it by hand"))
     eski_bayt = hedef.read_bytes() if hedef.is_file() else None
     try:
         eski = (yaml.safe_load(eski_bayt) if eski_bayt else None) or {}
     except yaml.YAMLError:
-        raise ApiHatasi(409, _("yapilandirma dosyasi bozuk; elle duzeltin", "the configuration file is broken; fix it by hand")) \
+        raise ApiHatasi(409, _("yapılandırma dosyası bozuk; elle düzeltin", "the configuration file is broken; fix it by hand")) \
             from None
     if not isinstance(eski, dict):
-        raise ApiHatasi(409, _("yapilandirma dosyasi bozuk; elle duzeltin", "the configuration file is broken; fix it by hand"))
+        raise ApiHatasi(409, _("yapılandırma dosyası bozuk; elle düzeltin", "the configuration file is broken; fix it by hand"))
     onceki_degerler = {k: eski.get(k) for k in ROL_ANAHTARLARI + GENEL}
     for k in ROL_ANAHTARLARI + GENEL:
         if yeni.get(k) is None:
@@ -364,7 +359,7 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
     onceki_degerler["evren"] = eski.get("evren")
     if yeni.get("evren") is not None:
         eski["evren"] = {**(eski.get("evren") if isinstance(eski.get("evren"), dict) else {}), **yeni["evren"]}
-    baslik = _(f"# The AI Panel yapilandirmasi (web arayuzunden kaydedildi; onceki surum: {hedef.name}.bak).\n",
+    baslik = _(f"# The AI Panel yapılandırması (web arayüzünden kaydedildi; önceki sürüm: {hedef.name}.bak).\n",
                f"# The AI Panel configuration (saved from the web interface; previous version: {hedef.name}.bak).\n")
     icerik = (baslik + yaml.safe_dump(eski, allow_unicode=True, sort_keys=False)).encode("utf-8")
     hedef.parent.mkdir(parents=True, exist_ok=True)
@@ -376,8 +371,8 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
     except Exception as e:                       # yeni dosya yüklenemiyorsa eskisine dön
         if eski_bayt is not None:
             _yaz(hedef, eski_bayt, uzerine=True)
-        print(f"theaipanel ui: yeni yapilandirma yuklenemedi: {e}")
-        raise ApiHatasi(409, _("yeni yapilandirma yuklenemedi; onceki surum geri yuklendi",
+        print(f"theaipanel ui: yeni yapılandırma yüklenemedi: {e}")
+        raise ApiHatasi(409, _("yeni yapılandırma yüklenemedi; önceki sürüm geri yüklendi",
                                "the new configuration could not be loaded; the previous version was restored")) from None
     from .. import gunluk
     with gunluk.kaynak("arayuz"):
@@ -391,9 +386,6 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
 # --- çalışmaya özel ayarlar --------------------------------------------------------------------------
 def calisma_ayarlarini_dogrula(gelen, cfg: dict) -> dict:
     """Yeni çalışma ya da çalışmanın Ayarlar sayfası için: doğrulanmış ayarlar (CALISMA_ANAHTARLARI)."""
-    if isinstance(gelen, dict) and "ui_language" not in gelen:
-        # Arayüz dili genel bir ayardır; çalışmanın ayar formunda yoktur, doğrulama için mevcut değer kullanılır.
-        gelen = {**gelen, "ui_language": cfg.get("ui_language") or "auto"}
     sonuc = _dogrula(gelen, cfg)
     if sonuc.get("evren") is None:
         sonuc["evren"] = {k: (cfg.get("evren") or {}).get(k) for k in ("base_url", "api_key_env")}
@@ -440,7 +432,7 @@ def calisma_ayarlarini_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
     from .api import calisma_yolu
     run_dir = calisma_yolu(ad)
     if isler.calisiyor_mu(ad):
-        raise ApiHatasi(409, _("calisma su an calisiyor; ayarlar is bitince degistirilebilir",
+        raise ApiHatasi(409, _("çalışma şu an çalışıyor; ayarlar iş bitince değiştirilebilir",
                                "the work is running; you can change its settings when it stops"), kod="calisiyor")
     yeni = calisma_ayarlarini_dogrula((govde or {}).get("ayarlar"), cfg)
     try:
@@ -458,7 +450,7 @@ def calisma_ayarlarini_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
                 with gunluk.kaynak("arayuz"):
                     gunluk.ekle(run_dir, "ayarlar_degisti", degisen=degisen)
     except Kilitli:
-        raise ApiHatasi(409, _("calisma su an calisiyor; ayarlar is bitince degistirilebilir",
+        raise ApiHatasi(409, _("çalışma şu an çalışıyor; ayarlar iş bitince değiştirilebilir",
                                "the work is running; you can change its settings when it stops"), kod="calisiyor") \
             from None
     return calisma_ayarlari_bilgisi(ad, cfg, isler)

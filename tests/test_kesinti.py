@@ -76,7 +76,7 @@ class TestPendingBriefAtFinish(BriefBase):
         self.assertNotIn("awaiting_final_acceptance", meta, "tur 1'in degerlendirmesiyle bitmemeli")
         self.assertTrue((run_dir / "tur-02" / "mapping.json").exists(), "tur 2 yeni brief'le calisir")
         self.assertIn("YENI_SART", (run_dir / "tur-02" / "prompts" / "A.md").read_text(encoding="utf-8"))
-        self.assertIn("henuz hicbir turda incelenmedi", "\n".join(self.out))
+        self.assertIn("henüz hiçbir turda incelenmedi", "\n".join(self.out))
         # Tur 2 yeni brief'le temiz: artık bitebilir.
         self.assertEqual(self.cont(run_dir), 0)
         self.assertIn("awaiting_final_acceptance", self.meta(run_dir))
@@ -100,12 +100,12 @@ class TestPendingBriefAtFinish(BriefBase):
         self.assertNotIn("finished", meta)
         self.assertNotIn("awaiting_final_acceptance", meta)
         self.assertEqual(meta["awaiting_brief_review"]["version"], 2)
-        self.assertIn("--brief-turu", (run_dir / "summary.md").read_text(encoding="utf-8"))
+        self.assertIn("--brief-round", (run_dir / "summary.md").read_text(encoding="utf-8"))
         self.assertEqual(self.cont(run_dir), 8, "karar verilmeden tekrar continue aynı yerde kalir")
         self.assertEqual(loop.finish_run(run_dir, self.cfg, out=self.out.append), 0)
         meta = self.meta(run_dir)
         self.assertTrue(meta.get("finished"))
-        self.assertIn("brief v2 incelenmeden", meta["finish_reason"])
+        self.assertIn("görev tanımı v2 incelenmeden", meta["finish_reason"])
 
     def test_max_rounds_extra_round_reviews_new_brief(self):
         run_dir = self.clean_round1(max_rounds=1)
@@ -241,7 +241,7 @@ class TestAdapterRobustness(unittest.TestCase):
         self.assertEqual(res.text, "TAMAM")
         first = EnvelopeAdapter(responses=["[]"], isolation_root=root + "/calls").run("istem", 30, raw_dir=root + "/raw")
         self.assertFalse(first.ok)
-        self.assertIn("beklenmeyen cikti zarfi", first.error)
+        self.assertIn("beklenmeyen çıktı zarfı", first.error)
 
     @unittest.skipIf(os.name == "nt", "POSIX surec sinyalleri gerekir")
     def test_timeout_kills_child_ignoring_sigterm(self):
@@ -281,7 +281,7 @@ class TestBriefDuringFinalAcceptance(BriefBase):
     def test_update_revokes_acceptance_and_next_round_reviews(self):
         run_dir = self.accepted_round1()
         self.assertEqual(self.update(run_dir, "# Brief\nYENI_SART\n"), 0)
-        self.assertIn("son kabul gecersiz olur", "\n".join(self.out))
+        self.assertIn("son kabul geçersiz olur", "\n".join(self.out))
         meta = self.meta(run_dir)
         self.assertNotIn("awaiting_final_acceptance", meta)
         self.assertEqual(meta["brief_versions"][-1]["from_round"], 2)
@@ -300,7 +300,7 @@ class TestBriefDuringFinalAcceptance(BriefBase):
         self.assertEqual(self.cont(run_dir), 8)
         self.assertEqual(loop.finish_run(run_dir, self.cfg, out=self.out.append), 0)
         meta = self.meta(run_dir)
-        self.assertIn("brief v2 incelenmeden", meta["finish_reason"])
+        self.assertIn("görev tanımı v2 incelenmeden", meta["finish_reason"])
         self.assertNotIn("final_accepted", meta, "iptal edilen son kabul kabul verilmis sayilmaz")
 
 
@@ -385,7 +385,7 @@ class TestMissingAskAndOscillation(LoopBase):
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertNotIn("finished", meta)
         self.assertEqual(meta["awaiting_decision"]["open_blocking"], ["I-001"])
-        self.assertIn("salinim", meta["awaiting_decision"]["reason"])
+        self.assertIn("salınım", meta["awaiting_decision"]["reason"])
 
 
 # --- 10. aynı bulgu için karşıt kararlar --------------------------------------------------------
@@ -456,15 +456,15 @@ class TestReviewerFallback(LoopBase):
         rnd.run_reviews(self.run_dir, 1, self.cfg, out=self.out.append)
         rnd.run_editor(self.run_dir, 1, self.cfg, out=self.out.append)
         md = (self.run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8")
-        self.assertIn("olagan disi cagrilar: A: yedek model, kisa yanit", md)
-        self.assertIn("kabul (yedek model, kisa yanit)", md)
-        self.assertIn("olagan disi denemeler", md)
+        self.assertIn("olağan dışı çağrılar: A: yedek model, kısa yanıt", md)
+        self.assertIn("kabul (yedek model, kısa yanıt)", md)
+        self.assertIn("olağan dışı denemeler", md)
         self.assertIn("1) fake-high", md)
         self.assertIn("kesinti", md)
         from theaipanel.summary import write_summary
         summary = write_summary(self.run_dir)
-        self.assertIn("gemini: kabul (yedek model, kisa yanit)", summary)
-        self.assertIn("Hakem cagrilarinin niteligi", summary)
+        self.assertIn("gemini: kabul (yedek model, kısa yanıt)", summary)
+        self.assertIn("Hakem çağrılarının niteliği", summary)
 
     def test_failed_fallback_never_reads_as_verdict(self):
         self.primary_error = "agy durum: ERROR — The stream was interrupted."
@@ -476,10 +476,10 @@ class TestReviewerFallback(LoopBase):
         rnd.run_editor(self.run_dir, 1, self.cfg, out=self.out.append)
         md = (self.run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8")
         self.assertIn("2/3 geldi (eksik: A)", md)
-        self.assertIn("EKSIK:", md)
-        self.assertIn("RAPOR YOK, hakem eksik sayildi", md)
+        self.assertIn("EKSİK:", md)
+        self.assertIn("RAPOR YOK, hakem eksik sayıldı", md)
         from theaipanel.summary import write_summary
-        self.assertIn("gemini: EKSIK", write_summary(self.run_dir))
+        self.assertIn("gemini: EKSİK", write_summary(self.run_dir))
 
     def test_fallback_not_built_when_first_attempt_succeeds(self):
         self.reviewers(CLEAN, CLEAN, CLEAN)
@@ -614,7 +614,7 @@ class TestRetryPolicy(unittest.TestCase):
         self.assertEqual(res.attempts, 3)
         self.assertEqual(fb.calls, 2)
         self.assertEqual(len(res.attempt_durations), 3)
-        self.assertIn("sema hatasi", res.error)
+        self.assertIn("şema hatası", res.error)
 
     def test_format_error_retries_same_model_with_note(self):
         primary, fb = self.ad('{"y": 1}', '{"x": 1}', model="birincil"), self.ad('{"x": 1}')
@@ -711,7 +711,7 @@ class TestReviewJsonTolerance(unittest.TestCase):
         text = '{"verdict": "kabul", "summary": "bu "ve" yerine", "strengths": [], "findings": [{"severity": "minor"}]}'
         _, err = parse_and_validate(text, load_schema("review"))
         self.assertIn("JSON bozuk", err)
-        self.assertIn("satir 1", err)
+        self.assertIn("satır 1", err)
         self.assertNotIn("required", err)
 
     def test_prose_before_json_with_braces_still_works(self):
@@ -737,8 +737,8 @@ class TestReportHelpers(unittest.TestCase):
         self.assertEqual(durations_text(fb), "882+22 sn")
         line = attempt_lines({"B": fb})[0]
         self.assertIn("1) h · 882 sn · kesinti", line)
-        self.assertIn("2) m · 22 sn · dusunme 0 jeton · tamam", line)
-        self.assertIn("(yedek model, kisa yanit)", line)
+        self.assertIn("2) m · 22 sn · düşünme 0 jeton · tamam", line)
+        self.assertIn("(yedek model, kısa yanıt)", line)
         slow = dict(full, attempt_durations=[300.0], fallback_used=True)
         self.assertEqual(call_flags(slow), ["yedek model"])
         self.assertFalse(quick_reply({"ok": False, "attempt_durations": [5.0]}))
@@ -803,7 +803,7 @@ class TestQuorumAndVerification(LoopBase):
         rnd.run_reviews(run_dir, 1, self.cfg, out=self.out.append)
         self.assertEqual(self.cont(run_dir), 9)
         self.assertFalse((run_dir / "tur-01" / "editor.json").exists())
-        self.assertIn("--eksik-hakemle", "\n".join(self.out))
+        self.assertIn("--partial-reviewers", "\n".join(self.out))
         self.queues["editor"] = [editor([item("I-001", "major", "kabul", ["A-1"])])]
         self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, partial_reviewers=True), 0)
         self.assertTrue((run_dir / "tur-01" / "editor.json").exists())
@@ -816,8 +816,8 @@ class TestQuorumAndVerification(LoopBase):
         self.assertEqual(self.cont(run_dir), 0)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertEqual(len(meta["awaiting_final_acceptance"]["unverified"]), 1)
-        self.assertIn("--dogrulama-turu", (run_dir / "son-kabul.md").read_text(encoding="utf-8"))
-        self.assertIn("hicbir hakem turunda sinanmadi", "\n".join(self.out))
+        self.assertIn("--verify-round", (run_dir / "son-kabul.md").read_text(encoding="utf-8"))
+        self.assertIn("hiçbir hakem turunda sınanmadı", "\n".join(self.out))
         self.reviewers(CLEAN, CLEAN, CLEAN)
         self.queues["editor"] = [editor([], resolved=["I-001"])]
         self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, verify_round=True), 0)

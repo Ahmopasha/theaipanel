@@ -46,10 +46,10 @@ in Claude Code, Codex, Antigravity and Kimi Code.
   data-guard warning of that command; pass it only after the user has seen the warning and said yes.
 - **Commands you may run:** `doctor`, `adaptorler`, `new`, `review --gate manual`, `continue`, `status`, `ui`, and
   `finish` after the user's acceptance. Run `brief`, `holdout` and `preflight` only when the user asks for that
-  command; `preflight` and `holdout --simdi` use quota. Never run `init`, `setup` or `dogrula`, and never edit
+  command; `preflight` and `holdout --now` use quota. Never run `init`, `setup` or `dogrula`, and never edit
   `config.yaml`. If the panel is not set up, tell the user to run `theaipanel setup` themselves.
 - **Quota.** `review` and `continue` call models. Run each once per user request; do not loop them. Never pass
-  `--sinir-asimi` (`--over-limit`), `--eksik-hakemle` (`--partial-reviewers`), `--brief-turu`, `--dogrulama-turu` or
+  `--over-limit`, `--partial-reviewers`, `--brief-round`, `--verify-round` or
   `--retry-reviewers` unless the user asks for that option.
 - **Stay in the work folder.** Read only files inside the work folder the panel printed (and the draft the user named).
   The only files you edit are the current round's `tur-NN/decisions.yaml` and, before the first review, `brief.md`
@@ -61,7 +61,7 @@ in Claude Code, Codex, Antigravity and Kimi Code.
 
 1. **Check:** `theaipanel doctor`. It uses no quota. Report missing CLIs or roles that are not ready and stop if the
    panel cannot run.
-2. **Open a work:** `theaipanel new <short-name> --metin <draft-file>`. The command prints the work folder.
+2. **Open a work:** `theaipanel new <short-name> --text <draft-file>`. The command prints the work folder.
 3. **Brief:** `brief.md` in the work folder is a template. Ask the user for the purpose, the reader, the quality bar
    (what an excellent result looks like), failure criteria, delivery (where the text goes, in what format) and an
    optional word limit. Write their answers into `brief.md`; do not invent them.

@@ -2,7 +2,6 @@
 # ikili yollari yalnizca argv kurulumunu sinamak icindir.
 works_dir: /nonexistent/theaipanel-test-calismalar
 isolation_root: /tmp/theaipanel-test-calls
-report_language: tr
 max_rounds: 5
 gate: manual
 min_reviewers: 2

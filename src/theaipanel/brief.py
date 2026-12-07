@@ -1,4 +1,4 @@
-"""Sürümlü brief: `theaipanel brief <çalışma> <yeni-brief.md> --gerekce "..."`.
+"""Sürümlü brief: `theaipanel brief <çalışma> <yeni-brief.md> --reason "..."`.
 
 Her sürüm input/brief.vN.md olarak saklanır (eskiler silinmez); input/brief.md en son sürümün
 kopyasıdır (yalnızca okuma kolaylığı; sürüm varken turlar sürüm dosyasını okur). run.json → brief_versions: [{version, file, from_round, sha256,
@@ -93,10 +93,10 @@ def update_brief(run_dir: pathlib.Path, new_file: pathlib.Path, reason: str, con
     out = out or print
     meta = _meta(run_dir)
     if meta.get("finished"):
-        out(_("Calisma bitmis; brief guncellenemez.", "The work has finished. The brief cannot be updated."))
+        out(_("Çalışma bitmiş; görev tanımı güncellenemez.", "The work has finished. The brief cannot be updated."))
         return 2
     if not reason.strip():
-        out(_("--gerekce bos olamaz: bu surumun neden yazildigini kisaca yazin.",
+        out(_("--reason boş olamaz: bu sürümün neden yazıldığını kısaca yazın.",
               "--reason cannot be empty. Briefly explain why this version was written."))
         return 2
     new_text = new_file.read_text(encoding="utf-8")
@@ -106,32 +106,32 @@ def update_brief(run_dir: pathlib.Path, new_file: pathlib.Path, reason: str, con
     old_text = (run_dir / versions[-1]["file"] if versions else current).read_text(encoding="utf-8")
     cur_no = versions[-1]["version"] if versions else 1
     if new_text == old_text:
-        out(_(f"Yeni brief, gecerli surumle (v{cur_no}) ayni; bir sey kaydedilmedi.",
+        out(_(f"Yeni görev tanımı, geçerli sürümle (v{cur_no}) aynı; bir şey kaydedilmedi.",
               f"The new brief matches the current version (v{cur_no}). Nothing was saved."))
         return 2
     from_round = next_round_for_brief(run_dir)
     old_limit = versions[-1]["word_limit"] if versions else meta.get("word_limit")
     new_limit = parse_word_limit(new_text)
-    out(_(f"--- brief farki (v{cur_no} → v{cur_no + 1}) ---", f"--- brief diff (v{cur_no} → v{cur_no + 1}) ---"))
+    out(_(f"--- görev tanımı farkı (v{cur_no} → v{cur_no + 1}) ---", f"--- görev tanımı diff (v{cur_no} → v{cur_no + 1}) ---"))
     out(brief_diff(old_text, new_text, f"input/brief.v{cur_no}.md", f"input/brief.v{cur_no + 1}.md").rstrip())
     out("---")
-    out(_(f"Gerekce: {reason.strip()}", f"Reason: {reason.strip()}"))
-    out(_(f"Gecerli olacagi ilk tur: {from_round}", f"First round using this version: {from_round}")
-        + (_(f" (tur {from_round - 1} bu surumu gormeden calisti; kalan adimlari eski surumle tamamlanir)",
+    out(_(f"Gerekçe: {reason.strip()}", f"Reason: {reason.strip()}"))
+    out(_(f"Geçerli olacağı ilk tur: {from_round}", f"First round using this version: {from_round}")
+        + (_(f" (tur {from_round - 1} bu sürümü görmeden çalıştı; kalan adımları eski sürümle tamamlanır)",
              f" (round {from_round - 1} started with the previous version and will finish with it)")
            if from_round > 1 and round_started(run_dir / f"tur-{from_round - 1:02d}") else ""))
     accept = meta.get("awaiting_final_acceptance")
     if accept:
-        out(_(f"DIKKAT: calisma son kabul bekliyor ({accept['reason']}). Kaydederseniz son kabul gecersiz olur; ",
+        out(_(f"DİKKAT: çalışma son kabul bekliyor ({accept['reason']}). Kaydederseniz son kabul geçersiz olur; ",
               f"WARNING: the work is awaiting final acceptance ({accept['reason']}). Saving will revoke it. ")
-            + (_(f"tur {from_round} yeni surumle calisir.", f"Round {from_round} will use the new version.")
+            + (_(f"tur {from_round} yeni sürümle çalışır.", f"Round {from_round} will use the new version.")
                if from_round <= meta["max_rounds"] else
-               _("tur siniri dolu oldugu icin ek tur ya da incelemeden bitirme karari istenir.",
+               _("tur sınırı dolu olduğu için ek tur ya da incelemeden bitirme kararı istenir.",
                  "The round limit was reached. You will be asked to add a round or finish without reviewing it.")))
     if old_limit != new_limit:
-        out(_(f"Uzunluk siniri degisiyor: {old_limit or 'yok'} → {new_limit or 'yok'} kelime",
+        out(_(f"Uzunluk sınırı değişiyor: {old_limit or 'yok'} → {new_limit or 'yok'} kelime",
               f"Word limit changes: {old_limit or 'none'} → {new_limit or 'none'} words"))
-    if not confirm(_(f"Brief v{cur_no + 1} olarak kaydedilsin mi?", f"Save as brief v{cur_no + 1}?")):
+    if not confirm(_(f"Görev tanımı v{cur_no + 1} olarak kaydedilsin mi?", f"Save as brief v{cur_no + 1}?")):
         out(_("Kaydedilmedi.", "Nothing was saved."))
         return 3
 
@@ -139,7 +139,7 @@ def update_brief(run_dir: pathlib.Path, new_file: pathlib.Path, reason: str, con
     if not versions:  # ilk güncelleme: çalışmanın başındaki brief v1 olarak korunur
         (run_dir / "input" / "brief.v1.md").write_text(old_text, encoding="utf-8")
         versions.append({"version": 1, "file": "input/brief.v1.md", "from_round": 1, "sha256": _sha(old_text),
-                         "word_limit": old_limit, "reason": _("calismanin baslangic briefi", "initial brief"),
+                         "word_limit": old_limit, "reason": _("çalışmanın başlangıç görev tanımı", "initial görev tanımı"),
                          "created": meta["created"]})
     no = versions[-1]["version"] + 1
     rel = f"input/brief.v{no}.md"
@@ -168,8 +168,8 @@ def update_brief(run_dir: pathlib.Path, new_file: pathlib.Path, reason: str, con
         top.write_text(new_text, encoding="utf-8")
     from .summary import write_summary
     write_summary(run_dir)
-    commit_path(run_dir, _(f"{run_dir.name}: brief v{no} (tur {from_round}'den itibaren)",
+    commit_path(run_dir, _(f"{run_dir.name}: görev tanımı v{no} (tur {from_round}'den itibaren)",
                            f"{run_dir.name}: brief v{no} (from round {from_round})"))
-    out(_(f"Brief v{no} kaydedildi: {rel} (tur {from_round}'den itibaren gecerli; onceki surumler input/ altinda).",
+    out(_(f"Görev tanımı v{no} kaydedildi: {rel} (tur {from_round}'den itibaren geçerli; önceki sürümler input/ altında).",
           f"Brief v{no} saved to {rel} (effective from round {from_round}, previous versions in input/)."))
     return 0

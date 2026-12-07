@@ -1,6 +1,6 @@
-# Brief
+# Görev tanımı
 
-Hakemler metninizi bu brief'e göre değerlendirir. Kısa ve somut yazın; boş bıraktığınız başlıkları silebilirsiniz.
+Hakemler metninizi bu görev tanımına göre değerlendirir. Kısa ve somut yazın; boş bıraktığınız başlıkları silebilirsiniz.
 
 ## Amaç
 

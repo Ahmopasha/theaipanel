@@ -98,7 +98,7 @@ class TestSetup(unittest.TestCase):
             with self.subTest(preset=preset):
                 output, _ = self.run_setup(yes=True, preset=preset)
                 raw = self.target.read_text(encoding="utf-8")
-                self.assertTrue(raw.startswith("# The AI Panel kurulum sihirbazi"))
+                self.assertTrue(raw.startswith("# The AI Panel kurulum sihirbazı"))
                 cfg = self.read_config()
                 self.assertEqual(list(cfg), ["works_dir", "max_rounds", "min_reviewers", "reviewers",
                                              "editor", "reviser"])
@@ -111,7 +111,7 @@ class TestSetup(unittest.TestCase):
                 names = [name for name, _, _ in reviewers]
                 self.assertEqual([r["id"] for r in cfg["reviewers"]], [f"hakem-{name}" for name in names])
                 self.assertTrue(cfg["reviser"]["edit"])
-                self.assertIn(f"tur basina {len(names) + 2}, en kotu durumda {rounds * (len(names) + 2)}", output)
+                self.assertIn(f"tur başına {len(names) + 2}, en kötü durumda {rounds * (len(names) + 2)}", output)
                 for secret in ("gizli@example.invalid", "Gizli Kullanici", "gizli-stderr", "Not logged in"):
                     self.assertNotIn(secret, raw + output)
                 self.target.unlink()
@@ -129,7 +129,7 @@ class TestSetup(unittest.TestCase):
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_yes_writes_recommendations_for_all_four_clis(self):
         self.write_all_clis()
-        self.run_cli("setup", "--yes", "--on-ayar", "titiz")
+        self.run_cli("setup", "--yes", "--preset", "titiz")
         cfg = self.read_config()
         self.assertEqual(cfg["reviewers"], [
             {"id": "hakem-claude", "adapter": "claude", "model": CLAUDE_MODEL, "effort": "max", "enabled": True},
@@ -153,9 +153,9 @@ class TestSetup(unittest.TestCase):
             "", "", "",         # Revizör: önerilen Claude modeli ve eforu
             "e", "2", "", "",   # Son sınav hakemi ve yazma onayı
         ], preset="dengeli")
-        self.assertIn(f"2) {AGY_MODEL} (onerilen) | Neon (High)", output)
-        self.assertIn(f"Model numarasi veya adi [onerilen: {AGY_MODEL}]", prompts)
-        self.assertIn("- ile CLI varsayilani", prompts)
+        self.assertIn(f"2) {AGY_MODEL} (önerilen) | Neon (High)", output)
+        self.assertIn(f"Model numarası veya adı [önerilen: {AGY_MODEL}]", prompts)
+        self.assertIn("- ile CLI varsayılanı", prompts)
         self.assertNotIn("model listesinde yok", output)
         self.assertNotIn("model", self.read_config()["editor"])
         self.assert_roles_work([("agy", AGY_MODEL, "high"), ("agy", None, "high"),
@@ -173,9 +173,9 @@ class TestSetup(unittest.TestCase):
                     "", "", "",           # Revizör: Claude
                     "", "",               # Son sınavı atla ve yaz
                 ], preset="dengeli")
-                self.assertEqual(f"UYARI: Onerilen {AGY_MODEL} model listesinde yok." in output, warn)
-                self.assertEqual("Model numarasi veya adi" in prompts, warn)
-                self.assertIn(f"[onerilen: {AGY_MODEL}]", prompts)
+                self.assertEqual(f"UYARI: Önerilen {AGY_MODEL} model listesinde yok." in output, warn)
+                self.assertEqual("Model numarası veya adı" in prompts, warn)
+                self.assertIn(f"[önerilen: {AGY_MODEL}]", prompts)
                 self.assert_roles_work([("agy", AGY_MODEL, "high"), ("claude", CLAUDE_MODEL, "high"),
                                         ("claude", CLAUDE_MODEL, "high")])
                 self.target.unlink()
@@ -193,10 +193,10 @@ class TestSetup(unittest.TestCase):
             "1", "", "",        # Revizör (Claude): önerilen model ve efor
             "", "",             # Son sınavı atla ve yaz
         ], preset="dengeli")
-        self.assertIn(f"UYARI: Onerilen {AGY_MODEL} model listesinde yok.", output)
+        self.assertIn(f"UYARI: Önerilen {AGY_MODEL} model listesinde yok.", output)
         self.assertEqual(output.count("model listesinde yok"), 1)
-        self.assertIn(f"Model adi [onerilen: {CODEX_MODEL}] (- ile CLI varsayilani) ", prompts)
-        self.assertIn(f"Model adi [onerilen: {CLAUDE_MODEL}] (- ile CLI varsayilani) ", prompts)
+        self.assertIn(f"Model adı [önerilen: {CODEX_MODEL}] (- ile CLI varsayılanı) ", prompts)
+        self.assertIn(f"Model adı [önerilen: {CLAUDE_MODEL}] (- ile CLI varsayılanı) ", prompts)
         cfg = self.read_config()
         self.assertNotIn("model", cfg["reviewers"][0])
         self.assertNotIn("model", cfg["editor"])
@@ -221,7 +221,7 @@ class TestSetup(unittest.TestCase):
                     claude = ("claude", None, "high")
                     self.assert_roles_work([claude, ("codex", None, None), claude, claude])
                     _, prompts = self.run_setup([""] * 13, preset="dengeli", force=True)
-                    self.assertIn("Model adi (bos: CLI varsayilani)", prompts)
+                    self.assertIn("Model adı (boş: CLI varsayılanı)", prompts)
                     self.assert_roles_work([claude, ("codex", None, None), claude, claude])
                     self.target.unlink()
 
@@ -304,16 +304,16 @@ class TestSetup(unittest.TestCase):
         self.assert_roles_work([("agy", "neon-high", "high"), ("agy", "yeni-model", "medium"),
                                 ("codex", "codex-hakem", "xhigh"), ("kimi", KIMI_MODEL, "high"),
                                 ("claude", "claude-revizor", "low"), ("codex", "codex-son", "high")])
-        for line in ("Gecersiz on ayar", "Gecersiz hakem numarasi", "Gecersiz model numarasi",
-                     "yeni-model model listesinde yok", "Gecersiz efor", "Bu efor kullanilamaz (ultra)",
-                     "Gecersiz CLI numarasi", "1) neon-high | Neon (High)", "3) high (varsayilan)",
-                     "Claude Code | giris yapildi | Metin Anthropic'e gonderilir.",
-                     "Codex | giris yapilmamis | Metin OpenAI'a gonderilir.",
-                     "Antigravity (Gemini) | giris durumu bilinmiyor | Metin Google'a gonderilir.",
+        for line in ("Geçersiz hazır ayar", "Geçersiz hakem numarası", "Geçersiz model numarası",
+                     "yeni-model model listesinde yok", "Geçersiz çaba düzeyi", "Bu çaba düzeyi kullanılamaz (ultra)",
+                     "Geçersiz CLI numarası", "1) neon-high | Neon (High)", "3) high (varsayılan)",
+                     "Claude Code | giriş yapıldı | Metin Anthropic'e gönderilir.",
+                     "Codex | giriş yapılmamış | Metin OpenAI'a gönderilir.",
+                     "Antigravity (Gemini) | giriş durumu bilinmiyor | Metin Google'a gönderilir.",
                      "hakem-agy | Antigravity (Gemini) | neon-high | high",
-                     "tur basina 5, en kotu durumda 26 (son sinav dahil)", "theaipanel preflight (kota harcar)"):
+                     "tur başına 5, en kötü durumda 26 (bağımsız hakem dahil)", "theaipanel preflight (kullanım hakkı harcar)"):
             self.assertIn(line, output)
-        self.assertIn("Yazilsin mi? [E/h]", prompts)
+        self.assertIn("Yazılsın mı? [E/h]", prompts)
         self.assertNotIn("gizli@example.invalid", output + prompts + self.target.read_text(encoding="utf-8"))
         for name, command in (("agy", "models"), ("claude", "auth status"), ("codex", "login status")):
             self.assertEqual((self.bin_dir / f"{name}.calls").read_text(encoding="utf-8").splitlines(), [command])
@@ -328,9 +328,9 @@ class TestSetup(unittest.TestCase):
                                 ("claude", CLAUDE_MODEL, "medium")])
         self.assertNotIn("yanlis-model", output)
         self.assertNotIn("model listesinde yok", output)
-        self.assertNotIn("Model numarasi", prompts)
-        self.assertIn("Editor numarasi [2]", prompts)
-        self.assertIn("Tek hakem secildi", output)
+        self.assertNotIn("Model numarası", prompts)
+        self.assertIn("Editör numarası [2]", prompts)
+        self.assertIn("Tek hakem seçildi", output)
         self.assertEqual((self.bin_dir / "agy.calls").read_text(encoding="utf-8"), "models\n")
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -344,8 +344,8 @@ class TestSetup(unittest.TestCase):
                                              preset="dengeli")
         login.assert_called_once_with(str(self.bin_dir / "claude"))
         models.assert_called_once_with(str(self.bin_dir / "agy"))
-        self.assertIn("Claude Code | giris durumu bilinmiyor", output)
-        self.assertNotIn("Model numarasi", prompts)
+        self.assertIn("Claude Code | giriş durumu bilinmiyor", output)
+        self.assertNotIn("Model numarası", prompts)
         self.assertNotIn(str(error), output)
         self.assertEqual(self.read_config()["reviewers"][0]["model"], "ozel-model")
 
@@ -356,9 +356,9 @@ class TestSetup(unittest.TestCase):
         with mock.patch.multiple(base, AUTH_TIMEOUT=1.0, MODELS_TIMEOUT=1.0):   # yuk altinda kabuk acilisi icin pay
             output, prompts = self.run_setup(["2", "ozel-model", "", "", "-", "", "", "", "", "", ""],
                                              preset="dengeli")
-        self.assertIn("Claude Code | giris durumu bilinmiyor", output)
+        self.assertIn("Claude Code | giriş durumu bilinmiyor", output)
         self.assertNotIn("zaman-asimi-modeli", output)
-        self.assertNotIn("Model numarasi", prompts)
+        self.assertNotIn("Model numarası", prompts)
         self.assertEqual(self.read_config()["reviewers"][0]["model"], "ozel-model")
         for name, command in (("claude", "auth status"), ("agy", "models")):
             self.assertEqual((self.bin_dir / f"{name}.calls").read_text(encoding="utf-8"), f"{command}\n")
@@ -379,7 +379,7 @@ class TestSetup(unittest.TestCase):
                 os.close(saved_stderr)
             captured.seek(0)
             self.assertEqual(captured.read(), "")
-        self.assertIn("Codex | giris yapilmamis", output)
+        self.assertIn("Codex | giriş yapılmamış", output)
         self.assertIn("1) argon | Argon", output)
         for name, command in (("claude", "auth status"), ("codex", "login status"), ("agy", "models")):
             self.assertEqual((self.bin_dir / f"{name}.calls").read_text(encoding="utf-8"), f"{command}\n")
@@ -389,7 +389,7 @@ class TestSetup(unittest.TestCase):
         self.write_claude()
         self.write_cli("agy", "printf '\\033 \\033\\tBos model\\nne\\033on\\177\\tNe\\007on \\342\\200\\256Model\\n'")
         output, _ = self.run_setup(["2", "1", "", "", "-", "", "", "", "", "", ""], preset="dengeli")
-        self.assertNotIn("Bos model", output)
+        self.assertNotIn("Boş model", output)
         self.assertIn("1) neon | Neon Model", output)
         self.assertIn("hakem-agy | Antigravity (Gemini) | neon | high", output)
         for control in ("\x1b", "\x7f", "\x07", "\u202e"):
@@ -407,11 +407,11 @@ class TestSetup(unittest.TestCase):
             "", "", "MeDiUm",          # Revizör: Claude
             "", "",
         ], preset="dengeli")
-        self.assertEqual(output.count("Gecersiz hakem numarasi"), 3)
-        self.assertEqual(output.count("Gecersiz model numarasi"), 3)
-        self.assertEqual(output.count("Gecersiz efor"), 2)
-        self.assertEqual(output.count("Gecersiz CLI numarasi"), 2)
-        self.assertIn("Bu efor kullanilamaz (ultra)", output)
+        self.assertEqual(output.count("Geçersiz hakem numarası"), 3)
+        self.assertEqual(output.count("Geçersiz model numarası"), 3)
+        self.assertEqual(output.count("Geçersiz çaba düzeyi"), 2)
+        self.assertEqual(output.count("Geçersiz CLI numarası"), 2)
+        self.assertIn("Bu çaba düzeyi kullanılamaz (ultra)", output)
         self.assert_roles_work([("agy", "argon", "high"), ("codex", CODEX_MODEL, "xhigh"),
                                 ("claude", CLAUDE_MODEL, "medium")])
 
@@ -426,8 +426,8 @@ class TestSetup(unittest.TestCase):
             "", "", "",  # Revizör
             "", "",
         ], preset="dengeli")
-        self.assertEqual(output.count("Model adi bosluk veya kontrol karakteri iceremez."), 3)
-        self.assertEqual(output.count("Efor bosluk veya kontrol karakteri iceremez."), 4)
+        self.assertEqual(output.count("Model adı boşluk veya kontrol karakteri içeremez."), 3)
+        self.assertEqual(output.count("Çaba düzeyi boşluk veya kontrol karakteri içeremez."), 4)
         self.assertNotIn("\x00", output)
         self.assertNotIn("\x1b", output)
         self.assert_roles_work([("codex", "Model-1", "high"), ("codex", CODEX_MODEL, "high"),
@@ -437,8 +437,8 @@ class TestSetup(unittest.TestCase):
     def test_no_installed_clis_lists_install_links(self):
         self.write_cli("sahte")
         output, _ = self.run_setup(yes=True, code=2)
-        self.assertIn("Kurulu CLI bulunamadi", output)
-        self.assertIn("theaipanel init --sahte", output)
+        self.assertIn("Kurulu CLI bulunamadı", output)
+        self.assertIn("theaipanel init --fake", output)
         for info in catalog():
             if info.install_url and info.bin_name:          # evren bir CLI degil (API); sihirbazda listelenmez
                 self.assertIn(info.install_url, output)
@@ -479,8 +479,8 @@ class TestSetup(unittest.TestCase):
         self.assertEqual(cfg["min_reviewers"], 1)
         self.assertEqual(cfg["max_rounds"], 5)
         self.assert_roles_work([("claude", CLAUDE_MODEL, "high")] * 3)
-        self.assertIn("en kotu durumda 15", output)
-        self.assertIn("bins.claude yolu kullanilamiyor. PATH'teki Claude Code kullanilacak.", output)
+        self.assertIn("en kötü durumda 15", output)
+        self.assertIn("bins.claude yolu kullanılamıyor. PATH'teki Claude Code kullanılacak.", output)
         self.assertEqual((self.bin_dir / "claude.calls").read_text(encoding="utf-8"), "auth status\n")
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -508,7 +508,7 @@ class TestSetup(unittest.TestCase):
             "1", "", "", "", "", "", "", "", "",  # Hakem, editör, revizör
             "e", "2", "1", "", "",               # Son sınav hakemi ve yazma onayı
         ], preset="dengeli", force=True)
-        self.assertIn("Claude Code | giris yapilmamis", output)
+        self.assertIn("Claude Code | giriş yapılmamış", output)
         self.assertEqual(self.read_config()["bins"], {"claude": str(wrapper), "agy": str(agy)})
         self.assert_roles_work([("claude", CLAUDE_MODEL, "high")] * 3 + [("agy", "argon", "high")])
         self.assertFalse((self.bin_dir / "claude.calls").exists())
@@ -538,7 +538,7 @@ class TestSetup(unittest.TestCase):
             with self.subTest(content=content):
                 self.target.write_bytes(content)
                 output, _ = self.run_setup(yes=True, force=True, code=2)
-                self.assertIn("Yapilandirma okunamadi", output)
+                self.assertIn("Yapılandırma okunamadı", output)
                 self.assertEqual(self.target.read_bytes(), content)
                 self.assertFalse(self.backup.exists())
 
@@ -558,7 +558,7 @@ class TestSetup(unittest.TestCase):
                     self.assertEqual(cfg["data_guard"], guard)
                 else:
                     self.assertNotIn("data_guard", cfg)
-                self.assertIn("data_guard.patterns liste degil, aktarilmadi.", output)
+                self.assertIn("data_guard.patterns liste değil, aktarılmadı.", output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_parent_directory_creation_failure_is_reported(self):
@@ -567,7 +567,7 @@ class TestSetup(unittest.TestCase):
         for force in (False, True):
             with self.subTest(force=force):
                 output, _ = self.run_setup(yes=True, force=force, code=2)
-                self.assertIn(f"Klasor olusturulamadi: {self.target.parent}", output)
+                self.assertIn(f"Klasör oluşturulamadı: {self.target.parent}", output)
                 self.assertEqual(self.target.parent.read_text(encoding="utf-8"), "engel")
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -578,7 +578,7 @@ class TestSetup(unittest.TestCase):
         self.assertFalse(self.target.exists())
         self.assertFalse((self.bin_dir / "claude.calls").exists())
 
-        self.run_cli("setup", "--yes", "--on-ayar", "ekonomik")
+        self.run_cli("setup", "--yes", "--preset", "ekonomik")
         self.assert_roles_work([("claude", CLAUDE_MODEL, "medium")] * 3)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -611,7 +611,7 @@ class TestSetup(unittest.TestCase):
             "belki", "h",                              # Son sınav hakemi
             "yanlis", "evet",                          # Yazma onayı
         ])
-        self.assertEqual(output.count("Evet icin e, hayir icin h girin."), 2)
+        self.assertEqual(output.count("Evet için e, hayır için h girin."), 2)
         self.assertTrue(self.target.exists())
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -620,7 +620,7 @@ class TestSetup(unittest.TestCase):
         previous = "works_dir: ~/baska-kurulum\n"
 
         def ask(prompt):
-            if prompt.startswith("Yazilsin mi?"):
+            if prompt.startswith("Yazılsın mı?"):
                 self.target.parent.mkdir()
                 self.target.write_text(previous, encoding="utf-8")
             return ""

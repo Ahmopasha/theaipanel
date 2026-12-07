@@ -62,9 +62,12 @@ class TestKayitVeSinir(unittest.TestCase):
         self.assertEqual(o["roller"]["A"]["cagri"], 2)
         self.assertIn("son-sinav", o["roller"])
         metin = "\n".join(kullanim.satirlar(self.dir, {"limits": {"calls_per_work": 5}}))
-        self.assertIn("Model cagrisi: 4", metin)
-        self.assertIn("1 cagrida CLI token sayisi bildirmedi", metin)
-        self.assertIn("Sinir: cagri 4/5 (%80)", metin)
+        self.assertIn("Model çağrısı: 4", metin)
+        self.assertIn("1 çağrıda CLI token sayısı bildirmedi", metin)
+        self.assertIn("Sınır: çağrı 4/5 (%80)", metin)
+        # Markdown'da notlar kendi paragrafında; tablo satırına ya da bir önceki satıra yapışmaz.
+        self.assertIn("\n\n1 çağrıda CLI token sayısı bildirmedi", metin)
+        self.assertRegex(metin, r"\|\n\n- Sınır: çağrı 4/5")
         self.assertEqual(len(kullanim.uyarilar(self.dir, {"limits": {"calls_per_work": 5}})), 1)
         self.assertEqual(kullanim.uyarilar(self.dir, {"limits": {"calls_per_work": 100}}), [])
 
@@ -75,7 +78,7 @@ class TestKayitVeSinir(unittest.TestCase):
             engel = kullanim.ayir()
             self.assertIsNotNone(kullanim.ayir())
         self.assertIn("token 110/100", engel)
-        self.assertIn("--sinir-asimi", engel.splitlines()[1])
+        self.assertIn("--over-limit", engel.splitlines()[1])
         self.assertNotIn("theaipanel", engel.splitlines()[0], "ilk satir web arayuzunde de gorunur")
         olaylar = [k["olay"] for k in gunluk.oku(self.dir)]
         self.assertEqual(olaylar.count("kota_asildi"), 1, "bir calistirmada bir kez")
@@ -100,7 +103,7 @@ class TestKayitVeSinir(unittest.TestCase):
                                   raw_dir=self.dir / "tur-01" / "raw", label="A")
         self.assertEqual(sahte.calls, 1)
         self.assertFalse(res.ok)
-        self.assertIn("kullanim siniri asildi", res.error)
+        self.assertIn("kullanım sınırı aşıldı", res.error)
         kayit = kullanim.oku(self.dir)
         self.assertEqual(len(kayit), 1)
         self.assertFalse(kayit[0]["ok"], "sema hatasiyla reddedilen deneme ok=False yazilir")
@@ -113,8 +116,8 @@ class TestKayitVeSinir(unittest.TestCase):
             engel = kullanim.ayir()
         gorunen = []
         api._arayuz_cikisi(self.dir, lambda out: out(engel) or 1, {})(gorunen.append)
-        self.assertTrue(any("kullanim siniri asildi" in x for x in gorunen), gorunen)
-        self.assertFalse(any("--sinir-asimi" in x for x in gorunen))
+        self.assertTrue(any("kullanım sınırı aşıldı" in x for x in gorunen), gorunen)
+        self.assertFalse(any("--over-limit" in x for x in gorunen))
 
     def test_limits_bool_and_non_dict(self):
         self.assertEqual(kullanim.limitler({"limits": {"calls_per_work": True}}), {})
@@ -145,29 +148,29 @@ class TestUctanUca(unittest.TestCase):
         return code, buf.getvalue()
 
     def test_fake_run_records_usage_and_limit_stops_next_call(self):
-        self.assertEqual(self.run_cli("init", "--sahte")[0], 0)
+        self.assertEqual(self.run_cli("init", "--fake")[0], 0)
         self.cfg.write_text(self.cfg.read_text(encoding="utf-8") + f"\nworks_dir: {self.works}\n"
                             f"isolation_root: {self.tmp / 'calls'}\nlimits:\n  calls_per_work: 4\n", encoding="utf-8")
-        self.assertEqual(self.run_cli("new", "yedek", "--vitrin")[0], 0)
+        self.assertEqual(self.run_cli("new", "yedek", "--showcase")[0], 0)
         work = next(self.works.iterdir())
         code, out = self.run_cli("review", work.name, "--rubric", "genel")
         self.assertEqual(code, 0, out)
         kayitlar = kullanim.oku(work)
         self.assertEqual(len(kayitlar), 4, "3 hakem + editor")
         self.assertEqual({k["tur"] for k in kayitlar}, {1})
-        self.assertIn("## Kullanim", (work / "summary.md").read_text(encoding="utf-8"))
+        self.assertIn("## Kullanım", (work / "summary.md").read_text(encoding="utf-8"))
 
         code, out = self.run_cli("continue", work.name)        # revizör çağrısı sınır yüzünden yapılmaz
         self.assertNotEqual(code, 0)
-        self.assertIn("kullanim siniri asildi", out)
+        self.assertIn("kullanım sınırı aşıldı", out)
         self.assertEqual(len(kullanim.oku(work)), 4)
         self.assertIn("kota_asildi", [k["olay"] for k in gunluk.oku(work)])
 
-        code, out = self.run_cli("continue", work.name, "--sinir-asimi")
-        self.assertNotIn("kullanim siniri asildi", out)
+        code, out = self.run_cli("continue", work.name, "--over-limit")
+        self.assertNotIn("kullanım sınırı aşıldı", out)
         self.assertGreater(len(kullanim.oku(work)), 4)
         code, out = self.run_cli("status", work.name)
-        self.assertIn("Kullanim siniri: cagri", out)
+        self.assertIn("Kullanım sınırı: çağrı", out)
 
 
 if __name__ == "__main__":

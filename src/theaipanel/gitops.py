@@ -28,5 +28,5 @@ def commit_path(path: pathlib.Path, message: str) -> str | None:
         return None
     res = git("commit", "-q", "-m", message, "--", str(path))
     if res.returncode != 0:
-        raise RuntimeError(f"git commit basarisiz: {res.stderr.strip()}")
+        raise RuntimeError(f"git commit başarısız: {res.stderr.strip()}")
     return git("rev-parse", "--short", "HEAD").stdout.strip()

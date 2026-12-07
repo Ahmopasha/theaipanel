@@ -132,10 +132,10 @@ class TestRoundPipeline(unittest.TestCase):
         self.assertEqual(decisions["plan"][0]["decision"], "kabul")
         md = (rd / "editor.md").read_text(encoding="utf-8")
         order = [md.index(h) for h in ("## 1. Size sorulanlar", "## 2. Kabuller", "## 3. Retler",
-                                        "## 4. Hakem kararlari")]
+                                        "## 4. Hakem kararları")]
         self.assertEqual(order, sorted(order))
         self.assertIn("ALINTI TASLAKTA YOK", md)
-        self.assertIn("EKSIK", md)
+        self.assertIn("EKSİK", md)
 
         inputs = sorted(p.name for p in (run_dir / "input").iterdir())
         self.assertEqual(inputs, ["brief.md", "rubric-genel.md", "taslak.md"])

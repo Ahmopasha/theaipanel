@@ -86,7 +86,7 @@ class AdapterInfo:
         from ..dil import _
         ep = self.endpoint(env)
         if ep:
-            return _(f"Metin {ep['host']} adresine gonderilir ({ep['env']} tanimli; varsayilan saglayici degil).",
+            return _(f"Metin {ep['host']} adresine gönderilir ({ep['env']} tanımlı; varsayılan sağlayıcı değil).",
                      f"Text is sent to {ep['host']} ({ep['env']} is set; not the default provider).")
         return _(self.data_note, self.data_note_en or self.data_note)
 
@@ -176,7 +176,7 @@ class Adapter:
             effort = options.get(info.effort_key)
             if isinstance(effort, str) and effort in info.forbidden_efforts:
                 reason = info.forbidden_efforts[effort]
-                raise ValueError(f"{info.name} {info.effort_key}={effort} kullanilamaz: {reason}")
+                raise ValueError(f"{info.name} {info.effort_key}={effort} kullanılamaz: {reason}")
             if effort is not None and info.efforts and effort not in info.efforts:
                 supported = ", ".join(info.efforts)
                 raise ValueError(f"{info.name} {info.effort_key}={effort} desteklenmiyor (desteklenen: {supported})")
@@ -273,7 +273,7 @@ class Adapter:
             for name in files or {}:
                 if not isinstance(name, str) or name in ("", ".", "..") or pathlib.PurePath(name).name != name \
                         or "/" in name or "\\" in name:
-                    raise ValueError(f"gecersiz calisma dosyasi adi: {name!r}")
+                    raise ValueError(f"geçersiz çalışma dosyası adı: {name!r}")
             metin_kipi = (bool(self.options.get("edit")) and getattr(getattr(self, "info", None), "text_edit", False)
                           and bool(files))
             # Metin çıktılı revizörde çalışma klasörü boş kalır: dosyalar yalnızca istemde gider.
@@ -289,7 +289,7 @@ class Adapter:
                 inv = None
                 stdout_path.write_text("", encoding="utf-8")
                 stderr_path.write_text("", encoding="utf-8")
-                exit_code, timed_out, duration, spawn_error = None, False, 0.0, f"cagri kurulamadi: {e}"
+                exit_code, timed_out, duration, spawn_error = None, False, 0.0, f"çağrı kurulamadı: {e}"
             if inv is not None:
                 stdin_path = None
                 if inv.stdin_text is not None:
@@ -314,7 +314,7 @@ class Adapter:
         if spawn_error:
             error = spawn_error
         elif timed_out:
-            error = f"zaman asimi ({timeout:.0f} sn)"
+            error = f"zaman aşımı ({timeout:.0f} sn)"
         else:
             try:
                 text, model, usage, error = self.parse(stdout, stderr, exit_code, raw, label)
@@ -322,12 +322,12 @@ class Adapter:
                 # Beklenmeyen çıktı zarfı (ör. nesne yerine `[]`) çağrıyı düşürmesin: başarısız deneme
                 # sayılır, call_with_retry yeniden dener.
                 text, model, usage = "", None, None
-                error = f"beklenmeyen cikti zarfi ({type(e).__name__}: {e})"[:300]
+                error = f"beklenmeyen çıktı zarfı ({type(e).__name__}: {e})"[:300]
             model = model or self.model
             if error is None and exit_code != 0:
-                error = f"cikis kodu {exit_code}: {_tail(maskele(stderr, sirlar))}"
+                error = f"çıkış kodu {exit_code}: {_tail(maskele(stderr, sirlar))}"
             if error is None and not text.strip():
-                error = f"bos cikti {_tail(maskele(stderr, sirlar))}".strip()
+                error = f"boş çıktı {_tail(maskele(stderr, sirlar))}".strip()
         if error is None and inv is not None and metin_kipi:
             text, error = _metin_revizyonunu_uygula(text, files, isaret, workdir_copy)
             if error is None:
@@ -347,7 +347,7 @@ def _isaretler(ad: str, isaret: str) -> tuple[str, str]:
     return f"=====THEAIPANEL-DOSYA-BASI {isaret} {ad}=====", f"=====THEAIPANEL-DOSYA-SONU {isaret} {ad}====="
 
 
-METIN_ISARET_HATASI = "revizor duzeltilmis metni isaretler arasinda vermedi"
+METIN_ISARET_HATASI = "düzeltici düzeltilmiş metni işaretler arasında vermedi"
 
 
 def metin_revizyon_eki(files: dict[str, str], isaret: str) -> str:
@@ -391,7 +391,7 @@ def _metin_revizyonunu_uygula(text: str, files: dict[str, str], isaret: str,
             return text, f"{METIN_ISARET_HATASI} ({ad})"
         govde = "\n".join(satirlar[b[0] + 1:e[0]]).rstrip("\n")
         if not govde.strip() or any(k in govde for k in bu_cagri):
-            return text, f"{METIN_ISARET_HATASI} ({ad}: bos ya da gecersiz blok)"
+            return text, f"{METIN_ISARET_HATASI} ({ad}: boş ya da geçersiz blok)"
         govde_eski = eski.rstrip("\r\n")
         son_ek = eski[len(govde_eski):]
         if "\r\n" in eski:
@@ -400,16 +400,16 @@ def _metin_revizyonunu_uygula(text: str, files: dict[str, str], isaret: str,
         silinecek.update(range(b[0], e[0] + 1))
     kalan = [satir for i, satir in enumerate(satirlar) if i not in silinecek]
     if any(k in satir for satir in kalan for k in bu_cagri):
-        return text, f"{METIN_ISARET_HATASI} (fazladan isaret satiri)"
+        return text, f"{METIN_ISARET_HATASI} (fazladan işaret satırı)"
     rapor = "\n".join(kalan).strip()
     if not rapor:
-        return text, f"{METIN_ISARET_HATASI}: rapor yok (once rapor, sonra dosya bloklari)"
+        return text, f"{METIN_ISARET_HATASI}: rapor yok (önce rapor, sonra dosya blokları)"
     if not workdir_copy:
-        return text, "metin revizoru icin calisma kopyasi yok (keep_workdir gerekli)"
+        return text, "metin düzelticisi için çalışma kopyası yok (keep_workdir gerekli)"
     kok = pathlib.Path(workdir_copy).resolve()
     for ad in yeni:
         if (kok / ad).resolve().parent != kok:
-            return text, f"gecersiz dosya adi: {ad}"
+            return text, f"geçersiz dosya adı: {ad}"
     for ad, icerik in yeni.items():
         with open(kok / ad, "w", encoding="utf-8", newline="") as f:   # satır sonları olduğu gibi
             f.write(icerik)
@@ -430,8 +430,8 @@ _RATE_LIMIT = re.compile(r"\b429\b|rate.?limit|session limit|usage limit|quota|o
 # Kimlik doğrulama: kullanıcı giriş yapmadan hiçbir deneme başarılı olamaz.
 _AUTH = re.compile(r"\b401\b|not logged in|authenticat|unauthori[sz]ed|invalid api key|oauth|please (run .*)?log ?in",
                    re.I)
-_BICIM_HATASI = re.compile(r"isaretler arasinda vermedi")
-_INTERRUPTED = re.compile(r"zaman asimi|print timeout|stream was interrupted", re.I)
+_BICIM_HATASI = re.compile(r"işaretler arasında vermedi")
+_INTERRUPTED = re.compile(r"zaman a[sş][ıi]m[ıi]|print timeout|stream was interrupted", re.I)
 
 RETRY_NOTE = ("\n\n---\nÖNCEKİ DENEME GEÇERSİZDİ. Yanıtın şu nedenle reddedildi: {err}\n"
               "Aynı görevi baştan, bu hatayı gidererek yap; yalnızca istenen çıktıyı döndür.\n")
@@ -519,7 +519,7 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
         elif not result.ok:
             outcome = classify_failure(result.error)
             if outcome == FORMAT:            # metin revizörü: yeni denemede yeni işaretler gelir, not onları söyler
-                note = RETRY_NOTE.format(err=result.error + " (bu denemedeki yeni isaret satirlarini kullan)")
+                note = RETRY_NOTE.format(err=result.error + " (bu denemedeki yeni işaret satırlarını kullan)")
         log.append(_log_entry(result, result.duration_s, outcome))
         kullanim.kaydet(current.name, f"{label}.try{attempt}", raw_dir, result, ok=outcome == OK)
         if outcome in (OK, QUOTA, AUTH) or retries < 1:
@@ -561,10 +561,10 @@ def check_isolation_root(root: pathlib.Path) -> None:
     from .. import round as _round
     for guarded, what in ((PACKAGE_DIR, "paket"), (pathlib.Path(_round.RUNS_DIR).resolve(), "calismalar")):
         if root == guarded or guarded in root.parents:
-            raise RuntimeError(f"yalitim koku {what} klasorunun icinde: {root}")
+            raise RuntimeError(f"yalıtım kökü {what} klasörünün içinde: {root}")
     for d in (root, *root.parents):
         if (d / ".git").exists():
-            raise RuntimeError(f"yalitim koku bir git deposunun icinde: {d}")
+            raise RuntimeError(f"yalıtım kökü bir git deposunun içinde: {d}")
 
 
 def _spawn(argv, cwd, stdin_path, stdout_path, stderr_path, timeout, extra_env=None):

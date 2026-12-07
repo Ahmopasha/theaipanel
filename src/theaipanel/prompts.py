@@ -2,39 +2,24 @@
 from __future__ import annotations
 
 import re
-import threading
 
 from .config import PROMPTS_DIR
 
 _PLACEHOLDER = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}")
-LANGUAGES = {"tr": "Turkce", "en": "English"}
-_template_language = "tr"   # istem şablonlarının dili; komut satırı config → report_language'dan ayarlar
-
-
-def set_template_language(code: str | None) -> str:
-    """'en' → veri/istemler/en/ altındaki şablonlar (varsa); başka her şey → Türkçe şablonlar."""
-    global _template_language
-    _template_language = code if code in LANGUAGES else "tr"
-    return _template_language
+LANGUAGES = {"tr": "Turkce"}
+# Raporlar ve model istemleri her zaman Türkçedir (eski `report_language` ayarı yok sayılır).
 
 
 _NAME = re.compile(r"[a-z_]+")
 
 
-_is_dili = threading.local()   # web arayüzündeki arka plan işi kendi istem dilini tutar (ayar değişse de)
-
-
-def is_dili_ayarla(code: str | None) -> None:
-    _is_dili.code = code if code in LANGUAGES else None
-
-
 def _gecerli_dil() -> str:
-    return getattr(_is_dili, "code", None) or _template_language
+    return "tr"
 
 
 def template_path(name: str):
     if not _NAME.fullmatch(name):
-        raise ValueError(f"gecersiz istem adi: {name!r}")
+        raise ValueError(f"geçersiz istem adı: {name!r}")
     dil = _gecerli_dil()
     if dil != "tr":
         localized = PROMPTS_DIR / dil / f"{name}.md"
@@ -50,14 +35,13 @@ def render(name: str, values: dict[str, object]) -> str:
 def _fill(name: str, template: str, values: dict[str, object]) -> str:
     missing = sorted({m for m in _PLACEHOLDER.findall(template) if m not in values})
     if missing:
-        raise KeyError(f"istemler/{name}.md icin doldurulmamis yer tutucular: {missing}")
+        raise KeyError(f"istemler/{name}.md için doldurulmamış yer tutucular: {missing}")
     # Tek geçişte doldur: değerlerin içindeki {{...}} yeniden işlenmez.
     return _PLACEHOLDER.sub(lambda m: str(values[m.group(1)]), template)
 
 
-def language(cfg: dict) -> str:
-    code = cfg.get("report_language", "tr")
-    return LANGUAGES.get(code, code)
+def language(cfg: dict | None = None) -> str:
+    return LANGUAGES["tr"]
 
 
 def has_placeholder(name: str, key: str) -> bool:

@@ -28,11 +28,11 @@ class TestVersionGuard(unittest.TestCase):
         verified = {"codex": {"version": "0.170.0"}, "agy": {"version": "1.5.12"}}
         lines = cond.drift(self.cfg, {"codex": "0.170.0", "agy": "1.5.18", "kimi": "2.7.2", "claude": None},
                            verified)
-        self.assertEqual(lines, ["agy: 1.5.12 → 1.5.18 (dogrulanmis surumden farkli)",
-                                 "kimi 2.7.2: gercek testlerle hic dogrulanmadi",
-                                 "claude: surum okunamadi"])
+        self.assertEqual(lines, ["agy: 1.5.12 → 1.5.18 (doğrulanmış sürümden farklı)",
+                                 "kimi 2.7.2: gerçek testlerle hiç doğrulanmadı",
+                                 "claude: sürüm okunamadı"])
         self.assertEqual(cond.drift(self.cfg, {"codex": "0.170.0"}, verified), [])
-        self.assertIn("theaipanel dogrula", "\n".join(cond.drift_warning(lines)))
+        self.assertIn("theaipanel verify", "\n".join(cond.drift_warning(lines)))
         self.assertEqual(cond.drift_warning([]), [])
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -48,6 +48,21 @@ class TestVersionGuard(unittest.TestCase):
         data = cond.record_verified(cfg, path)
         self.assertEqual(data["codex"]["version"], "0.171.0-alpha.2")
         self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["codex"]["version"], "0.171.0-alpha.2")
+
+    @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi ve sembolik bag gerekir")
+    def test_version_is_reread_after_cli_update(self):
+        """Uzun süre açık kalan arayüz/MCP süreci, Homebrew bağlantıyı yeni sürüme çevirince eski sürümü bildirmez."""
+        eski, yeni, bag = self.tmp / "eski", self.tmp / "yeni", self.tmp / "codex"
+        for yol, surum in ((eski, "0.170.0"), (yeni, "0.174.0")):
+            yol.write_text(f"#!/bin/sh\necho 'codex-cli {surum}'\n", encoding="utf-8")
+            yol.chmod(0o755)
+        bag.symlink_to(eski)
+        cond._cache.pop(str(bag), None)
+        self.assertEqual(cond.cli_version(str(bag)), "0.170.0")
+        self.assertEqual(cond.cli_version(str(bag)), "0.170.0")
+        bag.unlink()
+        bag.symlink_to(yeni)
+        self.assertEqual(cond.cli_version(str(bag)), "0.174.0")
 
     def test_roles_include_installed_holdout_even_when_off(self):
         cfg = dict(self.cfg, holdout={"adapter": "kimi", "enabled": False})
@@ -71,8 +86,8 @@ class TestConditionsRecorded(LoopBase):
         self.assertIn("review.json", c["schemas_sha256"])
         self.assertIn("reviewer.md", c["prompts_sha256"])
         self.assertEqual(c["roles"]["openai"]["model"], self.cfg["reviewers"][1]["model"])
-        self.assertEqual(c["version_drift"], ["agy: 1.5.12 → 9.9.9 (dogrulanmis surumden farkli)"])
-        self.assertTrue(any("UYARI: CLI surumu" in line for line in self.out))
+        self.assertEqual(c["version_drift"], ["agy: 1.5.12 → 9.9.9 (doğrulanmış sürümden farklı)"])
+        self.assertTrue(any("UYARI: CLI sürümü" in line for line in self.out))
 
 
 if __name__ == "__main__":

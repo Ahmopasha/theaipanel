@@ -57,40 +57,40 @@ def degisken_adi_gecerli(ad) -> bool:
 def _sorunlar(adres: str | None, degisken: str, env, model: str | None = None, *, model_gerekli=False) -> list:
     sorunlar = []
     if not adres:
-        sorunlar.append(("evren.base_url tanimli degil", "evren.base_url is not set"))
+        sorunlar.append(("evren.base_url tanımlı değil", "evren.base_url is not set"))
     elif not _guvenli_adres(adres):
-        sorunlar.append(("evren.base_url https:// ile baslayan gecerli bir adres olmali (http yalnizca localhost "
-                         "icin; kullanici bilgisi, sorgu ya da # olmadan)",
+        sorunlar.append(("evren.base_url https:// ile başlayan geçerli bir adres olmalı (http yalnızca localhost "
+                         "için; kullanıcı bilgisi, sorgu ya da # olmadan)",
                          "evren.base_url must be a valid https:// address (http only for localhost; no user info, "
                          "query or #)"))
     if not degisken_adi_gecerli(degisken):
         # Değer tekrarlanmaz: alana yanlışlıkla anahtarın kendisi yapıştırılmış olabilir.
-        sorunlar.append(("evren.api_key_env EVREN ile baslayan bir ortam degiskeni adi olmali (BUYUK_HARF, rakam, _)",
+        sorunlar.append(("evren.api_key_env EVREN ile başlayan bir ortam değişkeni adı olmalı (büyük harf, rakam, _)",
                          "evren.api_key_env must be an environment variable name starting with EVREN (UPPER_CASE, "
                          "digits, _)"))
     elif not env.get(degisken):
-        sorunlar.append((f"{degisken} tanimli degil (EVREN API anahtariniz; yapilandirmaya yazmayin, "
-                         f"`theaipanel anahtar evren` ile kaydedin)",
+        sorunlar.append((f"{degisken} tanımlı değil (EVREN API anahtarınız; yapılandırmaya yazmayın, "
+                         f"`theaipanel key evren` ile kaydedin)",
                          f"{degisken} is not set (your EVREN API key; do not put it in the config, save it with "
                          f"`theaipanel key evren`)"))
     if model_gerekli and not model:
-        sorunlar.append(("EVREN rolu icin model yazilmali (Ayarlar'daki listeden secin)",
+        sorunlar.append(("EVREN rolü için model yazılmalı (Ayarlar'daki listeden seçin)",
                          "an EVREN role needs a model (pick one from the list in Settings)"))
     elif model and not (isinstance(model, str) and _MODEL_ADI.fullmatch(model)):
-        sorunlar.append(("gecersiz EVREN model adi", "invalid EVREN model name"))
+        sorunlar.append(("geçersiz EVREN model adı", "invalid EVREN model name"))
     return sorunlar
 
 
 class EvrenAdapter(Adapter):
     info = AdapterInfo(
         name="evren", brand="EVREN", bin_name=None, install_url="https://evren.ssyz.org.tr",
-        data_note="Metin EVREN platformuna (Savunma Sanayii Baskanligi) gonderilir.",
+        data_note="Metin EVREN platformuna (Savunma Sanayii Başkanlığı) gönderilir.",
         data_note_en="Text is sent to the EVREN platform (Secretariat of Defence Industries, Türkiye).",
         efforts=(), effort_key="effort", forbidden_efforts={},
         prompt_channel="stdin", can_edit=True, text_edit=True,
-        isolation=("Arada CLI yok: panel EVREN API'sine yalnizca istemi gonderir.",
-                   "Model dosya, arac ya da komut erisimi gormez; oturum tutulmaz.",
-                   "Revizorde de dosya erisimi yok: duzeltilmis metni yanitinda verir, dosyayi panel yazar."),
+        isolation=("Arada CLI yok: panel EVREN API'sine yalnızca istemi gönderir.",
+                   "Model dosya, araç ya da komut erişimi görmez; oturum tutulmaz.",
+                   "Düzelticide de dosya erişimi yok: düzeltilmiş metni yanıtında verir, dosyayı panel yazar."),
         auth_args=None, models_args=None, yerlesik=True,
     )
     name = info.name
@@ -124,12 +124,12 @@ class EvrenAdapter(Adapter):
         sorunlar = _sorunlar(adres, degisken, os.environ)
         if sorunlar:
             neden = "; ".join(_(*s) for s in sorunlar)
-            return _(f"Model listesi EVREN'den alinamadi: {neden}. Asagidaki liste ornektir. Anahtari tanimladiktan "
-                     f"sonra theaipanel ui'yi ayni terminalden yeniden baslatin.",
+            return _(f"Model listesi EVREN'den alınamadı: {neden}. Aşağıdaki liste örnektir. Anahtarı tanımladıktan "
+                     f"sonra theaipanel ui'yi aynı terminalden yeniden başlatın.",
                      f"Could not get the model list from EVREN: {neden}. The list below is an example. After setting "
                      f"the key, restart theaipanel ui from the same terminal.")
-        return _("Model listesi EVREN'den alinamadi (baglanti kurulamadi ya da anahtar reddedildi). Asagidaki liste "
-                 "ornektir; theaipanel preflight ayrintiyi gosterir.",
+        return _("Model listesi EVREN'den alınamadı (bağlantı kurulamadı ya da anahtar reddedildi). Aşağıdaki liste "
+                 "örnektir; theaipanel preflight ayrıntıyı gösterir.",
                  "Could not get the model list from EVREN (no connection or the key was refused). The list below is "
                  "an example; theaipanel preflight shows the details.")
 
@@ -177,26 +177,26 @@ class EvrenAdapter(Adapter):
             zarf = None
         if not isinstance(zarf, dict):
             kuyruk = maskele(stderr.strip()[-200:], os.environ) if stderr.strip() else ""
-            return "", None, None, f"evren istegi cikti vermedi (cikis {exit_code}) {kuyruk}".strip()
+            return "", None, None, f"evren isteği çıktı vermedi (çıkış {exit_code}) {kuyruk}".strip()
         if "hata" in zarf:
             ayrinti = zarf.get("ayrinti") if isinstance(zarf.get("ayrinti"), str) else ""
             hata = f"evren: {str(zarf['hata'])[:100]} {ayrinti[:200]}".strip()
             if zarf["hata"] == "HTTP 403" and "terms" in ayrinti:
                 # Şartları panel kabul etmez: bu kullanıcının kendi kararıdır (bkz. docs/evren.md).
                 from ..dil import _
-                hata += _(" [EVREN kullanim sartlarini kendiniz okuyup onaylamalisiniz; panel bunu sizin yerinize "
+                hata += _(" [EVREN kullanım şartlarını kendiniz okuyup onaylamalısınız; panel bunu sizin yerinize "
                           "yapmaz. Bkz. docs/evren.md]",
                           " [You must read and accept EVREN's terms yourself; the panel does not do it for you. "
                           "See docs/en/evren.md]")
             return "", None, None, hata
         metin = zarf.get("metin")
         if not isinstance(metin, str):
-            return "", None, None, "evren: beklenmeyen yanit bicimi"
+            return "", None, None, "evren: beklenmeyen yanıt biçimi"
         model = zarf.get("model") if isinstance(zarf.get("model"), str) and _MODEL_ADI.fullmatch(zarf["model"]) \
             else None
         usage = {k: v for k, v in (("prompt_tokens", _sayac(zarf.get("girdi"))),
                                    ("completion_tokens", _sayac(zarf.get("cikti")))) if v is not None} or None
-        hata = "evren: yanit uzunluk sinirinda kesildi" if zarf.get("bitis") == "length" else None
+        hata = "evren: yanıt uzunluk sınırında kesildi" if zarf.get("bitis") == "length" else None
         return metin, model, usage, hata
 
 

@@ -3,8 +3,8 @@
 Her türlü açıklayıcı metin (not, rehber, rapor, blog yazısı, belge) için genel amaçlı ölçüt.
 
 ## 1. Amaca uygunluk
-- Metin brief'teki amaca ulaşıyor mu? Okur metni bitirdiğinde istenen şeyi yapabiliyor ya da anlayabiliyor mu?
-- Brief'teki başarısızlık ölçütlerinden biri gerçekleşiyor mu?
+- Metin görev tanımındaki amaca ulaşıyor mu? Okur metni bitirdiğinde istenen şeyi yapabiliyor ya da anlayabiliyor mu?
+- Görev tanımındaki başarısızlık ölçütlerinden biri gerçekleşiyor mu?
 
 ## 2. Doğruluk
 - Olgular, sayılar, adlar ve iddialar doğru mu? Kendi içinde tutarlı mı?
@@ -12,10 +12,10 @@ Her türlü açıklayıcı metin (not, rehber, rapor, blog yazısı, belge) içi
 
 ## 3. Eksiksizlik
 - Okurun ihtiyaç duyacağı bir adım, tanım ya da ön koşul eksik mi?
-- Brief'in kapsam dışı saydığı şeyleri eksik sayma.
+- Görev tanımının kapsam dışı saydığı şeyleri eksik sayma.
 
 ## 4. Açıklık
-- Okur, brief'te tanımlanan bilgi düzeyiyle metni izleyebiliyor mu?
+- Okur, görev tanımında tanımlanan bilgi düzeyiyle metni izleyebiliyor mu?
 - Belirsiz, çok anlamlı ya da gereksiz karmaşık cümleler var mı?
 
 ## 5. Yapı

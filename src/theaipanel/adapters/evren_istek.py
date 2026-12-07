@@ -109,7 +109,7 @@ def main():
     except ValueError:
         sure = 600.0
     if not adres_gecerli(adres) or not ANAHTAR or not MODEL_ADI.fullmatch(model or ""):
-        _yaz({"hata": "eksik ya da gecersiz ayar (adres, anahtar, model)"}, 2)
+        _yaz({"hata": "eksik ya da geçersiz ayar (adres, anahtar, model)"}, 2)
     istem = sys.stdin.buffer.read().decode("utf-8", "replace")
     govde = json.dumps({"model": model, "messages": [{"role": "user", "content": istem}], "stream": False}).encode()
     istek = urllib.request.Request(adres.rstrip("/") + "/chat/completions", data=govde, method="POST", headers={
@@ -141,19 +141,19 @@ def main():
             sys.stderr.flush()
             time.sleep(bekle)
         except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as e:
-            _yaz({"hata": "baglanti hatasi", "ayrinti": str(getattr(e, "reason", e))[:200]}, 4)
+            _yaz({"hata": "bağlantı hatası", "ayrinti": str(getattr(e, "reason", e))[:200]}, 4)
     if len(ham) > AZAMI_YANIT:
-        _yaz({"hata": "yanit cok buyuk"}, 5)
+        _yaz({"hata": "yanıt çok büyük"}, 5)
     try:
         veri = json.loads(ham.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
-        _yaz({"hata": "yanit JSON degil"}, 5)
+        _yaz({"hata": "yanıt JSON değil"}, 5)
     secenek = veri.get("choices") if isinstance(veri, dict) else None
     secenek = secenek[0] if isinstance(secenek, list) and secenek and isinstance(secenek[0], dict) else None
     mesaj = secenek.get("message") if secenek else None
     metin = _metin(mesaj.get("content")) if isinstance(mesaj, dict) else None
     if metin is None:
-        _yaz({"hata": "beklenmeyen yanit bicimi"}, 5)
+        _yaz({"hata": "beklenmeyen yanıt biçimi"}, 5)
     kullanim = veri.get("usage") if isinstance(veri.get("usage"), dict) else {}
     yanit_modeli = veri.get("model")
     bitis = secenek.get("finish_reason")
@@ -169,4 +169,4 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except BaseException as e:                     # beklenmeyen her hata yine maskeli bir zarf olsun
-        _yaz({"hata": "istek betigi hatasi", "ayrinti": type(e).__name__}, 6)
+        _yaz({"hata": "istek betiği hatası", "ayrinti": type(e).__name__}, 6)

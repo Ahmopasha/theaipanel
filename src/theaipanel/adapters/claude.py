@@ -21,13 +21,13 @@ class ClaudeAdapter(Adapter):
     info = AdapterInfo(
         name="claude", brand="Claude Code", bin_name="claude",
         install_url="https://docs.anthropic.com/en/docs/claude-code",
-        data_note="Metin Anthropic'e gonderilir.",
+        data_note="Metin Anthropic'e gönderilir.",
         data_note_en="Text is sent to Anthropic.",
         endpoint_env=("ANTHROPIC_BASE_URL",), default_hosts=("api.anthropic.com", "api.anthropic.com:443"),
         efforts=("low", "medium", "high", "xhigh", "max"), effort_key="effort", forbidden_efforts={},
         prompt_channel="stdin", can_edit=True,
-        isolation=("--safe-mode ile CLAUDE.md, skill, plugin, hook, MCP ve otomatik bellek kapali.",
-                   "Hakemde araclar kapali, revizorde Read/Edit yalnizca verilen dosyalara izinli.",
+        isolation=("--safe-mode ile CLAUDE.md, skill, plugin, hook, MCP ve otomatik bellek kapalı.",
+                   "Hakemde araçlar kapalı, düzelticide Read/Edit yalnızca verilen dosyalara izinli.",
                    "Oturum kaydedilmez."),
         auth_args=("auth", "status"), models_args=None,
     )
@@ -73,7 +73,7 @@ class ClaudeAdapter(Adapter):
         try:
             data = json.loads(stdout)
         except json.JSONDecodeError:
-            return stdout, None, None, f"claude JSON ciktisi okunamadi (cikis {exit_code})"
+            return stdout, None, None, f"claude JSON çıktısı okunamadı (çıkış {exit_code})"
         text = data.get("result") or ""
         error = None
         if data.get("is_error") or data.get("subtype") != "success":

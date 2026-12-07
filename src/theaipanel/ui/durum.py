@@ -89,22 +89,22 @@ def durum(run_dir: pathlib.Path, is_calisiyor: bool = False) -> str:
 def mesaj(d: str, run_dir: pathlib.Path) -> str:
     n = son_tur(run_dir)
     metinler = {
-        "hazirlik": _("Calisma henuz baslatilmadi. Olcutu secip 1. turu baslatin.",
+        "hazirlik": _("Çalışma henüz başlatılmadı. Ölçütü seçip 1. turu başlatın.",
                       "The work has not started yet. Pick a rubric and start round 1."),
-        "kapida": _(f"Tur {n} bitti. Editorun raporunu okuyun, maddelere karar verin ve devam edin.",
+        "kapida": _(f"Tur {n} bitti. Editörün raporunu okuyun, maddelere karar verin ve devam edin.",
                     f"Round {n} is done. Read the editor's report, decide on the items and continue."),
-        "karar_bekliyor": _("Durma kurali saglanamadi. Bir tur daha calistirabilir ya da acik kayitlarla bitirebilirsiniz.",
+        "karar_bekliyor": _("Durma kuralı sağlanamadı. Bir tur daha çalıştırabilir ya da açık maddelerle bitirebilirsiniz.",
                             "The stopping rule was not met. Run another round or finish with open items."),
-        "yazar_bilgisi": _("Acik maddeler yalnizca sizin bilebileceginiz bilgiyi bekliyor. Karar dosyasina yazip devam edin.",
+        "yazar_bilgisi": _("Açık maddeler yalnızca sizin bilebileceğiniz bilgiyi bekliyor. Karar dosyasına yazıp devam edin.",
                            "Open items wait for information only you know. Add it to the decisions and continue."),
-        "brief_bekliyor": _("Brief'in yeni surumu henuz incelenmedi. Yeni bir tur acabilir ya da bitirebilirsiniz.",
+        "brief_bekliyor": _("Görev tanımının yeni sürümü henüz incelenmedi. Yeni bir tur açabilir ya da bitirebilirsiniz.",
                             "The new brief version has not been reviewed. Open a new round or finish."),
-        "kisaltma": _("Metin uzunluk sinirini asiyor; kisaltma bekleniyor.", "The text exceeds the word limit; shortening is pending."),
-        "son_kabul": _("Durma kurali saglandi. Son metni okuyup son kabulu verin.",
+        "kisaltma": _("Metin uzunluk sınırını aşıyor; kısaltma bekleniyor.", "The text exceeds the word limit; shortening is pending."),
+        "son_kabul": _("Durma kuralı sağlandı. Son metni okuyup son kabulü verin.",
                        "The stopping rule was met. Read the final text and give final acceptance."),
-        "bitti": _("Calisma bitti. Son metin hazir.", "The work is finished. The final text is ready."),
-        "calisiyor": _("Arka planda calisiyor...", "Running in the background..."),
-        "bilinmiyor": _("Durum belirlenemedi; komut satirindan `theaipanel status` ile bakin.",
+        "bitti": _("Çalışma bitti. Son metin hazır.", "The work is finished. The final text is ready."),
+        "calisiyor": _("Arka planda çalışıyor...", "Running in the background..."),
+        "bilinmiyor": _("Durum belirlenemedi; komut satırından `theaipanel status` ile bakın.",
                         "The state could not be determined; check with `theaipanel status`."),
     }
     return metinler[d]
@@ -118,7 +118,10 @@ def ozet(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
                       default=run_dir.stat().st_mtime)
     except OSError:
         degisim = 0
-    return {"ad": run_dir.name, "durum": d, "tur": son_tur(run_dir), "max_tur": meta.get("max_rounds"),
+    # Gösterilen tur: çalışan iş dışında raporu çıkmış son tur. Düzeltilmiş taslak bir sonraki tur klasörüne yazılır;
+    # o klasör tek başına "Tur 3 / 5" gibi hiç çalışmamış bir turu gösterirdi.
+    tur = son_tur(run_dir) if d == "calisiyor" else (son_rapor_turu(run_dir) or son_tur(run_dir))
+    return {"ad": run_dir.name, "durum": d, "tur": tur, "max_tur": meta.get("max_rounds"),
             "guncelleme": datetime.datetime.fromtimestamp(degisim).isoformat(timespec="seconds"),
             "is": is_bilgisi}
 
@@ -126,7 +129,7 @@ def ozet(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
 def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
     bilgi = ozet(run_dir, is_bilgisi)
     d = bilgi["durum"]
-    n = bilgi["tur"]
+    n = son_tur(run_dir)                              # güncel taslak en son tur klasöründedir
     rd = run_dir / f"tur-{n:02d}"
     meta = _json(run_dir / "run.json", {}) or {}
     sonek = str(meta.get("draft_suffix", ".md"))
@@ -155,8 +158,27 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
         "ozet_md": _oku(run_dir / "summary.md", run_dir),
         "son_kabul_md": _oku(run_dir / "son-kabul.md", run_dir),
         "son_metin": son_metin,
+        "son_metin_yol": son_ad if son_metin is not None else None,
+        "son_metin_tam_yol": str(run_dir / son_ad) if son_metin is not None else None,
         "metin": metin,
         "brief": _oku(run_dir / "brief.md", run_dir),
         "kararlar": kararlar,
+        "son_taslak": _son_taslak(run_dir, meta) if d == "son_kabul" else None,
     })
     return bilgi
+
+
+def _son_taslak(run_dir: pathlib.Path, meta: dict) -> dict | None:
+    """Son kabul ekranındaki düzenleyici için: taslağın yolu, metni ve özeti (kaydederken karşılaştırılır)."""
+    import hashlib
+    rel = (meta.get("awaiting_final_acceptance") or {}).get("final_draft")
+    yol = run_dir / rel if isinstance(rel, str) and rel else None
+    try:
+        if yol is None or yol.is_symlink() or not yol.is_file() or run_dir.resolve() not in yol.resolve().parents:
+            return None
+        ham = yol.read_bytes()
+        metin = ham.decode("utf-8")
+    except (OSError, RuntimeError, UnicodeDecodeError):
+        return None
+    return {"yol": rel, "metin": metin, "sha256": hashlib.sha256(ham).hexdigest(),
+            "panel_hali_var": yol.with_name(f"{yol.stem}.panel{yol.suffix}").exists()}

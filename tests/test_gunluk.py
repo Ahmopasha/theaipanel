@@ -55,7 +55,7 @@ class TestGunlukDosyasi(unittest.TestCase):
         (self.dir / gunluk.DOSYA).symlink_to(hedef)
         with mock.patch("sys.stderr", io.StringIO()) as err:
             self.assertIsNone(gunluk.ekle(self.dir, "tur_basladi", tur=1))
-        self.assertIn("yazilamadi", err.getvalue())
+        self.assertIn("yazılamadı", err.getvalue())
         self.assertEqual(hedef.read_text(encoding="utf-8"), "")
 
     def test_concurrent_writes_keep_chain_intact(self):
@@ -87,9 +87,9 @@ class TestGunlukDosyasi(unittest.TestCase):
 
     def test_summary_line_and_markdown(self):
         k = gunluk.ekle(self.dir, "kararlar_uygulandi", tur=2, kabul=["I-001"], ret=["I-002", "I-003"])
-        self.assertIn("kararlar uygulandi | tur 2 | kabul 1, ret 2 | (komut satiri)", gunluk.satir(k))
+        self.assertIn("kararlar uygulandı | tur 2 | kabul 1, ret 2 | (komut satırı)", gunluk.satir(k))
         md = gunluk.markdown(gunluk.oku(self.dir), gunluk.dogrula(self.dir))
-        self.assertIn("# Karar gunlugu", md)
+        self.assertIn("# Karar günlüğü", md)
         self.assertNotIn("UYARI", md)
 
 
@@ -144,8 +144,8 @@ class TestGunlukUctanUca(unittest.TestCase):
 
         code, out = self.run_cli("status", work.name)
         self.assertEqual(code, 0)
-        self.assertIn("Karar gunlugu", out)
-        self.assertIn("calisma bitti", out)
+        self.assertIn("Karar günlüğü", out)
+        self.assertIn("çalışma bitti", out)
         self.assertNotIn("zinciri", out)
 
 

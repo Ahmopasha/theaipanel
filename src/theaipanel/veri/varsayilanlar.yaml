@@ -1,34 +1,32 @@
-# The AI Panel — paket varsayilanlari.
-# Bu dosyayi degistirmeyin; kendi ayarlariniz ~/.config/theaipanel/config.yaml'a yazilir
-# (theaipanel init) ve buradaki degerlerin uzerine gecer.
+# The AI Panel — paket varsayılanları.
+# Bu dosyayı değiştirmeyin; kendi ayarlarınız ~/.config/theaipanel/config.yaml'a yazılır
+# (theaipanel init) ve buradaki değerlerin üzerine geçer.
 
-works_dir: ~/theaipanel-calismalar          # calismalarin durdugu klasor
-isolation_root: null                     # bos: platforma gore cagri klasoru varsayilani kullanilir
-ui_language: auto                        # arayuz dili: tr | en | auto (sistem dili)
-report_language: tr                      # hakem/editor rapor dili: tr | en
+works_dir: ~/theaipanel-calismalar          # çalışmaların durduğu klasör
+isolation_root: null                     # boş: platforma göre çağrı klasörü varsayılanı kullanılır
 max_rounds: 5
-gate: manual                             # manual: her turda onayiniz | auto: editor kararlari uygulanir
-min_reviewers: 2                         # bir tur icin gereken asgari hakem raporu
-keep_awake: true                         # panel calisirken bilgisayar uyumaz (ekran kapanabilir); false: kapali
-keep_awake_min_battery: 5                # pille calisirken pil bu yuzdeye inerse engel kalkar
-retries: 1                               # cagri basina olagan yeniden deneme hakki
-limits:                                  # calisma basina kullanim sinirlari (null: kapali); %80'de uyarir,
-  calls_per_work: null                   # asilinca sonraki cagriyi yapmaz (continue --sinir-asimi ile bir kez gecilir)
-  tokens_per_work: null                  # girdi + cikti token'i (CLI'in bildirdigi)
+gate: manual                             # manual: her turda onayınız | auto: editör kararları uygulanır
+min_reviewers: 2                         # bir tur için gereken asgari hakem raporu
+keep_awake: true                         # panel çalışırken bilgisayar uyumaz (ekran kapanabilir); false: kapalı
+keep_awake_min_battery: 5                # pille çalışırken pil bu yuzdeye inerse engel kalkar
+retries: 1                               # çağrı başına olağan yeniden deneme hakkı
+limits:                                  # çalışma başına kullanım sınırları (null: kapalı); %80'de uyarır,
+  calls_per_work: null                   # aşılınca sonraki çağrıyı yapmaz (continue --over-limit ile bir kez geçilir)
+  tokens_per_work: null                  # girdi + çıktı token'ı (CLI'in bildirdiği)
 timeouts:                                # saniye
   reviewer: 1500
   editor: 1500
   reviser: 1500
 stop_rule:
   blocking_severities: [kritik, major]
-git_commit: false                        # true: calisma klasoru bir git deposundaysa her adim commit edilir
-evren:                                   # EVREN platformu (adapter: evren): panel EVREN API'sine dogrudan istek atar
+git_commit: false                        # true: çalışma klasörü bir git deposundaysa her adım commit edilir
+evren:                                   # EVREN platformu (adapter: evren): panel EVREN API'sine doğrudan istek atar
   base_url: https://evren-llmapi.ssyz.org.tr/v1   # OpenAI uyumlu API adresi
-  api_key_env: EVREN_API_KEY             # anahtari tutan ORTAM DEGISKENININ ADI; anahtarin kendisi buraya yazilmaz
+  api_key_env: EVREN_API_KEY             # anahtarı tutan ORTAM DEĞİŞKENİNİN ADI; anahtarın kendisi buraya yazılmaz
 data_guard:
   enabled: true
-  patterns: []                           # saglayicilara gitmemesi gereken adlar/desenler (buyuk-kucuk harf duyarsiz)
-bins: {}                                 # bos: CLI'lar PATH'te aranir
+  patterns: []                           # sağlayıcılara gitmemesi gereken adlar/desenler (büyük-küçük harf duyarsız)
+bins: {}                                 # boş: CLI'lar PATH'te aranır
 reviewers: []
 editor: null
 reviser: null

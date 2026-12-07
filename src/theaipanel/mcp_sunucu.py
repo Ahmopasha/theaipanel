@@ -33,7 +33,9 @@ import time
 import traceback
 
 from . import __version__
-from .dil import _
+from . import dil
+from .config import rubric_names
+from .dil import _, kisi
 
 PROTOKOLLER = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 MAX_TASLAK = 2 * 1024 * 1024
@@ -77,7 +79,7 @@ def _komut() -> str:
 def _kisalt(s: str | None, n: int = MAX_METIN) -> str | None:
     if s is None or len(s) <= n:
         return s
-    return s[:n] + _(f"\n… ({len(s) - n} karakter kesildi; dosyanin tamami calisma klasorunde)",
+    return s[:n] + _(f"\n… ({len(s) - n} karakter kesildi; dosyanın tamamı çalışma klasöründe)",
                      f"\n… ({len(s) - n} characters cut; the full file is in the work folder)")
 
 
@@ -124,14 +126,14 @@ class Sunucu:
                 raise Onaysiz(_("istek iptal edildi", "the request was cancelled"))
             self.gonder({"jsonrpc": "2.0", "id": kimlik, "method": yontem, "params": parametreler})
             if not olay.wait(sure):
-                raise Onaysiz(_("kullanici yanit vermedi (sure doldu)", "the user did not answer (timed out)"))
+                raise Onaysiz(_("kullanıcı yanıt vermedi (süre doldu)", "the user did not answer (timed out)"))
         finally:
             self._bekleyen.pop(kimlik, None)
             if cagri is not None:
                 self._cagri_sorulari.get(cagri, set()).discard(kimlik)
         yanit = kutu[0]
         if "error" in yanit:
-            raise Onaysiz(_(f"istemci soruyu gosteremedi: {yanit['error'].get('message')}",
+            raise Onaysiz(_(f"istemci soruyu gösteremedi: {yanit['error'].get('message')}",
                             f"the client could not show the question: {yanit['error'].get('message')}"))
         return yanit.get("result") or {}
 
@@ -139,15 +141,15 @@ class Sunucu:
         """Kullanıcıya istemci üzerinden sorar; kabul edilen form içeriğini döndürür, aksi hâlde Onaysiz."""
         if not self.elicitation:
             raise Onaysiz(_(
-                f"Bu istemci kullaniciya dogrudan soru soramiyor (MCP elicitation yok). Bu adimi kullanici kendisi "
-                f"yapmali: `{_komut()} ui` (tarayicida dugmeler) ya da komut satirinda ilgili `theaipanel` komutu. "
-                f"Komutu kendiniz calistirmayin.",
+                f"Bu istemci kullanıcıya doğrudan soru soramıyor (MCP elicitation yok). Bu adımı kullanıcı kendisi "
+                f"yapmalı: `{_komut()} ui` (tarayıcıda düğmeler) ya da komut satırında ilgili `theaipanel` komutu. "
+                f"Komutu kendiniz çalıştırmayın.",
                 f"This client cannot ask the user directly (no MCP elicitation). The user has to do this step: "
                 f"`{_komut()} ui` (buttons in the browser) or the matching `theaipanel` command in a terminal. Do not "
                 f"run the command yourself."))
         if len(mesaj) > MAX_SORU:
-            raise ValueError(_("soru cok uzun; kullaniciya kesilmis metin gosterilmez. Maddeleri kisaltin ya da "
-                               "kullanici `theaipanel ui` uzerinden karar versin.",
+            raise ValueError(_("soru çok uzun; kullanıcıya kesilmiş metin gösterilmez. Maddeleri kısaltın ya da "
+                               "kullanıcı `theaipanel ui` üzerinden karar versin.",
                                "the question is too long; the user is never shown a cut text. Shorten the items or "
                                "let the user decide in `theaipanel ui`."))
         sema = {"type": "object", "properties": alanlar}
@@ -161,13 +163,13 @@ class Sunucu:
         if sonuc.get("action") != "accept":
             if sonuc.get("action") == "decline" and gecen_ham < ANINDA:
                 raise Onaysiz(_(
-                    f"istemci soruyu {gecen} sn icinde reddetti; pencere buyuk olasilikla hic gosterilmedi (bu arac "
-                    f"ya da kipi kullaniciya soru gosteremiyor olabilir). Kullaniciya pencere gorup gormedigini sorun; "
-                    f"gormediyse bu adimi kullanici `{_komut()} ui` uzerinden yapsin. Kendiniz yeniden denemeyin.",
+                    f"istemci soruyu {gecen} sn içinde reddetti; pencere büyük olasılıkla hiç gösterilmedi (bu araç "
+                    f"ya da kipi kullanıcıya soru gösteremiyor olabilir). Kullanıcıya pencere görüp görmediğini sorun; "
+                    f"görmediyse bu adımı kullanıcı `{_komut()} ui` üzerinden yapsın. Kendiniz yeniden denemeyin.",
                     f"the client declined the question within {gecen} s; the dialog was most likely never shown (this "
                     f"tool or mode may be unable to show questions). Ask the user whether they saw a dialog; if not, "
                     f"the user takes this step in `{_komut()} ui`. Do not retry on your own."))
-            raise Onaysiz(_("kullanici onaylamadi", "the user did not confirm"))
+            raise Onaysiz(_("kullanıcı onaylamadı", "the user did not confirm"))
         return sonuc.get("content") or {}
 
     def _iptal_et(self, kimlik: str) -> None:
@@ -182,7 +184,7 @@ class Sunucu:
         with self._kapi_genel:
             kilit = self._kapi_kilitleri.setdefault(str(ad), threading.Lock())
         if not kilit.acquire(blocking=False):
-            raise Onaysiz(_("bu calisma icin kullaniciya zaten bir soru acik; once onu yanitlayin",
+            raise Onaysiz(_("bu çalışma için kullanıcıya zaten bir soru açık; önce onu yanıtlayın",
                             "a question for this work is already open for the user; answer it first"))
         try:
             yield
@@ -208,7 +210,7 @@ class Sunucu:
     def onayla(self, mesaj: str, etiket: str) -> None:
         icerik = self.sor(mesaj, {"onay": {"type": "boolean", "title": etiket, "default": False}}, ["onay"])
         if icerik.get("onay") is not True:
-            raise Onaysiz(_("kullanici onaylamadi", "the user did not confirm"))
+            raise Onaysiz(_("kullanıcı onaylamadı", "the user did not confirm"))
 
     # --- döngü -------------------------------------------------------------------------------
     def calistir(self) -> int:
@@ -264,7 +266,7 @@ class Sunucu:
         bildirildi = False
         while self.isler.suren():
             if not bildirildi:
-                print(_(f"theaipanel mcp: suren isler bitince kapanacak: {', '.join(self.isler.suren())}",
+                print(_(f"theaipanel mcp: süren işler bitince kapanacak: {', '.join(self.isler.suren())}",
                         f"theaipanel mcp: exits after the running jobs finish: {', '.join(self.isler.suren())}"),
                       file=sys.stderr, flush=True)
                 bildirildi = True
@@ -292,8 +294,8 @@ class Sunucu:
                          "capabilities": {"tools": {}},
                          "serverInfo": {"name": "theaipanel", "version": __version__},
                          "instructions": _(
-                             "The AI Panel: metni yalitilmis hakem modellerine inceletir. Kapi kararlari kullanicinindir: "
-                             "kullanicinin yerine karar verme; ara(c)lar kullaniciya kendisi sorar.",
+                             "The AI Panel: metni yalıtılmış hakem modellerine inceletir. Kararlar kullanıcınındır: "
+                             "kullanıcının yerine karar verme; ara(c)lar kullanıcıya kendisi sorar.",
                              "The AI Panel reviews a text with isolated reviewer models. Gate decisions belong to the "
                              "user: never decide for them; the tools ask the user themselves.")}
             elif yontem == "ping":
@@ -321,6 +323,11 @@ class Sunucu:
         islev = getattr(self, f"_a_{ad}", None) if isinstance(ad, str) and ad.startswith("panel_") else None
         if islev is None:
             return {"content": [{"type": "text", "text": f"unknown tool: {ad}"}], "isError": True}
+        with dil.ajan_icin():                   # ajana dönen yanıtlar İngilizce; pencereler kisi() ile Türkçe
+            return self._arac_calistir(islev, a)
+
+    def _arac_calistir(self, islev, a: dict) -> dict:
+        from .ui.api import ApiHatasi
         try:
             return {"content": [{"type": "text", "text": _metin(islev(a))}]}
         except Onaysiz as e:
@@ -334,9 +341,18 @@ class Sunucu:
         from .ui import api
         return api.saglayicilar(self.cfg, meta)
 
-    def _veri_metni(self, meta: dict | None = None) -> str:
+    def _kisi_mesaji(self, ad: str) -> str:
+        """Çalışmanın durum iletisi, kullanıcıya gösterilecek pencere için (Türkçe)."""
+        from .ui import api
+        with dil.kisi_icin():
+            return api.calisma(ad, self.isler).get("mesaj") or ""
+
+    def _veri_metni(self, meta: dict | None = None, kisiye: bool = False) -> str:
+        if kisiye:
+            with dil.kisi_icin():
+                return self._veri_metni(meta)
         notlar = sorted({s["veri"] for s in self._saglayicilar(meta)})
-        return " ".join(notlar) or _("Rol tanimli degil.", "No roles defined.")
+        return " ".join(notlar) or _("Rol tanımlı değil.", "No roles defined.")
 
     def _a_panel_status(self, a: dict) -> dict:
         from .ui import api
@@ -355,12 +371,12 @@ class Sunucu:
             raise ValueError(_("draft_path gerekli", "draft_path is required"))
         p = (self.kok / yol).resolve()
         if p != self.kok and self.kok not in p.parents:
-            raise ValueError(_(f"taslak calisma klasorunun ({self.kok}) disinda; okunmaz",
+            raise ValueError(_(f"taslak çalışma klasörünün ({self.kok}) dışında; okunmaz",
                                f"the draft is outside the working folder ({self.kok}); it is not read"))
         uzanti = p.suffix.lstrip(".").lower()
         if uzanti not in ("md", "txt", "tex"):
-            raise ValueError(_("taslak .md, .txt ya da .tex olmali", "the draft must be .md, .txt or .tex"))
-        eksik = ValueError(_("taslak dosyasi yok ya da cok buyuk", "the draft file is missing or too large"))
+            raise ValueError(_("taslak .md, .txt ya da .tex olmalı", "the draft must be .md, .txt or .tex"))
+        eksik = ValueError(_("taslak dosyası yok ya da çok büyük", "the draft file is missing or too large"))
         try:
             veri = self._icerden_oku(p.relative_to(self.kok).parts)
         except OSError:
@@ -375,7 +391,7 @@ class Sunucu:
         dosyanın aynı olduğu denetlenir."""
         nofollow = getattr(os, "O_NOFOLLOW", 0)
         if not parcalar:
-            raise OSError("bos yol")
+            raise OSError("boş yol")
         if os.open in os.supports_dir_fd and hasattr(os, "O_DIRECTORY"):
             fd = os.open(self.kok, os.O_RDONLY | os.O_DIRECTORY | nofollow)
             try:
@@ -396,14 +412,14 @@ class Sunucu:
                 raise OSError("degisti")
         with os.fdopen(dosya, "rb") as f:
             if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
-                raise OSError("duzenli dosya degil")
+                raise OSError("düzenli dosya değil")
             return f.read(MAX_TASLAK + 1)
 
     def _koruma_onayi(self, e, ne: str) -> None:
         satirlar = "; ".join(f"{k}: {', '.join(str(n) for n in v[:20])}" for k, v in (e.ek.get("satirlar") or {}).items())
-        self.onayla(_(f"Veri koruma: {ne} icinde korunan desenler var (satirlar: {satirlar}). Yine de gonderilsin mi?",
+        self.onayla(kisi(f"Veri koruma: {ne} içinde korunan desenler var (satırlar: {satirlar}). Yine de gönderilsin mi?",
                       f"Data guard: protected patterns found in {ne} (lines: {satirlar}). Send anyway?"),
-                    _("Evet, gonder", "Yes, send"))
+                    kisi("Evet, gönder", "Yes, send"))
 
     def _a_panel_new_work(self, a: dict) -> dict:
         from .ui import api
@@ -414,7 +430,7 @@ class Sunucu:
         except api.ApiHatasi as e:
             if e.ek.get("kod") != "veri_koruma_onay":
                 raise
-            self._koruma_onayi(e, _("taslak ya da brief", "the draft or brief"))
+            self._koruma_onayi(e, kisi("taslak ya da görev tanımı", "the draft or brief"))
             _k, sonuc = api.yeni_calisma({**govde, "onay": True}, self.cfg, self.isler)
         sonuc["klasor"] = str(api.calisma_yolu(sonuc["ad"]))
         return sonuc
@@ -434,35 +450,35 @@ class Sunucu:
         from .ui import api
         ad, olcut = a.get("work"), a.get("rubric")
         run_dir = api.calisma_yolu(ad)
-        if olcut not in api.olcutler()["olcutler"]:
-            raise ValueError(_("gecersiz olcut", "invalid rubric"))
+        if olcut not in rubric_names():
+            raise ValueError(_("geçersiz ölçüt", "invalid rubric"))
         cfg = {**self.cfg, "gate": "manual", "_kapi_elle": True}   # MCP'den başlayan çalışmada kapı hep elle
         with self.kapi(ad):
             taslak, metin, brief, imza = api._ozet(run_dir)  # onay bu içeriğe bağlı
-            self.onayla(_(f"'{ad}' calismasi '{olcut}' olcutuyle incelemeye gonderilecek.\n"
-                          f"Metin: {taslak.name}, {len(metin.split())} sozcuk; brief {len(brief.split())} sozcuk "
-                          f"(ozet {imza[:12]}).\n{self._veri_metni()}\nMetin, brief ve olcut bu saglayicilara gider; "
-                          f"bir tur kota harcar. Baslatilsin mi?",
+            self.onayla(kisi(f"'{ad}' çalışması '{olcut}' ölçütüyle incelemeye gönderilecek.\n"
+                          f"Metin: {taslak.name}, {len(metin.split())} sözcük; görev tanımı {len(brief.split())} sözcük "
+                          f"(özet {imza[:12]}).\n{self._veri_metni(kisiye=True)}\nMetin, görev tanımı ve ölçüt bu sağlayıcılara gider; "
+                          f"bir tur kullanım hakkı harcar. Başlatılsın mı?",
                           f"The work '{ad}' will be reviewed with the rubric '{olcut}'.\n"
                           f"Text: {taslak.name}, {len(metin.split())} words; brief {len(brief.split())} words "
                           f"(digest {imza[:12]}).\n{self._veri_metni()}\nThe text, brief and rubric go to these "
                           f"providers; a round uses quota. Start?"),
-                        _("Evet, gonder ve baslat", "Yes, send and start"))
+                        kisi("Evet, gönder ve başlat", "Yes, send and start"))
             govde = {"olcut": olcut, "imza": imza, "gonderim_onayi": True}   # kullanıcı pencerede onayladı
             try:
                 return api.baslat(ad, govde, cfg, self.isler)
             except api.ApiHatasi as e:
                 if e.ek.get("kod") != "veri_koruma_onay":
                     raise
-                self._koruma_onayi(e, _("metin, brief ya da olcut", "the text, brief or rubric"))
+                self._koruma_onayi(e, kisi("metin, görev tanımı ya da ölçüt", "the text, brief or rubric"))
                 return api.baslat(ad, {**govde, "onay": True}, cfg, self.isler)
 
     @staticmethod
     def _madde_metni(ek: dict) -> str:
         """Kaydedilecek alanların tamamı (kesilmeden): kullanıcı neyi onayladığını görür."""
-        adlar = {"action": _("eylem", "action"), "severity": _("onem", "severity"), "note": _("not", "note"),
-                 "author_input": _("yazar bilgisi", "author input"), "location": _("yer", "location"),
-                 "title": _("baslik", "title"), "duplicate_of": _("kopyasi oldugu kayit", "duplicate of")}
+        adlar = {"action": kisi("eylem"), "severity": kisi("önem"), "note": kisi("not"),
+                 "author_input": kisi("yazar bilgisi"), "location": kisi("yer"),
+                 "title": kisi("başlık"), "duplicate_of": kisi("kopyası olduğu kayıt")}
         return "".join(f"\n    {adlar[k]}: {v}" for k, v in ek.items() if k in adlar and v not in (None, ""))
 
     def _a_panel_decide(self, a: dict) -> dict:
@@ -474,10 +490,10 @@ class Sunucu:
             b = api.calisma(ad, self.isler)
             kararlar = b.get("kararlar")
             if not isinstance(kararlar, dict):
-                raise ValueError(_("bu calismada karar bekleyen bir kapi yok", "this work has no open decision gate"))
+                raise ValueError(_("bu çalışmada karar bekleyen bir karar adımı yok", "this work has no open decision gate"))
             gosterilen = self._karar_ozeti(ad, kararlar["round"])   # form bu içerikten; kayıtta değişmemiş olmalı
             if not gosterilen:
-                raise ValueError(_("karar dosyasi okunamadi", "the decisions file could not be read"))
+                raise ValueError(_("karar dosyası okunamadı", "the decisions file could not be read"))
             oneri_plan = {str(m.get("id")): m for m in a.get("plan") or [] if isinstance(m, dict)}
             oneri_ask = {str(m.get("ledger_id")): m for m in a.get("ask") or [] if isinstance(m, dict)}
             kendi = [m for m in a.get("user_items") or [] if isinstance(m, dict) and str(m.get("action") or "").strip()]
@@ -495,10 +511,10 @@ class Sunucu:
                                                      "duplicate_of")}
                     gorunen.update(ek)
                     k = f"k{len(alanlar)}"
-                    secenek, adlar = ["kabul", "ret"], [_("kabul", "accept"), _("ret", "reject")]
+                    secenek, adlar = ["kabul", "ret"], [kisi("kabul"), kisi("ret")]
                     if m.get("duplicate_of"):                # kopya: karar hedef kaydın kararını izler
                         secenek.append("kopya")
-                        adlar.append(_(f"{m['duplicate_of']} kararini izle", f"follow the decision on {m['duplicate_of']}"))
+                        adlar.append(kisi(f"{m['duplicate_of']} kararını izle", f"follow the decision on {m['duplicate_of']}"))
                         varsayilan = "kopya" if o.get("decision") not in ("kabul", "ret") else varsayilan
                     alan = {"type": "string", "enum": secenek, "enumNames": adlar,
                             "title": f"{kim} [{gorunen.get('severity')}] {m.get('title') or ''}"[:120]}
@@ -508,33 +524,33 @@ class Sunucu:
                     harita[k] = (tur, anahtar, kim, ek)
                     degisen = [x for x in ek if str(m.get(x) or "") != ek[x]]
                     satirlar.append(f"- {kim} {m.get('title') or ''}" + self._madde_metni(gorunen)
-                                    + (_(f"\n    (ajanin degistirdigi alanlar: {', '.join(degisen)})",
+                                    + (kisi(f"\n    (ajanın değiştirdiği alanlar: {', '.join(degisen)})",
                                          f"\n    (fields changed by the agent: {', '.join(degisen)})") if degisen else ""))
             for j, m in enumerate(kendi):
                 k = f"u{j}"
                 ek = {x: str(m[x]) for x in ("action", "location", "title", "severity", "note") if m.get(x)}
                 alanlar[k] = {"type": "boolean", "default": False,
-                              "title": (_("Kendi maddem olarak ekle: ", "Add as my own item: ") + str(m.get("action")))[:120]}
-                satirlar.append(f"- {_('kendi madde onerisi', 'proposed own item')} u{j}" + self._madde_metni(ek))
+                              "title": (kisi("Kendi maddem olarak ekle: ") + str(m.get("action")))[:120]}
+                satirlar.append(f"- {kisi('kendi madde önerisi')} u{j}" + self._madde_metni(ek))
             onceki = [x for x in kararlar.get("user_items") or [] if isinstance(x, dict)]
             for m in onceki:                                 # daha önce kaydedilmiş kendi maddeleri: korunur, gösterilir
-                satirlar.append(f"- {_('kayitli kendi maddeniz (korunur)', 'your saved own item (kept)')}"
+                satirlar.append(f"- {kisi('kayıtlı kendi maddeniz (korunur)')}"
                                 + self._madde_metni({x: m.get(x) for x in ("action", "location", "title", "severity",
                                                                             "note")}))
             if not alanlar:                                  # karar verilecek madde yok: kullanıcı yine onaylar
-                self.onayla(_(f"'{ad}' tur {kararlar['round']}: kapida karar verilecek madde yok."
-                              + ("\n" + "\n".join(satirlar) if satirlar else "") + "\nBoyle kaydedilsin mi?",
+                self.onayla(kisi(f"'{ad}' tur {kararlar['round']}: karar adımında karar verilecek madde yok."
+                              + ("\n" + "\n".join(satirlar) if satirlar else "") + "\nBöyle kaydedilsin mi?",
                               f"'{ad}' round {kararlar['round']}: there is nothing to decide at this gate."
                               + ("\n" + "\n".join(satirlar) if satirlar else "") + "\nSave it as it is?"),
-                            _("Evet, kaydet", "Yes, save"))
+                            kisi("Evet, kaydet", "Yes, save"))
                 if self._karar_ozeti(ad, kararlar["round"]) != gosterilen:
-                    raise Onaysiz(_("kararlar soru acikken degisti; kaydedilmedi",
+                    raise Onaysiz(_("kararlar soru açıkken değişti; kaydedilmedi",
                                     "the decisions changed while the question was open; not saved"))
                 self._kararlar[ad] = (kararlar["round"], gosterilen)
                 return {"kararlar": kararlar}
             icerik = self.sor(
-                _(f"'{ad}' tur {kararlar['round']} kapi kararlari. Her madde icin kabul ya da ret secin; ajanin onerisi "
-                  f"on secili. Asagidaki alanlar oldugu gibi kaydedilir. Kendi madde onerileri yalnizca isaretlerseniz "
+                kisi(f"'{ad}' tur {kararlar['round']} karar adımı kararları. Her madde için kabul ya da ret seçin; ajanın önerisi "
+                  f"on seçili. Aşağıdaki alanlar olduğu gibi kaydedilir. Kendi madde önerileri yalnızca işaretlerseniz "
                   f"eklenir.\n" + "\n".join(satirlar),
                   f"Gate decisions for '{ad}', round {kararlar['round']}. Choose accept or reject for each item; the "
                   f"agent's proposal is preselected. The fields below are saved as shown. Proposed own items are added "
@@ -544,7 +560,7 @@ class Sunucu:
             for k, (tur, anahtar, kim, ek) in harita.items():
                 secim = icerik.get(k)
                 if secim not in alanlar[k]["enum"]:
-                    raise Onaysiz(_(f"{kim} icin karar secilmedi", f"no decision chosen for {kim}"))
+                    raise Onaysiz(_(f"{kim} için karar seçilmedi", f"no decision chosen for {kim}"))
                 if secim == "kopya":
                     govde[tur].append({anahtar: kim, **ek})
                 elif "kopya" in alanlar[k]["enum"]:          # kullanıcı kopya bağını bırakıp kendisi karar verdi
@@ -560,7 +576,7 @@ class Sunucu:
             except api.ApiHatasi as e:
                 if e.ek.get("kod") != "veri_koruma_onay":
                     raise
-                self._koruma_onayi(e, _("kararlar", "the decisions"))
+                self._koruma_onayi(e, kisi("kararlar", "the decisions"))
                 sonuc = api.kararlari_kaydet(ad, {**govde, "onay": True}, self.cfg, self.isler)
             # Özet, kayıt kilidi altında yazılan içerikten: sonradan araya giren değişiklik onaylanmış sayılmaz.
             self._kararlar[ad] = (kararlar["round"], sonuc.get("sha256") or "")
@@ -602,8 +618,8 @@ class Sunucu:
             b = api.calisma(ad, self.isler)
             meta = load_run(run_dir) if (run_dir / "run.json").exists() else {}
             if meta.get("gate") == "auto":
-                raise Onaysiz(_("bu calisma otomatik kapiyla baslatilmis; buradan devam edilmez. Kullanici "
-                                "`theaipanel ui` ya da komut satirindan devam etsin.",
+                raise Onaysiz(_("bu çalışma otomatik karar adımıyla başlatılmış; buradan devam edilmez. Kullanıcı "
+                                "`theaipanel ui` ya da komut satırından devam etsin.",
                                 "this work was started with an automatic gate; it is not continued from here. The "
                                 "user continues it in `theaipanel ui` or the terminal."))
             once = self._kapi_durumu(ad)
@@ -611,19 +627,19 @@ class Sunucu:
             if meta.get("awaiting_shortening") or meta.get("awaiting_final_length"):
                 d = "kisaltma"
             if d not in drm.KARAR_DURUMLARI and self._uygulanmamis_karar(ad):
-                raise Onaysiz(_("son turun karar dosyasi bu oturumda kullaniciya sorulmadan kaydedilmis (or. yarim kalan "
-                                "tur). Kullanici `theaipanel ui` ya da komut satirindan devam etsin.",
+                raise Onaysiz(_("son turun karar dosyası bu oturumda kullanıcıya sorulmadan kaydedilmiş (or. yarım kalan "
+                                "tur). Kullanıcı `theaipanel ui` ya da komut satırından devam etsin.",
                                 "the last round's decisions file was not confirmed by the user in this session (e.g. "
                                 "a half-finished round). The user continues in `theaipanel ui` or the terminal."))
             if d == "kisaltma":
-                raise Onaysiz(_("kisaltma kararlari buradan verilmez; kullanici `theaipanel ui` ya da komut satirindan "
+                raise Onaysiz(_("kısaltma kararları buradan verilmez; kullanıcı `theaipanel ui` ya da komut satırından "
                                 "devam etsin.", "shortening decisions are not made from here; the user continues in "
                                 "`theaipanel ui` or the terminal."))
             karar_metni = ""
             if d in drm.KARAR_DURUMLARI:                    # kapıda: yalnızca kullanıcının formda verdiği kararlar
                 if not n or not ozet or self._kararlar.get(ad) != (n, ozet):
-                    raise Onaysiz(_("bu kapida kullanici henuz karar vermedi (ya da kararlar sonradan degisti). Once "
-                                    "panel_decide ile kullaniciya sorun ya da kullanici `theaipanel ui` uzerinden "
+                    raise Onaysiz(_("bu karar adımında kullanıcı henüz karar vermedi (ya da kararlar sonradan değişti). Önce "
+                                    "panel_decide ile kullanıcıya sorun ya da kullanıcı `theaipanel ui` üzerinden "
                                     "karar verip devam etsin.",
                                     "the user has not decided at this gate yet (or the decisions changed since). Ask "
                                     "the user with panel_decide first, or let the user decide and continue in "
@@ -631,18 +647,18 @@ class Sunucu:
                 k = b.get("kararlar") or {}
                 karar_metni = "\n" + "\n".join(
                     f"- {m.get('id') or m.get('ledger_id')}: {m.get('decision')}"
-                    + (f" ({_('kopya', 'duplicate')}: {m['duplicate_of']})" if m.get("duplicate_of") else "")
+                    + (f" ({kisi('kopya')}: {m['duplicate_of']})" if m.get("duplicate_of") else "")
                     for m in [*(k.get("plan") or []), *(k.get("ask") or [])]) + (
-                    _(f"\n- kendi maddeleriniz: {len(k.get('user_items') or [])}",
+                    kisi(f"\n- kendi maddeleriniz: {len(k.get('user_items') or [])}",
                       f"\n- your own items: {len(k.get('user_items') or [])}") if k.get("user_items") else "")
-            self.onayla(_(f"'{ad}': {b.get('mesaj') or ''}{karar_metni}\nBu kararlar uygulanip sonraki adim "
-                          f"calistirilsin mi? {self._veri_metni(meta)} Kota harcar."
-                          + (" Basarisiz hakemler yeniden cagrilir." if tekrar else ""),
+            self.onayla(kisi(f"'{ad}': {self._kisi_mesaji(ad)}{karar_metni}\nBu kararlar uygulanıp sonraki adım "
+                          f"çalıştırılsın mı? {self._veri_metni(meta, kisiye=True)} Kullanım hakkı harcar."
+                          + (" Başarısız hakemler yeniden çağrılır." if tekrar else ""),
                           f"'{ad}': {b.get('mesaj') or ''}{karar_metni}\nApply these decisions and run the next "
                           f"step? {self._veri_metni(meta)} Uses quota."
                           + (" Failed reviewers are called again." if tekrar else "")),
-                        _("Evet, devam", "Yes, continue"))
-            degisti = _("calisma ya da kararlar onaydan sonra degisti; devam edilmedi",
+                        kisi("Evet, devam", "Yes, continue"))
+            degisti = _("çalışma ya da kararlar onaydan sonra değişti; devam edilmedi",
                         "the work or its decisions changed after confirmation; not continued")
             if self._kapi_durumu(ad) != once:
                 raise Onaysiz(degisti)
@@ -657,18 +673,18 @@ class Sunucu:
         ad = a.get("work")
         run_dir = api.calisma_yolu(ad)
         if not (run_dir / "run.json").exists():
-            raise ValueError(_("calisma henuz baslatilmadi", "the work has not started"))
+            raise ValueError(_("çalışma henüz başlatılmadı", "the work has not started"))
         with self.kapi(ad):
             b = api.calisma(ad, self.isler)
             taslak = current_final_draft(run_dir)
             ozet = sha256(taslak)
-            self.onayla(_(f"'{ad}': {b.get('mesaj') or ''}\nSon metin olarak kabul edilecek taslak: "
-                          f"{taslak.relative_to(run_dir)} (ozet {ozet[:12]}). Son kabul verilsin mi? (Acik kayit varsa "
-                          f"calisma onlarla birlikte biter.)",
+            self.onayla(kisi(f"'{ad}': {self._kisi_mesaji(ad)}\nSon metin olarak kabul edilecek taslak: "
+                          f"{taslak.relative_to(run_dir)} (özet {ozet[:12]}). Son kabul verilsin mi? (Açık madde varsa "
+                          f"çalışma onlarla birlikte biter.)",
                           f"'{ad}': {b.get('mesaj') or ''}\nDraft to accept as the final text: "
                           f"{taslak.relative_to(run_dir)} (digest {ozet[:12]}). Give final acceptance? (If records "
-                          f"are open, the work finishes with them.)"), _("Evet, bitir", "Yes, finish"))
-            degisti = _("taslak onaydan sonra degisti; bitirilmedi", "the draft changed after confirmation; not finished")
+                          f"are open, the work finishes with them.)"), kisi("Evet, bitir", "Yes, finish"))
+            degisti = _("taslak onaydan sonra değişti; bitirilmedi", "the draft changed after confirmation; not finished")
 
             def ayni() -> bool:
                 return current_final_draft(run_dir) == taslak and sha256(taslak) == ozet

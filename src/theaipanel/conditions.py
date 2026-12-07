@@ -6,7 +6,7 @@
 - Sürüm bekçisi: gerçek CLI testlerinin (`PANEL_REAL=1`) geçtiği sürümler
   paketle gelen `veri/dogrulanmis-surumler.json` ve kullanıcının kendi doğruladıkları
   (`~/.config/theaipanel/dogrulanmis-surumler.json`) birleştirilerek okunur. Kurulu sürüm farklıysa `preflight`
-  ve her hakem turu uyarır; yalıtım bir CLI güncellemesiyle sessizce bozulabilir (ör. agy 1.5.12'de hakem çağrı klasörüne yazabiliyordu). `theaipanel dogrula` testleri çalıştırır,
+  ve her hakem turu uyarır; yalıtım bir CLI güncellemesiyle sessizce bozulabilir (ör. agy 1.5.12'de hakem çağrı klasörüne yazabiliyordu). `theaipanel verify` testleri çalıştırır,
   geçerse kurulu sürümleri doğrulanmış olarak yazar.
 """
 from __future__ import annotations
@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -22,9 +23,10 @@ from . import __version__
 from .config import PACKAGE_DIR, PROMPTS_DIR, SCHEMAS_DIR, SHIPPED_VERIFIED_FILE, USER_VERIFIED_FILE
 from .dil import _
 
-VERIFIED_FILE = USER_VERIFIED_FILE      # theaipanel dogrula buraya yazar
+VERIFIED_FILE = USER_VERIFIED_FILE      # theaipanel verify buraya yazar
 _VERSION = re.compile(r"\d+\.\d+\.\d+(?:[-+.][0-9A-Za-z.]+)?")
 _cache: dict[str, str | None] = {}
+_cache_kimlik: dict[str, tuple] = {}
 
 
 def _sha(path: pathlib.Path) -> str | None:
@@ -34,10 +36,25 @@ def _sha(path: pathlib.Path) -> str | None:
         return None
 
 
+def _kimlik(bin_path: str) -> tuple:
+    """İkilinin gerçek dosyası ve değişme zamanı. Güncelleme (ör. Homebrew bağlantıyı yeni sürüme çevirir) kimliği
+    değiştirir; böylece uzun süre açık kalan web arayüzü ya da MCP sunucusu eski sürümü hatırlamaz."""
+    try:
+        gercek = os.path.realpath(bin_path)
+        st = os.stat(gercek)
+        return gercek, st.st_mtime_ns, st.st_size
+    except OSError:
+        return bin_path, None, None
+
+
 def cli_version(bin_path: str | None) -> str | None:
-    """`<ikili> --version` çıktısındaki ilk sürüm (süreç başına bir kez sorulur)."""
+    """`<ikili> --version` çıktısındaki ilk sürüm (ikili değişmedikçe bir kez sorulur)."""
     if not bin_path:
         return None
+    kimlik = _kimlik(bin_path)
+    if _cache_kimlik.get(bin_path) != kimlik:
+        _cache.pop(bin_path, None)
+        _cache_kimlik[bin_path] = kimlik
     if bin_path not in _cache:
         try:
             from .adapters.base import sirsiz_env
@@ -96,12 +113,12 @@ def drift(cfg: dict, installed: dict | None = None, verified: dict | None = None
     for cli, ver in installed.items():
         known = (verified.get(cli) or {}).get("version")
         if ver is None:
-            lines.append(_(f"{cli}: surum okunamadi", f"{cli}: could not read the version"))
+            lines.append(_(f"{cli}: sürüm okunamadı", f"{cli}: could not read the version"))
         elif known is None:
-            lines.append(_(f"{cli} {ver}: gercek testlerle hic dogrulanmadi",
+            lines.append(_(f"{cli} {ver}: gerçek testlerle hiç doğrulanmadı",
                            f"{cli} {ver}: never verified with real CLI tests"))
         elif known != ver:
-            lines.append(_(f"{cli}: {known} → {ver} (dogrulanmis surumden farkli)",
+            lines.append(_(f"{cli}: {known} → {ver} (doğrulanmış sürümden farklı)",
                            f"{cli}: {known} → {ver} (differs from the verified version)"))
     return lines
 
@@ -109,12 +126,12 @@ def drift(cfg: dict, installed: dict | None = None, verified: dict | None = None
 def drift_warning(lines: list[str]) -> list[str]:
     if not lines:
         return []
-    return [_("UYARI: CLI surumu dogrulanmis surumden farkli; hakem yalitimi (yazma, okuma, ag) yeni surumde "
-              "sinanmadi:",
+    return [_("UYARI: CLI sürümü doğrulanmış sürümden farklı; hakem yalıtımı (yazma, okuma, ağ) yeni sürümde "
+              "sınanmadı:",
               "WARNING: CLI version differs from the verified version. Reviewer isolation (write, read, network) "
               "is untested on the installed version:"),
             *[f"  - {ln}" for ln in lines],
-            _("  Yalitimi sinayip kaydetmek icin: theaipanel dogrula  (gercek CLI testleri, kota harcar)",
+            _("  Yalıtımı sınayıp kaydetmek için: theaipanel verify  (gerçek CLI testleri, kullanım hakkı harcar)",
               "  Run theaipanel verify to test and record isolation (real CLI tests, uses quota).")]
 
 
@@ -125,7 +142,7 @@ def record_verified(cfg: dict, path: pathlib.Path | None = None, only: set[str] 
     today = datetime.date.today().isoformat()
     for cli, ver in installed_versions(cfg).items():
         if ver and (only is None or cli in only):
-            data[cli] = {"version": ver, "verified": today, "by": "PANEL_REAL=1 gercek CLI testleri"}
+            data[cli] = {"version": ver, "verified": today, "by": "PANEL_REAL=1 gerçek CLI testleri"}
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return data
 
@@ -156,11 +173,11 @@ def endpoint_notice(eps: dict) -> list[str]:
     notlar = []
     for cli, ep in eps.items():
         if "." in ep["env"]:                 # yapılandırmadan gelen adres (ör. evren.base_url): adaptörün kendi yeri
-            notlar.append(_(f"Not: {cli} metni {ep['host']} adresine gonderiyor ({ep['env']}).",
+            notlar.append(_(f"Not: {cli} metni {ep['host']} adresine gönderiyor ({ep['env']}).",
                             f"Note: {cli} sends text to {ep['host']} ({ep['env']})."))
         else:
-            notlar.append(_(f"Not: {cli} metni varsayilan saglayiciya degil {ep['host']} adresine gonderiyor "
-                            f"({ep['env']} tanimli).",
+            notlar.append(_(f"Not: {cli} metni varsayılan sağlayıcıya değil {ep['host']} adresine gönderiyor "
+                            f"({ep['env']} tanımlı).",
                             f"Note: {cli} sends text to {ep['host']}, not the default provider ({ep['env']} is set)."))
     return notlar
 

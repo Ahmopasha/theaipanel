@@ -50,7 +50,7 @@ class TestAyarlar(SunucuTabani):
         v["editor"] = {"adapter": "claude", "model": None, "effort": "medium"}
         v["reviser"] = {"adapter": "claude", "model": None, "effort": None}
         v["holdout"] = {"adapter": "sahte", "model": None, "effort": None, "enabled": False}
-        v.update(max_rounds=4, min_reviewers=2, gate="manual", report_language="en", ui_language="tr")
+        v.update(max_rounds=4, min_reviewers=2, gate="manual")
         eski = self.cfg_path.read_text(encoding="utf-8")
         kod, r, _ = self.istek("PUT", "/api/ayarlar", {"ayarlar": v})
         self.assertEqual(kod, 200, r)
@@ -64,7 +64,7 @@ class TestAyarlar(SunucuTabani):
         self.assertEqual(yazilan["works_dir"], str(self.works))
         self.assertEqual((self.tmp / "config.yaml.bak").read_text(encoding="utf-8"), eski)
         self.assertEqual(self.uyg.cfg["max_rounds"], 4, "sunucu yapilandirmayi yeniden yukler")
-        self.assertEqual(r["ayarlar"]["report_language"], "en")
+        self.assertNotIn("report_language", r["ayarlar"])
         self.assertEqual(oct(self.cfg_path.stat().st_mode & 0o777), "0o600")
         kayit = json.loads((self.tmp / "ayar-gunlugu.jsonl").read_text(encoding="utf-8").splitlines()[-1])
         self.assertEqual((kayit["olay"], kayit["kaynak"]), ("ayarlar_kaydedildi", "arayuz"))
@@ -155,7 +155,6 @@ class TestAyarlar(SunucuTabani):
             ("max_rounds", lambda v: v.update(max_rounds=99)),
             ("min_reviewers", lambda v: v.update(min_reviewers=9)),
             ("gate", lambda v: v.update(gate="bazen")),
-            ("ui_language", lambda v: v.update(ui_language="fr")),
             ("reviewers.0.model", lambda v: v["reviewers"][0].update(model="--dangerously-skip-permissions")),
             ("reviewers.0.id", lambda v: v["reviewers"][0].update(id="..")),
             ("reviewers.0.enabled", lambda v: v["reviewers"][0].update(enabled="false")),
@@ -200,33 +199,6 @@ class TestAyarlar(SunucuTabani):
 
     def test_get_path_matches_put_target(self):
         self.assertEqual(self.gecerli()["yol"], str(self.cfg_path))
-
-
-class TestIsDili(__import__("unittest").TestCase):
-    def test_job_thread_keeps_its_own_prompt_language(self):
-        import threading
-        from theaipanel import prompts
-        onceki = prompts._template_language
-        sonuc = {}
-        try:
-            prompts.set_template_language("tr")
-            hazir, devam = threading.Event(), threading.Event()
-
-            def is_():
-                prompts.is_dili_ayarla("en")
-                hazir.set()
-                devam.wait(5)
-                sonuc["yol"] = prompts.template_path("reviewer")
-            t = threading.Thread(target=is_)
-            t.start()
-            hazir.wait(5)
-            prompts.set_template_language("tr")      # ayarlar degisti; calisan is etkilenmemeli
-            devam.set()
-            t.join(5)
-            self.assertEqual(sonuc["yol"].parent.name, "en")
-            self.assertEqual(prompts.template_path("reviewer").parent.name, "istemler")
-        finally:
-            prompts.set_template_language(onceki)
 
 
 class TestModelListeleri(SunucuTabani):

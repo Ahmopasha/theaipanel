@@ -25,6 +25,7 @@ TARGET_RATIO = 0.95
 MAX_SHORTEN_CALLS = 3          # 1 kısaltma + sınır aşılıyorsa en fazla 2 deneme daha
 MAX_PROTECTED_FAILURES = 2     # korunan cümle iki kez silinirse kısaltma uygulanmaz, kullanıcıya sorulur
 SIMILAR = 0.6                  # eski korunan cümle ile yeni raporlanan cümle bu orandan benzerse "değiştirildi" sayılır
+ORTAK_KELIME = 5               # ya da en az bu kadar ardışık kelimeyi paylaşıyorsa (onaylı madde cümleyi kısalttı)
 
 
 def target_words(limit: int) -> int:
@@ -33,6 +34,25 @@ def target_words(limit: int) -> int:
 
 def present(sentence: str, text: str) -> bool:
     return normalize(sentence) in normalize(text)
+
+
+def _ortak_dizi(a: str, b: str) -> int:
+    """İki cümlenin paylaştığı en uzun ardışık kelime dizisinin uzunluğu."""
+    x, y = normalize(a).lower().split(), normalize(b).lower().split()
+    m = difflib.SequenceMatcher(None, x, y, autojunk=False).find_longest_match(0, len(x), 0, len(y))
+    return m.size
+
+
+def benzer(eski: str, yeni: str) -> bool:
+    """Onaylı bir maddenin raporladığı yeni cümle, eski korunan cümlenin yerine mi geçti?
+    Karakter benzerliği kısaltmada düşük kalır (ör. gerekçesi başka yere taşınan cümle); bu yüzden ortak bir
+    kelime dizisi de yeterli sayılır."""
+    oran = difflib.SequenceMatcher(None, normalize(eski), normalize(yeni)).ratio()
+    return oran >= SIMILAR or _ortak_dizi(eski, yeni) >= ORTAK_KELIME
+
+
+def _skor(eski: str, yeni: str) -> tuple:
+    return (_ortak_dizi(eski, yeni), difflib.SequenceMatcher(None, normalize(eski), normalize(yeni)).ratio())
 
 
 def reported_sentences(report: str) -> list[tuple[str, str]]:
@@ -71,15 +91,14 @@ def update_protected(run_dir: pathlib.Path, n: int, approved: list[dict], report
         if present(e["sentence"], text):
             keep.append(e)
             continue
-        match = max(reported, default=None,
-                    key=lambda r: difflib.SequenceMatcher(None, normalize(e["sentence"]), normalize(r[1])).ratio())
-        if match and difflib.SequenceMatcher(None, normalize(e["sentence"]), normalize(match[1])).ratio() >= SIMILAR:
-            notes.append(("bilgi", _(f"korunan cumle bu turda onayli {match[0]} ile degistirildi, listeden dustu "
+        match = max(reported, default=None, key=lambda r: _skor(e["sentence"], r[1]))
+        if match and benzer(e["sentence"], match[1]):
+            notes.append(("bilgi", _(f"korunan cümle bu turda onaylı {match[0]} ile değiştirildi, listeden düştü "
                                      f"({e['plan_id']}, tur {e['round']}): «{e['sentence']}» → «{match[1]}»",
                                      f"protected sentence replaced by approved item {match[0]} and removed from the "
                                      f"list ({e['plan_id']}, round {e['round']}): «{e['sentence']}» → «{match[1]}»")))
         else:
-            notes.append(("uyari", _(f"korunan cumle revizyondan sonra metinde yok ({e['plan_id']}, tur {e['round']}): "
+            notes.append(("uyari", _(f"korunan cümle düzeltmeden sonra metinde yok ({e['plan_id']}, tur {e['round']}): "
                                      f"«{e['sentence']}»",
                                      f"protected sentence missing after revision ({e['plan_id']}, round {e['round']}): "
                                      f"«{e['sentence']}»")))
@@ -87,10 +106,10 @@ def update_protected(run_dir: pathlib.Path, n: int, approved: list[dict], report
     for pid, sentence in reported:
         a = by_pid.get(pid)
         if a is None:
-            warnings.append(_(f"revizor bilinmeyen bir madde icin cumle raporladi ({pid})",
+            warnings.append(_(f"düzeltici bilinmeyen bir madde için cümle raporladı ({pid})",
                               f"reviser reported a sentence for an unknown item ({pid})"))
         elif not present(sentence, text):
-            warnings.append(_(f"raporlanan cumle metinde birebir bulunamadi ({pid}): «{sentence}»",
+            warnings.append(_(f"raporlanan cümle metinde birebir bulunamadı ({pid}): «{sentence}»",
                               f"reported sentence was not found verbatim in the draft ({pid}): «{sentence}»"))
         elif not any(k["sentence"] == sentence for k in keep):
             keep.append({"sentence": sentence, "ledger_id": a["ledger_id"], "plan_id": pid, "round": n})
@@ -115,7 +134,7 @@ def shorten(run_dir: pathlib.Path, n: int, text: str, item: dict, limit: int, re
     Dönüş: {"status": ok | over_limit | protected_failed, "text", "missing", "calls", "words"}"""
     protected, dropped = refresh_protected(run_dir, text)
     for e in dropped:
-        out(_(f"  kisaltma oncesi: korunan cumle metinde yok, listeden dustu ({e['plan_id']}, tur {e['round']}): "
+        out(_(f"  kısaltma öncesi: korunan cümle metinde yok, listeden düştü ({e['plan_id']}, tur {e['round']}): "
               f"«{e['sentence']}»",
               f"  before shortening: protected sentence missing and removed from the list "
               f"({e['plan_id']}, round {e['round']}): «{e['sentence']}»"))
@@ -126,7 +145,7 @@ def shorten(run_dir: pathlib.Path, n: int, text: str, item: dict, limit: int, re
         words = count_words(current)
         pay = (istem("hedef %5 pay bırakır", "the target leaves a 5% margin") if target < limit
                else istem("hedef sınırın kendisi", "the target equals the limit"))
-        action = istem(f"Taslağı en fazla {target} kelimeye kısalt (şu an {words}; brief'teki sınır {limit}, {pay}). "
+        action = istem(f"Taslağı en fazla {target} kelimeye kısalt (şu an {words}; görev tanımındaki sınır {limit}, {pay}). "
                        "Anlamı ve onaylı plan maddeleriyle eklenen bilgileri koru; tekrarları ve amaca hizmet etmeyen "
                        "ayrıntıyı çıkar.",
                        f"Shorten the draft to at most {target} words (currently {words}, with a brief limit of {limit}; "
@@ -139,7 +158,7 @@ def shorten(run_dir: pathlib.Path, n: int, text: str, item: dict, limit: int, re
         missing = [s for s in protected if not present(s, new)]
         if missing:
             failures += 1
-            out(_(f"  kisaltma {calls}: {len(missing)} korunan cumle silindi; deneme geri alindi",
+            out(_(f"  kısaltma {calls}: {len(missing)} korunan cümle silindi; deneme geri alındı",
                   f"  shortening {calls}: {len(missing)} protected sentence(s) removed, attempt discarded"))
             if failures >= MAX_PROTECTED_FAILURES:
                 return {"status": "protected_failed", "text": text, "missing": missing, "calls": calls,
@@ -147,7 +166,7 @@ def shorten(run_dir: pathlib.Path, n: int, text: str, item: dict, limit: int, re
             continue
         current = new
         words = count_words(current)
-        out(_(f"  kisaltma {calls}: {words} kelime (sinir {limit}, hedef {target})",
+        out(_(f"  kısaltma {calls}: {words} kelime (sınır {limit}, hedef {target})",
               f"  shortening {calls}: {words} words (limit {limit}, target {target})"))
         if words <= limit:
             return {"status": "ok", "text": current, "missing": [], "calls": calls, "words": words,

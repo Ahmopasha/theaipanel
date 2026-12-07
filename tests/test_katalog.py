@@ -59,7 +59,7 @@ class TestKatalog(unittest.TestCase):
         self.assertIsNone(demo.bin_name)
         self.assertIsNone(demo.install_url)
         self.assertIs(demo.can_edit, True)
-        self.assertEqual(demo.data_note, "Metin makineden cikmaz.")
+        self.assertEqual(demo.data_note, "Metin makineden çıkmaz.")
         with self.assertRaises(dataclasses.FrozenInstanceError):
             demo.brand = "Degismez"
 
@@ -105,7 +105,7 @@ class TestKatalog(unittest.TestCase):
                 mock.patch.object(adapters, module_name, create=True):
             with self.assertRaises(ValueError) as cm:
                 adapters._discover_adapters()
-        self.assertEqual(str(cm.exception), "adaptor adi birden cok kez tanimli: claude")
+        self.assertEqual(str(cm.exception), "araç adı birden çok kez tanımlı: claude")
 
     def test_supported_and_unsupported_efforts(self):
         cases = [("claude", "xhigh", "ultra", "low, medium, high, xhigh, max"),
@@ -126,7 +126,7 @@ class TestKatalog(unittest.TestCase):
                 self.assertEqual(make_adapter({"adapter": name, key: "baska"}, self.cfg).effort, "baska")
         with self.assertRaises(ValueError) as cm:
             make_adapter({"adapter": "codex", "reasoning_effort": "ultra"}, self.cfg)
-        self.assertEqual(str(cm.exception), "codex reasoning_effort=ultra kullanilamaz: "
+        self.assertEqual(str(cm.exception), "codex reasoning_effort=ultra kullanılamaz: "
                          "ultra alt ajan (otomatik görev devri) başlatır; hakem yalıtımını bozar")
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
@@ -197,13 +197,13 @@ class TestKatalog(unittest.TestCase):
     def test_adaptorler_without_config(self):
         self.write_cli("agy", "exit 99")
         output = self.run_catalog_command()
-        self.assertTrue(output.startswith("Ad | Marka | Kurulu | Eforlar | Revizor | Istem kanali | Veri notu\n"))
+        self.assertTrue(output.startswith("Ad | Marka | Kurulu | Çaba düzeyleri | Düzeltici | İstem kanalı | Veri notu\n"))
         self.assertIn("agy | Antigravity (Gemini) | evet | low, medium, high, xhigh, max | evet | "
-                      "arguman+prompt.md | Metin Google'a gonderilir.", output)
-        self.assertIn("claude | Claude Code | hayir | low, medium, high, xhigh, max | evet | stdin | "
-                      "Metin Anthropic'e gonderilir.", output)
+                      "arguman+prompt.md | Metin Google'a gönderilir.", output)
+        self.assertIn("claude | Claude Code | hayır | low, medium, high, xhigh, max | evet | stdin | "
+                      "Metin Anthropic'e gönderilir.", output)
         self.assertTrue(output.rstrip().endswith("sahte | Sahte (demo) | evet | - | evet | stdin | "
-                                                "Metin makineden cikmaz."))
+                                                "Metin makineden çıkmaz."))
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_adaptorler_json_with_bins_and_without_roles(self):
@@ -220,7 +220,7 @@ class TestKatalog(unittest.TestCase):
         self.assertEqual(set(by_name), set(ADAPTERS))
         self.assertEqual(by_name["agy"], {"name": "agy", "brand": "Antigravity (Gemini)", "installed": True,
                                          "efforts": ["low", "medium", "high", "xhigh", "max"], "can_edit": True,
-                                         "prompt_channel": "arguman+prompt.md", "data_note": "Metin Google'a gonderilir.",
+                                         "prompt_channel": "arguman+prompt.md", "data_note": "Metin Google'a gönderilir.",
                                          "endpoint": None})
         self.assertIs(by_name["claude"]["installed"], False)
         self.assertIs(by_name["claude"]["can_edit"], True)
@@ -232,7 +232,7 @@ class TestKatalog(unittest.TestCase):
         cfg_path = self.tmp / "bozuk.yaml"
         cfg_path.write_text("bins: [kapali_degil\n", encoding="utf-8")
         output = self.run_catalog_command(config_path=cfg_path, expected_code=2)
-        self.assertIn("Yapilandirma okunamadi:", output)
+        self.assertIn("Yapılandırma okunamadı:", output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_kimi_run_with_relative_paths(self):

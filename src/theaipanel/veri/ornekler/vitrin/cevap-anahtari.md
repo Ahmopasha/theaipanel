@@ -12,5 +12,5 @@ Bu örnek metne bilerek yerleştirilmiş hatalar. İyi bir panelin hepsini bulma
 | 6 | Adım 1 ve 5 | Belirsiz: hangi sistem kapatılacak (dosya sunucusu mu, uygulama mı)? Kapatmak gerekli mi? | minor |
 | 7 | Adım 4 | Eksik: sağlama toplamı neyle karşılaştırılacak? Doğrulamanın nasıl yapılacağı yazmıyor. | minor |
 
-Deneme: `theaipanel new yedek --vitrin` ve `theaipanel review <tarih>_yedek --rubric genel`; sonra `tur-01/editor.md`'yi
+Deneme: `theaipanel new yedek --showcase` ve `theaipanel review <tarih>_yedek --rubric genel`; sonra `tur-01/editor.md`'yi
 bu tabloyla karşılaştırın.

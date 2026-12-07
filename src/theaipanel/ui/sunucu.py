@@ -51,13 +51,11 @@ class Uygulama:
     def yapilandirmayi_yenile(self, yol) -> None:
         """Ayarlar kaydedilince yeni yapılandırma yüklenir; çalışan işler eski yapılandırmayla biter."""
         from ..config import load_config
-        from ..prompts import set_template_language
         uyku_izni = self.cfg.get("_uyku_izni")
         self.cfg = load_config(yol)
         if uyku_izni:                                       # komut satırındaki --allow-sleep sürer
             self.cfg["keep_awake"], self.cfg["_uyku_izni"] = False, True
         self.config_yolu = yol
-        set_template_language(self.cfg.get("report_language"))   # yeni işler için; çalışan işler kendi dilini tutar
 
     def izinli_hostlar(self) -> set[str]:
         return {f"127.0.0.1:{self.port}", f"localhost:{self.port}"}
@@ -118,11 +116,11 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
         try:
             uzunluk = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            raise api.ApiHatasi(400, _("gecersiz uzunluk", "invalid length")) from None
+            raise api.ApiHatasi(400, _("geçersiz uzunluk", "invalid length")) from None
         if uzunluk < 0:
-            raise api.ApiHatasi(400, _("gecersiz uzunluk", "invalid length"))
+            raise api.ApiHatasi(400, _("geçersiz uzunluk", "invalid length"))
         if uzunluk > api.MAX_GOVDE:
-            raise api.ApiHatasi(413, _("istek cok buyuk", "request too large"))
+            raise api.ApiHatasi(413, _("istek çok büyük", "request too large"))
         if uzunluk == 0:
             return {}
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
@@ -131,7 +129,7 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
         try:
             veri = json.loads(ham.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
-            raise api.ApiHatasi(400, _("gecersiz JSON", "invalid JSON")) from None
+            raise api.ApiHatasi(400, _("geçersiz JSON", "invalid JSON")) from None
         if not isinstance(veri, dict):
             raise api.ApiHatasi(400, _("JSON nesnesi bekleniyor", "a JSON object is expected"))
         return veri
@@ -154,28 +152,28 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
 
     def send_error(self, code, message=None, explain=None):   # desteklenmeyen yöntem vb.: JSON + güvenlik başlıkları
         try:
-            self._hata(code, message or _("istek islenemedi", "request could not be handled"))
+            self._hata(code, message or _("istek işlenemedi", "request could not be handled"))
         except OSError:
             pass
 
     def _isle(self, yontem: str):
         if not self._host_gecerli():
-            return self._hata(403, _("gecersiz Host", "invalid Host"))
+            return self._hata(403, _("geçersiz Host", "invalid Host"))
         url = urllib.parse.urlsplit(self.path)
         yol = urllib.parse.unquote(url.path)
         try:
             if yol.startswith("/api/") or yol == "/api":
                 if not self._belirtec_gecerli():
-                    neden = _("anahtar yok" if not self.headers.get(BELIRTEC_BASLIGI) else "anahtar eslesmiyor",
-                              "no key" if not self.headers.get(BELIRTEC_BASLIGI) else "key does not match")
-                    print(_(f"theaipanel ui: istek reddedildi ({yontem} {yol}): oturum {neden}. Sayfayi terminalde yazan "
-                            f"adresle yeniden acin.",
-                            f"theaipanel ui: request refused ({yontem} {yol}): session {neden}. Reopen the page with "
+                    neden = _("oturum anahtarı yok" if not self.headers.get(BELIRTEC_BASLIGI) else "oturum anahtarı eşleşmiyor",
+                              "no session key" if not self.headers.get(BELIRTEC_BASLIGI) else "session key does not match")
+                    print(_(f"theaipanel ui: istek reddedildi ({yontem} {yol}): {neden}. Sayfayı terminalde yazan "
+                            f"adresle yeniden açın.",
+                            f"theaipanel ui: request refused ({yontem} {yol}): {neden}. Reopen the page with "
                             f"the address printed in the terminal."))
-                    return self._json(403, {"hata": _("oturum anahtari yok ya da gecersiz", "session key missing or invalid"),
+                    return self._json(403, {"hata": _("oturum anahtarı yok ya da geçersiz", "session key missing or invalid"),
                                             "kod": "oturum_yok"})
                 if yontem in ("POST", "PUT", "DELETE") and not self._degistiren_istek_gecerli():
-                    print(_(f"theaipanel ui: istek reddedildi ({yontem} {yol}): Origin uyusmuyor "
+                    print(_(f"theaipanel ui: istek reddedildi ({yontem} {yol}): Origin uyuşmuyor "
                             f"(Origin={self.headers.get('Origin')!r}, Host={self.headers.get('Host')!r}).",
                             f"theaipanel ui: request refused ({yontem} {yol}): Origin mismatch "
                             f"(Origin={self.headers.get('Origin')!r}, Host={self.headers.get('Host')!r})."))
@@ -184,7 +182,7 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                 kod, veri = self._api(yontem, yol[len("/api/"):].strip("/").split("/"))
                 return self._json(kod, veri)
             if yontem != "GET":
-                return self._hata(405, _("izin verilmeyen yontem", "method not allowed"))
+                return self._hata(405, _("izin verilmeyen yöntem", "method not allowed"))
             return self._statik(yol)
         except api.ApiHatasi as e:
             return self._json(e.kod, e.sozluk())
@@ -225,11 +223,13 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
             if len(p) == 2 and p[0] == "is":
                 i = isler.al(p[1])
                 if i is None:
-                    raise api.ApiHatasi(404, _("is bulunamadi", "job not found"))
+                    raise api.ApiHatasi(404, _("iş bulunamadı", "job not found"))
                 from .. import uyanik
                 return 200, {**i.sozluk(), "uyanik": uyanik.durum()}
         if yontem == "PUT" and len(p) == 3 and p[0] == "calisma" and p[2] == "kararlar":
             return 200, api.kararlari_kaydet(p[1], self._govde(), cfg, isler)
+        if yontem == "PUT" and len(p) == 3 and p[0] == "calisma" and p[2] == "son-taslak":
+            return 200, api.son_taslak_kaydet(p[1], self._govde(), isler)
         if yontem == "POST":
             if p == ["calismalar"]:
                 return api.yeni_calisma(self._govde(), cfg, isler)
@@ -259,7 +259,7 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
         ad = "index.html" if yol in ("/", "") else yol.lstrip("/")
         hedef = (STATIK / ad).resolve()
         if STATIK.resolve() not in hedef.parents or not hedef.is_file() or hedef.suffix not in _STATIK_TURLER:
-            return self._hata(404, _("bulunamadi", "not found"))
+            return self._hata(404, _("bulunamadı", "not found"))
         veri = hedef.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", _STATIK_TURLER.get(hedef.suffix) or mimetypes.guess_type(ad)[0]
@@ -291,13 +291,13 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
     try:
         sunucu, uyg = kur(cfg, port, config_yolu=config_yolu)
     except OSError as e:
-        out(_(f"Sunucu acilamadi (port {port}): {e}", f"Could not start the server (port {port}): {e}"))
+        out(_(f"Sunucu açılamadı (port {port}): {e}", f"Could not start the server (port {port}): {e}"))
         return 2
     adres = f"http://127.0.0.1:{uyg.port}/#t={uyg.belirtec}"   # # parçası sunucuya ve günlüklere gitmez
-    out(_("The AI Panel arayuzu calisiyor (yalnizca bu bilgisayardan erisilebilir).",
+    out(_("The AI Panel arayüzü çalışıyor (yalnızca bu bilgisayardan erişilebilir).",
           "The AI Panel interface is running (reachable from this computer only)."))
     out(_(f"Adres: {adres}", f"Address: {adres}"))
-    out(_("Bu adresi paylasmayin: icindeki anahtar oturumunuzu acar. Durdurmak icin Ctrl+C.",
+    out(_("Bu adresi paylaşmayın: içindeki anahtar oturumunuzu açar. Durdurmak için Ctrl+C.",
           "Do not share this address: its key opens your session. Press Ctrl+C to stop."))
     if tarayici:
         webbrowser.open(adres)
@@ -313,9 +313,9 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
             except KeyboardInterrupt:
                 suren = uyg.isler.suren()
                 if suren:
-                    out(_(f"\nArka planda {len(suren)} is suruyor ({', '.join(suren)}). Kapatirsaniz hakem cagrilari "
-                          f"yarida kalabilir; daha sonra 'theaipanel continue <calisma>' ile surdurebilirsiniz. "
-                          f"Yine de kapatmak icin Ctrl+C'ye tekrar basin.",
+                    out(_(f"\nArka planda {len(suren)} iş sürüyor ({', '.join(suren)}). Kapatırsanız hakem çağrıları "
+                          f"yarıda kalabilir; daha sonra 'theaipanel continue <calisma>' ile sürdürebilirsiniz. "
+                          f"Yine de kapatmak için Ctrl+C'ye tekrar basın.",
                           f"\n{len(suren)} job(s) still running ({', '.join(suren)}). Stopping now may interrupt reviewer "
                           f"calls; you can resume later with 'theaipanel continue <work>'. Press Ctrl+C again to stop anyway."))
                     try:
@@ -323,7 +323,7 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
                             t.join(0.5)
                     except KeyboardInterrupt:
                         pass
-                out(_("\nKapatiliyor...", "\nShutting down..."))
+                out(_("\nKapatılıyor...", "\nShutting down..."))
                 break
     finally:
         sunucu.shutdown()

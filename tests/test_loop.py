@@ -146,7 +146,7 @@ class TestLoop(LoopBase):
         self.assertEqual(d["plan"][0]["author_question"], "Gercek hat uzunlugu kac metre?")
         self.assertEqual(d["plan"][0]["author_input"], "")
         self.assertEqual(d["ask"][0]["action"], "")
-        self.assertIn("saglanmadi", (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("sağlanmadı", (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8"))
 
         # Yanıtsız soru → dur.
         self.assertEqual(self.cont(run_dir), 4)
@@ -155,7 +155,7 @@ class TestLoop(LoopBase):
         d["ask"][0]["decision"] = "kabul"
         self.save_decisions(run_dir, 1, d)
         self.assertEqual(self.cont(run_dir), 4)
-        self.assertIn("action bos", self.out[-2])
+        self.assertIn("action boş", self.out[-2])
         self.assertFalse((run_dir / "tur-02").exists(), "hata varken hicbir sey uygulanmamali")
 
         # Düzelt: action yaz, yazar bilgisini ver.
@@ -171,22 +171,22 @@ class TestLoop(LoopBase):
         self.assertEqual(self.cont(run_dir), 0)
 
         plan_prompt = (run_dir / "tur-01" / "prompts" / "reviser.md").read_text(encoding="utf-8")
-        self.assertIn("Yazarin verdigi bilgi (bunu kullan): Hat 950 metre.", plan_prompt)
+        self.assertIn("Yazarın verdiği bilgi (bunu kullan): Hat 950 metre.", plan_prompt)
         self.assertIn("P-02 [minor] (I-002)", plan_prompt)
         self.assertIn("Hat 1200 metre.", (run_dir / "tur-02" / "draft.md").read_text(encoding="utf-8"))
         self.assertIn("-Hat 3000 metre.", (run_dir / "tur-01" / "changes.diff").read_text(encoding="utf-8"))
         ledger = json.loads((run_dir / "ledger.json").read_text(encoding="utf-8"))
         self.assertEqual([e["status"] for e in ledger], ["cozuldu", "cozuldu"])
         self.assertEqual(ledger[0]["history"][0]["author_input"], "Hat 950 metre.")
-        self.assertIn("SAGLANDI", (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("SAĞLANDI", (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8"))
 
         # Tur 2 kapısı: plan boş → continue son kabulü ister, finish run'ı bitirir.
         self.assertEqual(self.cont(run_dir), 0)
         self.assertEqual(self.accept(run_dir), 0)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-        self.assertIn("durma kurali tur 2", meta["finish_reason"])
+        self.assertIn("durma kuralı tur 2", meta["finish_reason"])
         summary = (run_dir / "summary.md").read_text(encoding="utf-8")
-        self.assertIn("| 1 | gemini: buyuk_revizyon", summary)
+        self.assertIn("| 1 | gemini: büyük düzeltme", summary)
         # Hakem katkısı: gemini ve claude birer kabul edilmiş bulgu (ortak), openai'nin bulgusu soruldu.
         self.assertIn("| gemini | fake-gemini | 1 | 1 | 0 |", summary)
         self.assertIn("| openai | fake-openai | 1 | 0 | 0 |", summary)
@@ -196,7 +196,7 @@ class TestLoop(LoopBase):
         self.reviewers(review("Hat 3000 metre.", "kritik"), review("Hat 3000 metre."), review("Hat 3000 metre."))
         self.queues["editor"] = [editor([item("I-001", "kritik", "kabul", ["A-1", "B-1", "C-1"])])]
         run_dir = self.start(max_rounds=1)
-        self.assertIn("max_rounds (1) sinirinda", (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("max_rounds (1) sınırında", (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8"))
         self.queues["reviser"] = ['<replace>{"file": "not.md", "old": "3000", "new": "1200"}']
         self.assertEqual(self.cont(run_dir), 0)
         self.assertFalse((run_dir / "son-metin.md").exists(), "kabulden once son metin yok")
@@ -214,7 +214,7 @@ class TestLoop(LoopBase):
                        review("Hat 3000 metre.", "minor"))
         self.queues["editor"] = [editor([item("I-001", "minor", "kabul", ["A-1", "B-1", "C-1"])])]
         run_dir = self.start()
-        self.assertIn("SAGLANDI", (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("SAĞLANDI", (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8"))
         d = self.decisions(run_dir, 1)
         d["plan"][0]["decision"] = "ret"
         self.save_decisions(run_dir, 1, d)
@@ -240,8 +240,8 @@ class TestSeverityRules(LoopBase):
         ask = d["ask"][0]
         self.assertEqual((ask["ledger_id"], ask["reviewer_severity"], ask["action"]), ("I-001", "kritik", "I-001 duzelt"))
         self.assertEqual([p["ledger_id"] for p in d["plan"]], ["I-002"])
-        self.assertIn("Derece dusuruldu", (rd / "editor.md").read_text(encoding="utf-8"))
-        self.assertIn("SAGLANDI", (rd / "editor.md").read_text(encoding="utf-8"), "editor zamaninda yalniz minor var")
+        self.assertIn("Derece düşürüldü", (rd / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("SAĞLANDI", (rd / "editor.md").read_text(encoding="utf-8"), "editor zamaninda yalniz minor var")
 
         # Geçersiz derece → hata; hiçbir şey uygulanmaz.
         ask.update(decision="kabul", severity="orta", author_input="07:40")
@@ -303,7 +303,7 @@ class TestGateRefinements(LoopBase):
         self.assertEqual((it["decision"], it["prior_user_decision"]), ("ret", "ret"))
         self.assertNotIn("reviewer_severity", it, "kullanici karari olan kayit kuraldan muaf")
         md = (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8")
-        self.assertIn("## Bilgi: yeniden gelen kayitlar — kararınız korundu", md)
+        self.assertIn("## Bilgi: yeniden gelen kayıtlar — kararınız korundu", md)
         self.assertIn("I-001", md.split("## Bilgi")[1].split("##")[0])
         self.assertIn("## 3. Retler\n\nYok.", md)
         self.assertEqual(self.decisions(run_dir, 2)["ask"], [])
@@ -321,7 +321,7 @@ class TestGateRefinements(LoopBase):
         self.queues["editor"] = [editor([item("I-001", "minor", "kullaniciya_sor", ["A-1"], is_new=False)],
                                         resolved=["I-002"])]
         self.assertEqual(self.cont(run_dir), 0)
-        self.assertIn("Daha once karar verdiniz** (ret)", (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("Daha önce karar verdiniz** (ret)", (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8"))
 
     def test_oscillation_decided_at_gate_finishes_run(self):
         self.reviewers(review("Hat 3000 metre.", "minor"), self.clean, self.clean)
@@ -329,8 +329,8 @@ class TestGateRefinements(LoopBase):
                                          item("I-002", "minor", "kabul", ["A-1"])])]
         run_dir = self.start()
         md = (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8")
-        self.assertIn("cozulmemis salinim: I-001", md)
-        self.assertIn("Salinima kapida karar verirseniz", md)
+        self.assertIn("çözülmemiş salınım: I-001", md)
+        self.assertIn("Salınıma karar adımında karar verirseniz", md)
         d = self.decisions(run_dir, 1)
         d["ask"][0]["decision"] = "kabul"  # blok degismesin, gerekce eklensin
         self.save_decisions(run_dir, 1, d)
@@ -338,7 +338,7 @@ class TestGateRefinements(LoopBase):
         self.assertEqual(self.cont(run_dir), 0)
         self.assertEqual(self.accept(run_dir), 0)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-        self.assertIn("durma kurali tur 1", meta["finish_reason"])
+        self.assertIn("durma kuralı tur 1", meta["finish_reason"])
         self.assertFalse((run_dir / "tur-02" / "mapping.json").exists(), "yeni tur acilmamali")
 
     def test_user_items_applied_and_in_ledger(self):
@@ -350,13 +350,13 @@ class TestGateRefinements(LoopBase):
         d["user_items"] = [{"location": "Ozet"}]
         self.save_decisions(run_dir, 1, d)
         self.assertEqual(self.cont(run_dir), 4)
-        self.assertIn("user_items #1: action bos", self.out[-2])
+        self.assertIn("user_items #1: action boş", self.out[-2])
         d["user_items"] = [{"action": "Basligi netlestir.", "location": "Baslik"}]
         self.save_decisions(run_dir, 1, d)
         self.queues["reviser"] = ['<replace>{"file": "not.md", "old": "# Not", "new": "# Ariza notu"}']
         self.assertEqual(self.cont(run_dir), 0)
         prompt = (run_dir / "tur-01" / "prompts" / "reviser.md").read_text(encoding="utf-8")
-        self.assertIn("P-02 [minor] (I-002) Basligi netlestir. (kullanici)", prompt)
+        self.assertIn("P-02 [minor] (I-002) Basligi netlestir. (kullanıcı)", prompt)
         entry = json.loads((run_dir / "ledger.json").read_text(encoding="utf-8"))[1]
         self.assertEqual((entry["id"], entry["source"], entry["history"][0]["raised_by"], entry["status"]),
                          ("I-002", "kullanici", ["kullanici"], "acik"))
@@ -395,9 +395,9 @@ class TestLengthLimit(LoopBase):
         run_dir = self.start_limited("Uzunluk sınırı: 5 kelime")  # DOC 8 kelime
         rd = run_dir / "tur-01"
         self.assertEqual(json.loads((run_dir / "run.json").read_text(encoding="utf-8"))["word_limit"], 5)
-        self.assertIn("Uzunluk: Brief'teki uzunluk sınırı en fazla 5 kelime; bu taslak 8 kelime",
+        self.assertIn("Uzunluk: Görev tanımındaki uzunluk sınırı en fazla 5 kelime; bu taslak 8 kelime",
                       (rd / "prompts" / "A.md").read_text(encoding="utf-8"))
-        self.assertIn("orkestratör defterde ayrı bir kayıtla", (rd / "prompts" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("orkestratör madde listesinde ayrı bir kayıtla", (rd / "prompts" / "editor.md").read_text(encoding="utf-8"))
         ledger = json.loads((run_dir / "ledger.json").read_text(encoding="utf-8"))
         rec = next(e for e in ledger if e.get("source") == "orkestrator")
         self.assertEqual((rec["id"], rec["title"], rec["severity"], rec["status"]),
@@ -406,9 +406,9 @@ class TestLengthLimit(LoopBase):
         orch = next(p for p in d["plan"] if p.get("source") == "orkestrator")
         self.assertEqual((orch["id"], orch["ledger_id"]), ("P-02", "I-002"))
         md = (rd / "editor.md").read_text(encoding="utf-8")
-        self.assertIn("sinir asildi", md)
+        self.assertIn("sınır aşıldı", md)
         self.assertIn("P-02 · I-002 — Uzunluk sınırı aşıldı: 8/5", md)
-        self.assertIn("saglanmadi", md)
+        self.assertIn("sağlanmadı", md)
 
         # Önce normal madde (P-01), sonra ayrı bir kısaltma çağrısı; tur 2'de yalnızca sayım karar verir.
         self.queues["reviser"] = ['<replace>{"file": "not.md", "old": "3000", "new": "1200"}',
@@ -419,10 +419,10 @@ class TestLengthLimit(LoopBase):
         self.assertNotIn("(I-002)", (rd / "prompts" / "reviser.md").read_text(encoding="utf-8"), "kisaltma ayri cagri")
         short_prompt = (rd / "prompts" / "reviser-kisaltma1.md").read_text(encoding="utf-8")
         self.assertIn("P-02 [major] (I-002) Uzunluk sınırı aşıldı: 8/5", short_prompt)
-        self.assertIn("Taslağı en fazla 4 kelimeye kısalt (şu an 8; brief'teki sınır 5", short_prompt)
+        self.assertIn("Taslağı en fazla 4 kelimeye kısalt (şu an 8; görev tanımındaki sınır 5", short_prompt)
         rec = next(e for e in json.loads((run_dir / "ledger.json").read_text(encoding="utf-8")) if e.get("source") == "orkestrator")
         self.assertEqual(rec["status"], "cozuldu")
-        self.assertIn("SAGLANDI", (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("SAĞLANDI", (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8"))
 
     def test_editor_cannot_touch_orchestrator_record(self):
         from theaipanel.ledger import apply_editor
@@ -441,11 +441,11 @@ class TestLengthLimit(LoopBase):
         self.assertEqual(self.cont(run_dir), 0)
         self.assertEqual(self.accept(run_dir), 0)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-        self.assertIn("durma kurali tur 1", meta["finish_reason"], "reddedilen kisaltma durmayi tutmaz")
+        self.assertIn("durma kuralı tur 1", meta["finish_reason"], "reddedilen kisaltma durmayi tutmaz")
 
     def test_summary_shows_limit(self):
         run_dir = self.start_limited("Uzunluk sınırı: 5 kelime")
-        self.assertIn("**uzunluk siniri:** 5 kelime", (run_dir / "summary.md").read_text(encoding="utf-8"))
+        self.assertIn("**uzunluk sınırı:** 5 kelime", (run_dir / "summary.md").read_text(encoding="utf-8"))
 
 
 class TestProtectedShortening(LoopBase):
@@ -475,14 +475,14 @@ class TestProtectedShortening(LoopBase):
         prot = json.loads((run_dir / "protected.json").read_text(encoding="utf-8"))
         self.assertEqual([(p["sentence"], p["plan_id"], p["ledger_id"]) for p in prot], [("Hat 1200 metre.", "P-01", "I-001")])
         second = (rd / "prompts" / "reviser-kisaltma2.md").read_text(encoding="utf-8")
-        self.assertIn("Korunacak cumleler", second)
+        self.assertIn("Korunacak cümleler", second)
         self.assertIn("«Hat 1200 metre.»", second)
         draft2 = (run_dir / "tur-02" / "draft.md").read_text(encoding="utf-8")
         self.assertIn("Hat 1200 metre.", draft2)
         self.assertIn("Toplam 21.", draft2)
         short = json.loads((rd / "round.json").read_text(encoding="utf-8"))["shortening"]
         self.assertEqual((short["status"], short["calls"], short["words"]), ("ok", 2, 7))
-        self.assertIn("1 korunan cumle silindi; deneme geri alindi", "\n".join(self.out))
+        self.assertIn("1 korunan cümle silindi; deneme geri alındı", "\n".join(self.out))
         self.assertTrue((run_dir / "tur-02" / "editor.json").exists())
 
     def test_protected_deleted_twice_asks_user(self):
@@ -490,7 +490,7 @@ class TestProtectedShortening(LoopBase):
         self.queues["reviser"] = [self.NORMAL, self.DELETE_PROTECTED, self.DELETE_PROTECTED]
         self.assertEqual(self.cont(run_dir), 5)
         text = "\n".join(self.out)
-        self.assertIn("Kisaltma uygulanmadi", text)
+        self.assertIn("Kısaltma uygulanmadı", text)
         self.assertIn("«Hat 1200 metre.»", text)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["awaiting_shortening"]["missing"], ["Hat 1200 metre."])
@@ -541,7 +541,7 @@ class TestProtectedShortening(LoopBase):
         self.assertEqual(self.cont(run_dir), 0)
         rd = run_dir / "tur-01"
         rev = (rd / "revision.md").read_text(encoding="utf-8")
-        self.assertIn("BILGI: korunan cumle bu turda onayli P-02 ile degistirildi", rev)
+        self.assertIn("BİLGİ: korunan cümle bu turda onaylı P-02 ile değiştirildi", rev)
         self.assertIn("«Toplam 21 cihaz.» → «Toplam 26 cihaz.»", rev)
         self.assertNotIn("UYARI", rev)
         self.assertEqual([p["sentence"] for p in load_protected(run_dir)], ["Toplam 26 cihaz."])
@@ -555,6 +555,30 @@ class TestProtectedShortening(LoopBase):
         save_protected(self.tmp, [{"sentence": "Hat 1200 metre.", "ledger_id": "I-009", "plan_id": "P-04", "round": 1}])
         notes = update_protected(self.tmp, 2, [{"id": "P-01", "ledger_id": "I-001"}],
                                  "P-01: uygulandi\nP-01 cümle: «Toplam 26 cihaz.»", "Toplam 26 cihaz.")
+        self.assertEqual([k for k, _ in notes], ["uyari"])
+
+    def test_other_item_shortening_protected_sentence_is_not_a_false_alarm(self):
+        """Onaylı başka bir madde (I-013) korunan cümleyi bilerek kısalttı; gerekçe başka bir bölüme taşındı.
+        Karakter benzerliği düşük kalsa da ortak kelime dizisi değişimi gösterir: uyarı değil bilgi."""
+        from theaipanel.shorten import load_protected, save_protected, update_protected
+        eski = ("Uzun bir yürüyüş rotası için ise ikinci harita daha kullanışlı; çünkü eğim çizgileri, su kaynakları, "
+                "konaklama noktaları ve acil çıkış yolları gibi ayrıntıları tek sayfada açıkça gösteriyor.")
+        yeni = ("Uzun bir yürüyüş rotası için ise, yukarıda okunabilirlik başlığında sayılan nedenlerle ikinci harita "
+                "daha kullanışlı.")
+        save_protected(self.tmp, [{"sentence": eski, "ledger_id": "I-003", "plan_id": "P-03", "round": 2}])
+        notes = update_protected(self.tmp, 4, [{"id": "P-02", "ledger_id": "I-013"}],
+                                 f"P-02: uygulandi\nP-02 cümle: «{yeni}»", f"Giriş. {yeni} Son.")
+        self.assertEqual([k for k, _ in notes], ["bilgi"])
+        self.assertIn("onaylı P-02 ile değiştirildi", notes[0][1])
+        self.assertEqual([e["sentence"] for e in load_protected(self.tmp)], [yeni])
+
+    def test_unrelated_reported_sentence_still_warns(self):
+        from theaipanel.shorten import save_protected, update_protected
+        save_protected(self.tmp, [{"sentence": "Kamp alanında iki kişi nöbet tutar ve kayıt yazılır.",
+                                   "ledger_id": "I-009", "plan_id": "P-04", "round": 1}])
+        notes = update_protected(self.tmp, 2, [{"id": "P-01", "ledger_id": "I-001"}],
+                                 "P-01: uygulandi\nP-01 cümle: «Kamp alanında yeni bir form kullanılır.»",
+                                 "Kamp alanında yeni bir form kullanılır.")
         self.assertEqual([k for k, _ in notes], ["uyari"])
 
     def test_refresh_before_shortening_when_only_shortening_approved(self):
@@ -572,7 +596,7 @@ class TestProtectedShortening(LoopBase):
         short = json.loads((run_dir / "tur-01" / "round.json").read_text(encoding="utf-8"))["shortening"]
         self.assertEqual((short["status"], short["dropped_before"]), ("ok", ["Artik metinde olmayan cumle."]))
         self.assertEqual(load_protected(run_dir), [])
-        self.assertIn("kisaltma oncesi: korunan cumle metinde yok, listeden dustu", "\n".join(self.out))
+        self.assertIn("kısaltma öncesi: korunan cümle metinde yok, listeden düştü", "\n".join(self.out))
 
     def test_user_text_on_shortening_item_reaches_reviser(self):
         run_dir = self.start_limited(7)
@@ -623,7 +647,7 @@ class TestFinalLengthGate(LoopBase):
         self.reviewers(review("Toplam 21 cihaz.", "minor"), self.clean, self.clean)
         self.queues["editor"] = [editor([item("I-001", "minor", "kabul", ["A-1"])])]
         run_dir = self.start()
-        self.assertIn("SAGLANDI", (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("SAĞLANDI", (run_dir / "tur-01" / "editor.md").read_text(encoding="utf-8"))
         return run_dir
 
     def test_final_shortening_success_shows_diff_and_finishes(self):
@@ -632,11 +656,11 @@ class TestFinalLengthGate(LoopBase):
                                   '<replace>{"file": "not.md", "old": "Hat 3000 metre.\\n", "new": ""}']  # 9 kelime
         self.assertEqual(self.cont(run_dir), 0)
         text = "\n".join(self.out)
-        self.assertIn("Bitis denetimi: son taslak 12 kelime, sinir 10", text)
-        self.assertIn("Bitis kisaltmasinin diff'i: tur-01/changes-bitis.diff (12 → 9 kelime)", text)
+        self.assertIn("Bitiş denetimi: son taslak 12 kelime, sınır 10", text)
+        self.assertIn("Bitiş kısaltmasının diff'i: tur-01/changes-bitis.diff (12 → 9 kelime)", text)
         self.assertIn("-Hat 3000 metre.", text)
         prompt = (run_dir / "tur-01" / "prompts" / "reviser-bitis1.md").read_text(encoding="utf-8")
-        self.assertIn("Taslağı en fazla 10 kelimeye kısalt (şu an 12; brief'teki sınır 10, hedef sınırın kendisi)", prompt)
+        self.assertIn("Taslağı en fazla 10 kelimeye kısalt (şu an 12; görev tanımındaki sınır 10, hedef sınırın kendisi)", prompt)
         self.assertIn("«Toplam 21 cihaz var ve hepsi calisiyor.»", prompt, "korunan cumle verilir")
         self.assertEqual(self.accept(run_dir), 0)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -653,7 +677,7 @@ class TestFinalLengthGate(LoopBase):
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertNotIn("finished", meta)
         self.assertEqual(meta["awaiting_final_length"]["status"], "protected_failed")
-        self.assertIn("Run bitirilmedi: korunan cumleler silinmeden sinira inilemedi", "\n".join(self.out))
+        self.assertIn("Çalışma bitmedi: korunan cümleler silinmeden sınıra inilemedi", "\n".join(self.out))
         # continue yeniden dener (bu kez başarılı).
         self.queues["reviser"] = ['<replace>{"file": "not.md", "old": "Hat 3000 metre.\\n", "new": ""}']
         self.assertEqual(self.cont(run_dir), 0)
@@ -669,7 +693,7 @@ class TestFinalLengthGate(LoopBase):
         self.assertEqual(self.cont(run_dir), 6)
         self.assertEqual(json.loads((run_dir / "run.json").read_text(encoding="utf-8"))["awaiting_final_length"]["status"], "over_limit")
         self.assertEqual(loop.finish_run(run_dir, self.cfg, out=self.out.append), 0)
-        self.assertIn("UYARI: son taslak uzunluk sinirini asiyor", "\n".join(self.out))
+        self.assertIn("UYARI: son taslak uzunluk sınırını aşıyor", "\n".join(self.out))
         self.assertIn("finished", json.loads((run_dir / "run.json").read_text(encoding="utf-8")))
 
 
@@ -711,7 +735,7 @@ class TestDuplicatesAndReopen(LoopBase):
         d["ask"][0]["duplicate_of"] = "I-002"
         self.save_decisions(run_dir, 1, d)
         self.assertEqual(self.cont(run_dir), 4)
-        self.assertIn("duplicate_of I-002 icin daha once verilmis bir kullanici karari yok", self.out[-2])
+        self.assertIn("duplicate_of I-002 için daha önce verilmis bir kullanıcı kararı yok", self.out[-2])
 
     def test_reopened_resolved_record(self):
         from theaipanel.ledger import apply_editor
@@ -733,16 +757,60 @@ class TestFinishReport(LoopBase):
                                   '"new": "[YAZAR: gercek uzunluk] metre"}']
         self.assertEqual(self.cont(run_dir), 0)
         text = "\n".join(self.out)
-        self.assertIn("Son revizyonun diff'i: tur-01/changes.diff", text)
+        self.assertIn("Son düzeltmenin diff'i: tur-01/changes.diff", text)
         self.assertIn("+Hat [YAZAR: gercek uzunluk] metre.", text)
-        self.assertIn("UYARI: son taslakta 1 [YAZAR] isareti kaldi", text)
+        self.assertIn("UYARI: son taslakta 1 [YAZAR] işareti kaldı", text)
         self.assertEqual(self.accept(run_dir), 0)
         summary = (run_dir / "summary.md").read_text(encoding="utf-8")
         self.assertTrue(summary.split("\n")[2].startswith("> **UYARI:**"), "uyari en ustte olmali")
         self.assertIn("> - [YAZAR: gercek uzunluk]", summary)
         # Uygulanmış ama hakemce doğrulanmamış kayıt, "yazar bilgisi eksik" listesine düşmez.
-        self.assertIn("## Son revizyonda uygulandi, hakemlerce dogrulanmadi", summary)
-        self.assertNotIn("## Yazar bilgisi olmadan acik birakildi", summary)
+        self.assertIn("## Son düzeltmede uygulandı, hakemlerce doğrulanmadı", summary)
+        self.assertNotIn("## Yazar bilgisi olmadan açık bırakıldı", summary)
+
+
+class TestSilentReviewerFeedback(LoopBase):
+    """Bir hakem çalışmanın hiçbir turunda rapor veremezse çalışma bitince ayrıca söylenir (öneri; karar kullanıcıda)."""
+
+    def test_reviewer_without_any_report_is_reported_once_at_finish(self):
+        self.reviewers(review("Hat 3000 metre.", "minor"), "json degil", review("Hat 3000 metre.", "minor"))
+        self.queues["openai"].append("hala json degil")          # yeniden deneme de bozuk
+        self.queues["editor"] = [editor([item("I-001", "minor", "kabul", ["A-1", "C-1"])])]
+        run_dir = self.start()
+        self.queues["reviser"] = ['<replace>{"file": "not.md", "old": "3000 metre", "new": "950 metre"}']
+        self.assertEqual(self.cont(run_dir), 0)
+        self.assertNotIn("Hakem geri bildirimi", "\n".join(self.out), "tur sürerken söylenmez")
+        self.assertEqual(self.accept(run_dir), 0)
+        text = "\n".join(self.out)
+        self.assertIn("Hakem geri bildirimi:", text)
+        self.assertIn("- openai (", text)
+        self.assertIn("bu çalışmanın 1 turunun hiçbirinde rapor veremedi", text)
+        self.assertIn("karar sizin", text)
+        self.assertNotIn("- gemini (", text)
+        meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual([e["id"] for e in meta["silent_reviewers"]], ["openai"])
+        summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("## Hiç rapor vermeyen hakemler", summary)
+        from theaipanel.ui import durum
+        son = max(int(d.name[4:]) for d in run_dir.glob("tur-*"))
+        bilgi = durum.ayrinti(run_dir)
+        self.assertEqual(bilgi["tur"], durum.son_rapor_turu(run_dir), "çalışmamış tur gösterilmez")
+        self.assertLess(bilgi["tur"], son, "son taslak bir sonraki tur klasöründe")
+        self.assertIsNotNone(bilgi["metin"])
+
+    def test_reviewer_that_reported_once_is_not_listed(self):
+        from theaipanel.summary import silent_reviewers
+        run_dir = self.tmp / "w"
+        for n, ok in ((1, False), (2, True), (3, False)):
+            d = run_dir / f"tur-{n:02d}"
+            d.mkdir(parents=True)
+            (d / "mapping.json").write_text(json.dumps({
+                "A": {"reviewer": "evren", "adapter": "evren", "ok": ok, "error": None if ok else "HTTP 503"},
+                "B": {"reviewer": "kimi", "adapter": "kimi", "ok": False, "error": f"zaman aşımı (tur {n})"}}),
+                encoding="utf-8")
+        self.assertEqual(silent_reviewers(run_dir), [{"id": "kimi", "adapter": "kimi", "model": None, "rounds": 3,
+                                                      "last_error": "zaman aşımı (tur 3)"}])
+        self.assertEqual(silent_reviewers(self.tmp / "yok"), [])
 
 
 class TestQuoteMarkdown(unittest.TestCase):
@@ -841,7 +909,7 @@ class TestAwaitingAuthor(LoopBase):
         self.assertIn("Hat 1200 metre.", (run_dir / "tur-02" / "draft.md").read_text(encoding="utf-8"))
         self.assertNotIn("awaiting_author", json.loads((run_dir / "run.json").read_text(encoding="utf-8")))
         self.assertTrue((run_dir / "tur-02" / "editor.json").exists(), "normal akisa donmeli")
-        self.assertIn("SAGLANDI", (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8"))
+        self.assertIn("SAĞLANDI", (run_dir / "tur-02" / "editor.md").read_text(encoding="utf-8"))
 
     def test_not_waiting_when_another_blocking_item_is_open(self):
         self.reviewers(review("Hat 3000 metre."), review("Toplam 21 cihaz."), review("Hat 3000 metre."))
@@ -865,8 +933,8 @@ class TestAwaitingAuthor(LoopBase):
         self.assertEqual(meta["final_draft"], "tur-02/draft.md")
         self.assertNotIn("awaiting_author", meta)
         summary = (run_dir / "summary.md").read_text(encoding="utf-8")
-        self.assertIn("## Yazar bilgisi olmadan acik birakildi", summary)
-        self.assertIn("I-001 [major, acik]", summary)
+        self.assertIn("## Yazar bilgisi olmadan açık bırakıldı", summary)
+        self.assertIn("I-001 [önemli, açık]", summary)
         self.assertIn("Genisleme sonrasi hat uzunlugu kac metre?", summary)
         self.assertEqual(self.cont(run_dir), 0, "bitmis run'da continue yalnizca ozeti basar")
 

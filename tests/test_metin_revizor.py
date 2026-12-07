@@ -104,7 +104,7 @@ class TestMetinRevizor(unittest.TestCase):
             with self.subTest(davranis=davranis):
                 r = self.calistir({"a.md": "A 3000\n", "b.md": "B 3000\n"}, edit=True, davranis=davranis)
                 self.assertFalse(r.ok)
-                self.assertIn("isaretler", r.error)
+                self.assertIn("işaretler", r.error)
                 self.assertFalse((pathlib.Path(r.workdir_copy) / "a.md").exists(), "hicbir dosya yazilmaz")
 
     def test_draft_mentioning_marker_text_is_kept(self):
@@ -164,7 +164,7 @@ class TestMetinRevizor(unittest.TestCase):
         r = a.run("Plan", 30, raw_dir=self.tmp / "raw", label="rev", files={"taslak.md": "x" * 500},
                   keep_workdir=True)
         self.assertFalse(r.ok)
-        self.assertIn("cagri kurulamadi", r.error)
+        self.assertIn("çağrı kurulamadı", r.error)
 
     def test_extra_file_in_call_folder_is_still_reported(self):
         class _Yazan(_Deneme):

@@ -49,7 +49,7 @@ def _outer_json_error(text: str) -> str | None:
     try:
         json.JSONDecoder().raw_decode(text, i)
     except json.JSONDecodeError as e:
-        return f"satir {e.lineno}, sutun {e.colno}: {e.msg}"
+        return f"satır {e.lineno}, sütun {e.colno}: {e.msg}"
     return None
 
 
@@ -57,7 +57,7 @@ def parse_and_validate(text: str, schema: dict) -> tuple[dict | None, str | None
     """(nesne, hata). Başarılıysa hata None."""
     obj = extract_first_json_object(text)
     if obj is None:
-        return None, "JSON nesnesi bulunamadi"
+        return None, "JSON nesnesi bulunamadı"
     # Model, istemde gördüğü şemanın üst bilgisini yanıta kopyalayabiliyor; içerik değildir, rapor geçerlidir.
     for key in ("$schema", "title"):
         if key in schema and key not in schema.get("properties", {}):
@@ -67,7 +67,7 @@ def parse_and_validate(text: str, schema: dict) -> tuple[dict | None, str | None
     except jsonschema.ValidationError as e:
         outer = _outer_json_error(text)
         if outer:
-            return None, (f"JSON bozuk ({outer}); metin icindeki cift tirnaklari kacirin (\\\")")
+            return None, (f"JSON bozuk ({outer}); metin içindeki çift tırnakları kaçırın (\\\")")
         path = "/".join(str(p) for p in e.absolute_path) or "<kok>"
-        return None, f"sema hatasi ({path}): {e.message}"
+        return None, f"şema hatası ({path}): {e.message}"
     return obj, None

@@ -19,13 +19,13 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
     path = "yerlesik" if info.yerlesik else (shutil.which(command) if command else None)
     version = None if info.yerlesik else conditions.cli_version(path)
     if info.yerlesik:
-        version_status = translate("CLI yok, dogrudan API", "no CLI, direct API")
+        version_status = translate("CLI yok, doğrudan API", "no CLI, direct API")
     elif verified_version is None:
-        version_status = translate("hic dogrulanmadi", "never verified")
+        version_status = translate("hiç doğrulanmadı", "never verified")
     elif version is None:
         version_status = translate("bilinmiyor", "unknown")
     else:
-        version_status = translate("ayni", "matches") if version == verified_version else translate("farkli", "differs")
+        version_status = translate("aynı", "matches") if version == verified_version else translate("farklı", "differs")
 
     has_auth = info.auth_args is not None
     logged_in = ADAPTERS[cli].login_status(path) if path and has_auth else None
@@ -33,14 +33,14 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
     problems = []
     if durum is not None:                    # giriş yerine yapılandırma + ortam değişkeni (ör. evren)
         logged_in, problems = durum["ready"], durum["problems"]
-        login_status = (translate(f"hazir ({durum['api_key_env']} tanimli)", f"ready ({durum['api_key_env']} is set)")
-                        if logged_in else translate("hazir degil", "not ready"))
+        login_status = (translate(f"hazır ({durum['api_key_env']} tanımlı)", f"ready ({durum['api_key_env']} is set)")
+                        if logged_in else translate("hazır değil", "not ready"))
     elif logged_in is None:
         login_status = translate("bilinmiyor", "unknown")
         if not has_auth:
             login_status += translate(" (theaipanel preflight ile denetleyin)", " (check with theaipanel preflight)")
     else:
-        login_status = translate("giris yapilmis", "signed in") if logged_in else translate("giris yapilmamis", "signed out")
+        login_status = translate("giriş yapılmış", "signed in") if logged_in else translate("giriş yapılmamış", "signed out")
 
     return {
         "installed": path is not None,
@@ -59,14 +59,14 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
 
 def _print_report(report: dict) -> None:
     for cli, row in report["clis"].items():
-        installed = _("kurulu", "installed") if row["installed"] else _("kurulu degil", "not installed")
+        installed = _("kurulu", "installed") if row["installed"] else _("kurulu değil", "not installed")
         roles = ", ".join(row["roles"]) or _("yok", "none")
         version = row["version"] or _("bilinmiyor", "unknown")
         if row["path"] == "yerlesik":                  # CLI değil (ör. evren): sürüm sorulmaz
             surum = row["version_status"]
         else:
-            surum = (f"{_('ikili', 'binary')} {row['path'] or '-'} | {_('surum', 'version')} {version} "
-                     f"({row['version_status']}, {_('dogrulanmis', 'verified')} {row['verified_version'] or '-'})")
+            surum = (f"{_('ikili', 'binary')} {row['path'] or '-'} | {_('sürüm', 'version')} {version} "
+                     f"({row['version_status']}, {_('doğrulanmış', 'verified')} {row['verified_version'] or '-'})")
         line = f"{cli} | {installed} | {surum} | {row['login_status']} | {_('roller', 'roles')} {roles}"
         if row["install_url"]:
             line += f" | {_('kurulum', 'install')} {row['install_url']}"
@@ -79,12 +79,12 @@ def _print_report(report: dict) -> None:
 
     config = report["config"]
     path = config["path"] or _("yok, ", "missing, ") + config["init_hint"]
-    print(f"\n{_('Yapilandirma', 'Configuration')} {path}")
-    defined, undefined = _("tanimli", "defined"), _("tanimli degil", "not defined")
+    print(f"\n{_('Yapılandırma', 'Configuration')} {path}")
+    defined, undefined = _("tanımlı", "defined"), _("tanımlı değil", "not defined")
     editor = defined if config["editor_defined"] else undefined
     reviser = defined if config["reviser_defined"] else undefined
-    print(f"{_('Etkin hakem', 'Enabled reviewers')} {config['enabled_reviewers']} | editor {editor} "
-          f"| {_('revizor', 'reviser')} {reviser} "
+    print(f"{_('Etkin hakem', 'Enabled reviewers')} {config['enabled_reviewers']} | editör {editor} "
+          f"| {_('düzeltici', 'reviser')} {reviser} "
           f"| min_reviewers {config['min_reviewers']} | works_dir {config['works_dir']}")
     for warning in report["warnings"]:
         print(f"{_('UYARI', 'WARNING')} | {warning}")
@@ -119,7 +119,7 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
     finally:
         _auth_timeout_override.reset(timeout_token)
     unknown = roles.keys() - ADAPTERS.keys()
-    warnings = [translate(f"bilinmeyen adaptor {adapter or 'yok'} | roller {', '.join(names)}",
+    warnings = [translate(f"bilinmeyen araç {adapter or 'yok'} | roller {', '.join(names)}",
                           f"unknown adapter {adapter or 'none'} | roles {', '.join(names)}")
                 for adapter, names in roles.items() if adapter in unknown]
     for cli, row in clis.items():
@@ -128,7 +128,7 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
         ep = row["endpoint"]
         if ep and row["roles"] and "." not in ep["env"]:
             warnings.append(translate(
-                f"{cli}: {ep['env']} tanimli; metin varsayilan saglayiciya degil {ep['host']} adresine gider "
+                f"{cli}: {ep['env']} tanımlı; metin varsayılan sağlayıcıya değil {ep['host']} adresine gider "
                 f"| roller {', '.join(row['roles'])}",
                 f"{cli}: {ep['env']} is set; text goes to {ep['host']}, not the default provider "
                 f"| roles {', '.join(row['roles'])}"))
@@ -146,8 +146,8 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
                 dolu = False
             if dolu:
                 warnings.append(translate(
-                    f"codex: {yol} var; Codex bu genel talimatlari hakem ve revizor cagrilarina da ekleyebilir "
-                    f"(icerik saglayiciya gider, yalitimi zayiflatir). Panelle kullanirken kaldirin ya da bosaltin.",
+                    f"codex: {yol} var; Codex bu genel talimatları hakem ve düzeltici çağrılarına da ekleyebilir "
+                    f"(içerik sağlayıcıya gider, yalıtımı zayıflatır). Panelle kullanırken kaldırın ya da boşaltın.",
                     f"codex: {yol} exists; Codex may add these global instructions to reviewer and reviser calls "
                     f"(the content goes to the provider and weakens isolation). Remove or empty it while using the "
                     f"panel."))
@@ -156,11 +156,16 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
         minimum = 1 if raw_minimum is None else int(raw_minimum)
     except (ValueError, TypeError, OverflowError):
         minimum = 1
-        warnings.append(translate(f"min_reviewers sayi degil: {raw_minimum}",
+        warnings.append(translate(f"min_reviewers sayi değil: {raw_minimum}",
                                   f"min_reviewers is not a number: {raw_minimum}"))
     if minimum > len(reviewers):
-        warnings.append(translate(f"min_reviewers ({minimum}) etkin hakem sayisindan ({len(reviewers)}) buyuk.",
+        warnings.append(translate(f"min_reviewers ({minimum}) etkin hakem sayısından ({len(reviewers)}) büyük.",
                                   f"min_reviewers ({minimum}) exceeds the enabled reviewer count ({len(reviewers)})."))
+    eski = [k for k in ("ui_language", "report_language") if k in cfg]
+    if eski:
+        warnings.append(translate(f"{', '.join(eski)} artık kullanılmıyor: panel her zaman Türkçe. Bu satırı "
+                                  f"yapılandırmadan silebilirsiniz.",
+                                  f"{', '.join(eski)} is no longer used: the panel is always Turkish."))
     config_path = cfg.get("_config_path")
     report = {
         "clis": clis,
@@ -179,7 +184,7 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
         "warnings": warnings,
     }
     if as_json:
-        print(json.dumps(report, indent=2))
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         _print_report(report)
 

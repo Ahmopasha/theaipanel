@@ -18,7 +18,7 @@ def _discover_adapters() -> dict[str, type[Adapter]]:
             info = cls.__dict__.get("info")
             if isinstance(info, AdapterInfo):
                 if info.name in found and found[info.name] is not cls:
-                    raise ValueError(f"adaptor adi birden cok kez tanimli: {info.name}")
+                    raise ValueError(f"araç adı birden çok kez tanımlı: {info.name}")
                 found[info.name] = cls
     return found
 
@@ -37,11 +37,11 @@ def make_adapter(entry: dict, cfg: dict) -> Adapter:
     """entry: config'teki bir reviewers/editor/reviser kaydı (adapter, model, ...)."""
     kind = entry["adapter"]
     if kind not in ADAPTERS:
-        raise ValueError(f"bilinmeyen adaptor: {kind}")
+        raise ValueError(f"bilinmeyen araç: {kind}")
     cls = ADAPTERS[kind]
     bin_path = cfg["bins"].get(kind)
     if not bin_path and cls.info.bin_name is not None:
-        raise ValueError(f"{kind} bulunamadi: PATH'te yok ve config.yaml → bins.{kind} tanimli degil")
+        raise ValueError(f"{kind} bulunamadı: PATH'te yok ve config.yaml → bins.{kind} tanımlı değil")
     options = {k: entry[k] for k in _OPTION_KEYS if entry.get(k) is not None}
     options.update(cls.config_options(entry, cfg))
     return cls(bin_path, model=entry.get("model"), isolation_root=cfg["isolation_root"], **options)

@@ -1,60 +1,59 @@
-# The AI Panel — ornek yapilandirma.
-# Panel model saglamaz: kendi kurdugunuz ve giris yaptiginiz CLI'lari cagirir. Kimlik bilgilerinize dokunmaz.
-# Kurulu olmayan bir CLI'in satirini silin ya da enabled: false yapin. Model yazilmazsa CLI'in varsayilan
-# modeli kullanilir. Kontrol icin: theaipanel preflight
+# The AI Panel — örnek yapılandırma.
+# Panel model sağlamaz: kendi kurduğunuz ve giriş yaptığınız CLI'ları çağırır. Kimlik bilgilerinize dokunmaz.
+# Kurulu olmayan bir CLI'ın satırını silin ya da enabled: false yapın. Model yazılmazsa CLI'ın varsayılan
+# modeli kullanılır. Kontrol için: theaipanel preflight
 #
-# Veri uyarisi: metniniz burada sectiginiz saglayicilara gider. Her saglayicinin veri ve kullanim
-# kosullarini kendiniz okuyun.
+# Veri uyarısı: metniniz burada seçtiğiniz sağlayıcılara gider. Her sağlayıcının veri ve kullanım
+# koşullarını kendiniz okuyun.
 
 works_dir: ~/theaipanel-calismalar
-report_language: tr
 max_rounds: 5
 gate: manual
 min_reviewers: 2
 
-# CLI ikilileri PATH'te aranir; farkli bir yerdeyse yolunu yazin:
+# CLI ikilileri PATH'te aranır; farklı bir yerdeyse yolunu yazın:
 # bins:
 #   claude: /path/to/claude
 
-reviewers:                    # yalitilmis hakemler (birbirlerini gormezler, dosya yazamazlar)
+reviewers:                    # yalıtılmış hakemler (birbirlerini görmezler, dosya yazamazlar)
   - id: hakem-claude
     adapter: claude
-    # model: <model adi>
+    # model: <model adı>
     # effort: high
     enabled: true
   - id: hakem-codex
     adapter: codex
-    # model: <model adi>
+    # model: <model adı>
     # reasoning_effort: high
     enabled: true
   - id: hakem-agy
     adapter: agy
-    # model: <model adi>
+    # model: <model adı>
     enabled: false
-  - id: hakem-evren             # EVREN platformu (panel EVREN API'sine dogrudan baglanir, arada CLI yok);
-    adapter: evren              # anahtari kabukta EVREN_API_KEY olarak tanimlayin, modeli secin
-    model: glm-5.3              # ornek; gecerli adlar: Ayarlar ekranindaki liste ya da EVREN'in /models ucu
+  - id: hakem-evren             # EVREN platformu (panel EVREN API'sine doğrudan bağlanır, arada CLI yok);
+    adapter: evren              # anahtarı kabukta EVREN_API_KEY olarak tanımlayın, modeli seçin
+    model: glm-5.3              # örnek; geçerli adlar: Ayarlar ekranındaki liste ya da EVREN'in /models ucu
     enabled: false
 
-editor:                       # hakem raporlarini birlestirir, plani yazar
+editor:                       # hakem raporlarını birleştirir, planı yazar
   adapter: claude
-  # model: <model adi>
+  # model: <model adı>
 
-reviser:                      # onaylanan plani taslaga uygular (yalnizca taslak dosyasini duzenleyebilir)
+reviser:                      # onaylanan planı taslağa uygular (yalnızca taslak dosyasını düzenleyebilir)
   adapter: claude
   edit: true
 
-# Son sinav hakemi: istege bagli, panelin bitisinde bir kez calisir (theaipanel holdout <calisma> --ac)
+# Bağımsız hakem: isteğe bağlı, panelin bitişinde bir kez çalışır (theaipanel holdout <çalışma> --on)
 # holdout:
 #   adapter: kimi
 #   enabled: false
 
-# EVREN (adapter: evren). Anahtar buraya YAZILMAZ: kabukta `export EVREN_API_KEY=...` ile tanimlayin;
-# panel yalnizca degiskenin adini bilir ve degeri yalnizca EVREN istegine aktarir. Kontrol: theaipanel doctor
+# EVREN (adapter: evren). Anahtar buraya YAZILMAZ: kabukta `export EVREN_API_KEY=...` ile tanımlayın;
+# panel yalnızca değişkenin adını bilir ve değeri yalnızca EVREN isteğine aktarır. Kontrol: theaipanel doctor
 evren:
   base_url: https://evren-llmapi.ssyz.org.tr/v1
   api_key_env: EVREN_API_KEY
 
 data_guard:
   enabled: true
-  patterns: []                # ornek: [gizli-proje-adi, musteri-kodu]
+  patterns: []                # örnek: [gizli-proje-adi, musteri-kodu]

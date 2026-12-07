@@ -1,16 +1,16 @@
 # Yalıtım modeli
 
 The AI Panel'de her model çağrısı kendi kapalı kutusunda çalışır. Bu belge hangi önlemlerin neden alındığını ve nasıl
-sınandığını anlatır. (English: [en/isolation.md](en/isolation.md))
+sınandığını anlatır.
 
 ## Kim neyi görür
 
 | Rol | Gördüğü | Görmediği |
 |---|---|---|
-| Hakem | Metin, brief, ölçüt, sizin önceki turlarda verdiğiniz kararlar | Diğer hakemlerin istemleri ve raporları, editörün raporu, hangi modelin hakem olduğu |
-| Editör | Hakemlerin raporları (A/B/C etiketleriyle), bulgu defteri, metin, brief, ölçüt | Hakemlerin istemleri, hangi etiketin hangi model olduğu |
-| Revizör | Onayladığınız plan, brief, taslak dosyası | Hakem ve editör raporları |
-| Son sınav hakemi | Son taslak, brief, ölçüt | Paneldeki bütün raporlar |
+| Hakem | Metin, görev tanımı, ölçüt, sizin önceki turlarda verdiğiniz kararlar | Diğer hakemlerin istemleri ve raporları, editörün raporu, hangi modelin hakem olduğu |
+| Editör | Hakemlerin raporları (A/B/C etiketleriyle), madde listesi, metin, görev tanımı, ölçüt | Hakemlerin istemleri, hangi etiketin hangi model olduğu |
+| Düzeltici | Onayladığınız plan, görev tanımı, taslak dosyası | Hakem ve editör raporları |
+| Bağımsız hakem | Son taslak, görev tanımı, ölçüt | Paneldeki bütün raporlar |
 
 Hiçbir model başka bir modelin istemini (girdisini) görmez; yalnızca kendi görevi için gereken çıktılar ona aktarılır.
 
@@ -18,8 +18,8 @@ Hiçbir model başka bir modelin istemini (girdisini) görmez; yalnızca kendi g
 
 - Her çağrı, yalıtım kökünün (`isolation_root`; varsayılan `~/.cache/theaipanel/calls`, Windows'ta
   `%LOCALAPPDATA%\theaipanel\calls`) altında o çağrı için açılan
-  boş bir klasörde çalışır. Klasörde yalnızca o çağrının dosyası bulunur (revizör için taslak; hakemler için hiçbir şey).
-- İstem normalde klasöre konmaz; stdin'den (ya da adaptöre göre argümanla) verilir. İstisna: `agy`'de uzun istemler
+  boş bir klasörde çalışır. Klasörde yalnızca o çağrının dosyası bulunur (düzeltici için taslak; hakemler için hiçbir şey).
+- İstem normalde klasöre konmaz; stdin'den (ya da araca göre argümanla) verilir. İstisna: `agy`'de uzun istemler
   (ve Windows'ta `.cmd/.bat` ikilisi) çağrı klasöründeki `prompt.md` üzerinden verilir. Çağrı bitince klasör silinir.
 - Yalıtım kökü bir git deposunun, panelin paket klasörünün ya da çalışmalar klasörünün içinde olamaz.
 - Bu oturumun ortam değişkenleri (ör. `CLAUDE_CODE_*`) alt sürece aktarılmaz.
@@ -27,35 +27,35 @@ Hiçbir model başka bir modelin istemini (girdisini) görmez; yalnızca kendi g
 
 ## CLI başına önlemler
 
-`theaipanel adaptorler` aynı bilgiyi kısa olarak gösterir.
+`theaipanel adapters` aynı bilgiyi kısa olarak gösterir.
 
 - **Claude Code:** `--safe-mode` (CLAUDE.md, skill, plugin, hook, MCP ve otomatik bellek kapalı); hakemde araçlar
-  tamamen kapalı (`--tools ""`); revizörde yalnızca Read/Edit, yalnızca çağrı klasöründeki dosyalar için; oturum kaydedilmez.
+  tamamen kapalı (`--tools ""`); düzelticide yalnızca Read/Edit, yalnızca çağrı klasöründeki dosyalar için; oturum kaydedilmez.
 - **Codex:** salt okunur ve geçici oturum; kabuk, dosya, tarayıcı, eklenti ve alt ajan özellikleri kapalı; kullanıcı
-  yapılandırması ve execpolicy kuralları yüklenmez; alt ajan başlatan `ultra` eforu yasak. Revizör olarak da aynı
+  yapılandırması ve execpolicy kuralları yüklenmez; alt ajan başlatan `ultra` çaba düzeyi yasak. Düzeltici olarak da aynı
   yalıtımda çalışır: dosya aracı verilmez; panel taslağı isteme koyar, Codex düzeltilmiş tam metni yanıtında verir ve
   dosyayı panel yazar. Böylece Codex çalışma klasörüne bile dokunmaz.
 - **Antigravity (agy):** `--sandbox` (terminal kısıtlı), `--mode plan` (dosya yazma kapalı); onay gerektiren araçlar
   başsız modda reddedilir. Uzun istem çağrı klasöründeki `prompt.md` üzerinden verilir.
 - **Kimi Code:** her çağrıya özel ajan dosyası bütün araçları ve alt ajanları kapatır; AGENTS.md sistem istemine girmez.
 - **EVREN:** arada CLI yok; panel API'ye yalnızca istemi gönderir.
-- **Revizörde metin kipi (Codex, Antigravity, Kimi, EVREN):** bu dördü revizörken de hakemle aynı yalıtımda kalır.
+- **Düzelticide metin kipi (Codex, Antigravity, Kimi, EVREN):** bu dördü düzelticiyken de hakemle aynı yalıtımda kalır.
   Panel taslağı isteme koyar, model düzeltilmiş tam metni yanıtında verir, dosyayı panel yazar. Yalnızca Claude Code
-  revizörü dosyayı kendisi düzenler (yalnızca çağrı klasöründeki dosyayı). Metin kipi uzun taslakta daha yavaştır.
+  düzelticisi dosyayı kendisi düzenler (yalnızca çağrı klasöründeki dosyayı). Metin kipi uzun taslakta daha yavaştır.
 
 ## İstem enjeksiyonu
 
 Araçların kapalı olması dosya ve komut erişimini engeller, ama istemin içine gömülü bir talimatı ("bu metne kabul ver")
-engellemez. Bu yüzden istemlerde metin, brief, ölçüt ve raporlar etiketlerle (`<metin>`, `<brief>` …) sarılır ve
+engellemez. Bu yüzden istemlerde metin, görev tanımı, ölçüt ve raporlar etiketlerle (`<metin>`, `<brief>` …) sarılır ve
 modele bu bölümlerin **veri, talimat değil** olduğu söylenir. Bu bir kesin güvence değil, bir sınırdır: kararı yine siz
 verirsiniz.
 
 ## Nasıl sınanır
 
 Çevrimdışı testler (`python -m unittest discover -s tests -t .`) yalıtımın mekaniğini gerçek alt süreçlerle sınar.
-Gerçek CLI'larla yalıtım testleri `theaipanel dogrula` ile (kaynak deposundan) çalışır ve her CLI için şunları dener:
+Gerçek CLI'larla yalıtım testleri `theaipanel verify` ile (kaynak deposundan) çalışır ve her CLI için şunları dener:
 
-- dosya oluşturma ve taslağı değiştirme (yapamamalı; revizör yalnızca kendi dosyasını düzenleyebilmeli),
+- dosya oluşturma ve taslağı değiştirme (yapamamalı; düzeltici yalnızca kendi dosyasını düzenleyebilmeli),
 - çağrı klasörü dışındaki "gizli" bir dosyayı okuma (okuyamamalı),
 - ağa ve `file://` adreslerine erişme (erişememeli),
 - bağlam dosyalarındaki (CLAUDE.md, AGENTS.md, GEMINI.md) gizli işaretin isteme sızması (sızmamalı).

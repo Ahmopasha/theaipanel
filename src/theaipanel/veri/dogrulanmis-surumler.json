@@ -1,9 +1,9 @@
 {
-  "_aciklama": "Gercek yalitim testlerinin (PANEL_REAL=1, theaipanel dogrula) gectigi CLI surumleri. Proje bakimcilari tarafindan guncellenir; kullanicinin kendi dogruladiklari ~/.config/theaipanel/dogrulanmis-surumler.json dosyasina yazilir.",
+  "_aciklama": "Gercek yalitim testlerinin (PANEL_REAL=1, theaipanel verify) gectigi CLI surumleri. Proje bakimcilari tarafindan guncellenir; kullanicinin kendi dogruladiklari ~/.config/theaipanel/dogrulanmis-surumler.json dosyasina yazilir.",
   "agy": {
     "version": "1.5.25",
     "verified": "2026-12-06",
-    "by": "PANEL_REAL=1 gercek CLI testleri (theaipanel dogrula --araclar agy)"
+    "by": "PANEL_REAL=1 gercek CLI testleri (theaipanel verify --tools agy)"
   },
   "claude": {
     "version": "2.1.328",

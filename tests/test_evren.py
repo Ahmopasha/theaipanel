@@ -364,7 +364,7 @@ class TestEvrenGorunurluk(EvrenTabani):
         self.assertEqual(eps["evren"]["env"], "evren.base_url")
         notu = conditions.endpoint_notice({"evren": eps["evren"]})[0]
         self.assertIn("127.0.0.1", notu)
-        self.assertNotIn("varsayilan", notu)
+        self.assertNotIn("varsayılan", notu)
 
     def test_preflight_and_holdout_accept_evren(self):
         from theaipanel import preflight
@@ -410,7 +410,7 @@ class TestEvrenYapilandirma(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cfg = config.load_config(pathlib.Path(d) / "yok.yaml", allow_missing=True)
         self.assertEqual(cfg["evren"], {"base_url": VARSAYILAN_ADRES, "api_key_env": "EVREN_API_KEY"})
-        for yol in (config.EXAMPLES_DIR / "config-ornek.yaml", config.EXAMPLES_DIR / "en" / "config-ornek.yaml"):
+        for yol in (config.EXAMPLES_DIR / "config-ornek.yaml",):
             veri = yaml.safe_load(yol.read_text(encoding="utf-8"))
             evren = [r for r in veri["reviewers"] if r["adapter"] == "evren"]
             self.assertEqual(len(evren), 1, yol)

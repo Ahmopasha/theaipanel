@@ -1,12 +1,10 @@
 # Karar günlüğü ve kullanım özeti
 
-(English: [en/records.md](en/records.md))
-
 ## Karar günlüğü (`gunluk.jsonl`)
 
 Her çalışma klasöründe, yalnızca sona ekleme yapılan bir günlük tutulur. Şunlar kaydedilir: çalışmanın başlaması, her
-turun başlaması, kapıdaki kararların kaydedilmesi (web arayüzü) ve uygulanması (kabul/ret edilen kayıtlar,
-`decisions.yaml`'ın sha256'sı), brief güncellemeleri, son sınav hakeminin açılıp kapanması, son kabulün istenmesi ve
+turun başlaması, karar adımındaki kararların kaydedilmesi (web arayüzü) ve uygulanması (kabul/ret edilen maddeler,
+`decisions.yaml`'ın sha256'sı), görev tanımı güncellemeleri, bağımsız hakemin açılıp kapanması, son kabulün istenmesi ve
 verilmesi, bitiş ve kullanım sınırının aşılması. Her kayıt zamanı, turu ve **kaynağı** (komut satırı ya da web
 arayüzü) taşır.
 
@@ -39,8 +37,16 @@ limits:
 
 - Sınırın %80'i dolunca her turun başında uyarı basılır.
 - Sınır dolunca panel **sonraki çağrıyı yapmaz**: o adım başarısız sayılır, iş durur ve günlüğe `kota_asildi` yazılır.
-  Sürdürmek için sınırı yükseltin ya da bu seferlik `theaipanel continue <çalışma> --sinir-asimi` kullanın.
+  Sürdürmek için sınırı yükseltin ya da bu seferlik `theaipanel continue <çalışma> --over-limit` kullanın.
 - Paralel çalışan hakemler aynı anda denetlendiği için bir tur sınırı birkaç çağrı aşabilir.
+
+## Hiç rapor vermeyen hakem
+
+Bir hakem çalışmanın **hiçbir turunda** rapor veremezse (ör. her turda zaman aşımı ya da sağlayıcı hatası), panel bunu
+tur sürerken değil, çalışma bitince bir kez söyler: terminalde "Hakem geri bildirimi" başlığı altında, `summary.md`'de
+"Hiç rapor vermeyen hakemler" bölümünde, her hakem için tur sayısı ve son hatayla. Panel o hakemi sonraki çalışmaların
+ayarlarından çıkarmayı önerir; ayarları kendisi değiştirmez, karar sizindir. En az bir turda rapor vermiş bir hakem bu
+listeye girmez. Liste `run.json`'da `silent_reviewers` alanına da yazılır.
 
 ## Paylaşırken
 

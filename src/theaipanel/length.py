@@ -50,15 +50,15 @@ def count_words(text: str) -> int:
 
 def length_note(limit: int | None, words: int, ledger_id: str | None = None, *, editor: bool = False) -> str:
     if not limit:
-        return istem("Brief'te uzunluk sınırı yok.", "The brief sets no word limit.")
-    note = istem(f"Brief'teki uzunluk sınırı en fazla {limit} kelime; bu taslak {words} kelime "
+        return istem("Görev tanımında uzunluk sınırı yok.", "The brief sets no word limit.")
+    note = istem(f"Görev tanımındaki uzunluk sınırı en fazla {limit} kelime; bu taslak {words} kelime "
                  f"([YAZAR] işaretleri hariç).",
                  f"The brief sets a limit of {limit} words. This draft is {words} words long "
                  f"(excluding [YAZAR] markers).")
     if editor:
         rec = f" ({ledger_id})" if ledger_id else ""
-        note += istem(f" Uzunluğu orkestratör defterde ayrı bir kayıtla{rec} izliyor ve gerekirse kısaltma maddesini "
-                      f"kendisi ekliyor. Yalnızca uzunlukla ilgili bulguları 'orkestrator kaydinda izleniyor' "
+        note += istem(f" Uzunluğu orkestratör madde listesinde ayrı bir kayıtla{rec} izliyor ve gerekirse kısaltma maddesini "
+                      f"kendisi ekliyor. Yalnızca uzunlukla ilgili bulguları 'orkestratör kaydında izleniyor' "
                       f"gerekçesiyle reddet. Her bulgu bir kayda bağlanmak zorunda olduğu için: ",
                       f" The orchestrator tracks length in a separate ledger record{rec} and adds a shortening item "
                       f"if needed. Reject findings only about length with the rationale 'tracked in the orchestrator "
@@ -89,7 +89,7 @@ def check_length(ledger: list[dict], n: int, words: int, limit: int | None, new_
         if rec and rec["status"] in ("acik", "beklemede"):  # brief'in yeni sürümünde sınır kaldırıldı
             rec["status"] = "cozuldu"
             _hist(rec, n).update(raised_by=["orkestrator"], editor_decision="cozuldu",
-                                 rationale=istem("Brief'te artık uzunluk sınırı yok.",
+                                 rationale=istem("Görev tanımında artık uzunluk sınırı yok.",
                                                  "The brief no longer sets a word limit."))
         return None
     title = istem(f"Uzunluk sınırı aşıldı: {words}/{limit}", f"Word limit exceeded: {words}/{limit}")  # deftere ve istemlere girer
@@ -113,7 +113,7 @@ def check_length(ledger: list[dict], n: int, words: int, limit: int | None, new_
     rec["title"] = title
     h = _hist(rec, n)
     h.update(raised_by=["orkestrator"], editor_decision=None,
-             rationale=istem(f"Taslak {words} kelime; brief'teki sınır {limit}.",
+             rationale=istem(f"Taslak {words} kelime; görev tanımındaki sınır {limit}.",
                              f"The draft is {words} words long. The brief sets a limit of {limit}."),
              oscillation=False, plan=plan)
     if user_rejected:

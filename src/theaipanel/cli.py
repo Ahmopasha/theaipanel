@@ -17,9 +17,45 @@ from .dil import _
 from .setup import PRESETS, run_setup
 
 # İngilizce eşanlamlılar: alt komutlar ve ön ayar adları.
+# Komut ve seçenek adları İngilizcedir. Eski Türkçe adlar gizli takma ad olarak çalışmaya devam eder (yardımda görünmez).
 COMMAND_ALIASES = {"verify": "dogrula", "adapters": "adaptorler", "beceri": "skill", "integrate": "entegre",
-                   "key": "anahtar"}
-PRESET_ALIASES = {"economy": "ekonomik", "balanced": "dengeli", "thorough": "titiz"}
+                   "key": "anahtar"}                                   # İngilizce ad → koddaki iç ad
+ESKI_KOMUTLAR = {"dogrula": "verify", "adaptorler": "adapters", "beceri": "skill", "entegre": "integrate",
+                 "anahtar": "key"}
+ESKI_SECENEKLER = {
+    "--sahte": "--fake", "--calismalar": "--works-dir", "--on-ayar": "--preset", "--metin": "--text",
+    "--ornek": "--example", "--vitrin": "--showcase", "--olcut": "--rubric", "--dogrulama-turu": "--verify-round",
+    "--sinir-asimi": "--over-limit", "--eksik-hakemle": "--partial-reviewers", "--brief-turu": "--brief-round",
+    "--gerekce": "--reason", "--onayla": "--confirm", "--ac": "--on", "--kapat": "--off", "--simdi": "--now",
+    "--araclar": "--tools", "--tarayici-yok": "--no-browser", "--yaz": "--write", "--yalniz-beceri": "--skill-only",
+    "--yalniz-mcp": "--mcp-only", "--goster": "--dry-run", "--durum": "--status", "--sil": "--delete",
+    "--dosya": "--file",
+}
+PRESET_ALIASES = {"economy": "ekonomik", "balanced": "dengeli", "thorough": "titiz"}   # İngilizce → iç ad
+ESKI_ON_AYARLAR = {v: k for k, v in PRESET_ALIASES.items()}
+
+
+def _eski_adlari_cevir(argv: list[str]) -> list[str]:
+    """Eski Türkçe komut, seçenek ve hazır ayar adlarını İngilizce karşılıklarına çevirir. "--"dan sonrası
+    (ör. bir çalışma adı) ve seçenek değerleri değiştirilmez; yalnızca ilk komut adı çevrilir."""
+    sonuc, komut_bulundu, onceki = [], False, None
+    for i, a in enumerate(argv):
+        if a == "--":
+            return sonuc + argv[i:]
+        if a.startswith("--"):
+            ad, esit, deger = a.partition("=")
+            ad = ESKI_SECENEKLER.get(ad, ad)
+            if ad == "--preset" and esit:
+                deger = ESKI_ON_AYARLAR.get(deger, deger)
+            a = ad + esit + deger
+        elif onceki == "--preset":
+            a = ESKI_ON_AYARLAR.get(a, a)
+        elif not komut_bulundu and not a.startswith("-") and onceki != "--config":
+            komut_bulundu = True
+            a = ESKI_KOMUTLAR.get(a, a)
+        sonuc.append(a)
+        onceki = a.partition("=")[0] if a.startswith("--") else a
+    return sonuc
 
 
 def _rel(p: pathlib.Path) -> str:
@@ -32,26 +68,9 @@ def _rel(p: pathlib.Path) -> str:
         return "~" + s[len(home):] if s.startswith(home + "/") else s
 
 
-def _choose_language(argv: list[str] | None) -> None:
-    """Yardım metinleri yapılandırma okunmadan kurulduğu için dil önce seçilir: --config (ya da varsayılan
-    dosya) içinden yalnızca ui_language okunur."""
+def _choose_language(argv: list[str] | None = None) -> None:
+    """Panel Türkçedir; yalnızca argparse'ın kendi metinleri (kullanım, hata) Türkçeye bağlanır."""
     from . import dil
-    # Asıl ayrıştırıcıyla aynı kurallar: kısaltma (--conf=...) kabul edilir; alt komuttan sonraki ya da
-    # "--"dan sonraki argümanlar (ör. bir çalışma adı) yapılandırma yolu sayılmaz.
-    pre = argparse.ArgumentParser(add_help=False)
-    pre.add_argument("--config")
-    args = list(sys.argv[1:] if argv is None else argv)
-    head = []
-    for a in args:
-        takes_value = bool(head) and "=" not in head[-1] and len(head[-1]) > 2 and "--config".startswith(head[-1])
-        if a == "--" or (not a.startswith("-") and not takes_value):
-            break   # alt komut (ya da "--") başladı
-        head.append(a)
-    try:
-        ns, _rest = pre.parse_known_args(head)
-    except SystemExit:
-        ns = argparse.Namespace(config=None)
-    dil.set_language(dil.resolve(dil.peek_config_language(ns.config or DEFAULT_CONFIG)))
     dil.install_argparse()
 
 
@@ -69,10 +88,10 @@ def cmd_skill(args) -> int:
         print(_(f"Beceri: {mesaj}", f"Skill: {mesaj}"))
         return 2
     if durum == "guncel":
-        print(_(f"Beceri zaten guncel: {_rel(hedef)}", f"The skill is already up to date: {_rel(hedef)}"))
+        print(_(f"Beceri zaten güncel: {_rel(hedef)}", f"The skill is already up to date: {_rel(hedef)}"))
         return 0
-    print(_(f"Beceri yazildi: {_rel(hedef)}\nYeni bir ajan oturumunda \"bu metni panele inceletelim\" gibi bir "
-            f"istekle calisir. Kapi kararlari yine sizdedir. Butun araclar icin: theaipanel entegre",
+    print(_(f"Beceri yazıldı: {_rel(hedef)}\nYeni bir ajan oturumunda \"bu metni panele inceletelim\" gibi bir "
+            f"istekle çalışır. Kararlar yine sizdedir. Bütün araçlar için: theaipanel entegre",
             f"Skill written: {_rel(hedef)}\nIn a new agent session it runs on a request like \"have the panel review this "
             f"text\". Gate decisions stay with you. For every tool: theaipanel integrate"))
     return 0
@@ -80,183 +99,146 @@ def cmd_skill(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     _choose_language(argv)
-    parser = argparse.ArgumentParser(prog="theaipanel", description=_(
-        "The AI Panel: cok modelli hakem paneli (ayrinti: README.md)",
-        "The AI Panel: multi-model reviewer panel (details: README.md)"))
+    parser = argparse.ArgumentParser(
+        prog="theaipanel", description="The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli. "
+        "Ayrıntı: README.md")
     parser.add_argument("--version", action="version", version=f"theaipanel {__version__}")
-    parser.add_argument("--config", help=_(f"config.yaml yolu (varsayilan: {_rel(DEFAULT_CONFIG)})",
-                                           f"path to config.yaml (default: {_rel(DEFAULT_CONFIG)})"))
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("--config", metavar="dosya", help=f"ayar dosyasının (config.yaml) yolu. Verilmezse: {_rel(DEFAULT_CONFIG)}")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="<komut>", title="komutlar")
 
-    p = sub.add_parser("init", help=_("ornek bir config.yaml yazar (kullanici yapilandirmasi)", "writes an example config.yaml (user configuration)"))
+    p = sub.add_parser("init", help="örnek bir ayar dosyası (config.yaml) yazar")
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--sahte", "--fake", dest="sahte", action="store_true",
-                   help=_("butun rolleri sahte (demo) adaptore verir: abonelik gerekmez",
-                          "assigns every role to the fake (demo) adapter: no subscription needed"))
-    p.add_argument("--works-dir", "--calismalar", dest="works_dir",
-                   help=_("calismalarin duracagi klasor (varsayilan: ~/theaipanel-calismalar)", "folder for your works (default: ~/theaipanel-calismalar)"))
-    p.add_argument("--force", action="store_true", help=_("var olan config.yaml'in uzerine yaz", "overwrite an existing config.yaml"))
+    g.add_argument("--fake", dest="sahte", action="store_true",
+                   help="bütün rolleri deneme aracına verir; abonelik gerekmez, gerçek model çağrılmaz")
+    p.add_argument("--works-dir", dest="works_dir",
+                   help="çalışmaların duracağı klasör. Verilmezse: ~/theaipanel-calismalar")
+    p.add_argument("--force", action="store_true", help="ayar dosyası varsa üzerine yazar")
 
-    p = sub.add_parser("setup", help=_("kurulu CLI'lardan panel rollerini secip config.yaml yazar", "picks panel roles from installed CLIs and writes config.yaml"))
-    p.add_argument("--on-ayar", "--preset", dest="on_ayar", choices=[*PRESETS, *PRESET_ALIASES],
-                   help=_("sihirbaz varsayilanlari (varsayilan: dengeli)",
-                          "wizard defaults: economy, balanced, thorough (default: balanced)"))
-    p.add_argument("--yes", action="store_true", help=_("soru sormadan varsayilan secimleri kullan", "use the default choices without asking"))
-    p.add_argument("--force", action="store_true", help=_("var olan config.yaml'i yedekleyip uzerine yaz", "back up and overwrite an existing config.yaml"))
+    p = sub.add_parser("setup", help="kurulu yapay zekâ araçlarına göre rolleri seçip ayar dosyasını yazar")
+    p.add_argument("--preset", dest="on_ayar", choices=["economy", "balanced", "thorough"],
+                   help="hazır ayar: economy (az kullanım), balanced (dengeli), thorough (titiz). Verilmezse: balanced")
+    p.add_argument("--yes", action="store_true", help="soru sormadan önerilen seçimleri kullanır")
+    p.add_argument("--force", action="store_true", help="ayar dosyası varsa yedeğini alıp üzerine yazar")
 
-    for ad, yardim in (("archive", ("calismayi listeden gizler (dosyalar yerinde kalir)", "hide a work from the list (files stay)")),
-                       ("unarchive", ("arsivdeki calismayi listeye geri getirir", "bring an archived work back to the list")),
-                       ("delete", ("calismayi cop kutusuna tasir (30 gun icinde geri alinabilir)",
-                                   "move a work to the trash (you can restore it for 30 days)"))):
-        p = sub.add_parser(ad, help=_(*yardim))
-        p.add_argument("ad", help=_("calismanin adi", "name of the work"))
+    for ad, yardim in (("archive", "çalışmayı listeden gizler; dosyalar yerinde kalır"),
+                       ("unarchive", "arşivdeki çalışmayı listeye geri getirir"),
+                       ("delete", "çalışmayı çöp kutusuna taşır; 30 gün içinde geri alabilirsiniz")):
+        p = sub.add_parser(ad, help=yardim)
+        p.add_argument("ad", metavar="çalışma", help="çalışmanın adı")
         if ad == "delete":
-            p.add_argument("--yes", action="store_true", help=_("onay sorma", "do not ask"))
-    p = sub.add_parser("restore", help=_("cop kutusundaki calismayi geri getirir", "bring a work back from the trash"))
-    p.add_argument("ad", help=_("cop kutusundaki adi (theaipanel trash ile gorun)", "its name in the trash (see: theaipanel trash)"))
-    sub.add_parser("trash", help=_("cop kutusundaki calismalari listeler", "list the works in the trash"))
+            p.add_argument("--yes", action="store_true", help="onay sormaz")
+    p = sub.add_parser("restore", help="çöp kutusundaki çalışmayı geri getirir")
+    p.add_argument("ad", metavar="ad", help="çalışmanın çöp kutusundaki adı (görmek için: theaipanel trash)")
+    sub.add_parser("trash", help="çöp kutusundaki çalışmaları listeler")
 
-    p = sub.add_parser("new", help=_("calismalar klasorunde (config: works_dir) yeni bir calisma klasoru acar", "creates a new work folder in works_dir"))
-    p.add_argument("ad", help=_("calismanin kisa adi (or. kurulum-rehberi)", "short name of the work (e.g. setup-guide)"))
+    p = sub.add_parser("new", help="yeni bir çalışma klasörü açar")
+    p.add_argument("ad", metavar="ad", help="çalışmanın kısa adı (ör. kurulum-rehberi)")
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--metin", "--text", dest="metin", help=_(
-        "taslak dosyasi; verilirse klasore metin.<uzanti> olarak kopyalanir",
-        "draft file; copied into the folder as metin.<ext>"))
-    g.add_argument("--ornek", "--example", dest="ornek", action="store_true", help=_(
-        "paketle gelen ornek metni kullanir (deneme icin)", "uses the bundled example text (for a trial)"))
-    g.add_argument("--vitrin", "--showcase", dest="vitrin", action="store_true", help=_(
-        "hatalari bilerek yerlestirilmis vitrin ornegi (metin, brief ve cevap anahtari)",
-        "showcase sample with planted errors (text, brief and answer key)"))
+    g.add_argument("--text", dest="metin", metavar="dosya",
+                   help="incelenecek metnin dosyası; çalışma klasörüne kopyalanır")
+    g.add_argument("--example", dest="ornek", action="store_true", help="denemek için paketteki örnek metni kullanır")
+    g.add_argument("--showcase", dest="vitrin", action="store_true",
+                   help="içine bilerek hata konmuş vitrin örneği (metin, görev tanımı ve cevap anahtarı)")
 
-    p = sub.add_parser("review", help=_("calismayi baslatir, 1. turu calistirir, kapida durur", "starts the work, runs round 1, stops at the gate"))
-    p.add_argument("hedef", help=_("calisma klasoru (icinde metin.* ve brief.md) ya da taslak dosyasi", "work folder (with metin.* and brief.md) or a draft file"))
-    p.add_argument("--brief", help=_("yalnizca hedef bir dosyaysa: brief.md yolu", "only if the target is a file: path to brief.md"))
-    p.add_argument("--rubric", "--olcut", dest="rubric", required=True,
-                   help=_("olcut adi (paketle gelenler ya da ~/.config/theaipanel/olcutler/ altindakiler)", "rubric name (bundled ones or those in ~/.config/theaipanel/olcutler/)"))
-    p.add_argument("--max-rounds", type=int, help=_("varsayilan: config max_rounds", "default: config max_rounds"))
-    p.add_argument("--gate", choices=["manual", "auto"], help=_("varsayilan: config gate", "default: config gate"))
-    p.add_argument("--yes", action="store_true", help=_("veri koruma uyarisini onaylanmis say",
-                                                       "treat the data protection warning as confirmed"))
+    p = sub.add_parser("review", help="çalışmayı başlatır: 1. turu çalıştırır ve karar adımında durur")
+    p.add_argument("hedef", metavar="çalışma",
+                   help="çalışma klasörü (içinde metin ve brief.md olur) ya da incelenecek metnin dosyası")
+    p.add_argument("--brief", metavar="dosya", help="yalnızca bir metin dosyası verdiyseniz: görev tanımı dosyası")
+    p.add_argument("--rubric", dest="rubric", required=True, metavar="ölçüt",
+                   help="değerlendirme ölçütünün adı (ör. genel; sizin ölçütleriniz: ~/.config/theaipanel/olcutler/)")
+    p.add_argument("--max-rounds", type=int, metavar="sayı", help="en çok kaç tur yapılacağı. Verilmezse: ayar dosyası")
+    p.add_argument("--gate", choices=["manual", "auto"],
+                   help="karar adımı: manual (siz karar verirsiniz) ya da auto (otomatik). Verilmezse: ayar dosyası")
+    p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar")
 
-    p = sub.add_parser("continue", help=_("kapidaki kararlarinizi uygular, sonraki turu calistirir", "applies your gate decisions and runs the next round"))
-    p.add_argument("run", help=_("calisma klasoru ya da adi", "work folder or name"))
+    p = sub.add_parser("continue", help="karar adımındaki kararlarınızı uygular ve sonraki turu çalıştırır")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
     p.add_argument("--retry-reviewers", action="store_true",
-                   help=_("editor calismadan once eksik (basarisiz) hakemleri yeniden cagirir "
-                          "(hicbir hakem rapor vermediyse bu kendiliginden yapilir)",
-                          "re-calls missing (failed) reviewers before the editor runs "
-                          "(done automatically if no reviewer submitted a report)"))
-    p.add_argument("--dogrulama-turu", "--verify-round", dest="dogrulama_turu", action="store_true",
-                   help=_("son kabul beklenirken son taslak icin bir dogrulama turu acar (max_rounds bir artar)",
-                          "while awaiting final acceptance, opens a verification round for the final draft "
-                          "(max_rounds grows by one)"))
-    p.add_argument("--sinir-asimi", "--over-limit", dest="sinir_asimi", action="store_true",
-                   help=_("yapilandirmadaki kullanim sinirlarini (limits) bu calistirma icin yok sayar",
-                          "ignores the configured usage limits (limits) for this run"))
-    p.add_argument("--eksik-hakemle", "--partial-reviewers", dest="eksik_hakemle", action="store_true",
-                   help=_("gelen hakem raporu min_reviewers'in altindayken turu gelen raporlarla surdurur",
-                          "continues the round with the reports received when below min_reviewers"))
-    p.add_argument("--brief-turu", "--brief-round", dest="brief_turu", action="store_true",
-                   help=_("hicbir turda incelenmemis brief surumu yuzunden bekleyen calismada max_rounds'u "
-                          "bir artirip o surumle yeni tur acar",
-                          "opens a new round for an unreviewed brief version (max_rounds grows by one)"))
+                   help="yanıt vermeyen hakemleri editörden önce yeniden çağırır "
+                        "(hiçbir hakem yanıt vermediyse bu kendiliğinden yapılır)")
+    p.add_argument("--verify-round", dest="dogrulama_turu", action="store_true",
+                   help="son kabul beklenirken son metin için bir doğrulama turu açar (tur sınırı bir artar)")
+    p.add_argument("--over-limit", dest="sinir_asimi", action="store_true",
+                   help="ayar dosyasındaki kullanım sınırlarını bu çalıştırmada yok sayar")
+    p.add_argument("--partial-reviewers", dest="eksik_hakemle", action="store_true",
+                   help="yanıt veren hakem sayısı en az hakem sayısının altındaysa turu gelen yanıtlarla sürdürür")
+    p.add_argument("--brief-round", dest="brief_turu", action="store_true",
+                   help="görev tanımının henüz incelenmemiş yeni sürümü için yeni bir tur açar (tur sınırı bir artar)")
 
-    p = sub.add_parser("brief", help=_("calismanin brief'ini yeni bir surumle gunceller (eski surum korunur)", "updates the brief with a new version (the old one is kept)"))
-    p.add_argument("run", help=_("calisma klasoru ya da adi", "work folder or name"))
-    p.add_argument("yeni", help=_("yeni brief dosyasi (or. calismanin brief.md'si, duzenledikten sonra)", "new brief file (e.g. the work's brief.md after editing)"))
-    p.add_argument("--gerekce", "--reason", dest="gerekce", required=True, help=_(
-        "bu surumun neden yazildigi (run.json'a islenir)", "why this version was written (recorded in run.json)"))
-    p.add_argument("--onayla", "--confirm", dest="onayla", action="store_true", help=_(
-        "farki gosterip sormadan kaydet", "save after showing the diff, without asking"))
-    p.add_argument("--yes", action="store_true", help=_("veri koruma uyarisini onaylanmis say",
-                                                       "treat the data protection warning as confirmed"))
+    p = sub.add_parser("brief", help="çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
+    p.add_argument("yeni", metavar="dosya", help="yeni görev tanımı dosyası (ör. düzenlediğiniz brief.md)")
+    p.add_argument("--reason", dest="gerekce", required=True, metavar="metin",
+                   help="bu sürümün neden yazıldığı (çalışma kaydına yazılır)")
+    p.add_argument("--confirm", dest="onayla", action="store_true", help="farkı gösterir ve sormadan kaydeder")
+    p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar")
 
-    p = sub.add_parser("finish", help=_("son kabulu verir ya da calismayi acik kayitlarla bitirir", "gives final acceptance or finishes with open records"))
-    p.add_argument("run", help=_("calisma klasoru ya da adi", "work folder or name"))
+    p = sub.add_parser("finish", help="son kabulü verir ya da çalışmayı açık maddelerle bitirir")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
 
-    p = sub.add_parser("status", help=_("calismanin summary.md'sini basar", "prints the work's summary.md"))
-    p.add_argument("run", help=_("calisma klasoru ya da adi", "work folder or name"))
+    p = sub.add_parser("status", help="çalışmanın özetini (summary.md) gösterir")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
 
-    p = sub.add_parser("holdout", help=_("son sinav hakemini bu calisma icin acar/kapatir ya da hemen calistirir", "turns the holdout reviewer on/off for this work or runs it now"))
-    p.add_argument("run", help=_("calisma klasoru ya da adi", "work folder or name"))
+    p = sub.add_parser("holdout", help="bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--ac", "--on", dest="ac", action="store_true", help=_(
-        "bu calismada acar: panelin bitisinde, son kabulden once calisir",
-        "turns it on for this work: runs once at the end, before final acceptance"))
-    g.add_argument("--kapat", "--off", dest="kapat", action="store_true", help=_("bu calismada kapatir", "turns it off for this work"))
-    g.add_argument("--simdi", "--now", dest="simdi", action="store_true", help=_(
-        "son (ya da guncel) taslak uzerinde hemen bir kez calistirir", "runs it once now on the final (or current) draft"))
+    g.add_argument("--on", dest="ac", action="store_true",
+                   help="bu çalışmada açar: panelin sonunda, son kabulden önce bir kez çalışır")
+    g.add_argument("--off", dest="kapat", action="store_true", help="bu çalışmada kapatır")
+    g.add_argument("--now", dest="simdi", action="store_true", help="son (ya da güncel) metin üzerinde hemen bir kez çalışır")
 
-    p = sub.add_parser("dogrula", aliases=["verify"], help=_(
-        "gercek CLI testlerini calistirir; gecerse kurulu surumleri dogrulanmis yazar",
-        "runs the real CLI tests; if they pass, records the installed versions as verified"))
-    p.add_argument("--araclar", "--tools", dest="araclar", default=None, help=_(
-        "yalnizca bu CLI'lari dene ve kaydet (virgulle, or. agy); yalnizca gercek CLI testleri calisir",
-        "test and record only these CLIs (comma-separated, e.g. agy); only the real CLI tests run"))
+    p = sub.add_parser("verify", help="yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri "
+                                      "doğrulanmış olarak kaydeder (kullanım hakkı harcar)")
+    p.add_argument("--tools", dest="araclar", default=None, metavar="araçlar",
+                   help="yalnızca bu araçları sınar ve kaydeder (virgülle, ör. codex,agy)")
 
-    p = sub.add_parser("doctor", help=_("model cagirmadan CLI kurulumunu ve rollerin hazirligini denetler", "checks CLI installs and role readiness without calling a model"))
-    p.add_argument("--json", action="store_true", help=_("sonucu tek bir JSON nesnesi olarak basar", "prints the result as a single JSON object"))
+    p = sub.add_parser("doctor", help="model çağırmadan araçların kurulumunu ve rollerin hazır olup olmadığını denetler")
+    p.add_argument("--json", action="store_true", help="sonucu JSON olarak yazar")
 
-    p = sub.add_parser("adaptorler", aliases=["adapters"], help=_(
-        "adaptor katalogunu ve kurulum durumunu listeler", "lists the adapter catalog and install status"))
-    p.add_argument("--json", action="store_true", help=_("katalogu JSON listesi olarak basar", "prints the catalog as a JSON list"))
+    p = sub.add_parser("adapters", help="panelin desteklediği yapay zekâ araçlarını ve kurulu olup olmadıklarını listeler")
+    p.add_argument("--json", action="store_true", help="listeyi JSON olarak yazar")
 
-    p = sub.add_parser("ui", help=_("yerel web arayuzunu acar (yalnizca bu bilgisayardan erisilebilir)",
-                                    "opens the local web interface (reachable from this computer only)"))
-    p.add_argument("--port", type=int, default=0, help=_("port (varsayilan: bos bir port)", "port (default: a free port)"))
-    p.add_argument("--tarayici-yok", "--no-browser", dest="tarayici_yok", action="store_true",
-                   help=_("tarayiciyi acma, yalnizca adresi yaz", "do not open the browser, only print the address"))
+    p = sub.add_parser("ui", help="web arayüzünü açar (yalnızca bu bilgisayardan erişilir)")
+    p.add_argument("--port", type=int, default=0, metavar="sayı", help="port numarası. Verilmezse: boş bir port")
+    p.add_argument("--no-browser", dest="tarayici_yok", action="store_true",
+                   help="tarayıcıyı açmaz, yalnızca adresi yazar")
 
-    p = sub.add_parser("skill", aliases=["beceri"], help=_(
-        "Claude Code icin beceri dosyasini (SKILL.md) basar ya da bir beceri klasorune yazar",
-        "prints the Claude Code skill file (SKILL.md) or writes it into a skills folder"))
-    p.add_argument("--yaz", "--write", dest="yaz", metavar="KLASOR", help=_(
-        "beceri klasoru (or. ~/.claude/skills ya da <proje>/.claude/skills); icine theaipanel/SKILL.md yazilir",
-        "skills folder (e.g. ~/.claude/skills or <project>/.claude/skills); theaipanel/SKILL.md is written inside"))
-    p.add_argument("--force", action="store_true", help=_("farkli bir SKILL.md varsa uzerine yaz",
-                                                          "overwrite a different existing SKILL.md"))
+    p = sub.add_parser("skill", help="Claude Code için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar")
+    p.add_argument("--write", dest="yaz", metavar="klasör",
+                   help="beceri klasörü (ör. ~/.claude/skills); içine theaipanel/SKILL.md yazılır")
+    p.add_argument("--force", action="store_true", help="farklı bir SKILL.md varsa üzerine yazar")
 
-    p = sub.add_parser("entegre", aliases=["integrate"], help=_(
-        "paneli ajan araclarina baglar: beceri dosyasi ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code)",
-        "connects the panel to agent tools: skill file and MCP server (Claude Code, Codex, Antigravity, Kimi Code)"))
-    p.add_argument("--araclar", "--tools", dest="araclar", help=_(
-        "virgulle: claude,codex,agy,kimi (varsayilan: kurulu olanlar)",
-        "comma-separated: claude,codex,agy,kimi (default: the installed ones)"))
+    p = sub.add_parser("integrate", help="paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu "
+                                         "(Claude Code, Codex, Antigravity, Kimi Code)")
+    p.add_argument("--tools", dest="araclar", metavar="araçlar",
+                   help="virgülle: claude,codex,agy,kimi. Verilmezse: kurulu olanlar")
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--yalniz-beceri", "--skill-only", dest="yalniz_beceri", action="store_true",
-                   help=_("yalnizca beceri dosyasi", "only the skill file"))
-    g.add_argument("--yalniz-mcp", "--mcp-only", dest="yalniz_mcp", action="store_true",
-                   help=_("yalnizca MCP kaydi", "only the MCP registration"))
-    p.add_argument("--goster", "--dry-run", dest="goster", action="store_true",
-                   help=_("yapilacaklari yaz, hicbir seyi degistirme", "print what would be done, change nothing"))
-    p.add_argument("--force", action="store_true", help=_("var olan kaydi ve beceri dosyasini yenile",
-                                                          "renew an existing registration and skill file"))
+    g.add_argument("--skill-only", dest="yalniz_beceri", action="store_true", help="yalnızca beceri dosyası")
+    g.add_argument("--mcp-only", dest="yalniz_mcp", action="store_true", help="yalnızca MCP kaydı")
+    p.add_argument("--dry-run", dest="goster", action="store_true", help="yapılacakları yazar, hiçbir şeyi değiştirmez")
+    p.add_argument("--force", action="store_true", help="var olan kaydı ve beceri dosyasını yeniler")
 
-    p = sub.add_parser("anahtar", aliases=["key"], help=_(
-        "EVREN API anahtarini kaydeder (macOS: Anahtar Zinciri; oteki sistemler: yalnizca sizin okuyabildiginiz dosya)",
-        "saves the EVREN API key (macOS: Keychain; other systems: a file only you can read)"))
-    p.add_argument("saglayici", choices=["evren"], help=_("anahtarin saglayicisi", "the key's provider"))
+    p = sub.add_parser("key", help="EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne, öteki sistemlerde "
+                                   "yalnızca sizin okuyabildiğiniz bir dosyaya)")
+    p.add_argument("saglayici", choices=["evren"], metavar="evren", help="anahtarın sağlayıcısı (şimdilik yalnızca evren)")
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--durum", "--status", dest="durum", action="store_true",
-                   help=_("anahtarin nereden okunacagini yaz (degeri gostermez)",
-                          "print where the key is read from (never shows it)"))
-    g.add_argument("--sil", "--delete", dest="sil", action="store_true",
-                   help=_("kayitli anahtari sil", "delete the saved key"))
-    p.add_argument("--dosya", "--file", dest="dosya", action="store_true",
-                   help=_("macOS'ta da Anahtar Zinciri yerine dosyaya kaydet", "save to a file on macOS too"))
+    g.add_argument("--status", dest="durum", action="store_true",
+                   help="anahtarın nereden okunacağını yazar (anahtarı göstermez)")
+    g.add_argument("--delete", dest="sil", action="store_true", help="kayıtlı anahtarı siler")
+    p.add_argument("--file", dest="dosya", action="store_true", help="macOS'ta da Anahtar Zinciri yerine dosyaya kaydeder")
 
-    sub.add_parser("mcp", help=_(
-        "paneli MCP sunucusu olarak stdio uzerinden acar (Claude Code, Codex, Antigravity, Kimi Code icin)",
-        "serves the panel as an MCP server over stdio (for Claude Code, Codex, Antigravity, Kimi Code)"))
+    sub.add_parser("mcp", help="paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)")
 
-    p = sub.add_parser("preflight", help=_("her CLI kurulu, giris yapmis ve calisiyor mu", "is each CLI installed, logged in and working (uses quota)"))
-    p.add_argument("--timeout", type=float, default=600)
+    p = sub.add_parser("preflight", help="her aracın kurulu, oturum açılmış ve çalışır olduğunu dener "
+                                         "(kullanım hakkı harcar)")
+    p.add_argument("--timeout", type=float, default=600, metavar="saniye", help="her deneme için süre sınırı")
 
     # Panel çalışırken bilgisayar uyumaz (varsayılan); bu seçenek o çalıştırma için engeli kapatır.
-    for ad in ("review", "continue", "finish", "holdout", "dogrula", "preflight", "ui", "mcp"):
-        sub.choices[ad].add_argument("--allow-sleep", dest="allow_sleep", action="store_true", help=_(
-            "panel calisirken bilgisayarin uyumasina izin ver (varsayilan: uyumaz)",
-            "let the computer sleep while the panel works (default: it stays awake)"))
+    for ad in ("review", "continue", "finish", "holdout", "verify", "preflight", "ui", "mcp"):
+        sub.choices[ad].add_argument("--allow-sleep", dest="allow_sleep", action="store_true",
+                                     help="panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)")
 
+    argv = _eski_adlari_cevir(list(sys.argv[1:] if argv is None else argv))
     args = parser.parse_args(argv)
     args.command = COMMAND_ALIASES.get(args.command, args.command)
     if getattr(args, "on_ayar", None):
@@ -273,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
         from .entegre import ARAC_SIRASI, calistir as entegre_calistir
         araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
         if araclar and any(a not in ARAC_SIRASI for a in araclar):
-            print(_(f"Gecersiz arac; secenekler: {', '.join(ARAC_SIRASI)}",
+            print(_(f"Geçersiz araç; seçenekler: {', '.join(ARAC_SIRASI)}",
                     f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
             return 2
         try:
@@ -298,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
                     detail = detail.partition(" '")[0].partition(' "')[0]
             elif isinstance(e, OSError) and e.filename:
                 path = e.filename
-            print(_(f"Yapilandirma okunamadi: {path}: {detail}", f"Could not read configuration: {path}: {detail}"))
+            print(_(f"Yapılandırma okunamadı: {path}: {detail}", f"Could not read configuration: {path}: {detail}"))
             return 2
         if args.command == "adaptorler":
             return cmd_adaptorler(cfg, as_json=args.json)
@@ -361,7 +343,7 @@ def _kilitle(args, cfg) -> int:
         with calisma_kilidi(run_dir), kullanim.calisma(run_dir, cfg, asim_onayli=getattr(args, "sinir_asimi", False)):
             return _komut(args, cfg)
     except Kilitli:
-        print(_(f"Bu calisma su an baska bir yerde (or. web arayuzunde) calisiyor: {run_dir.name}",
+        print(_(f"Bu çalışma şu an başka bir yerde (or. web arayüzünde) çalışıyor: {run_dir.name}",
                 f"This work is running elsewhere right now (e.g. in the web interface): {run_dir.name}"))
         return 2
 
@@ -369,8 +351,8 @@ def _kilitle(args, cfg) -> int:
 def _komut(args, cfg) -> int:
     if args.command in ("review", "continue", "preflight", "dogrula", "holdout") and not has_roles(cfg):
         where = cfg.get("_config_path") or _rel(DEFAULT_CONFIG)
-        print(_(f"Roller tanimli degil ({where}): en az bir etkin hakem, editor ve revizor gerekli.\n"
-                f"Ornek yapilandirma icin: theaipanel init   (abonelik olmadan denemek icin: theaipanel init --sahte)",
+        print(_(f"Roller tanımlı değil ({where}): en az bir etkin hakem, editör ve düzeltici gerekli.\n"
+                f"Örnek yapılandırma için: theaipanel init   (abonelik olmadan denemek için: theaipanel init --fake)",
                 f"No roles defined ({where}): at least one enabled reviewer, an editor and a reviser are needed.\n"
                 f"Guided setup: theaipanel setup   (to try without a subscription: theaipanel init --fake)"))
         return 2
@@ -406,7 +388,7 @@ def _komut(args, cfg) -> int:
         from . import kullanim
         for d in kullanim.durum(run_dir, kullanim.limitler(cfg)):
             ad = kullanim.sinir_adi(d["ad"])
-            print(_(f"Kullanim siniri: {ad} {d['kullanilan']}/{d['sinir']} (%{int(d['oran'] * 100)})",
+            print(_(f"Kullanım sınırı: {ad} {d['kullanilan']}/{d['sinir']} (%{int(d['oran'] * 100)})",
                     f"Usage limit: {ad} {d['kullanilan']}/{d['sinir']} ({int(d['oran'] * 100)}%)"))
         return 0
     return 2
@@ -418,12 +400,12 @@ def _gunluk_ozeti(run_dir: pathlib.Path, son: int = 10) -> None:
     z = gunluk.dogrula(run_dir)
     if not kayitlar and z["saglam"]:
         return
-    print(_(f"\nKarar gunlugu (son {len(kayitlar)} / {z['kayit']} kayit, {gunluk.DOSYA}):",
+    print(_(f"\nKarar günlüğü (son {len(kayitlar)} / {z['kayit']} kayıt, {gunluk.DOSYA}):",
             f"\nDecision log (last {len(kayitlar)} of {z['kayit']} records, {gunluk.DOSYA}):"))
     for k in kayitlar:
         print("  " + gunluk.satir(k))
     if not z["saglam"]:
-        print(_(f"UYARI: karar gunlugunun zinciri {z['kirik']}. kayitta kirik (kayit silinmis ya da degistirilmis).",
+        print(_(f"UYARI: karar günlüğünün zinciri {z['kirik']}. kayıtta kırık (kayıt silinmiş ya da değiştirilmiş).",
                 f"WARNING: the decision log chain breaks at record {z['kirik']} (a record was removed or changed)."))
 
 
@@ -448,9 +430,9 @@ def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
     if as_json:
         print(json.dumps(rows, indent=2))
     else:
-        print(_("Ad | Marka | Kurulu | Eforlar | Revizor | Istem kanali | Veri notu",
+        print(_("Ad | Marka | Kurulu | Çaba düzeyleri | Düzeltici | İstem kanalı | Veri notu",
                 "Name | Brand | Installed | Efforts | Reviser | Prompt channel | Data note"))
-        yes, no = _("evet", "yes"), _("hayir", "no")
+        yes, no = _("evet", "yes"), _("hayır", "no")
         for row in rows:
             installed = yes if row["installed"] else no
             can_edit = yes if row["can_edit"] else no
@@ -461,19 +443,15 @@ def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
 
 
 def _example(name: str) -> pathlib.Path:
-    """Paketle gelen örnek dosya; arayüz İngilizceyse ve varsa İngilizce sürümü."""
-    from . import dil
-    localized = EXAMPLES_DIR / "en" / name
-    return localized if dil.current() == "en" and localized.is_file() else EXAMPLES_DIR / name
+    """Paketle gelen örnek dosya."""
+    return EXAMPLES_DIR / name
 
 
 def apply_config(cfg: dict) -> None:
     """Çalışmalar klasörü ve isteğe bağlı git sürümlemesi."""
     from . import gitops
     from . import round as rnd
-    from .prompts import set_template_language
     rnd.set_runs_dir(cfg["works_dir"])
-    set_template_language(cfg.get("report_language"))
     gitops.ENABLED = bool(cfg.get("git_commit"))
 
 
@@ -482,7 +460,7 @@ def cmd_init(args) -> int:
     if args.config:
         target = pathlib.Path(args.config).expanduser()
     if target.exists() and not args.force:
-        print(_(f"Zaten var: {_rel(target)} (uzerine yazmak icin --force)", f"Already exists: {_rel(target)} (use --force to overwrite)"))
+        print(_(f"Zaten var: {_rel(target)} (üzerine yazmak için --force)", f"Already exists: {_rel(target)} (use --force to overwrite)"))
         return 2
     src = _example("config-sahte.yaml" if args.sahte else "config-ornek.yaml")
     text = src.read_text(encoding="utf-8")
@@ -490,15 +468,15 @@ def cmd_init(args) -> int:
         text = re.sub(r"^works_dir:.*$", lambda _m: f"works_dir: {args.works_dir}", text, count=1, flags=re.M)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
-    print(_(f"Yazildi: {_rel(target)}", f"Written: {_rel(target)}"))
+    print(_(f"Yazıldı: {_rel(target)}", f"Written: {_rel(target)}"))
     if args.sahte:
-        print(_("Butun roller sahte (demo) adaptorde: gercek model cagrilmaz, abonelik gerekmez.", "Every role uses the fake (demo) adapter: no real model is called, no subscription needed."))
+        print(_("Bütün roller sahte (demo) araçta: gerçek model çağrılmaz, abonelik gerekmez.", "Every role uses the fake (demo) adapter: no real model is called, no subscription needed."))
     else:
-        print(_("Dosyayi acip kurulu CLI'lariniza gore rolleri (hakemler, editor, revizor) duzenleyin; "
+        print(_("Dosyayı açıp kurulu CLI'larınıza göre rolleri (hakemler, editör, düzeltici) düzenleyin; "
                 "sonra: theaipanel preflight",
                 "Open the file and edit the roles (reviewers, editor, reviser) for your installed CLIs; "
                 "then: theaipanel preflight"))
-    print(_("Ilk calisma icin: theaipanel new <ad> --metin <taslak.md>   (denemek icin: --ornek)", "First work: theaipanel new <name> --text <draft.md>   (to try: --example)"))
+    print(_("İlk çalışma için: theaipanel new <ad> --text <taslak.md>   (denemek için: --example)", "First work: theaipanel new <name> --text <draft.md>   (to try: --example)"))
     return 0
 
 
@@ -509,9 +487,9 @@ def cmd_arsiv(args) -> int:
         if args.command == "trash":
             liste = arsiv.cop_listesi()
             if not liste:
-                print(_("Cop kutusu bos.", "The trash is empty."))
+                print(_("Çöp kutusu boş.", "The trash is empty."))
             for o in liste:
-                print(_(f"{o['cop_ad']}  ({o['ad']}; {o['kalan_gun']} gun sonra kalici silinir)",
+                print(_(f"{o['cop_ad']}  ({o['ad']}; {o['kalan_gun']} gün sonra kalıcı silinir)",
                         f"{o['cop_ad']}  ({o['ad']}; deleted for good in {o['kalan_gun']} days)"))
             return 0
         if args.command == "restore":
@@ -521,11 +499,11 @@ def cmd_arsiv(args) -> int:
         run_dir = pathlib.Path(rnd.RUNS_DIR) / args.ad
         if not args.ad or "/" in args.ad or "\\" in args.ad or args.ad.startswith(".") or not run_dir.is_dir() \
                 or run_dir.is_symlink():
-            print(_(f"Calisma bulunamadi: {args.ad}", f"Work not found: {args.ad}"))
+            print(_(f"Çalışma bulunamadı: {args.ad}", f"Work not found: {args.ad}"))
             return 2
         if args.command == "archive":
             arsiv.arsivle(run_dir)
-            print(_(f"Arsivlendi: {args.ad} (geri almak icin: theaipanel unarchive {args.ad})",
+            print(_(f"Arşivlendi: {args.ad} (geri almak için: theaipanel unarchive {args.ad})",
                     f"Archived: {args.ad} (to undo: theaipanel unarchive {args.ad})"))
         elif args.command == "unarchive":
             arsiv.arsivden_cikar(run_dir)
@@ -533,14 +511,14 @@ def cmd_arsiv(args) -> int:
         else:
             if not args.yes:
                 if not sys.stdin.isatty():
-                    print(_("Onay icin --yes ekleyin.", "Add --yes to confirm."))
+                    print(_("Onay için --yes ekleyin.", "Add --yes to confirm."))
                     return 2
-                cevap = input(_(f"'{args.ad}' cop kutusuna tasinsin mi? [e/H] ", f"Move '{args.ad}' to the trash? [y/N] "))
+                cevap = input(_(f"'{args.ad}' çöp kutusuna taşınsın mı? [e/H] ", f"Move '{args.ad}' to the trash? [y/N] "))
                 if cevap.strip().lower() not in ("e", "evet", "y", "yes"):
-                    print(_("Vazgecildi.", "Cancelled."))
+                    print(_("Vazgeçildi.", "Cancelled."))
                     return 1
             cop_ad = arsiv.sil(run_dir)
-            print(_(f"Cop kutusuna tasindi: {cop_ad}. {arsiv.COP_GUN} gun icinde geri alabilirsiniz: "
+            print(_(f"Çöp kutusuna taşındı: {cop_ad}. {arsiv.COP_GUN} gün içinde geri alabilirsiniz: "
                     f"theaipanel restore {cop_ad}",
                     f"Moved to the trash: {cop_ad}. You can restore it for {arsiv.COP_GUN} days: "
                     f"theaipanel restore {cop_ad}"))
@@ -574,8 +552,8 @@ def cmd_anahtar(args) -> int:
         return anahtar.sil(ad)
     kod = anahtar.kaydet(ad, dosyaya=args.dosya)
     if kod == 0:
-        print(_("Masaustu uygulamalari ve terminal artik anahtari gorur. Terminaldeki eski bir "
-                f"`export {ad}=...` satiri varsa once o kullanilir; anahtar degistiyse onu silin.",
+        print(_("Masaüstü uygulamaları ve terminal artık anahtarı görür. Terminaldeki eski bir "
+                f"`export {ad}=...` satırı varsa önce o kullanılır; anahtar değiştiyse onu silin.",
                 "Desktop apps and the terminal now see the key. If an old "
                 f"`export {ad}=...` line exists in your shell profile, it is used first; remove it if the key changed."))
     return kod
@@ -589,7 +567,7 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
     from .conditions import VERIFIED_FILE, installed_versions, record_verified
     tests = PACKAGE_DIR.parent.parent / "tests"
     if not (tests / "test_real.py").is_file():
-        print(_("Gercek CLI testleri yalnizca kaynak deposundan calisir (tests/ klasoru bulunamadi).", "Real CLI tests only run from the source repository (tests/ folder not found)."))
+        print(_("Gerçek CLI testleri yalnızca kaynak deposundan çalışır (tests/ klasörü bulunamadı).", "Real CLI tests only run from the source repository (tests/ folder not found)."))
         return 2
     secili = {x.strip() for x in (araclar or "").split(",") if x.strip()}
     surumler = installed_versions(cfg)
@@ -601,14 +579,12 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
         rollu = {e.get("adapter") for e in cfg.get("reviewers") or [] if e.get("enabled", True)}
         rollu.add((cfg.get("reviser") or {}).get("adapter"))
         if secili - rollu:
-            print(_(f"Bu yapilandirmada hakem ya da revizor olmayan arac: {', '.join(sorted(secili - rollu))}",
+            print(_(f"Bu yapılandırmada hakem ya da düzeltici olmayan araç: {', '.join(sorted(secili - rollu))}",
                     f"Not a reviewer or the reviser in this configuration: {', '.join(sorted(secili - rollu))}"))
             return 2
-    print(_("Kurulu surumler: ", "Installed versions: ") + ", ".join(f"{k} {v}" for k, v in surumler.items()
+    print(_("Kurulu sürümler: ", "Installed versions: ") + ", ".join(f"{k} {v}" for k, v in surumler.items()
                                                                   if not secili or k in secili))
-    print(_("Gercek CLI testleri calisiyor (kota harcar, birkac dakika surer)...", "Running the real CLI tests (uses quota, takes a few minutes)..."))
-    from . import dil
-    saved_lang, saved_env = dil.current(), os.environ.get("THEAIPANEL_LANG")
+    print(_("Gerçek CLI testleri çalışıyor (kullanım hakkı harcar, birkaç dakika sürer)...", "Running the real CLI tests (uses quota, takes a few minutes)..."))
     os.environ["PANEL_REAL"] = "1"
     saved_cfg = os.environ.get("PANEL_REAL_CONFIG")
     if cfg.get("_config_path"):       # testler kullanıcının seçtiği yapılandırmayla (--config) çalışır
@@ -621,23 +597,18 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
         else:
             suite = unittest.defaultTestLoader.discover(str(tests), top_level_dir=str(tests.parent))
         result = unittest.TextTestRunner(verbosity=1).run(suite)
-    finally:   # testler dili Türkçeye sabitler; kullanıcının dilini geri koy
+    finally:
         os.environ.pop("PANEL_REAL_ARACLAR", None)
         if saved_cfg is None:
             os.environ.pop("PANEL_REAL_CONFIG", None)
         else:
             os.environ["PANEL_REAL_CONFIG"] = saved_cfg
-        if saved_env is None:
-            os.environ.pop("THEAIPANEL_LANG", None)
-        else:
-            os.environ["THEAIPANEL_LANG"] = saved_env
-        dil.set_language(saved_lang)
-    beklenen = {"secilen adaptor hakem degil", "revizor secilen araclar arasinda degil"} if secili else set()
+    beklenen = {"seçilen araç hakem değil", "düzeltici seçilen araçlar arasında değil"} if secili else set()
     if not result.wasSuccessful() or any(neden not in beklenen for _t, neden in result.skipped) or result.testsRun - len(result.skipped) < 1:
-        print(_("Testler gecmedi (ya da atlanan var); dogrulanmis surumler DEGISTIRILMEDI.", "Tests failed (or some were skipped); verified versions were NOT changed."))
+        print(_("Testler geçmedi (ya da atlanan var); doğrulanmış sürümler DEĞİŞTİRİLMEDİ.", "Tests failed (or some were skipped); verified versions were NOT changed."))
         return 1
     record_verified(cfg, only=secili or None)
-    print(_(f"Tamam: surumler {_rel(VERIFIED_FILE)} dosyasina yazildi.", f"Done: versions written to {_rel(VERIFIED_FILE)}."))
+    print(_(f"Tamam: sürümler {_rel(VERIFIED_FILE)} dosyasına yazıldı.", f"Done: versions written to {_rel(VERIFIED_FILE)}."))
     return 0
 
 
@@ -652,18 +623,18 @@ def cmd_holdout(args, cfg) -> int:
         return 2
     entry = ho.holdout_cfg(cfg)
     if not entry.get("adapter") or not cfg["bins"].get(entry["adapter"]):
-        print(_("Son sinav hakemi kurulu degil (config.yaml → holdout.adapter ve bins).", "No holdout reviewer configured (config.yaml → holdout.adapter and bins)."))
+        print(_("Bağımsız hakem kurulu değil (config.yaml → holdout.adapter ve bins).", "No holdout reviewer configured (config.yaml → holdout.adapter and bins)."))
         return 2
-    who = f"{entry['adapter']} · {entry.get('model') or _('varsayilan', 'default')} / {entry.get('effort') or '-'}"
+    who = f"{entry['adapter']} · {entry.get('model') or _('varsayılan', 'default')} / {entry.get('effort') or '-'}"
     if args.ac or args.kapat:
         meta = ho.set_enabled(run_dir, bool(args.ac))
-        state = _("ACIK", "ON") if args.ac else _("KAPALI", "OFF")
-        print(_(f"Son sinav hakemi ({who}) bu calismada {state}: {run_dir.name}",
+        state = _("AÇIK", "ON") if args.ac else _("KAPALI", "OFF")
+        print(_(f"Bağımsız hakem ({who}) bu çalışmada {state}: {run_dir.name}",
                 f"Holdout reviewer ({who}) for this work is {state}: {run_dir.name}"))
         if args.ac and (meta.get("finished") or meta.get("awaiting_final_acceptance")):
-            print(_(f"Calisma zaten bitis asamasinda; hemen calistirmak icin: theaipanel holdout {run_dir.name} --simdi", f"The work is already finishing; to run it now: theaipanel holdout {run_dir.name} --now"))
+            print(_(f"Çalışma zaten bitiş aşamasında; hemen çalıştırmak için: theaipanel holdout {run_dir.name} --now", f"The work is already finishing; to run it now: theaipanel holdout {run_dir.name} --now"))
         elif args.ac:
-            print(_("Panelin kendi bitisinde (son kabulden once) bir kez calisacak.", "It will run once when the panel finishes (before final acceptance)."))
+            print(_("Panelin kendi bitişinde (son kabulden önce) bir kez çalışacak.", "It will run once when the panel finishes (before final acceptance)."))
         return 0
     if args.simdi:
         final_draft = ho.current_final_draft(run_dir)
@@ -678,12 +649,12 @@ def cmd_holdout(args, cfg) -> int:
             print(_(f"Rapor: {run_dir / rec['md']}", f"Report: {run_dir / rec['md']}"))
         return 0 if rec.get("ok") else 1
     meta = load_run(run_dir)
-    print(_(f"Son sinav hakemi: {who}", f"Holdout reviewer: {who}"))
-    state = _("ACIK", "ON") if ho.is_enabled(meta, cfg) else _("kapali", "off")
-    every = _(" (config: butun calismalarda acik)", " (config: on for every work)") if entry.get("enabled") else ""
-    print(_(f"Bu calismada: {state}{every}", f"For this work: {state}{every}"))
+    print(_(f"Bağımsız hakem: {who}", f"Holdout reviewer: {who}"))
+    state = _("AÇIK", "ON") if ho.is_enabled(meta, cfg) else _("kapalı", "off")
+    every = _(" (config: bütün çalışmalarda açık)", " (config: on for every work)") if entry.get("enabled") else ""
+    print(_(f"Bu çalışmada: {state}{every}", f"For this work: {state}{every}"))
     rec = ho.last_result(run_dir)
-    print(_("Son sonuc: ", "Last result: ") + (ho.note(rec) if rec else _("yok", "none")))
+    print(_("Son sonuç: ", "Last result: ") + (ho.note(rec) if rec else _("yok", "none")))
     return 0
 
 
@@ -705,7 +676,7 @@ def cmd_new(args) -> int:
     work = rnd.new_work_dir(args.ad)
     work.mkdir(parents=True)
     from . import dil
-    template = TEMPLATES_DIR / "en" / "brief.md" if dil.current() == "en" else TEMPLATES_DIR / "brief.md"
+    template = TEMPLATES_DIR / "brief.md"
     if not showcase:
         shutil.copyfile(template if template.is_file() else TEMPLATES_DIR / "brief.md", work / "brief.md")
     if src:
@@ -716,20 +687,20 @@ def cmd_new(args) -> int:
         shutil.copyfile(showcase / "cevap-anahtari.md", work / "cevap-anahtari.md")
     rel = _rel(work)
     rubrics = ", ".join(shown_rubric_names())
-    print(_(f"Yeni calisma: {rel}", f"New work: {rel}"))
-    print(_("Siradaki adimlar:", "Next steps:"))
+    print(_(f"Yeni çalışma: {rel}", f"New work: {rel}"))
+    print(_("Sıradaki adımlar:", "Next steps:"))
     step = 1
     if not src:
         print(_(f"  {step}. Metninizi {rel}/metin.md olarak kaydedin (.tex ya da .txt de olur).", f"  {step}. Save your text as {rel}/metin.md (.tex or .txt also work)."))
         step += 1
     if showcase:
         print(_(f"  {step}. theaipanel review {rel} --rubric genel; sonra {rel}/tur-01/editor.md'yi "
-                f"{rel}/cevap-anahtari.md ile karsilastirin (sahte adaptor yalnizca akisi gosterir).",
+                f"{rel}/cevap-anahtari.md ile karşılaştırın (sahte araç yalnızca akışı gösterir).",
                 f"  {step}. theaipanel review {rel} --rubric general; then compare {rel}/tur-01/editor.md with "
                 f"{rel}/cevap-anahtari.md (the fake adapter only shows the flow)."))
         return 0
-    print(_(f"  {step}. {rel}/brief.md'yi doldurun (amac, okur, kalite citasi, basarisizlik olcutleri, teslim, uzunluk siniri).", f"  {step}. Fill in {rel}/brief.md (purpose, reader, quality bar, failure criteria, delivery, length limit)."))
-    print(_(f"  {step + 1}. theaipanel review {rel} --rubric <olcut>   (olcutler: {rubrics})", f"  {step + 1}. theaipanel review {rel} --rubric <rubric>   (rubrics: {rubrics})"))
+    print(_(f"  {step}. {rel}/brief.md'yi doldurun (amaç, okur, kalite çıtası, başarısızlık ölçütleri, teslim, uzunluk sınırı).", f"  {step}. Fill in {rel}/brief.md (purpose, reader, quality bar, failure criteria, delivery, length limit)."))
+    print(_(f"  {step + 1}. theaipanel review {rel} --rubric <ölçüt>   (ölçütler: {rubrics})", f"  {step + 1}. theaipanel review {rel} --rubric <rubric>   (rubrics: {rubrics})"))
     return 0
 
 
@@ -755,7 +726,7 @@ def cmd_brief(args, cfg) -> int:
         if args.onayla:
             return True
         if not sys.stdin.isatty():
-            print(_("Etkilesimsiz kabuk: onay icin --onayla ekleyin.", "Non-interactive shell: add --confirm to approve."))
+            print(_("Etkileşimsiz kabuk: onay için --confirm ekleyin.", "Non-interactive shell: add --confirm to approve."))
             return False
         return input(f"{question} {_('[e/H]', '[y/N]')} ").strip().lower() in ("e", "evet", "y", "yes")
     return update_brief(run_dir, new, args.gerekce, confirm)
@@ -772,15 +743,15 @@ def cmd_review(args, cfg) -> int:
 
     if target.is_dir():                       # çalışma klasörü: metin.* + brief.md
         if args.brief:
-            print(_("Calisma klasoru verildiginde brief, klasordeki brief.md'dir; --brief kullanmayin.", "With a work folder the brief is its brief.md; do not use --brief."))
+            print(_("Çalışma klasörü verildiğinde görev tanımı, klasördeki brief.md'dir; --brief kullanmayın.", "With a work folder the brief is its brief.md; do not use --brief."))
             return 2
         if (target / "run.json").exists():
-            print(_(f"Bu calisma zaten baslatilmis. Devam icin: theaipanel continue {target.name}", f"This work has already started. To continue: theaipanel continue {target.name}"))
+            print(_(f"Bu çalışma zaten başlatılmış. Devam için: theaipanel continue {target.name}", f"This work has already started. To continue: theaipanel continue {target.name}"))
             return 2
         drafts = sorted(p for p in target.glob("metin.*") if p.is_file())
         if len(drafts) != 1:
             found = ", ".join(p.name for p in drafts) or _("yok", "none")
-            print(_(f"{_rel(target)} icinde tek bir metin dosyasi olmali "
+            print(_(f"{_rel(target)} içinde tek bir metin dosyası olmalı "
                     f"(metin.md, metin.tex ya da metin.txt); bulunan: {found}",
                     f"{_rel(target)} must contain exactly one text file "
                     f"(metin.md, metin.tex or metin.txt); found: {found}"))
@@ -788,14 +759,14 @@ def cmd_review(args, cfg) -> int:
         draft, brief, work = drafts[0], target / "brief.md", target
     elif target.is_file():                    # eski yol: dosya + --brief → yeni çalışma klasörü
         if not args.brief:
-            print(_("Dosya verdiyseniz --brief gerekli. Daha kolayi: theaipanel new <ad> ile bir calisma klasoru acin.", "With a file, --brief is required. Easier: create a work folder with theaipanel new <name>."))
+            print(_("Dosya verdiyseniz --brief gerekli. Daha kolayı: theaipanel new <ad> ile bir çalışma klasörü açın.", "With a file, --brief is required. Easier: create a work folder with theaipanel new <name>."))
             return 2
         draft, brief, work = target, pathlib.Path(args.brief).expanduser().resolve(), None
     else:
-        print(_(f"bulunamadi: {args.hedef}", f"not found: {args.hedef}"))
+        print(_(f"bulunamadı: {args.hedef}", f"not found: {args.hedef}"))
         return 2
     if not brief.is_file():
-        print(_(f"brief yok: {brief}", f"no brief: {brief}"))
+        print(_(f"görev tanımı yok: {brief}", f"no brief: {brief}"))
         return 2
 
     texts = {draft.name: draft.read_text(encoding="utf-8"), brief.name: brief.read_text(encoding="utf-8")}
@@ -812,7 +783,7 @@ def cmd_review(args, cfg) -> int:
     except (FileNotFoundError, FileExistsError) as e:
         print(e)
         return 2
-    print(_(f"Calisma: {_rel(run_dir)}", f"Work: {_rel(run_dir)}"))
+    print(_(f"Çalışma: {_rel(run_dir)}", f"Work: {_rel(run_dir)}"))
     from . import kullanim
     from .kilit import Kilitli, calisma_kilidi
     if work is not None:            # klasör hedefi: _kilitle bu çalışmayı zaten kilitledi
@@ -822,7 +793,7 @@ def cmd_review(args, cfg) -> int:
         with calisma_kilidi(run_dir), kullanim.calisma(run_dir, cfg):
             return _ilk_tur(run_dir, cfg)
     except Kilitli:
-        print(_(f"Bu calisma su an baska bir yerde calisiyor: {run_dir.name}",
+        print(_(f"Bu çalışma şu an başka bir yerde çalışıyor: {run_dir.name}",
                 f"This work is running elsewhere right now: {run_dir.name}"))
         return 2
 
@@ -832,7 +803,7 @@ def _ilk_tur(run_dir: pathlib.Path, cfg: dict) -> int:
     rnd.run_reviews(run_dir, 1, cfg)
     editor = rnd.run_editor(run_dir, 1, cfg)
     if editor is None:
-        print(_(f"Tur tamamlanamadi. Ayrinti: {_rel(rnd.round_dir(run_dir, 1))}", f"Round could not be completed. Details: {_rel(rnd.round_dir(run_dir, 1))}"))
+        print(_(f"Tur tamamlanamadı. Ayrıntı: {_rel(rnd.round_dir(run_dir, 1))}", f"Round could not be completed. Details: {_rel(rnd.round_dir(run_dir, 1))}"))
         return 1
     from .loop import continue_run, gate_message
     if rnd.load_run(run_dir)["gate"] == "auto":

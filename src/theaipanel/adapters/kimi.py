@@ -37,24 +37,24 @@ istenen cikti olsun.
 class KimiAdapter(Adapter):
     info = AdapterInfo(
         name="kimi", brand="Kimi Code", bin_name="kimi", install_url="https://moonshotai.github.io/kimi-code/",
-        data_note="Metin Moonshot AI'a gonderilir.",
+        data_note="Metin Moonshot AI'a gönderilir.",
         data_note_en="Text is sent to Moonshot AI.",
         efforts=("low", "high", "max"), effort_key="effort", forbidden_efforts={},
         prompt_channel="arguman", can_edit=True, text_edit=True,
-        isolation=("Cagriya ozel ajan dosyasi araclari ve alt ajanlari kapatir.",
+        isolation=("Çağrıya özel ajan dosyası araçları ve alt ajanları kapatır.",
                    "Sistem istemine AGENTS.md eklenmez.",
-                   "Revizorde de arac yok: duzeltilmis metni yanitinda verir, dosyayi panel yazar."),
+                   "Düzelticide de araç yok: düzeltilmiş metni yanıtında verir, dosyayı panel yazar."),
         auth_args=None, models_args=None,
     )
     name = info.name
 
     def build(self, prompt_text, timeout, call_dir, out_dir, label):
         if surec.is_windows_batch(self.bin):
-            raise ValueError("Windows'ta .cmd/.bat ikilisine istem argumanla verilemez "
-                             "(cmd.exe enjeksiyonu); .exe kullanin")
+            raise ValueError("Windows'ta .cmd/.bat ikilisine istem argümanla verilemez "
+                             "(cmd.exe enjeksiyonu); .exe kullanın")
         limit = int(self.options.get("max_arg_bytes") or surec.default_max_arg_bytes())
         if len(prompt_text.encode("utf-8")) > limit:
-            raise ValueError(f"kimi istemi {limit} bayti asiyor; araci olmadigi icin dosyadan okutulamaz")
+            raise ValueError(f"kimi istemi {limit} baytı aşıyor; aracı olmadığı için dosyadan okutulamaz")
         agent = out_dir / f"{label}.agent.md"
         agent.write_text(AGENT_FILE, encoding="utf-8")
         argv = [self.bin, "--agent-file", str(agent), "--output-format", "stream-json"]
@@ -83,5 +83,5 @@ class KimiAdapter(Adapter):
                 error = f"kimi hata: {str(obj.get('content') or obj.get('message') or obj)[:300]}"
         text = replies[-1] if replies else ""
         if exit_code != 0 and not error:
-            error = f"kimi cikis {exit_code}: {stderr.strip()[-300:]}"
+            error = f"kimi çıkış {exit_code}: {stderr.strip()[-300:]}"
         return text, self.model, None, error

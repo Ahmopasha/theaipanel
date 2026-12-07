@@ -265,21 +265,57 @@ class TestUctanUca(SunucuTabani):
             c = self.istek("GET", f"/api/calisma/{ad}")[1]
         self.assertEqual(c["durum"], "son_kabul", c["mesaj"])
         self.assertTrue(c["editor_md"], "son kabulde de son editor raporu gelir")
+        # Son taslağı tarayıcıda düzenleme: eski sürüm, boş metin, kilit reddedilir; kaydedilen metin kabul edilir.
+        st = c["son_taslak"]
+        self.assertTrue(st["yol"].endswith("draft.md") and st["metin"] and not st["panel_hali_var"], st)
+        uc = f"/api/calisma/{ad}/son-taslak"
+        yeni = st["metin"].rstrip("\n") + "\n\nYazarın elle eklediği son cümle.\n"
+        self.assertEqual(self.istek("PUT", uc, {"metin": yeni, "beklenen_sha256": "0" * 64})[1].get("kod"), "degisti")
+        self.assertEqual(self.istek("PUT", uc, {"metin": yeni})[0], 400)
+        self.assertEqual(self.istek("PUT", uc, {"metin": "  \n", "beklenen_sha256": st["sha256"]})[0], 422)
+        with calisma_kilidi(self.works / ad):
+            self.assertEqual(self.istek("PUT", uc, {"metin": yeni, "beklenen_sha256": st["sha256"]})[0], 409)
+        kod, r, _ = self.istek("PUT", uc, {"metin": st["metin"], "beklenen_sha256": st["sha256"]})
+        self.assertEqual((kod, r["degisti"]), (200, False))
+        kod, r, _ = self.istek("PUT", uc, {"metin": yeni, "beklenen_sha256": st["sha256"]})
+        self.assertEqual((kod, r["degisti"]), (200, True), r)
+        taslak = self.works / ad / st["yol"]
+        self.assertEqual(taslak.read_text(encoding="utf-8"), yeni)
+        self.assertEqual(taslak.with_name("draft.panel.md").read_text(encoding="utf-8"), st["metin"],
+                         "panelin ürettiği hâl bir kez saklanır")
+        c = self.istek("GET", f"/api/calisma/{ad}")[1]
+        self.assertEqual((c["son_taslak"]["metin"], c["son_taslak"]["sha256"]), (yeni, r["sha256"]))
+        self.assertTrue(c["son_taslak"]["panel_hali_var"])
+        kod, r2, _ = self.istek("PUT", uc, {"metin": yeni + "Bir satır daha.\n", "beklenen_sha256": r["sha256"]})
+        self.assertEqual(kod, 200, r2)
+        self.assertEqual(taslak.with_name("draft.panel.md").read_text(encoding="utf-8"), st["metin"],
+                         "ikinci düzenleme panel hâlinin üzerine yazmaz")
         kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/bitir", ham_govde=b"")
-        self.assertEqual(self.bekle(r["is"])["cikis_kodu"], 0)
+        is_sonucu = self.bekle(r["is"])
+        self.assertEqual(is_sonucu["cikis_kodu"], 0)
+        is_metni = "\n".join(is_sonucu.get("satirlar") or [])
         c = self.istek("GET", f"/api/calisma/{ad}")[1]
         self.assertEqual(c["durum"], "bitti")
         self.assertTrue(c["son_metin"])
+        self.assertIn("Yazarın elle eklediği son cümle.\nBir satır daha.", c["son_metin"], "düzenlenen taslak kabul edilir")
+        self.assertTrue(c["son_metin_yol"].startswith("son-metin"))
+        self.assertEqual(pathlib.Path(c["son_metin_tam_yol"]).resolve(), (self.works / ad / c["son_metin_yol"]).resolve())
+        self.assertIn("Son kabul verildi.", is_metni)
+        self.assertNotIn("yazıldıktan sonra değişmiş", is_metni, "arayüzden düzenleme son kabul raporuna işlendi")
+        self.assertIsNone(c["son_taslak"])
+        self.assertEqual(self.istek("PUT", uc, {"metin": yeni, "beklenen_sha256": r2["sha256"]})[0], 409,
+                         "bitmiş çalışmada düzenleme yok")
         # Karar günlüğü: arayüzden yapılan her adım "arayuz" kaynağıyla, zincir sağlam (Y2).
         kayitlar = list(reversed(c["gunluk"]["kayitlar"]))
         olaylar = [k["olay"] for k in kayitlar]
         self.assertEqual(olaylar[0], "calisma_basladi")
         self.assertEqual(olaylar[-1], "bitti")
         self.assertIn("kararlar_kaydedildi", olaylar)
+        self.assertEqual(olaylar.count("son_taslak_duzenlendi"), 2, "değişmeyen kayıt günlüğe girmez")
         self.assertIn("kararlar_uygulandi", olaylar)
         self.assertEqual({k["kaynak"] for k in kayitlar}, {"arayuz"})
         self.assertTrue(c["gunluk"]["zincir"]["saglam"])
-        self.assertIn("Karar gunlugu", c["gunluk_md"])
+        self.assertIn("Karar günlüğü", c["gunluk_md"])
         liste = self.istek("GET", "/api/calismalar")[1]["calismalar"]
         self.assertEqual([x["ad"] for x in liste], [ad])
 
@@ -404,7 +440,7 @@ class TestUctanUca(SunucuTabani):
         varsayilan = self.istek("GET", "/api/ayarlar/yeni")[1]
         self.assertEqual(varsayilan["kaynak"], "genel")
         ayarlar = dict(varsayilan["ayarlar"], max_rounds=2)
-        ayarlar.pop("ui_language", None)   # arayüz dili genel ayardır; çalışmanın formunda gönderilmez
+        self.assertNotIn("ui_language", ayarlar)   # dil ayarı yok: panel her zaman Türkçe
         kod, r, _ = self.istek("POST", "/api/calismalar", {"ad": "bir", "metin": "Metin.\n", "brief": "# B\n",
                                                           "ayarlar": ayarlar})
         self.assertEqual(kod, 201, r)
@@ -459,7 +495,7 @@ class TestUctanUca(SunucuTabani):
             with redirect_stdout(buf):
                 kod = cli.main(["--config", str(self.tmp / "config.yaml"), "finish", work.name])
         self.assertEqual(kod, 2)
-        self.assertIn("baska bir yerde", buf.getvalue())
+        self.assertIn("başka bir yerde", buf.getvalue())
 
 
 if __name__ == "__main__":
