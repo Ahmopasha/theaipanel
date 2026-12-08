@@ -1,4 +1,4 @@
-"""Claude Code eklentisi (plugin/) ve pazar yeri kaydı (.claude-plugin/marketplace.json) paketle uyumlu mu."""
+"""Eklenti paketi (plugin/: Claude Code, Codex, Antigravity) ve pazar yeri kayıtları paketle uyumlu mu."""
 import json
 import pathlib
 import struct
@@ -36,8 +36,31 @@ class TestClaudePlugin(unittest.TestCase):
         sunucular = _json(EKLENTI / manifest["mcpServers"])["mcpServers"]
         self.assertEqual(sunucular, {"theaipanel": {"command": "theaipanel", "args": ["mcp"]}})
 
+    def test_codex_and_antigravity_manifests_match_claude(self):
+        claude = _json(EKLENTI / ".claude-plugin" / "plugin.json")
+        for klasor in (".codex-plugin", ".antigravity-plugin"):
+            m = _json(EKLENTI / klasor / "plugin.json")
+            with self.subTest(klasor=klasor):
+                self.assertEqual(m["name"], "theaipanel")
+                self.assertEqual(m["version"], __version__)
+                self.assertEqual(m["description"], claude["description"])
+                self.assertEqual(m["skills"], "./skills/")
+        codex = _json(EKLENTI / ".codex-plugin" / "plugin.json")
+        self.assertTrue((EKLENTI / codex["interface"]["logo"]).is_file())
+        self.assertTrue((EKLENTI / _json(EKLENTI / ".antigravity-plugin" / "plugin.json")["logo"]).is_file())
+        pazar = _json(KOK / ".agents" / "plugins" / "marketplace.json")
+        [kayit] = pazar["plugins"]
+        self.assertEqual(kayit["name"], "theaipanel")
+        self.assertEqual((KOK / kayit["source"]["path"]).resolve(), EKLENTI.resolve())
+
+    def test_every_tool_gets_the_same_mcp_server(self):
+        codex = _json(EKLENTI / _json(EKLENTI / ".codex-plugin" / "plugin.json")["mcpServers"])["mcpServers"]
+        self.assertEqual(codex, {"theaipanel": {"command": "theaipanel", "args": ["mcp"], "tool_timeout_sec": 900}})
+        agy = _json(EKLENTI / "mcp_config.json")["mcpServers"]   # Antigravity bu adı okur
+        self.assertEqual(agy, {"theaipanel": {"command": "theaipanel", "args": ["mcp"]}})
+
     def test_icon_is_a_square_png_of_accepted_size(self):
-        veri = (EKLENTI / ".claude-plugin" / "icon.png").read_bytes()
+        veri = (EKLENTI / "assets" / "icon.png").read_bytes()
         self.assertEqual(veri[:8], b"\x89PNG\r\n\x1a\n")
         en, boy = struct.unpack(">II", veri[16:24])
         self.assertEqual(en, boy)

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "theaipanel": {
+      "command": "theaipanel",
+      "args": ["mcp"]
+    }
+  }
+}

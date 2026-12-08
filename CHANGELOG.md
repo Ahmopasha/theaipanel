@@ -2,6 +2,17 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.6.2] - 2026-12-09
+
+### Eklendi
+- Eklenti paketi Codex ve Antigravity için de: `plugin/.codex-plugin/`, `plugin/.antigravity-plugin/`, Codex pazar
+  yeri kaydı `.agents/plugins/marketplace.json`. Codex'te `codex plugin marketplace add Ahmopasha/theaipanel` ve
+  `codex plugin add theaipanel@theaipanel`; Antigravity'de `agy plugin import claude` ya da `agy plugin install`.
+  Kurulum ve `integrate` kopyasını kaldırma tablosu: `docs/ajanlar.md`.
+
+### Değişti
+- Eklenti simgesi `plugin/assets/icon.png`'ye taşındı (üç araç da aynı dosyayı kullanır).
+
 ## [0.6.1] - 2026-12-08
 
 ### Değişti

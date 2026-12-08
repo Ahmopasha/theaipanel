@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code eklentisinin simgesini (plugin/.claude-plugin/icon.png, 512x512) üretir. Yalnızca standart kütüphane.
+"""Claude Code eklentisinin simgesini (plugin/assets/icon.png, 512x512) üretir. Yalnızca standart kütüphane.
 
 Üç hakem (üstte üç daire) ve bir editör (altta geniş çubuk): panelin kendisi.
     python scripts/eklenti_simgesi.py
@@ -40,6 +40,6 @@ def png(genislik: int, yukseklik: int) -> bytes:
 
 
 if __name__ == "__main__":
-    hedef = pathlib.Path(__file__).resolve().parent.parent / "plugin" / ".claude-plugin" / "icon.png"
+    hedef = pathlib.Path(__file__).resolve().parent.parent / "plugin" / "assets" / "icon.png"
     hedef.write_bytes(png(BOYUT, BOYUT))
     print(hedef)

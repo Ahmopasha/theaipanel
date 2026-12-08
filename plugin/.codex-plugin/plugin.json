@@ -1,0 +1,26 @@
+{
+  "name": "theaipanel",
+  "version": "0.6.2",
+  "description": "Have a draft reviewed by The AI Panel: several isolated reviewer models, an editor that merges their findings, and decision gates that stay with you. Needs the theaipanel command (pipx install theaipanel).",
+  "author": {
+    "name": "Ahmopasha"
+  },
+  "homepage": "https://github.com/Ahmopasha/theaipanel",
+  "repository": "https://github.com/Ahmopasha/theaipanel",
+  "license": "MIT",
+  "keywords": ["review", "writing", "multi-model", "editor", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-mcp.json",
+  "interface": {
+    "displayName": "The AI Panel",
+    "shortDescription": "Multi-model review of your drafts",
+    "longDescription": "Sends a draft to several isolated reviewer models; an editor merges their findings into a plan. Every decision gate stays with you.",
+    "developerName": "Ahmopasha",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/Ahmopasha/theaipanel",
+    "logo": "./assets/icon.png",
+    "logoDark": "./assets/icon.png",
+    "defaultPrompt": ["Have this draft reviewed by The AI Panel."]
+  }
+}

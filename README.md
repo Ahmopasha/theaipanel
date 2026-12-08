@@ -83,16 +83,18 @@ elicitation). Ajanın önerisi ön seçili gelir; kaydedilen sizin seçtiğinizd
 gösteremediği için orada inceleme başlatma, karar adımı ve son kabul `theaipanel ui`'den verilir. Ayrıntı ve
 araç başına durum: [docs/ajanlar.md](docs/ajanlar.md).
 
-**Eklenti olarak (Claude Code):** masaüstü uygulamasının Plugins sayfası yalnızca eklenti olarak kurulanları
-listeler. Paneli orada görmek için `integrate` yerine eklentiyi kurun (`theaipanel` komutu yine kurulu olmalı):
+**Eklenti olarak (önerilen):** Claude Code, Codex, Antigravity ve Kimi masaüstü için panel bir eklenti olarak da
+kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır (`theaipanel` komutu yine kurulu
+olmalı). Claude Code'da:
 
 ```text
 /plugin install theaipanel --marketplace Ahmopasha/theaipanel
 ```
 
-Eski Claude Code sürümlerinde: `/plugin marketplace add Ahmopasha/theaipanel`, sonra
-`/plugin install theaipanel@theaipanel`. Kimi masaüstü uygulaması için ve iki kurulumun çakışmaması için:
-[docs/ajanlar.md](docs/ajanlar.md#eklenti-olarak-kurmak-claude-code-ve-kimi-masaüstü).
+Codex'te `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@theaipanel`;
+Antigravity'de (Claude Code eklentisi kuruluysa) `agy plugin import claude`. Aynı araçta eklentiyle `integrate`'i
+birlikte kullanmayın. Kimi masaüstü ve kaldırma adımları:
+[docs/ajanlar.md](docs/ajanlar.md#eklenti-olarak-kurmak-önerilen).
 
 ## Komutlar
 
