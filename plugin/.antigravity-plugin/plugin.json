@@ -1,7 +1,7 @@
 {
   "name": "theaipanel",
   "description": "Have a draft reviewed by The AI Panel: several isolated reviewer models, an editor that merges their findings, and decision gates that stay with you. Needs the theaipanel command (pipx install theaipanel).",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "author": {
     "name": "Ahmopasha"
   },

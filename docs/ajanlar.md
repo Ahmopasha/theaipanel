@@ -20,10 +20,10 @@ Her araç için iki parça kurulur:
 |---|---|---|---|
 | Claude Code | `~/.claude/skills/theaipanel/SKILL.md` | `claude mcp add --scope user` | var |
 | Codex | `~/.agents/skills/theaipanel/SKILL.md` | `codex mcp add` + `tool_timeout_sec = 900` | var |
-| Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | komut satırı bildiriyor; masaüstü uygulamasında pencere açılmadı (aşağıya bakın) |
-| Kimi Code | `~/.agents/skills/theaipanel/SKILL.md` | `~/.kimi-code/mcp.json` | yok |
+| Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | komut satırı bildiriyor; masaüstü uygulaması pencereyi göstermeden geri çeviriyor: karar sayfası tarayıcıda açılır |
+| Kimi Code | `~/.agents/skills/theaipanel/SKILL.md` | `~/.kimi-code/mcp.json` | yok (Kimi masaüstü de): karar sayfası tarayıcıda açılır |
 
-Denenen sürümler: Claude Code 2.1.328, Codex 0.170.0, Antigravity 1.5.25, Kimi Code 2.7.2. Konumlar araçların kendi
+Denenen sürümler (2026-12-09, `theaipanel verify`): Claude Code 2.1.339, Codex 0.174.0, Antigravity 1.5.26, Kimi Code 2.9.0. Konumlar araçların kendi
 belgelerinden alındı; bir araç konumunu değiştirirse `--dry-run` çıktısıyla karşılaştırın.
 
 ## Eklenti olarak kurmak (önerilen)
@@ -46,8 +46,8 @@ sayfaları yalnızca eklentileri gösterir. Kimi masaüstü uygulaması Kimi Cod
 | Kimi masaüstü | Kimi'ye "github.com/Ahmopasha/theaipanel deposunu eklentiye çevirip kişisel pazarıma kaydet" deyin, sonra **Plugins → Personal** sekmesinde ＋ | Plugins sayfasından |
 | Kimi Code (komut satırı) | eklenti sistemi yok: `theaipanel integrate --tools kimi` | elle (`~/.kimi-code/mcp.json` girdisi) |
 
-Codex'te zaman aşımı eklentiyle de 900 saniyedir. Kimi masaüstünde panelin soru penceresi (elicitation) denenmedi;
-karar adımlarını gerekirse `theaipanel ui`'den verin.
+Masaüstü uygulamaları kabuğun PATH'ini almadığından eklenti `theaipanel` komutunu önce `~/.local/bin` (pipx), `/opt/homebrew/bin` ve `/usr/local/bin` klasörlerinde, sonra PATH'te arar. Codex'te zaman aşımı eklentiyle de 900 saniyedir. Kimi masaüstü panelin soru penceresini (elicitation) göstermez;
+karar sayfası tarayıcıda açılır (aşağıya bakın).
 
 **Eklenti ile `integrate`'i birlikte kullanmayın:** aynı araçta ikisi birden kuruluysa beceri ve MCP sunucusu iki kez
 görünür. Eklentiye geçerken `integrate` kopyasını kaldırın:
@@ -58,7 +58,19 @@ görünür. Eklentiye geçerken `integrate` kopyasını kaldırın:
 | Codex | `codex mcp remove theaipanel` ve `~/.agents/skills/theaipanel` klasörü (Kimi Code da bu klasörü okur) |
 | Antigravity | `agy mcp remove theaipanel` ve `~/.gemini/config/skills/theaipanel` klasörü |
 
-Klasörleri silmek yerine Çöp Sepeti'ne taşıyın.
+Bunu tek komutla `theaipanel uninstall` yapar: `integrate`'in kurduğu beceri klasörlerini ve MCP kayıtlarını bulur,
+listeler, onayınızı sorar; klasörleri Çöp Sepeti'ne taşır, kayıtları aracın kendi komutuyla siler (Kimi Code'da
+`mcp.json` girdisini), değiştirdiği ayar dosyalarının önce yedeğini alır. Eklentilere dokunmaz.
+
+```bash
+theaipanel uninstall --dry-run      # neyin kaldırılacağını gösterir, hiçbir şeyi değiştirmez
+theaipanel uninstall                # integrate kurulumunu kaldırır (sorar)
+theaipanel uninstall --data         # ayrıca ayarları ve bütün çalışmaları Çöp Sepeti'ne taşır (ayrıca sorar)
+```
+
+Ayarlar ve çalışmalar yalnızca `--data` ile ve ayrı bir soruyla taşınır; `--yes` bu soruyu atlatmaz. Süren bir
+çalışma varsa hiçbiri taşınmaz. Komut sonda eklentileri, EVREN anahtarını ve panelin kendisini (`pipx uninstall
+theaipanel`) kaldırma komutlarını yazar; bunları kendisi çalıştırmaz.
 
 ## Karar neden sizde kalır?
 
@@ -80,8 +92,12 @@ erişimi olan bir ajan `theaipanel` komutlarını da çalıştırabilir; beceri 
 değildir. Aynı nedenle, panelin kendi `works_dir` klasörüne kabukla bağlantı (symlink) koyan bir ajana karşı da koruma
 yoktur. En sıkı denetim için karar adımlarını kendiniz `theaipanel ui` üzerinden yapın.
 
-Araç kullanıcıya soru soramıyorsa (bugün Kimi Code) bu dört araç çalışmaz ve ajan sizi `theaipanel ui`'ye ya da komut
-satırına yönlendirir. Çalışma açmak, durumu okumak ve özetlemek yine ajandan yapılabilir.
+Araç pencereyi gösteremiyorsa (Kimi Code ve Kimi masaüstü hiç göstermez; Antigravity masaüstü göstermeden geri
+çevirir) bu dört araç ajandan çalışmaz. Panel bunun yerine web arayüzünü kendisi başlatır ve o çalışmanın sayfasını
+tarayıcınızda açar; ajan size bunu söyler. Başlatma, karar adımı ve son kabul orada sizin düğmelerinizle yapılır.
+Sayfanın oturum anahtarı yalnızca tarayıcıya gider, ajana verilmez. Sayfa, ajan aracındaki oturum açık kaldıkça
+çalışır; oradan başlattığınız tur, oturum kapansa da bitip sonucunu yazar. Tarayıcı açılamazsa ajan sizden
+`theaipanel ui` çalıştırmanızı ister. Çalışma açmak, durumu okumak ve özetlemek yine ajandan yapılabilir.
 
 MCP üzerinden başlayan çalışmada karar modu yapılandırmada `auto` olsa bile "Siz karar verirsiniz" olur.
 
@@ -96,8 +112,9 @@ MCP üzerinden başlayan çalışmada karar modu yapılandırmada `auto` olsa bi
 - **Masaüstü uygulamaları:** Dock'tan açılan uygulamalar kabuk başlangıç dosyalarını okumaz; bu yüzden `claude` gibi
   CLI'lar bulunamayabilir, EVREN anahtarı görünmeyebilir. `theaipanel mcp` açılışta giriş kabuğunuzu bir kez çalıştırıp
   yalnızca PATH'i ve adı EVREN ile başlayan değişkenleri alır (kapatmak için `THEAIPANEL_KABUK_ORTAMI=0`).
-- **Pencere açılmazsa:** Antigravity masaüstü uygulaması (2026-12-06) soruyu göstermeden anında reddetti. Panel böyle
-  anında bir reddi "pencere gösterilmedi" diye bildirir; bu durumda karar adımlarını `theaipanel ui` üzerinden yapın.
+- **Pencere açılmazsa:** Antigravity masaüstü uygulaması (2026-12-06 ve 2026-12-09) soruyu göstermeden anında geri
+  çevirdi. Panel 1,5 saniyeden kısa süren bir reddi ya da iptali "pencere gösterilmedi" sayar ve karar sayfasını
+  tarayıcıda açar.
   Sunucu her bağlantıda istemcinin adını, bildirdiği yetenekleri ve soruların sonucunu (metin olmadan)
   `works_dir/.mcp-gunluk.log` dosyasına yazar; sorun bildirirken bu dosya yardımcı olur.
 - **Çalışma klasörü:** Ajanı panelin kendi kaynak kodunun bulunduğu klasörde değil, metninizin durduğu ayrı bir

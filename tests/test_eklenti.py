@@ -1,7 +1,10 @@
 """Eklenti paketi (plugin/: Claude Code, Codex, Antigravity) ve pazar yeri kayıtları paketle uyumlu mu."""
 import json
+import os
 import pathlib
 import struct
+import subprocess
+import tempfile
 import unittest
 
 from theaipanel import __version__, config
@@ -34,7 +37,8 @@ class TestClaudePlugin(unittest.TestCase):
     def test_mcp_server_runs_the_panel(self):
         manifest = _json(EKLENTI / ".claude-plugin" / "plugin.json")
         sunucular = _json(EKLENTI / manifest["mcpServers"])["mcpServers"]
-        self.assertEqual(sunucular, {"theaipanel": {"command": "theaipanel", "args": ["mcp"]}})
+        self.assertEqual(list(sunucular), ["theaipanel"])
+        self.assertEqual(sunucular["theaipanel"]["command"], "/bin/sh")
 
     def test_codex_and_antigravity_manifests_match_claude(self):
         claude = _json(EKLENTI / ".claude-plugin" / "plugin.json")
@@ -54,10 +58,29 @@ class TestClaudePlugin(unittest.TestCase):
         self.assertEqual((KOK / kayit["source"]["path"]).resolve(), EKLENTI.resolve())
 
     def test_every_tool_gets_the_same_mcp_server(self):
+        claude = _json(EKLENTI / ".mcp.json")["mcpServers"]["theaipanel"]
         codex = _json(EKLENTI / _json(EKLENTI / ".codex-plugin" / "plugin.json")["mcpServers"])["mcpServers"]
-        self.assertEqual(codex, {"theaipanel": {"command": "theaipanel", "args": ["mcp"], "tool_timeout_sec": 900}})
+        self.assertEqual(codex, {"theaipanel": dict(claude, tool_timeout_sec=900)})
         agy = _json(EKLENTI / "mcp_config.json")["mcpServers"]   # Antigravity bu adı okur
-        self.assertEqual(agy, {"theaipanel": {"command": "theaipanel", "args": ["mcp"]}})
+        self.assertEqual(agy, {"theaipanel": claude})
+
+    @unittest.skipIf(os.name == "nt", "POSIX kabuk gerekir")
+    def test_launcher_finds_the_panel_without_the_shell_path(self):
+        # Masaüstü uygulamaları kabuğun PATH'ini almaz: başlatıcı ~/.local/bin'deki (pipx) komutu kendisi bulur.
+        sunucu = _json(EKLENTI / "mcp_config.json")["mcpServers"]["theaipanel"]
+        with tempfile.TemporaryDirectory() as ev:
+            bin_ = pathlib.Path(ev) / ".local" / "bin"
+            bin_.mkdir(parents=True)
+            sahte = bin_ / "theaipanel"
+            sahte.write_text('#!/bin/sh\necho "calisti: $*"\n')
+            sahte.chmod(0o755)
+            ortam = {"HOME": ev, "PATH": "/usr/bin:/bin"}
+            p = subprocess.run([sunucu["command"], *sunucu["args"]], env=ortam, capture_output=True, text=True, timeout=10)
+            self.assertEqual(p.stdout.strip(), "calisti: mcp")
+            sahte.unlink()
+            p = subprocess.run([sunucu["command"], *sunucu["args"]], env=ortam, capture_output=True, text=True, timeout=10)
+            self.assertEqual(p.returncode, 127)
+            self.assertIn("pipx install theaipanel", p.stderr)
 
     def test_icon_is_a_square_png_of_accepted_size(self):
         veri = (EKLENTI / "assets" / "icon.png").read_bytes()

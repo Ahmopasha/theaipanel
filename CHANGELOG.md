@@ -2,6 +2,33 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.6.3] - 2026-12-09
+
+### Eklendi
+- `theaipanel uninstall`: `integrate` ile kurulan beceri klasörlerini ve MCP kayıtlarını bulur, listeler ve onayınızı
+  sorar; klasörleri Çöp Sepeti'ne taşır, kayıtları aracın kendi komutuyla siler, değişen ayar dosyalarının yedeğini
+  alır. `--data` ile ayarlar ve bütün çalışmalar da taşınır (ayrı bir soruyla; süren çalışma varsa taşınmaz).
+  `--dry-run` yalnızca gösterir. Eklentileri ve panelin kendisini kaldırmaz; bunların komutlarını sonda yazar.
+- README'de "Bilgisayarınızda kapladığı yer" bölümü ve `theaipanel help` girişinde aynı özet: panelin yazdığı
+  bütün klasörler (çalışmalar, çöp kutusu, ayarlar, önbellek, `integrate` yedekleri) ve yaklaşık boyutları.
+  `theaipanel uninstall --data` önbelleği (`~/.cache/theaipanel`) de kaldırır.
+- Ajan aracı karar penceresini gösteremediğinde (Kimi masaüstü ve Kimi Code hiç göstermez; Antigravity masaüstü
+  göstermeden geri çevirir) panel web arayüzünü kendisi başlatır ve o çalışmanın sayfasını tarayıcınızda açar;
+  başlatma, karar adımı ve son kabul orada düğmelerle yapılır. Oturum anahtarı ajana verilmez. Anında gelen
+  "iptal" yanıtı da artık "pencere gösterilmedi" sayılır.
+
+### Düzeltildi
+- `theaipanel verify --tools <araç>` hiçbir zaman kaydetmiyordu: seçilmeyen rollerin testleri atlanınca gerekçe metni
+  komutun beklediğiyle eşleşmiyordu (0.6.0'daki dil düzenlemesinden kalma). Metin artık tek yerden gelir.
+- Eklentinin MCP sunucusu Antigravity masaüstünde açılmıyordu: masaüstü uygulamaları kabuğun PATH'ini almadığı için
+  `theaipanel` komutu bulunamıyordu. Eklenti artık komutu kendisi arar (`~/.local/bin`, `/opt/homebrew/bin`,
+  `/usr/local/bin`, sonra PATH); bulamazsa "pipx install theaipanel" der.
+- Kimi Code hakemi: panelin ayarında model yazılı değilse kayıtlara model adı düşmüyordu; artık Kimi Code'un kendi
+  ayarındaki varsayılan model (`default_model`) kaydedilir.
+
+### Değişti
+- Doğrulanmış sürümler (2026-12-09): Claude Code 2.1.339, Codex 0.174.0, Antigravity 1.5.26, Kimi Code 2.9.0.
+
 ## [0.6.2] - 2026-12-09
 
 ### Eklendi

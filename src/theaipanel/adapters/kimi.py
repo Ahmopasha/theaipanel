@@ -12,12 +12,16 @@ Kullanıcının ~/.kimi-code/config.toml dosyasına dokunulmaz. Araç olmadığ�
 verilir; platformun argüman sınırına göre çok büyük istem reddedilir (prompt.md yönlendirmesi yok).
 Efor KIMI_MODEL_THINKING_EFFORT ortam değişkeniyle verilir (CLI'da efor bayrağı yok).
 Çıktı --output-format stream-json: satır başına bir JSON nesnesi; yanıt `role: assistant`
-satırlarında, model adı ve token kullanımı çıktıda yok (model config'ten kaydedilir).
-Doğrulama: 2026-11-23, kimi-code 2.7.2 (tests/test_real.py, TestRealHoldout).
+satırlarında, model adı ve token kullanımı çıktıda yok (model panelin ayarından; ayarda yoksa Kimi Code'un
+kendi ayar dosyasındaki `default_model` satırından kaydedilir, dosyanın başka satırı okunmaz).
+Doğrulama: 2026-11-23, kimi-code 2.7.2; 2026-12-09, kimi-code 2.9.0 (tests/test_real.py).
 """
 from __future__ import annotations
 
 import json
+import os
+import pathlib
+import re
 
 from .. import surec
 from .base import Adapter, AdapterInfo, Invocation
@@ -32,6 +36,23 @@ Sen bagimsiz bir hakemsin. Kullanicinin mesajindaki talimatlari eksiksiz uygula.
 Hicbir arac kullanma; dosya okuma, yazma ya da komut calistirma. Yanitin yalnizca
 istenen cikti olsun.
 """
+
+
+def varsayilan_model() -> str | None:
+    """Kimi Code'un kendi ayarındaki varsayılan model (`default_model = "..."`); yoksa None."""
+    kok = os.environ.get("KIMI_CODE_HOME")
+    yol = (pathlib.Path(kok).expanduser() if kok else pathlib.Path.home() / ".kimi-code") / "config.toml"
+    try:
+        metin = yol.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+    for satir in metin.splitlines():
+        if satir.lstrip().startswith("["):              # ilk tablodan sonrası üst düzey değil
+            break
+        m = re.match(r'\s*default_model\s*=\s*"([^"\n]{1,200})"\s*(#.*)?$', satir)
+        if m:
+            return m.group(1)
+    return None
 
 
 class KimiAdapter(Adapter):
@@ -84,4 +105,4 @@ class KimiAdapter(Adapter):
         text = replies[-1] if replies else ""
         if exit_code != 0 and not error:
             error = f"kimi çıkış {exit_code}: {stderr.strip()[-300:]}"
-        return text, self.model, None, error
+        return text, self.model or varsayilan_model(), None, error

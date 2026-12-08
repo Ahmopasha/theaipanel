@@ -73,6 +73,18 @@ class TestKimiAdapter(unittest.TestCase):
         _, _, _, err = a.parse("", "auth not ready", 1, self.tmp, "H")
         self.assertIn("auth not ready", err)
 
+    def test_model_falls_back_to_kimi_default_model(self):
+        ev = self.tmp / "kimi-ev"
+        ev.mkdir()
+        (ev / "config.toml").write_text('default_model = "kimi-code/varsayilan"\napi_key = "gizli"\n\n'
+                                        '[models.x]\ndefault_model = "baska"\n', encoding="utf-8")
+        a = KimiAdapter("panel-test-ikili-yok", isolation_root=str(self.tmp))
+        out = '{"role":"assistant","content":"TAMAM"}'
+        with mock.patch.dict("os.environ", {"KIMI_CODE_HOME": str(ev)}):
+            self.assertEqual(a.parse(out, "", 0, self.tmp, "H")[1], "kimi-code/varsayilan")
+            (ev / "config.toml").write_text("[models.x]\n", encoding="utf-8")
+            self.assertIsNone(a.parse(out, "", 0, self.tmp, "H")[1])
+
 
 class TestHoldoutFlow(LoopBase):
     def setUp(self):

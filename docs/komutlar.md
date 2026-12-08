@@ -17,6 +17,14 @@ Sık kullanılan sıra:
   theaipanel finish <çalışma>            son kabulü verir
   theaipanel ui                          aynı işleri tarayıcıdan yapmak için web arayüzü
 
+Bilgisayarınızda kapladığı yer:
+  ~/theaipanel-calismalar/      çalışmalar (works_dir). Her çalışma, her turdaki model yanıtlarını denetim için saklar:
+                                çalışma başına genellikle 1-10 MB. Silinen çalışma .cop/ altında 30 gün bekler.
+  ~/.config/theaipanel/         ayarlar, kendi ölçütleriniz, doğrulama kayıtları (birkaç KB)
+  ~/.cache/theaipanel/          ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir
+  integrate ile                 ajan araçlarının klasörlerine beceri dosyası ve ayar yedekleri (*.theaipanel-*.bak)
+Hepsini kaldırmak için: theaipanel uninstall --data (önce gösterir ve sorar; Çöp Sepeti'ne taşır).
+
 Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).
 
 kullanım: theaipanel [-h] [--version] [--config dosya] <komut> ...
@@ -53,6 +61,8 @@ komutlar:
     skill         Claude Code için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
     integrate     paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex,
                   Antigravity, Kimi Code)
+    uninstall     integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp Sepeti'ne
+                  taşınır)
     key           EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne, öteki sistemlerde yalnızca sizin
                   okuyabildiğiniz bir dosyaya)
     mcp           paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)
@@ -349,6 +359,19 @@ seçenekler:
   --mcp-only       yalnızca MCP kaydı
   --dry-run        yapılacakları yazar, hiçbir şeyi değiştirmez
   --force          var olan kaydı ve beceri dosyasını yeniler
+
+
+====================================================================================================
+theaipanel uninstall — integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp Sepeti'ne taşınır)
+====================================================================================================
+
+kullanım: theaipanel uninstall [-h] [--data] [--dry-run] [--yes]
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+  --data      ayarları ve bütün çalışmaları da Çöp Sepeti'ne taşır (ayrıca sorulur)
+  --dry-run   bulunanları yazar, hiçbir şeyi değiştirmez
+  --yes       integrate kurulumu için sormaz (ayarlar ve çalışmalar için yine sorar)
 
 
 ====================================================================================================

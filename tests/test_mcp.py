@@ -1,5 +1,7 @@
 """theaipanel mcp: JSON-RPC araçları, kullanıcıya soru (elicitation) ve kapının kullanıcıda kalması."""
 import json
+import urllib.error
+import urllib.parse
 import pathlib
 import queue
 import shutil
@@ -118,10 +120,16 @@ class TestMcp(unittest.TestCase):
         self.cfg = load_config(cfg_path)
         self.yamalar = [mock.patch.object(rnd, "RUNS_DIR", self.works), mock.patch.object(loop, "RUNS_DIR", self.works),
                         mock.patch.object(gitops, "ENABLED", False),
-                        mock.patch.object(mcp_sunucu, "ANINDA", -1)]   # sahte istemci anında yanıtlar
+                        mock.patch.object(mcp_sunucu, "ANINDA", -1),   # sahte istemci anında yanıtlar
+                        mock.patch.object(mcp_sunucu, "_tarayici_ac", self._tarayici)]
+        self.acilan: list[str] = []
         for y in self.yamalar:
             y.start()
         dil.set_language("en")
+
+    def _tarayici(self, adres: str) -> bool:
+        self.acilan.append(adres)
+        return True
 
     def tearDown(self):
         for y in reversed(self.yamalar):
@@ -461,11 +469,59 @@ class TestMcp(unittest.TestCase):
         self.assertTrue(hata)
         self.assertIn("never shown", s)
         self.assertIn("Do not retry", s)
+        self.assertEqual(len(self.acilan), 1, "karar sayfası kullanıcının tarayıcısında açılır")
         kayitlar = [json.loads(x) for x in (self.works / ".mcp-gunluk.log").read_text().splitlines()]
-        self.assertEqual([k["olay"] for k in kayitlar], ["baglanti", "soru"])
+        self.assertEqual([k["olay"] for k in kayitlar], ["baglanti", "soru", "karar_sayfasi"])
         self.assertEqual(kayitlar[0]["istemci"]["name"], "test")
         self.assertEqual(kayitlar[1]["eylem"], "decline")
         self.assertNotIn("Amac: cay", (self.works / ".mcp-gunluk.log").read_text(), "metin gunluge yazilmaz")
+
+    def test_instant_cancel_opens_the_decision_page(self):
+        # Antigravity masaüstü pencereyi göstermeden "cancel" döndürür.
+        i = self.istemci()
+        ad = self.yeni(i)
+        i.politika = lambda soru: {"action": "cancel"}
+        with mock.patch.object(mcp_sunucu, "ANINDA", 5):
+            hata, s = i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertTrue(hata)
+        self.assertIn("never shown", s)
+        self.assertIn("opened the page of work", s)
+        self.assertFalse((self.works / ad / "run.json").exists(), "ajan karar veremez; hiçbir şey başlamaz")
+
+    def test_without_elicitation_the_work_page_opens_in_the_browser(self):
+        import urllib.request
+        i = self.istemci(elicitation=False)
+        ad = self.yeni(i)
+        hata, s = i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertTrue(hata)
+        self.assertFalse((self.works / ad / "run.json").exists())
+        self.assertEqual(len(self.acilan), 1)
+        adres = urllib.parse.urlsplit(self.acilan[0])
+        parca = urllib.parse.parse_qs(adres.fragment)
+        self.assertEqual(parca["git"], [f"/calisma/{urllib.parse.quote(ad, safe='')}"])
+        belirtec = parca["t"][0]
+        self.assertNotIn(belirtec, s, "oturum anahtarı ajana verilmez")
+        self.assertIn(f"http://127.0.0.1:{adres.port}/", s)
+        # Arayüz gerçekten çalışır ve aynı çalışmayı görür; anahtarsız istek reddedilir.
+        istek = urllib.request.Request(f"http://127.0.0.1:{adres.port}/api/calisma/{ad}",
+                                       headers={"X-Theaipanel-Belirtec": belirtec})
+        with urllib.request.urlopen(istek, timeout=5) as y:
+            self.assertEqual(y.status, 200)
+        with self.assertRaises(urllib.error.HTTPError) as hata_:
+            urllib.request.urlopen(f"http://127.0.0.1:{adres.port}/api/calisma/{ad}", timeout=5)
+        self.assertEqual(hata_.exception.code, 403)
+        # İkinci adımda aynı arayüz kullanılır (yeni sunucu açılmaz).
+        i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertEqual(urllib.parse.urlsplit(self.acilan[1]).port, adres.port)
+
+    def test_no_browser_tells_the_user_to_run_the_ui(self):
+        i = self.istemci(elicitation=False)
+        ad = self.yeni(i)
+        with mock.patch.object(mcp_sunucu, "_tarayici_ac", lambda adres: False):
+            hata, s = i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertTrue(hata)
+        self.assertIn("ui` in their own terminal", s)
+        self.assertIn("Do not run the command yourself", s)
 
     def test_unconfirmed_checkbox_is_not_consent(self):
         i = self.istemci()

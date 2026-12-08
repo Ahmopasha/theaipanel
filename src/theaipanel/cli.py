@@ -122,6 +122,14 @@ Sık kullanılan sıra:
   theaipanel finish <çalışma>            son kabulü verir
   theaipanel ui                          aynı işleri tarayıcıdan yapmak için web arayüzü
 
+Bilgisayarınızda kapladığı yer:
+  ~/theaipanel-calismalar/      çalışmalar (works_dir). Her çalışma, her turdaki model yanıtlarını denetim için saklar:
+                                çalışma başına genellikle 1-10 MB. Silinen çalışma .cop/ altında 30 gün bekler.
+  ~/.config/theaipanel/         ayarlar, kendi ölçütleriniz, doğrulama kayıtları (birkaç KB)
+  ~/.cache/theaipanel/          ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir
+  integrate ile                 ajan araçlarının klasörlerine beceri dosyası ve ayar yedekleri (*.theaipanel-*.bak)
+Hepsini kaldırmak için: theaipanel uninstall --data (önce gösterir ve sorar; Çöp Sepeti'ne taşır).
+
 Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).
 """
 
@@ -259,6 +267,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dry-run", dest="goster", action="store_true", help="yapılacakları yazar, hiçbir şeyi değiştirmez")
     p.add_argument("--force", action="store_true", help="var olan kaydı ve beceri dosyasını yeniler")
 
+    p = sub.add_parser("uninstall", help="integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp "
+                                         "Sepeti'ne taşınır)")
+    p.add_argument("--data", dest="veri", action="store_true",
+                   help="ayarları ve bütün çalışmaları da Çöp Sepeti'ne taşır (ayrıca sorulur)")
+    p.add_argument("--dry-run", dest="goster", action="store_true", help="bulunanları yazar, hiçbir şeyi değiştirmez")
+    p.add_argument("--yes", action="store_true",
+                   help="integrate kurulumu için sormaz (ayarlar ve çalışmalar için yine sorar)")
+
     p = sub.add_parser("key", help="EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne, öteki sistemlerde "
                                    "yalnızca sizin okuyabildiğiniz bir dosyaya)")
     p.add_argument("saglayici", choices=["evren"], metavar="evren", help="anahtarın sağlayıcısı (şimdilik yalnızca evren)")
@@ -334,6 +350,17 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
         return entegre_calistir(cfg, araclar, beceri=not args.yalniz_mcp, mcp=not args.yalniz_beceri,
                                 force=args.force, goster=args.goster)
+    if args.command == "uninstall":
+        from .kaldir import calistir as kaldir_calistir
+        try:
+            cfg = load_config(args.config, allow_missing=True)
+        except (OSError, UnicodeError, yaml.YAMLError):
+            cfg = {"works_dir": config.expand(config.DEFAULT_WORKS_DIR)}
+        if not args.goster and not args.yes and not sys.stdin.isatty():
+            print(_("Soru sorulamıyor. Önce görmek için: theaipanel uninstall --dry-run; onaylıyorsanız --yes ekleyin.",
+                    "Cannot ask. To see first: theaipanel uninstall --dry-run; add --yes if you agree."))
+            return 2
+        return kaldir_calistir(cfg, veri=args.veri, goster=args.goster, evet=args.yes)
     if args.command in ("doctor", "adaptorler"):
         try:
             cfg = load_config(args.config, allow_missing=True)
@@ -634,7 +661,8 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
     import os
     import unittest
     from .config import PACKAGE_DIR
-    from .conditions import VERIFIED_FILE, installed_versions, record_verified
+    from .conditions import (ATLAMA_DUZELTICI_DEGIL, ATLAMA_HAKEM_DEGIL, VERIFIED_FILE, installed_versions,
+                             record_verified)
     tests = PACKAGE_DIR.parent.parent / "tests"
     if not (tests / "test_real.py").is_file():
         print(_("Gerçek CLI testleri yalnızca kaynak deposundan çalışır (tests/ klasörü bulunamadı).", "Real CLI tests only run from the source repository (tests/ folder not found)."))
@@ -673,7 +701,7 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
             os.environ.pop("PANEL_REAL_CONFIG", None)
         else:
             os.environ["PANEL_REAL_CONFIG"] = saved_cfg
-    beklenen = {"seçilen araç hakem değil", "düzeltici seçilen araçlar arasında değil"} if secili else set()
+    beklenen = {ATLAMA_HAKEM_DEGIL, ATLAMA_DUZELTICI_DEGIL} if secili else set()
     if not result.wasSuccessful() or any(neden not in beklenen for _t, neden in result.skipped) or result.testsRun - len(result.skipped) < 1:
         print(_("Testler geçmedi (ya da atlanan var); doğrulanmış sürümler DEĞİŞTİRİLMEDİ.", "Tests failed (or some were skipped); verified versions were NOT changed."))
         return 1

@@ -22,9 +22,10 @@ in Claude Code, Codex, Antigravity and Kimi Code.
   those dialogs (`kullaniciya_sorabilir`). Jobs run in the background: poll `panel_work` until the job ends.
   `panel_decide` takes your proposal built from the user's words; what the user picks in the dialog is what gets saved.
   At a gate, `panel_continue` runs only after the user decided in the `panel_decide` dialog of this session.
-  If a tool answers that the user did not confirm, or that the dialog was never shown, stop and ask the user what they
-  want; do not retry on your own. If the client cannot show dialogs, tell the user to start the review, decide at the
-  gate and finish in `theaipanel ui` (or in a terminal); you can still create the work, read the state and summarise.
+  If a tool answers that the user did not confirm, stop and ask the user what they want; do not retry on your own.
+  If the dialog cannot be shown (the client has none, or turns it down unseen), the panel opens the work's page in the
+  user's browser and says so: tell the user to take that step there with the buttons. If it could not open the page,
+  tell the user to run `theaipanel ui`. You can still create the work, read the state and summarise.
   When the MCP tools are available, never run `review`, `continue` or `finish` yourself instead: those steps are the
   user's, in a dialog or in `theaipanel ui`.
 - **Commands:** only if you have no `theaipanel` MCP tools, run the `theaipanel` commands in the steps below. The rules

@@ -75,12 +75,14 @@ theaipanel integrate --tools claude,codex   # yalnızca bu araçlara kurar (sorm
 Panel onayınız olmadan hiçbir araca kurulum yapmaz: `--tools` vermezseniz bulduğu araçları numaralı listeler,
 seçtiklerinizi bir kez daha sorar. Paneli yeni bir sürüme yükselttikten sonra beceri dosyalarını tazelemek için
 `theaipanel integrate --force` çalıştırın; araçta yeni bir oturum açın.
+Geri almak için `theaipanel uninstall` (önce `--dry-run` ile neyin kaldırılacağını görün).
 
 Sonra aracınıza "bu metni panele inceletelim" diyebilirsiniz. Ajan çalışmayı açar, görev tanımını sizin söylediklerinizle
 doldurur ve karar adımında bulguları özetler. Metni sağlayıcılara göndermeden önce, her karar adımında ve son kabulde panel
 size **kendisi** sorar: soru aracın ekranında açılan bir pencerede gelir ve onu ajan değil siz yanıtlarsınız (MCP
-elicitation). Ajanın önerisi ön seçili gelir; kaydedilen sizin seçtiğinizdir. Kimi Code bu pencereyi henüz
-gösteremediği için orada inceleme başlatma, karar adımı ve son kabul `theaipanel ui`'den verilir. Ayrıntı ve
+elicitation). Ajanın önerisi ön seçili gelir; kaydedilen sizin seçtiğinizdir. Pencereyi gösteremeyen araçlarda
+(Kimi Code, Kimi masaüstü, Antigravity masaüstü) panel o çalışmanın sayfasını tarayıcınızda kendisi açar; inceleme
+başlatma, karar adımı ve son kabul orada düğmelerle verilir. Ayrıntı ve
 araç başına durum: [docs/ajanlar.md](docs/ajanlar.md).
 
 **Eklenti olarak (önerilen):** Claude Code, Codex, Antigravity ve Kimi masaüstü için panel bir eklenti olarak da
@@ -120,6 +122,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel adapters [--json]` | desteklenen yapay zekâ araçlarını, çaba düzeylerini ve veri notlarını listeler |
 | `theaipanel ui [--port N] [--no-browser]` | yerel web arayüzünü açar |
 | `theaipanel integrate [--tools claude,codex,agy,kimi] [--skill-only\|--mcp-only] [--dry-run] [--force]` | ajan araçlarına beceri dosyası ve MCP sunucusu ekler (seçimi size sorar) |
+| `theaipanel uninstall [--data] [--dry-run] [--yes]` | `integrate` ile kurulanları kaldırır (önce listeler ve sorar, klasörler Çöp Sepeti'ne); `--data` ile ayarlar ve bütün çalışmalar da (ayrıca sorulur); sonda panelin ve eklentilerin kaldırma komutlarını yazar |
 | `theaipanel skill [--write klasör] [--force]` | beceri dosyasını (SKILL.md) basar ya da bir klasöre yazar |
 | `theaipanel key evren [--status\|--delete] [--file]` | EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne) |
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
@@ -162,6 +165,24 @@ testleri Windows'ta henüz çalıştırılmadı. Windows'ta `agy` ve `kimi` iste
   [Karar günlüğü ve kullanım](docs/kayitlar.md) · [EVREN'i hakem olarak kullanmak](docs/evren.md) · [Ajan araçlarından kullanmak](docs/ajanlar.md) ·
   [Yeni bir CLI eklemek](docs/yeni-cli.md)
 - [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Sürüm notları](CHANGELOG.md)
+
+## Bilgisayarınızda kapladığı yer
+
+Panel yalnızca aşağıdaki yerlere yazar. Hepsini görmek ve kaldırmak için `theaipanel uninstall --data --dry-run`
+(önce gösterir), sonra `theaipanel uninstall --data` (sorar, Çöp Sepeti'ne taşır).
+
+| Yer | Ne var | Ne kadar |
+|---|---|---|
+| `~/theaipanel-calismalar/` (`works_dir`) | Çalışmalar: taslağın her turdaki hâli, hakem ve editör raporları, modellerin ham yanıtları (denetim için saklanır), karar günlüğü | Çalışma başına genellikle 1–10 MB; tur sayısı ve metin uzunluğuyla artar |
+| `~/theaipanel-calismalar/.cop/` | Sildiğiniz çalışmalar | 30 gün sonra kendiliğinden silinir; web arayüzünden hemen de boşaltılabilir |
+| `~/theaipanel-calismalar/.mcp-gunluk.log` | Ajan araçlarıyla bağlantı kaydı (metin içermez) | En çok 512 KB |
+| `~/.config/theaipanel/` | Ayar dosyası, kendi ölçütleriniz, doğrulanmış sürümler | Birkaç KB |
+| `~/.cache/theaipanel/` | Ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir | Birkaç yüz KB |
+| Panelin kendisi (pipx) | Program | Yaklaşık 6 MB |
+| `integrate` ile | Ajan araçlarının klasörlerinde beceri dosyası; değiştirilen ayar dosyalarının yanında `*.theaipanel-<tarih>.bak` yedekleri (her `--force` yeni yedek ekler) | Birkaç KB |
+
+Windows'ta ayarlar `%APPDATA%\theaipanel`, önbellek `%LOCALAPPDATA%\theaipanel` altındadır. Çalışmalar
+klasörünü `theaipanel init --works-dir <klasör>` ya da ayar dosyasındaki `works_dir` ile değiştirebilirsiniz.
 
 ## Lisans
 

@@ -5,8 +5,10 @@ doğrulama, aynı çalışma kilidi, aynı karar günlüğü).
 
 Kapı kullanıcıdadır. Metni sağlayıcılara gönderen, kota harcayan ya da kapı kararı veren her araç kullanıcıya
 istemci üzerinden doğrudan sorar (MCP elicitation). Soru aracın kendi ekranında kullanıcıya gösterilir, ajana araç
-olarak sunulmaz; ajan yalnızca öneri getirir. İstemci elicitation desteklemiyorsa bu araçlar çalışmaz ve kullanıcıyı web arayüzüne ya da komut satırına
-yönlendirir. Okuma araçları (durum, çalışma ayrıntısı) her istemcide çalışır.
+olarak sunulmaz; ajan yalnızca öneri getirir. İstemci elicitation desteklemiyorsa ya da pencereyi göstermeden anında
+reddederse bu araçlar çalışmaz: sunucu web arayüzünü kendi sürecinde başlatır ve çalışmanın sayfasını kullanıcının
+tarayıcısında açar; karar orada, kullanıcının düğmeleriyle verilir. Oturum anahtarı ajana verilmez (yalnızca tarayıcıya
+gider). Okuma araçları (durum, çalışma ayrıntısı) her istemcide çalışır.
 
 Onay, gösterilen içeriğe bağlıdır: başlatmada metin ve brief'in özeti, devamda kaydedilen kararlar, son kabulde son
 taslak soru sorulmadan önce okunur; yanıt geldiğinde değişmişse işlem yapılmaz. Bir çalışma için aynı anda tek soru
@@ -31,6 +33,7 @@ import sys
 import threading
 import time
 import traceback
+import urllib.parse
 
 from . import __version__
 from . import dil
@@ -76,6 +79,14 @@ def _komut() -> str:
     return "theaipanel"
 
 
+def _tarayici_ac(adres: str) -> bool:
+    import webbrowser
+    try:
+        return bool(webbrowser.open(adres))
+    except Exception:                                       # tarayıcı yok / açılamadı
+        return False
+
+
 def _kisalt(s: str | None, n: int = MAX_METIN) -> str | None:
     if s is None or len(s) <= n:
         return s
@@ -103,6 +114,8 @@ class Sunucu:
         self._kapi_genel = threading.Lock()
         self._kararlar: dict[str, tuple[int, str]] = {}     # çalışma → (tur, kullanıcının kaydettiği decisions.yaml özeti)
         self._kapandi = False
+        self._ui = None                                     # pencere açılamayınca başlatılan web arayüzü
+        self._ui_kilidi = threading.Lock()
 
     # --- iletim ------------------------------------------------------------------------------
     def gonder(self, ileti: dict) -> None:
@@ -141,12 +154,10 @@ class Sunucu:
         """Kullanıcıya istemci üzerinden sorar; kabul edilen form içeriğini döndürür, aksi hâlde Onaysiz."""
         if not self.elicitation:
             raise Onaysiz(_(
-                f"Bu istemci kullanıcıya doğrudan soru soramıyor (MCP elicitation yok). Bu adımı kullanıcı kendisi "
-                f"yapmalı: `{_komut()} ui` (tarayıcıda düğmeler) ya da komut satırında ilgili `theaipanel` komutu. "
-                f"Komutu kendiniz çalıştırmayın.",
-                f"This client cannot ask the user directly (no MCP elicitation). The user has to do this step: "
-                f"`{_komut()} ui` (buttons in the browser) or the matching `theaipanel` command in a terminal. Do not "
-                f"run the command yourself."))
+                "Bu istemci kullanıcıya doğrudan soru soramıyor (MCP elicitation yok). Bu adımı kullanıcı kendisi "
+                "yapmalı. ",
+                "This client cannot ask the user directly (no MCP elicitation). The user has to do this step. ")
+                + self._karar_sayfasi())
         if len(mesaj) > MAX_SORU:
             raise ValueError(_("soru çok uzun; kullanıcıya kesilmiş metin gösterilmez. Maddeleri kısaltın ya da "
                                "kullanıcı `theaipanel ui` üzerinden karar versin.",
@@ -161,16 +172,51 @@ class Sunucu:
         gecen = round(gecen_ham, 2)
         self.iz("soru", eylem=str(sonuc.get("action"))[:20], sure_sn=gecen)
         if sonuc.get("action") != "accept":
-            if sonuc.get("action") == "decline" and gecen_ham < ANINDA:
+            # Antigravity masaüstü pencereyi göstermeden "cancel" döndürür; anında gelen ret ya da iptal aynı durumdur.
+            if sonuc.get("action") in ("decline", "cancel") and gecen_ham < ANINDA:
                 raise Onaysiz(_(
-                    f"istemci soruyu {gecen} sn içinde reddetti; pencere büyük olasılıkla hiç gösterilmedi (bu araç "
-                    f"ya da kipi kullanıcıya soru gösteremiyor olabilir). Kullanıcıya pencere görüp görmediğini sorun; "
-                    f"görmediyse bu adımı kullanıcı `{_komut()} ui` üzerinden yapsın. Kendiniz yeniden denemeyin.",
-                    f"the client declined the question within {gecen} s; the dialog was most likely never shown (this "
-                    f"tool or mode may be unable to show questions). Ask the user whether they saw a dialog; if not, "
-                    f"the user takes this step in `{_komut()} ui`. Do not retry on your own."))
+                    f"istemci soruyu {gecen} sn içinde geri çevirdi; pencere büyük olasılıkla hiç gösterilmedi (bu araç "
+                    f"ya da kipi kullanıcıya soru gösteremiyor olabilir). Kendiniz yeniden denemeyin. ",
+                    f"the client turned the question down within {gecen} s; the dialog was most likely never shown "
+                    f"(this tool or mode may be unable to show questions). Do not retry on your own. ")
+                    + self._karar_sayfasi())
             raise Onaysiz(_("kullanıcı onaylamadı", "the user did not confirm"))
         return sonuc.get("content") or {}
+
+    def _karar_sayfasi(self) -> str:
+        """Pencere gösterilemedi: web arayüzünü bu süreçte başlatır, çalışmanın sayfasını kullanıcının tarayıcısında açar.
+
+        Arayüz, sunucunun iş yöneticisini paylaşır: oradan başlatılan iş, istemci kapansa da bitip sonucunu yazar.
+        Oturum anahtarı yalnızca tarayıcıya gider; ajana anahtarsız adres verilir."""
+        ad = getattr(self._yerel, "is_adi", None)
+        try:
+            with self._ui_kilidi:
+                if self._ui is None:
+                    from .ui.sunucu import kur
+                    sunucu, uyg = kur(self.cfg)
+                    uyg.isler = self.isler
+                    threading.Thread(target=sunucu.serve_forever, name="theaipanel-ui", daemon=True).start()
+                    self._ui = uyg
+                uyg = self._ui
+            hedef = f"/calisma/{urllib.parse.quote(ad, safe='')}" if ad else "/"
+            acildi = _tarayici_ac(f"http://127.0.0.1:{uyg.port}/#t={uyg.belirtec}&git={urllib.parse.quote(hedef, safe='')}")
+        except OSError:
+            acildi, uyg = False, None
+        self.iz("karar_sayfasi", acildi=acildi)
+        if not acildi:
+            return _(f"Kullanıcı `{_komut()} ui` komutunu kendi terminalinde çalıştırıp kararı tarayıcıda versin "
+                     f"(ya da komut satırında ilgili `theaipanel` komutunu kullansın). Komutu kendiniz çalıştırmayın.",
+                     f"Ask the user to run `{_komut()} ui` in their own terminal and decide in the browser (or use the "
+                     f"matching `theaipanel` command). Do not run the command yourself.")
+        sayfa = _(f"'{ad}' çalışmasının sayfası", f"the page of work '{ad}'") if ad else _("çalışmalar sayfası", "the works page")
+        return _(f"Panel, {sayfa} kullanıcının tarayıcısında açtı (http://127.0.0.1:{uyg.port}/, yalnızca bu "
+                 f"bilgisayardan). Kullanıcıya bunu söyleyin: bu adımı orada düğmelerle kendisi yapacak. Sayfa bu "
+                 f"oturum açık kaldıkça çalışır; kapattıysa adımı yeniden isteyebilir ya da `{_komut()} ui` çalıştırabilir. "
+                 f"Sonra durumu panel_work ile okuyabilirsiniz.",
+                 f"The panel opened {sayfa} in the user's browser (http://127.0.0.1:{uyg.port}/, this computer "
+                 f"only). Tell the user: they take this step there with the buttons. The page works while this session "
+                 f"is open; if they closed it, they can ask for the step again or run `{_komut()} ui`. Afterwards you "
+                 f"can read the state with panel_work.")
 
     def _iptal_et(self, kimlik: str) -> None:
         bekleyen = self._bekleyen.get(kimlik)
@@ -328,6 +374,8 @@ class Sunucu:
 
     def _arac_calistir(self, islev, a: dict) -> dict:
         from .ui.api import ApiHatasi
+        is_adi = a.get("work") if isinstance(a, dict) else None
+        self._yerel.is_adi = is_adi if isinstance(is_adi, str) and 0 < len(is_adi) <= 200 else None
         try:
             return {"content": [{"type": "text", "text": _metin(islev(a))}]}
         except Onaysiz as e:

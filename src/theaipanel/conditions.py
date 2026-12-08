@@ -24,6 +24,10 @@ from .config import PACKAGE_DIR, PROMPTS_DIR, SCHEMAS_DIR, SHIPPED_VERIFIED_FILE
 from .dil import _
 
 VERIFIED_FILE = USER_VERIFIED_FILE      # theaipanel verify buraya yazar
+# `theaipanel verify --tools`: seçilmeyen rolün gerçek testi bu gerekçelerle atlanır; başka gerekçeyle atlanan test
+# doğrulamayı engeller. Testler ve komut aynı metni buradan alır (biri değişip öteki kalırsa kayıt hiç yapılmazdı).
+ATLAMA_HAKEM_DEGIL = "seçilen araç hakem değil"
+ATLAMA_DUZELTICI_DEGIL = "düzeltici seçilen araçlar arasında değil"
 _VERSION = re.compile(r"\d+\.\d+\.\d+(?:[-+.][0-9A-Za-z.]+)?")
 _cache: dict[str, str | None] = {}
 _cache_kimlik: dict[str, tuple] = {}

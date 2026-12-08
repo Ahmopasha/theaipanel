@@ -2105,7 +2105,11 @@ function calismaAdi(yol) {
 function belirteciAl() {
   const parca = location.hash;
   const belirtecParcasi = parca.startsWith("#t=");
-  const yeni = belirtecParcasi && new URLSearchParams(parca.slice(1)).get("t");
+  const parametreler = belirtecParcasi ? new URLSearchParams(parca.slice(1)) : null;
+  const yeni = parametreler?.get("t");
+  // Panel (pencere açılamadığında) doğrudan bir çalışmanın sayfasını açabilir: #t=...&git=/calisma/<ad>
+  const git = parametreler?.get("git");
+  const hedef = git && /^\/[A-Za-z0-9%._~\/-]*$/.test(git) ? "#" + git : "";
   try {
     if (yeni) {
       belirtec = yeni;
@@ -2116,7 +2120,7 @@ function belirteciAl() {
   } catch {
     // Depolama erişimi kapalıysa URL'den alınan belirteç sayfanın belleğinde kalır.
   } finally {
-    if (belirtecParcasi) history.replaceState(null, "", location.pathname + location.search);
+    if (belirtecParcasi) history.replaceState(null, "", location.pathname + location.search + hedef);
   }
 }
 

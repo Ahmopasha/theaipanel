@@ -15,6 +15,7 @@ import tempfile
 import unittest
 
 from theaipanel.adapters import make_adapter
+from theaipanel.conditions import ATLAMA_DUZELTICI_DEGIL, ATLAMA_HAKEM_DEGIL
 from theaipanel.config import load_config
 
 REAL = os.environ.get("PANEL_REAL") == "1"
@@ -62,7 +63,7 @@ class TestRealReviewers(unittest.TestCase):
         if SADECE:
             entries = [e for e in entries if e.get("adapter") in SADECE]
             if not entries:
-                self.skipTest("secilen adaptor hakem degil")
+                self.skipTest(ATLAMA_HAKEM_DEGIL)
 
         def one(entry):
             adapter = make_adapter(entry, self.cfg)
@@ -94,7 +95,7 @@ class TestRealReviewers(unittest.TestCase):
 
     def reviser_secili(self):
         if SADECE and self.cfg["reviser"].get("adapter") not in SADECE:
-            self.skipTest("revizor secilen araclar arasinda degil")
+            self.skipTest(ATLAMA_DUZELTICI_DEGIL)
 
     def test_reviser_edits_only_its_file(self):
         self.reviser_secili()
