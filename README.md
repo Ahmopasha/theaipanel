@@ -39,17 +39,42 @@ Adım adım: [docs/hizli-baslangic.md](docs/hizli-baslangic.md).
 theaipanel ui
 ```
 
-Tarayıcınızda yerel bir arayüz açar: çalışmaları listeler, karar adımında her maddeye düğmeyle kabul/ret verirsiniz
-(YAML düzenlemeden), işleri canlı izlersiniz, yeni çalışma açarsınız ve rolleri **Ayarlar** ekranından seçersiniz.
-İnternette bir site değildir: sunucu yalnızca bu bilgisayardan (`127.0.0.1`) erişilebilir, her açılışta tek kullanımlık
-bir anahtar üretir ve terminalde yazan adresi açmanızı ister. Komut satırı aynen çalışır; ikisi aynı dosyaları kullanır
-ve aynı çalışmada aynı anda iş yapmaz (çalışma kilidi). Ayrıntı: [docs/web-arayuzu.md](docs/web-arayuzu.md).
+Komut, tarayıcınızda yerel bir arayüz açar (açılmazsa terminalde yazan adresi tarayıcınıza yapıştırın). İnternette
+bir site değildir: sunucu yalnızca bu bilgisayardan (`127.0.0.1`) erişilebilir ve her açılışta tek kullanımlık bir
+anahtar üretir. Terminal penceresi açık kaldığı sürece çalışır; işiniz bitince terminalde Ctrl+C ile kapatın.
 
-## Ajan araçlarından kullanmak (Claude Code, Codex, Antigravity, Kimi Code)
+Arayüzde bir çalışma baştan sona şöyle yürür:
+
+1. **Yeni çalışma:** metni yapıştırın ya da dosyadan yükleyin, görev tanımını (amaç, okur, kalite çıtası) doldurun,
+   ölçütü seçin. İkinci adımda yalnızca bu çalışmaya ait ayarları (hakemler, editör, düzeltici, tur sayısı) seçersiniz.
+   Metin ilk kez gönderilmeden önce hangi sağlayıcılara gideceği gösterilir ve onayınız istenir.
+2. **Turlar:** iş arka planda yürür, ilerlemesi canlı görünür. Sayfadan ayrılabilirsiniz; iş sürer.
+3. **Karar adımı:** editörün her maddesi bir karttır. Kabul ya da ret verir, isterseniz yapılacak işi düzenler, not ya
+   da kendi maddenizi eklersiniz. "Kaydet ve devam et" sonraki turu başlatır.
+4. **Son kabul:** durma kuralı sağlanınca son taslağı okursunuz. İsterseniz "Son taslağı düzenle" ile tarayıcıda
+   düzeltirsiniz (ör. `[YAZAR: ...]` notlarını doldurursunuz), sonra "Son kabulü ver" dersiniz.
+5. **Son metin:** biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır.
+
+Çalışmaları arşivleyebilir ya da silebilirsiniz (silinen çalışma 30 gün çöp kutusunda kalır). Komut satırı aynen
+çalışır; ikisi aynı dosyaları kullanır ve aynı çalışmada aynı anda iş yapmaz (çalışma kilidi). Ayrıntı:
+[docs/web-arayuzu.md](docs/web-arayuzu.md).
+
+## Ajan araçlarından kullanmak: beceri (Skill) ve MCP
+
+Panel; Claude Code, Codex, Antigravity ve Kimi Code içinden bir eklenti gibi kullanılabilir. Her araca iki parça
+eklenir: aracın ne zaman ve nasıl paneli çağıracağını anlatan bir **beceri dosyası** (SKILL.md) ve panelin araçlarını
+sunan **MCP sunucusu**. Kurulum projeye değil kullanıcıya yapılır: bir kez kurarsınız, o araçta açtığınız her projede
+çalışır.
 
 ```bash
-theaipanel integrate          # kurulu araçlara beceri dosyası ve MCP sunucusu ekler (--dry-run: yalnızca göster)
+theaipanel integrate --dry-run      # hangi araçların bulunduğunu ve nereye ne yazılacağını gösterir
+theaipanel integrate                # bulunan araçları listeler, hangilerine kurulacağını sorar
+theaipanel integrate --tools claude,codex   # yalnızca bu araçlara kurar (sormaz)
 ```
+
+Panel onayınız olmadan hiçbir araca kurulum yapmaz: `--tools` vermezseniz bulduğu araçları numaralı listeler,
+seçtiklerinizi bir kez daha sorar. Paneli yeni bir sürüme yükselttikten sonra beceri dosyalarını tazelemek için
+`theaipanel integrate --force` çalıştırın; araçta yeni bir oturum açın.
 
 Sonra aracınıza "bu metni panele inceletelim" diyebilirsiniz. Ajan çalışmayı açar, görev tanımını sizin söylediklerinizle
 doldurur ve karar adımında bulguları özetler. Metni sağlayıcılara göndermeden önce, her karar adımında ve son kabulde panel
@@ -58,27 +83,50 @@ elicitation). Ajanın önerisi ön seçili gelir; kaydedilen sizin seçtiğinizd
 gösteremediği için orada inceleme başlatma, karar adımı ve son kabul `theaipanel ui`'den verilir. Ayrıntı ve
 araç başına durum: [docs/ajanlar.md](docs/ajanlar.md).
 
+**Eklenti olarak (Claude Code):** masaüstü uygulamasının Plugins sayfası yalnızca eklenti olarak kurulanları
+listeler. Paneli orada görmek için `integrate` yerine eklentiyi kurun (`theaipanel` komutu yine kurulu olmalı):
+
+```text
+/plugin install theaipanel --marketplace Ahmopasha/theaipanel
+```
+
+Eski Claude Code sürümlerinde: `/plugin marketplace add Ahmopasha/theaipanel`, sonra
+`/plugin install theaipanel@theaipanel`. Kimi masaüstü uygulaması için ve iki kurulumun çakışmaması için:
+[docs/ajanlar.md](docs/ajanlar.md#eklenti-olarak-kurmak-claude-code-ve-kimi-masaüstü).
+
 ## Komutlar
+
+Her komutun kendi yardımı vardır: `theaipanel <komut> --help`. Bütün komutlar ve seçenekleri tek metinde, sayfa
+sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkılır). Aynı metin:
+[docs/komutlar.md](docs/komutlar.md).
 
 | Komut | Ne yapar |
 |---|---|
+| `theaipanel help [komut]` | bütün komutları ve seçeneklerini (ya da yalnızca birini) sayfa sayfa gösterir |
 | `theaipanel setup [--preset economy\|balanced\|thorough] [--yes] [--force]` | kurulu yapay zekâ araçlarından rolleri seçip ayar dosyasını yazar (hazır ayar: az kullanım, dengeli, titiz) |
-| `theaipanel init [--fake] [--force]` | örnek yapılandırma yazar |
+| `theaipanel init [--fake] [--works-dir klasör] [--force]` | örnek yapılandırma yazar |
 | `theaipanel new <ad> [--text dosya \| --example \| --showcase]` | yeni çalışma klasörü açar (görev tanımı şablonuyla) |
-| `theaipanel review <çalışma> --rubric <ölçüt>` | 1. turu çalıştırır, karar adımında durur |
-| `theaipanel continue <çalışma>` | kararlarınızı uygular, sonraki turu çalıştırır |
-| `theaipanel brief <çalışma> <yeni-dosya> --reason "..."` | görev tanımını yeni sürümle günceller |
+| `theaipanel review <çalışma> --rubric <ölçüt> [--max-rounds N] [--gate manual\|auto] [--yes]` | 1. turu çalıştırır, karar adımında durur |
+| `theaipanel continue <çalışma> [--retry-reviewers] [--verify-round] [--brief-round] [--partial-reviewers] [--over-limit]` | kararlarınızı uygular, sonraki turu çalıştırır |
+| `theaipanel brief <çalışma> <yeni-dosya> --reason "..." [--confirm] [--yes]` | görev tanımını yeni sürümle günceller |
 | `theaipanel finish <çalışma>` | son kabulü verir ya da açık maddelerle bitirir |
 | `theaipanel status <çalışma>` | özeti basar |
-| `theaipanel holdout <çalışma> --on/--off/--now` | bağımsız hakemi açar, kapatır ya da hemen çalıştırır |
+| `theaipanel holdout <çalışma> --on\|--off\|--now` | bağımsız hakemi açar, kapatır ya da hemen çalıştırır |
+| `theaipanel archive <çalışma>` · `unarchive <çalışma>` | çalışmayı listeden gizler / geri getirir (dosyalar yerinde kalır) |
+| `theaipanel delete <çalışma> [--yes]` · `restore <ad>` · `trash` | çöp kutusuna taşır (30 gün) / geri getirir / çöp kutusunu listeler |
 | `theaipanel doctor [--json]` | model çağırmadan CLI kurulumunu, sürümleri, giriş durumunu ve rollerin hazırlığını denetler |
 | `theaipanel adapters [--json]` | desteklenen yapay zekâ araçlarını, çaba düzeylerini ve veri notlarını listeler |
 | `theaipanel ui [--port N] [--no-browser]` | yerel web arayüzünü açar |
-| `theaipanel integrate [--tools claude,codex,agy,kimi] [--dry-run] [--force]` | ajan araçlarına beceri dosyası ve MCP sunucusu ekler |
+| `theaipanel integrate [--tools claude,codex,agy,kimi] [--skill-only\|--mcp-only] [--dry-run] [--force]` | ajan araçlarına beceri dosyası ve MCP sunucusu ekler (seçimi size sorar) |
 | `theaipanel skill [--write klasör] [--force]` | beceri dosyasını (SKILL.md) basar ya da bir klasöre yazar |
+| `theaipanel key evren [--status\|--delete] [--file]` | EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne) |
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
-| `theaipanel preflight` | her rol için kısa bir deneme çağrısı yapar (kullanım hakkı harcar) |
-| `theaipanel verify` | gerçek yalıtım testlerini çalıştırır (kullanım hakkı harcar) |
+| `theaipanel preflight [--timeout saniye]` | her rol için kısa bir deneme çağrısı yapar (kullanım hakkı harcar) |
+| `theaipanel verify [--tools araçlar]` | gerçek yalıtım testlerini çalıştırır (kullanım hakkı harcar) |
+
+Uzun süren komutlarda (`review`, `continue`, `finish`, `holdout`, `verify`, `preflight`, `ui`, `mcp`) panel
+çalışırken bilgisayar uyumaz; `--allow-sleep` bu engeli o çalıştırma için kapatır. Bütün komutlar `--config dosya`
+ile başka bir ayar dosyası kullanabilir.
 
 ## Yapılandırma
 

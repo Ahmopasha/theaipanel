@@ -298,6 +298,56 @@ def bin_bul(arac: str, cfg: dict) -> str | None:
     return shutil.which(arac)
 
 
+def secimi_sor(cfg: dict, girdi=input, out=print) -> list[str] | None:
+    """Bulunan ajan araçlarını listeler ve hangilerine kurulacağını sorar; onay olmadan hiçbir şey seçilmez.
+    Dönüş: seçilen araçlar ya da None (vazgeçildi, geçersiz yanıt ya da araç yok)."""
+    binler = {a: bin_bul(a, cfg) for a in ARAC_SIRASI}
+    bulunan = [a for a in ARAC_SIRASI if binler[a]]
+    if not bulunan:
+        out(_("Bu bilgisayarda desteklenen bir ajan aracı bulunamadı (Claude Code, Codex, Antigravity, Kimi Code).",
+              "No supported agent tool was found on this computer (Claude Code, Codex, Antigravity, Kimi Code)."))
+        return None
+    out(_("Bu bilgisayarda bulunan ajan araçları:", "Agent tools found on this computer:"))
+    for i, a in enumerate(bulunan, 1):
+        out(f"  {i}. {MARKA[a]}  ({binler[a]})")
+    eksik = [MARKA[a] for a in ARAC_SIRASI if not binler[a]]
+    if eksik:
+        out(_(f"Kurulu değil, listede yok: {', '.join(eksik)}", f"Not installed, not listed: {', '.join(eksik)}"))
+    out(_("Seçtiğiniz her araca bir beceri dosyası (SKILL.md) ve panelin MCP kaydı eklenir.",
+          "Each tool you choose gets a skill file (SKILL.md) and the panel's MCP registration."))
+    try:
+        yanit = girdi(_("Hangilerine kurulsun? Numaraları virgülle yazın (ör. 1,3); hepsi için \"hepsi\"; "
+                        "vazgeçmek için Enter: ",
+                        "Install to which? Type the numbers separated by commas (e.g. 1,3), \"all\" for all, "
+                        "or Enter to cancel: ")).strip().lower()
+    except EOFError:
+        yanit = ""
+    if not yanit:
+        out(_("Vazgeçildi; hiçbir şey yazılmadı.", "Cancelled; nothing was written."))
+        return None
+    if yanit in ("hepsi", "all"):
+        secilen = list(bulunan)
+    else:
+        secilen = []
+        for parca in yanit.replace(" ", ",").split(","):
+            if not parca:
+                continue
+            if not parca.isdigit() or not 1 <= int(parca) <= len(bulunan):
+                out(_(f"Geçersiz seçim: {parca}. Hiçbir şey yazılmadı.", f"Invalid choice: {parca}. Nothing was written."))
+                return None
+            if bulunan[int(parca) - 1] not in secilen:
+                secilen.append(bulunan[int(parca) - 1])
+    try:
+        onay = girdi(_(f"{', '.join(MARKA[a] for a in secilen)} için kurulsun mu? [e/H]: ",
+                       f"Install for {', '.join(MARKA[a] for a in secilen)}? [y/N]: ")).strip().lower()
+    except EOFError:
+        onay = ""
+    if onay not in ("e", "evet", "y", "yes"):
+        out(_("Vazgeçildi; hiçbir şey yazılmadı.", "Cancelled; nothing was written."))
+        return None
+    return secilen
+
+
 def calistir(cfg: dict, araclar: list[str] | None, *, beceri: bool = True, mcp: bool = True, force: bool = False,
              goster: bool = False, out=print) -> int:
     binler = {a: bin_bul(a, cfg) for a in ARAC_SIRASI}

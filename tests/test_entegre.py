@@ -53,6 +53,37 @@ class TestEntegre(unittest.TestCase):
             y.start()
             self.addCleanup(y.stop)
 
+    def sor(self, *yanitlar):
+        girdiler, satirlar = iter(yanitlar), []
+        secilen = entegre.secimi_sor({}, girdi=lambda istem: next(girdiler), out=satirlar.append)
+        return secilen, "\n".join(satirlar)
+
+    def test_integrate_lists_found_tools_and_installs_only_what_the_user_picks(self):
+        (self.bin / "agy").unlink()                       # kurulu olmayan araç listede yok
+        secilen, metin = self.sor("1,3", "e")
+        self.assertEqual(secilen, ["claude", "kimi"])
+        self.assertIn("1. Claude Code", metin)
+        self.assertIn("3. Kimi Code", metin)
+        self.assertIn("Kurulu değil, listede yok: Antigravity", metin)
+        self.assertEqual(self.sor("hepsi", "evet")[0], ["claude", "codex", "kimi"])
+
+    def test_integrate_writes_nothing_without_confirmation(self):
+        for yanitlar in (("",), ("1", ""), ("1", "h"), ("9",), ("bir",)):
+            secilen, metin = self.sor(*yanitlar)
+            self.assertIsNone(secilen, yanitlar)
+            self.assertIn("yazılmadı", metin)
+        self.assertFalse(self.gunluk.exists(), "hiçbir araç çağrılmadı")
+        self.assertFalse((self.ev / ".claude" / "skills").exists())
+
+    def test_cli_integrate_without_tools_refuses_when_it_cannot_ask(self):
+        from theaipanel import cli
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch.object(sys.stdin, "isatty", return_value=False):
+            kod = cli.main(["integrate"])
+        self.assertEqual(kod, 2)
+        self.assertIn("--tools ile seçin", out.getvalue())
+        self.assertFalse(self.gunluk.exists())
+
     def calistir(self, araclar=None, **k):
         out = io.StringIO()
         with redirect_stdout(out):

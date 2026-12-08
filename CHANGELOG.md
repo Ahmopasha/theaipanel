@@ -2,6 +2,24 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.6.1] - 2026-12-08
+
+### Değişti
+- `theaipanel integrate` onayınız olmadan hiçbir araca kurulum yapmaz: `--tools` verilmezse bulunan araçları numaralı
+  listeler, hangilerine kurulacağını ve ardından bir kez daha onayınızı sorar. Soru sorulamayan ortamda (betik, boru)
+  `--tools` zorunludur; `--dry-run` eskisi gibi yalnızca gösterir.
+
+### Eklendi
+- `theaipanel help [komut]`: bütün komutlar ve seçenekleri tek metinde. Uzun yardım metinleri (`help` ve her
+  komutun `--help`'i) terminalde sayfa sayfa gösterilir (less gibi: ok ve boşluk tuşları, `q` ile çıkış);
+  dosyaya ya da boruya giden çıktı düz basılır. Kapatmak için `THEAIPANEL_SAYFALAMA=0`.
+- `docs/komutlar.md`: aynı yardım metni belge olarak. README'de web arayüzünün adım adım kullanımı, beceri (Skill)
+  ve MCP ile ajan araçlarından kullanım ve bütün komutların tablosu (arşiv, çöp kutusu, `key`, `help` dahil).
+- Claude Code eklentisi: `plugin/` (beceri, MCP sunucusu, simge) ve `.claude-plugin/marketplace.json`.
+  `/plugin install theaipanel --marketplace Ahmopasha/theaipanel` ile kurulur ve masaüstü uygulamasının Plugins
+  sayfasında görünür. Kimi masaüstü uygulaması aynı depoyu kendi eklenti biçimine çevirebilir. Ayrıntı:
+  `docs/ajanlar.md`.
+
 ## [0.6.0] - 2026-12-08
 
 ### Değişti

@@ -4,10 +4,15 @@ Panel dört ajan aracından kullanılabilir: Claude Code, Codex, Antigravity ve 
 komut satırı ve `theaipanel ui` her zaman aynen çalışır.
 
 ```bash
-theaipanel integrate --dry-run                # yapılacakları gösterir, hiçbir şeyi değiştirmez
-theaipanel integrate                         # kurulu araçların hepsine
-theaipanel integrate --tools codex,kimi    # yalnızca seçtikleriniz
+theaipanel integrate --dry-run             # bulunan araçları ve yapılacakları gösterir, hiçbir şeyi değiştirmez
+theaipanel integrate                       # bulunan araçları listeler, hangilerine kurulacağını sorar
+theaipanel integrate --tools codex,kimi    # yalnızca bunlara kurar (sormaz)
 ```
+
+Panel onayınız olmadan hiçbir araca kurulum yapmaz. `--tools` vermezseniz bulduğu araçları numaralı listeler ("1,3"
+ya da "hepsi" yazarsınız) ve seçiminizi bir kez daha sorar; Enter ya da "h" ile vazgeçerseniz hiçbir şey yazılmaz.
+Soru sorulamayan bir ortamda (betik, boru) `--tools` zorunludur. Kurulu olmayan araçlar listede çıkmaz. Paneli yeni
+bir sürüme yükselttikten sonra beceri dosyalarını tazelemek için `theaipanel integrate --force` çalıştırın.
 
 Her araç için iki parça kurulur:
 
@@ -20,6 +25,39 @@ Her araç için iki parça kurulur:
 
 Denenen sürümler: Claude Code 2.1.328, Codex 0.170.0, Antigravity 1.5.25, Kimi Code 2.7.2. Konumlar araçların kendi
 belgelerinden alındı; bir araç konumunu değiştirirse `--dry-run` çıktısıyla karşılaştırın.
+
+## Eklenti olarak kurmak (Claude Code ve Kimi masaüstü)
+
+`integrate` beceriyi aracın kişisel beceri klasörüne yazar. Codex ve Antigravity bu klasördekileri kendi listelerinde
+gösterir. Claude Code masaüstü uygulamasının **Plugins** sayfası ve Kimi masaüstü uygulamasının **Plugins** sayfası
+ise yalnızca **eklenti** (plugin) olarak kurulanları listeler; elle kurulmuş bir beceri orada görünmez. Claude Code'da
+beceri yine çalışır (oturum açılınca yüklenir), yalnızca o sayfada listelenmez. Kimi masaüstü uygulaması ise Kimi
+Code komut satırı aracından ayrı bir programdır: `~/.agents/skills` ve `~/.kimi-code/mcp.json` dosyalarını okumaz.
+
+Bu yüzden depo bir eklenti olarak da paketlenir: `plugin/` klasöründe beceri, MCP sunucusu (`theaipanel mcp`) ve
+simge; depo kökünde `.claude-plugin/marketplace.json`. Eklenti paneli kurmaz, `theaipanel` komutunun kurulu ve
+PATH'te olmasını bekler (`pipx install theaipanel`).
+
+**Claude Code:** bir oturumda
+
+```text
+/plugin marketplace add Ahmopasha/theaipanel
+/plugin install theaipanel@theaipanel
+```
+
+ya da tek adımda (Claude Code 2.1.275 ve sonrası) `/plugin install theaipanel --marketplace Ahmopasha/theaipanel`.
+Eklentiyi kurduysanız Claude Code için `integrate`'i kullanmayın; daha önce kurduysanız ikinci kopyayı kaldırın,
+yoksa beceri ve MCP sunucusu iki kez görünür:
+
+```bash
+claude mcp remove --scope user theaipanel
+rm -r ~/.claude/skills/theaipanel
+```
+
+**Kimi masaüstü:** Kimi'nin kendi "plugin-builder" becerisi GitHub deposunu Kimi eklentisine çevirir. Kimi'ye
+"github.com/Ahmopasha/theaipanel deposunu eklentiye çevirip kişisel pazarıma kaydet" deyin, sonra **Plugins →
+Personal** sekmesinde ＋ ile kurun. Kimi masaüstünde panelin soru penceresi (elicitation) denenmedi; karar
+adımlarını gerekirse `theaipanel ui`'den verin.
 
 ## Karar neden sizde kalır?
 

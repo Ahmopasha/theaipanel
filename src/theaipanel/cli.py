@@ -97,11 +97,51 @@ def cmd_skill(args) -> int:
     return 0
 
 
+class _Ayristirici(argparse.ArgumentParser):
+    """--help metni terminale sığmıyorsa sayfa sayfa gösterilir (man ve less gibi)."""
+
+    def print_help(self, file=None):
+        if file is None:
+            from .sayfa import sayfala
+            sayfala(self.format_help())
+        else:
+            super().print_help(file)
+
+
+_YARDIM_GIRISI = """THE AI PANEL — KOMUTLAR VE SEÇENEKLER
+
+Bu metin bütün komutları ve seçeneklerini sırayla anlatır. Ok tuşlarıyla, boşluk tuşuyla (sonraki sayfa) ve
+b tuşuyla (önceki sayfa) gezinin; / ile arayın; q ile çıkın. Tek bir komutun yardımı için:
+theaipanel <komut> --help (ör. theaipanel review --help).
+
+Sık kullanılan sıra:
+  theaipanel setup                       rolleri seçip ayar dosyasını yazar
+  theaipanel new <ad> --text taslak.md   çalışma açar; sonra brief.md'yi (görev tanımı) doldurun
+  theaipanel review <çalışma> --rubric genel
+  theaipanel continue <çalışma>          karar adımındaki kararlarınızı uygular, sonraki turu çalıştırır
+  theaipanel finish <çalışma>            son kabulü verir
+  theaipanel ui                          aynı işleri tarayıcıdan yapmak için web arayüzü
+
+Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).
+"""
+
+
+def tam_yardim(parser: argparse.ArgumentParser) -> str:
+    """Ana yardım ve her komutun ayrıntılı yardımı tek metinde (theaipanel help)."""
+    sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    parcalar = [_YARDIM_GIRISI, parser.format_help()]
+    for eylem in sub._choices_actions:                     # yalnızca görünen komutlar (gizli eski adlar yok)
+        komut = eylem.dest
+        cizgi = "=" * 100
+        parcalar.append(f"\n{cizgi}\ntheaipanel {komut} — {eylem.help}\n{cizgi}\n\n" + sub.choices[komut].format_help())
+    return "\n".join(parcalar)
+
+
 def main(argv: list[str] | None = None) -> int:
     _choose_language(argv)
-    parser = argparse.ArgumentParser(
+    parser = _Ayristirici(
         prog="theaipanel", description="The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli. "
-        "Ayrıntı: README.md")
+        "Bütün komutlar ve seçenekleri, sayfa sayfa: theaipanel help. Ayrıntı: README.md")
     parser.add_argument("--version", action="version", version=f"theaipanel {__version__}")
     parser.add_argument("--config", metavar="dosya", help=f"ayar dosyasının (config.yaml) yolu. Verilmezse: {_rel(DEFAULT_CONFIG)}")
     sub = parser.add_subparsers(dest="command", required=True, metavar="<komut>", title="komutlar")
@@ -211,7 +251,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("integrate", help="paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu "
                                          "(Claude Code, Codex, Antigravity, Kimi Code)")
     p.add_argument("--tools", dest="araclar", metavar="araçlar",
-                   help="virgülle: claude,codex,agy,kimi. Verilmezse: kurulu olanlar")
+                   help="virgülle: claude,codex,agy,kimi. Verilmezse: bulunan araçlar listelenir ve hangilerine "
+                        "kurulacağı sorulur")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--skill-only", dest="yalniz_beceri", action="store_true", help="yalnızca beceri dosyası")
     g.add_argument("--mcp-only", dest="yalniz_mcp", action="store_true", help="yalnızca MCP kaydı")
@@ -229,6 +270,9 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("mcp", help="paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)")
 
+    p = sub.add_parser("help", help="bütün komutları ve seçeneklerini sayfa sayfa gösterir")
+    p.add_argument("konu", nargs="?", metavar="komut", help="yalnızca bu komutun yardımı (ör. review)")
+
     p = sub.add_parser("preflight", help="her aracın kurulu, oturum açılmış ve çalışır olduğunu dener "
                                          "(kullanım hakkı harcar)")
     p.add_argument("--timeout", type=float, default=600, metavar="saniye", help="her deneme için süre sınırı")
@@ -243,6 +287,20 @@ def main(argv: list[str] | None = None) -> int:
     args.command = COMMAND_ALIASES.get(args.command, args.command)
     if getattr(args, "on_ayar", None):
         args.on_ayar = PRESET_ALIASES.get(args.on_ayar, args.on_ayar)
+    if args.command == "help":
+        from .sayfa import sayfala
+        if args.konu:
+            sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+            ad = COMMAND_ALIASES.get(args.konu, ESKI_KOMUTLAR.get(args.konu, args.konu))
+            ad = next((k for k, v in COMMAND_ALIASES.items() if v == ad), ad)
+            if ad not in sub.choices:
+                print(_(f"Böyle bir komut yok: {args.konu}. Bütün komutlar: theaipanel help",
+                        f"No such command: {args.konu}. All commands: theaipanel help"))
+                return 2
+            sayfala(sub.choices[ad].format_help())
+            return 0
+        sayfala(tam_yardim(parser))
+        return 0
     if args.command == "init":
         return cmd_init(args)
     if args.command == "skill":
@@ -262,6 +320,18 @@ def main(argv: list[str] | None = None) -> int:
             cfg = load_config(args.config, allow_missing=True)
         except (OSError, UnicodeError, yaml.YAMLError):
             cfg = {}
+        if not araclar and not args.goster:
+            # Kullanıcının onayı olmadan hiçbir araca kurulmaz: --tools ile seçilir ya da sorulur.
+            from .entegre import secimi_sor
+            if not sys.stdin.isatty():
+                print(_("Hangi araçlara kurulacağını --tools ile seçin (ör. --tools claude,codex). Önce görmek için: "
+                        "theaipanel integrate --dry-run",
+                        "Choose the tools with --tools (e.g. --tools claude,codex). To see them first: "
+                        "theaipanel integrate --dry-run"))
+                return 2
+            araclar = secimi_sor(cfg)
+            if not araclar:
+                return 0
         return entegre_calistir(cfg, araclar, beceri=not args.yalniz_mcp, mcp=not args.yalniz_beceri,
                                 force=args.force, goster=args.goster)
     if args.command in ("doctor", "adaptorler"):

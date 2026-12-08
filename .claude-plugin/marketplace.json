@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "theaipanel",
+  "owner": {
+    "name": "Ahmopasha"
+  },
+  "metadata": {
+    "description": "The AI Panel: a multi-model reviewer panel for drafts, as a Claude Code plugin."
+  },
+  "plugins": [
+    {
+      "name": "theaipanel",
+      "description": "Have a draft reviewed by The AI Panel: several isolated reviewer models, an editor that merges their findings, and decision gates that stay with you. Needs the theaipanel command (pipx install theaipanel).",
+      "version": "0.6.1",
+      "author": {
+        "name": "Ahmopasha"
+      },
+      "source": "./plugin",
+      "category": "productivity",
+      "homepage": "https://github.com/Ahmopasha/theaipanel",
+      "tags": ["review", "writing", "multi-model", "mcp"]
+    }
+  ]
+}

@@ -1,0 +1,404 @@
+# Komutlar ve seçenekler
+
+Bu sayfa `theaipanel help` çıktısının aynısıdır. Terminalde aynı metni sayfa sayfa görmek için `theaipanel help`, tek bir komut için `theaipanel <komut> --help` yazın.
+
+```text
+THE AI PANEL — KOMUTLAR VE SEÇENEKLER
+
+Bu metin bütün komutları ve seçeneklerini sırayla anlatır. Ok tuşlarıyla, boşluk tuşuyla (sonraki sayfa) ve
+b tuşuyla (önceki sayfa) gezinin; / ile arayın; q ile çıkın. Tek bir komutun yardımı için:
+theaipanel <komut> --help (ör. theaipanel review --help).
+
+Sık kullanılan sıra:
+  theaipanel setup                       rolleri seçip ayar dosyasını yazar
+  theaipanel new <ad> --text taslak.md   çalışma açar; sonra brief.md'yi (görev tanımı) doldurun
+  theaipanel review <çalışma> --rubric genel
+  theaipanel continue <çalışma>          karar adımındaki kararlarınızı uygular, sonraki turu çalıştırır
+  theaipanel finish <çalışma>            son kabulü verir
+  theaipanel ui                          aynı işleri tarayıcıdan yapmak için web arayüzü
+
+Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).
+
+kullanım: theaipanel [-h] [--version] [--config dosya] <komut> ...
+
+The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli. Bütün komutlar ve
+seçenekleri, sayfa sayfa: theaipanel help. Ayrıntı: README.md
+
+seçenekler:
+  -h, --help      bu yardımı gösterir
+  --version       sürümü gösterir
+  --config dosya  ayar dosyasının (config.yaml) yolu. Verilmezse: ~/.config/theaipanel/config.yaml
+
+komutlar:
+  <komut>
+    init          örnek bir ayar dosyası (config.yaml) yazar
+    setup         kurulu yapay zekâ araçlarına göre rolleri seçip ayar dosyasını yazar
+    archive       çalışmayı listeden gizler; dosyalar yerinde kalır
+    unarchive     arşivdeki çalışmayı listeye geri getirir
+    delete        çalışmayı çöp kutusuna taşır; 30 gün içinde geri alabilirsiniz
+    restore       çöp kutusundaki çalışmayı geri getirir
+    trash         çöp kutusundaki çalışmaları listeler
+    new           yeni bir çalışma klasörü açar
+    review        çalışmayı başlatır: 1. turu çalıştırır ve karar adımında durur
+    continue      karar adımındaki kararlarınızı uygular ve sonraki turu çalıştırır
+    brief         çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)
+    finish        son kabulü verir ya da çalışmayı açık maddelerle bitirir
+    status        çalışmanın özetini (summary.md) gösterir
+    holdout       bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır
+    verify        yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri doğrulanmış
+                  olarak kaydeder (kullanım hakkı harcar)
+    doctor        model çağırmadan araçların kurulumunu ve rollerin hazır olup olmadığını denetler
+    adapters      panelin desteklediği yapay zekâ araçlarını ve kurulu olup olmadıklarını listeler
+    ui            web arayüzünü açar (yalnızca bu bilgisayardan erişilir)
+    skill         Claude Code için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
+    integrate     paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex,
+                  Antigravity, Kimi Code)
+    key           EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne, öteki sistemlerde yalnızca sizin
+                  okuyabildiğiniz bir dosyaya)
+    mcp           paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)
+    help          bütün komutları ve seçeneklerini sayfa sayfa gösterir
+    preflight     her aracın kurulu, oturum açılmış ve çalışır olduğunu dener (kullanım hakkı harcar)
+
+
+====================================================================================================
+theaipanel init — örnek bir ayar dosyası (config.yaml) yazar
+====================================================================================================
+
+kullanım: theaipanel init [-h] [--fake] [--works-dir WORKS_DIR] [--force]
+
+seçenekler:
+  -h, --help            bu yardımı gösterir
+  --fake                bütün rolleri deneme aracına verir; abonelik gerekmez, gerçek model çağrılmaz
+  --works-dir WORKS_DIR
+                        çalışmaların duracağı klasör. Verilmezse: ~/theaipanel-calismalar
+  --force               ayar dosyası varsa üzerine yazar
+
+
+====================================================================================================
+theaipanel setup — kurulu yapay zekâ araçlarına göre rolleri seçip ayar dosyasını yazar
+====================================================================================================
+
+kullanım: theaipanel setup [-h] [--preset {economy,balanced,thorough}] [--yes] [--force]
+
+seçenekler:
+  -h, --help            bu yardımı gösterir
+  --preset {economy,balanced,thorough}
+                        hazır ayar: economy (az kullanım), balanced (dengeli), thorough (titiz). Verilmezse:
+                        balanced
+  --yes                 soru sormadan önerilen seçimleri kullanır
+  --force               ayar dosyası varsa yedeğini alıp üzerine yazar
+
+
+====================================================================================================
+theaipanel archive — çalışmayı listeden gizler; dosyalar yerinde kalır
+====================================================================================================
+
+kullanım: theaipanel archive [-h] çalışma
+
+değerler:
+  çalışma     çalışmanın adı
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+
+
+====================================================================================================
+theaipanel unarchive — arşivdeki çalışmayı listeye geri getirir
+====================================================================================================
+
+kullanım: theaipanel unarchive [-h] çalışma
+
+değerler:
+  çalışma     çalışmanın adı
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+
+
+====================================================================================================
+theaipanel delete — çalışmayı çöp kutusuna taşır; 30 gün içinde geri alabilirsiniz
+====================================================================================================
+
+kullanım: theaipanel delete [-h] [--yes] çalışma
+
+değerler:
+  çalışma     çalışmanın adı
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+  --yes       onay sormaz
+
+
+====================================================================================================
+theaipanel restore — çöp kutusundaki çalışmayı geri getirir
+====================================================================================================
+
+kullanım: theaipanel restore [-h] ad
+
+değerler:
+  ad          çalışmanın çöp kutusundaki adı (görmek için: theaipanel trash)
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+
+
+====================================================================================================
+theaipanel trash — çöp kutusundaki çalışmaları listeler
+====================================================================================================
+
+kullanım: theaipanel trash [-h]
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+
+
+====================================================================================================
+theaipanel new — yeni bir çalışma klasörü açar
+====================================================================================================
+
+kullanım: theaipanel new [-h] [--text dosya | --example | --showcase] ad
+
+değerler:
+  ad            çalışmanın kısa adı (ör. kurulum-rehberi)
+
+seçenekler:
+  -h, --help    bu yardımı gösterir
+  --text dosya  incelenecek metnin dosyası; çalışma klasörüne kopyalanır
+  --example     denemek için paketteki örnek metni kullanır
+  --showcase    içine bilerek hata konmuş vitrin örneği (metin, görev tanımı ve cevap anahtarı)
+
+
+====================================================================================================
+theaipanel review — çalışmayı başlatır: 1. turu çalıştırır ve karar adımında durur
+====================================================================================================
+
+kullanım: theaipanel review [-h] [--brief dosya] --rubric ölçüt [--max-rounds sayı] [--gate {manual,auto}]
+                            [--yes] [--allow-sleep]
+                            çalışma
+
+değerler:
+  çalışma               çalışma klasörü (içinde metin ve brief.md olur) ya da incelenecek metnin dosyası
+
+seçenekler:
+  -h, --help            bu yardımı gösterir
+  --brief dosya         yalnızca bir metin dosyası verdiyseniz: görev tanımı dosyası
+  --rubric ölçüt        değerlendirme ölçütünün adı (ör. genel; sizin ölçütleriniz:
+                        ~/.config/theaipanel/olcutler/)
+  --max-rounds sayı     en çok kaç tur yapılacağı. Verilmezse: ayar dosyası
+  --gate {manual,auto}  karar adımı: manual (siz karar verirsiniz) ya da auto (otomatik). Verilmezse: ayar
+                        dosyası
+  --yes                 veri koruması uyarısını onaylanmış sayar
+  --allow-sleep         panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+
+
+====================================================================================================
+theaipanel continue — karar adımındaki kararlarınızı uygular ve sonraki turu çalıştırır
+====================================================================================================
+
+kullanım: theaipanel continue [-h] [--retry-reviewers] [--verify-round] [--over-limit] [--partial-reviewers]
+                              [--brief-round] [--allow-sleep]
+                              çalışma
+
+değerler:
+  çalışma              çalışmanın adı ya da klasörü
+
+seçenekler:
+  -h, --help           bu yardımı gösterir
+  --retry-reviewers    yanıt vermeyen hakemleri editörden önce yeniden çağırır (hiçbir hakem yanıt
+                       vermediyse bu kendiliğinden yapılır)
+  --verify-round       son kabul beklenirken son metin için bir doğrulama turu açar (tur sınırı bir artar)
+  --over-limit         ayar dosyasındaki kullanım sınırlarını bu çalıştırmada yok sayar
+  --partial-reviewers  yanıt veren hakem sayısı en az hakem sayısının altındaysa turu gelen yanıtlarla
+                       sürdürür
+  --brief-round        görev tanımının henüz incelenmemiş yeni sürümü için yeni bir tur açar (tur sınırı bir
+                       artar)
+  --allow-sleep        panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+
+
+====================================================================================================
+theaipanel brief — çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)
+====================================================================================================
+
+kullanım: theaipanel brief [-h] --reason metin [--confirm] [--yes] çalışma dosya
+
+değerler:
+  çalışma         çalışmanın adı ya da klasörü
+  dosya           yeni görev tanımı dosyası (ör. düzenlediğiniz brief.md)
+
+seçenekler:
+  -h, --help      bu yardımı gösterir
+  --reason metin  bu sürümün neden yazıldığı (çalışma kaydına yazılır)
+  --confirm       farkı gösterir ve sormadan kaydeder
+  --yes           veri koruması uyarısını onaylanmış sayar
+
+
+====================================================================================================
+theaipanel finish — son kabulü verir ya da çalışmayı açık maddelerle bitirir
+====================================================================================================
+
+kullanım: theaipanel finish [-h] [--allow-sleep] çalışma
+
+değerler:
+  çalışma        çalışmanın adı ya da klasörü
+
+seçenekler:
+  -h, --help     bu yardımı gösterir
+  --allow-sleep  panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+
+
+====================================================================================================
+theaipanel status — çalışmanın özetini (summary.md) gösterir
+====================================================================================================
+
+kullanım: theaipanel status [-h] çalışma
+
+değerler:
+  çalışma     çalışmanın adı ya da klasörü
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+
+
+====================================================================================================
+theaipanel holdout — bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır
+====================================================================================================
+
+kullanım: theaipanel holdout [-h] [--on | --off | --now] [--allow-sleep] çalışma
+
+değerler:
+  çalışma        çalışmanın adı ya da klasörü
+
+seçenekler:
+  -h, --help     bu yardımı gösterir
+  --on           bu çalışmada açar: panelin sonunda, son kabulden önce bir kez çalışır
+  --off          bu çalışmada kapatır
+  --now          son (ya da güncel) metin üzerinde hemen bir kez çalışır
+  --allow-sleep  panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+
+
+====================================================================================================
+theaipanel verify — yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri doğrulanmış olarak kaydeder (kullanım hakkı harcar)
+====================================================================================================
+
+kullanım: theaipanel verify [-h] [--tools araçlar] [--allow-sleep]
+
+seçenekler:
+  -h, --help       bu yardımı gösterir
+  --tools araçlar  yalnızca bu araçları sınar ve kaydeder (virgülle, ör. codex,agy)
+  --allow-sleep    panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+
+
+====================================================================================================
+theaipanel doctor — model çağırmadan araçların kurulumunu ve rollerin hazır olup olmadığını denetler
+====================================================================================================
+
+kullanım: theaipanel doctor [-h] [--json]
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+  --json      sonucu JSON olarak yazar
+
+
+====================================================================================================
+theaipanel adapters — panelin desteklediği yapay zekâ araçlarını ve kurulu olup olmadıklarını listeler
+====================================================================================================
+
+kullanım: theaipanel adapters [-h] [--json]
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+  --json      listeyi JSON olarak yazar
+
+
+====================================================================================================
+theaipanel ui — web arayüzünü açar (yalnızca bu bilgisayardan erişilir)
+====================================================================================================
+
+kullanım: theaipanel ui [-h] [--port sayı] [--no-browser] [--allow-sleep]
+
+seçenekler:
+  -h, --help     bu yardımı gösterir
+  --port sayı    port numarası. Verilmezse: boş bir port
+  --no-browser   tarayıcıyı açmaz, yalnızca adresi yazar
+  --allow-sleep  panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+
+
+====================================================================================================
+theaipanel skill — Claude Code için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
+====================================================================================================
+
+kullanım: theaipanel skill [-h] [--write klasör] [--force]
+
+seçenekler:
+  -h, --help      bu yardımı gösterir
+  --write klasör  beceri klasörü (ör. ~/.claude/skills); içine theaipanel/SKILL.md yazılır
+  --force         farklı bir SKILL.md varsa üzerine yazar
+
+
+====================================================================================================
+theaipanel integrate — paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code)
+====================================================================================================
+
+kullanım: theaipanel integrate [-h] [--tools araçlar] [--skill-only | --mcp-only] [--dry-run] [--force]
+
+seçenekler:
+  -h, --help       bu yardımı gösterir
+  --tools araçlar  virgülle: claude,codex,agy,kimi. Verilmezse: bulunan araçlar listelenir ve hangilerine
+                   kurulacağı sorulur
+  --skill-only     yalnızca beceri dosyası
+  --mcp-only       yalnızca MCP kaydı
+  --dry-run        yapılacakları yazar, hiçbir şeyi değiştirmez
+  --force          var olan kaydı ve beceri dosyasını yeniler
+
+
+====================================================================================================
+theaipanel key — EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne, öteki sistemlerde yalnızca sizin okuyabildiğiniz bir dosyaya)
+====================================================================================================
+
+kullanım: theaipanel key [-h] [--status | --delete] [--file] evren
+
+değerler:
+  evren       anahtarın sağlayıcısı (şimdilik yalnızca evren)
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+  --status    anahtarın nereden okunacağını yazar (anahtarı göstermez)
+  --delete    kayıtlı anahtarı siler
+  --file      macOS'ta da Anahtar Zinciri yerine dosyaya kaydeder
+
+
+====================================================================================================
+theaipanel mcp — paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)
+====================================================================================================
+
+kullanım: theaipanel mcp [-h] [--allow-sleep]
+
+seçenekler:
+  -h, --help     bu yardımı gösterir
+  --allow-sleep  panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+
+
+====================================================================================================
+theaipanel help — bütün komutları ve seçeneklerini sayfa sayfa gösterir
+====================================================================================================
+
+kullanım: theaipanel help [-h] [komut]
+
+değerler:
+  komut       yalnızca bu komutun yardımı (ör. review)
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+
+
+====================================================================================================
+theaipanel preflight — her aracın kurulu, oturum açılmış ve çalışır olduğunu dener (kullanım hakkı harcar)
+====================================================================================================
+
+kullanım: theaipanel preflight [-h] [--timeout saniye] [--allow-sleep]
+
+seçenekler:
+  -h, --help        bu yardımı gösterir
+  --timeout saniye  her deneme için süre sınırı
+  --allow-sleep     panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+```
