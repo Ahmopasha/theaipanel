@@ -2,7 +2,13 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
-## [Yayımlanmamış]
+## [0.6.5] - 2026-12-09
+
+### Değişti
+- Panel tarayıcıyı yalnızca pencere desteği hiç olmayan araçta (Kimi) kendiliğinden açar. Claude Code, Codex ve
+  Antigravity'de eklenti kullanılırken tarayıcı açılmaz, akış programın içinde kalır. Antigravity masaüstü pencereyi
+  göstermeden geri çevirdiğinde ajan bunu söyler ve durur. Beceri: ajan `theaipanel ui`'yi kendisi başlatmaz; web
+  arayüzü yalnızca kullanıcı terminalde çalıştırınca açılır.
 
 ### Belgeler
 - README ve `theaipanel help`: her çalışmanın kendi ayarları (`<çalışma>/ayarlar.yaml`), genel ayarın yalnızca

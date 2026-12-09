@@ -5,10 +5,12 @@ doğrulama, aynı çalışma kilidi, aynı karar günlüğü).
 
 Kapı kullanıcıdadır. Metni sağlayıcılara gönderen, kota harcayan ya da kapı kararı veren her araç kullanıcıya
 istemci üzerinden doğrudan sorar (MCP elicitation). Soru aracın kendi ekranında kullanıcıya gösterilir, ajana araç
-olarak sunulmaz; ajan yalnızca öneri getirir. İstemci elicitation desteklemiyorsa ya da pencereyi göstermeden anında
-reddederse bu araçlar çalışmaz: sunucu web arayüzünü kendi sürecinde başlatır ve çalışmanın sayfasını kullanıcının
-tarayıcısında açar; karar orada, kullanıcının düğmeleriyle verilir. Oturum anahtarı ajana verilmez (yalnızca tarayıcıya
-gider). Okuma araçları (durum, çalışma ayrıntısı) her istemcide çalışır.
+olarak sunulmaz; ajan yalnızca öneri getirir. İstemci elicitation hiç desteklemiyorsa (Kimi) bu araçlar çalışmaz:
+sunucu web arayüzünü kendi sürecinde başlatır ve çalışmanın sayfasını kullanıcının tarayıcısında açar; karar orada,
+kullanıcının düğmeleriyle verilir. Oturum anahtarı ajana verilmez (yalnızca tarayıcıya gider). Pencere desteğini
+bildirip pencereyi göstermeden geri çeviren istemcide (Antigravity masaüstü) tarayıcı açılmaz: eklenti olarak
+kullanılan programın dışına çıkılmaz; ajan kullanıcıya pencerenin gösterilmediğini söyler. Okuma araçları (durum,
+çalışma ayrıntısı) her istemcide çalışır.
 
 Onay, gösterilen içeriğe bağlıdır: başlatmada metin ve brief'in özeti, devamda kaydedilen kararlar, son kabulde son
 taslak soru sorulmadan önce okunur; yanıt geldiğinde değişmişse işlem yapılmaz. Bir çalışma için aynı anda tek soru
@@ -176,10 +178,13 @@ class Sunucu:
             if sonuc.get("action") in ("decline", "cancel") and gecen_ham < ANINDA:
                 raise Onaysiz(_(
                     f"istemci soruyu {gecen} sn içinde geri çevirdi; pencere büyük olasılıkla hiç gösterilmedi (bu araç "
-                    f"ya da kipi kullanıcıya soru gösteremiyor olabilir). Kendiniz yeniden denemeyin. ",
+                    f"ya da kipi kullanıcıya soru gösteremiyor olabilir). Kullanıcıya bunu söyleyin; kendiniz yeniden "
+                    f"denemeyin, web arayüzünü ya da tarayıcıyı açmayın. Kullanıcı isterse bu adımı kendi terminalinde "
+                    f"`{_komut()} ui` ya da ilgili `theaipanel` komutuyla yapabilir.",
                     f"the client turned the question down within {gecen} s; the dialog was most likely never shown "
-                    f"(this tool or mode may be unable to show questions). Do not retry on your own. ")
-                    + self._karar_sayfasi())
+                    f"(this tool or mode may be unable to show questions). Tell the user so; do not retry on your own and "
+                    f"do not start the web interface or open a browser. If the user wants, they can take this step in "
+                    f"their own terminal with `{_komut()} ui` or the matching `theaipanel` command."))
             raise Onaysiz(_("kullanıcı onaylamadı", "the user did not confirm"))
         return sonuc.get("content") or {}
 

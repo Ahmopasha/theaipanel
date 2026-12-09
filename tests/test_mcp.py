@@ -468,15 +468,16 @@ class TestMcp(unittest.TestCase):
             hata, s = i.arac("panel_start_review", work=ad, rubric="general")
         self.assertTrue(hata)
         self.assertIn("never shown", s)
-        self.assertIn("Do not retry", s)
-        self.assertEqual(len(self.acilan), 1, "karar sayfası kullanıcının tarayıcısında açılır")
+        self.assertIn("do not retry", s)
+        self.assertIn("do not start the web interface", s)
+        self.assertEqual(self.acilan, [], "pencereyi bildiren istemcide tarayıcı açılmaz (program içinde kalınır)")
         kayitlar = [json.loads(x) for x in (self.works / ".mcp-gunluk.log").read_text().splitlines()]
-        self.assertEqual([k["olay"] for k in kayitlar], ["baglanti", "soru", "karar_sayfasi"])
+        self.assertEqual([k["olay"] for k in kayitlar], ["baglanti", "soru"])
         self.assertEqual(kayitlar[0]["istemci"]["name"], "test")
         self.assertEqual(kayitlar[1]["eylem"], "decline")
         self.assertNotIn("Amac: cay", (self.works / ".mcp-gunluk.log").read_text(), "metin gunluge yazilmaz")
 
-    def test_instant_cancel_opens_the_decision_page(self):
+    def test_instant_cancel_does_not_open_the_browser(self):
         # Antigravity masaüstü pencereyi göstermeden "cancel" döndürür.
         i = self.istemci()
         ad = self.yeni(i)
@@ -485,7 +486,7 @@ class TestMcp(unittest.TestCase):
             hata, s = i.arac("panel_start_review", work=ad, rubric="general")
         self.assertTrue(hata)
         self.assertIn("never shown", s)
-        self.assertIn("opened the page of work", s)
+        self.assertEqual(self.acilan, [])
         self.assertFalse((self.works / ad / "run.json").exists(), "ajan karar veremez; hiçbir şey başlamaz")
 
     def test_without_elicitation_the_work_page_opens_in_the_browser(self):

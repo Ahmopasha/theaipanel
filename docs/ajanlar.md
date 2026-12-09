@@ -20,7 +20,7 @@ Her araç için iki parça kurulur:
 |---|---|---|---|
 | Claude Code | `~/.claude/skills/theaipanel/SKILL.md` | `claude mcp add --scope user` | var |
 | Codex | `~/.agents/skills/theaipanel/SKILL.md` | `codex mcp add` + `tool_timeout_sec = 900` | var |
-| Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | komut satırı bildiriyor; masaüstü uygulaması pencereyi göstermeden geri çeviriyor: karar sayfası tarayıcıda açılır |
+| Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | komut satırı bildiriyor; masaüstü uygulaması pencereyi göstermeden geri çeviriyor (Antigravity hatası #2191); tarayıcı açılmaz |
 | Kimi Code | `~/.agents/skills/theaipanel/SKILL.md` | `~/.kimi-code/mcp.json` | yok (Kimi masaüstü de): karar sayfası tarayıcıda açılır |
 
 Denenen sürümler (2026-12-09, `theaipanel verify`): Claude Code 2.1.339, Codex 0.174.0, Antigravity 1.5.26, Kimi Code 2.9.0. Konumlar araçların kendi
@@ -92,12 +92,15 @@ erişimi olan bir ajan `theaipanel` komutlarını da çalıştırabilir; beceri 
 değildir. Aynı nedenle, panelin kendi `works_dir` klasörüne kabukla bağlantı (symlink) koyan bir ajana karşı da koruma
 yoktur. En sıkı denetim için karar adımlarını kendiniz `theaipanel ui` üzerinden yapın.
 
-Araç pencereyi gösteremiyorsa (Kimi Code ve Kimi masaüstü hiç göstermez; Antigravity masaüstü göstermeden geri
-çevirir) bu dört araç ajandan çalışmaz. Panel bunun yerine web arayüzünü kendisi başlatır ve o çalışmanın sayfasını
+Araç pencere desteği bildirmiyorsa (Kimi Code ve Kimi masaüstü) bu dört araç ajandan çalışmaz. Panel bunun yerine web arayüzünü kendisi başlatır ve o çalışmanın sayfasını
 tarayıcınızda açar; ajan size bunu söyler. Başlatma, karar adımı ve son kabul orada sizin düğmelerinizle yapılır.
 Sayfanın oturum anahtarı yalnızca tarayıcıya gider, ajana verilmez. Sayfa, ajan aracındaki oturum açık kaldıkça
 çalışır; oradan başlattığınız tur, oturum kapansa da bitip sonucunu yazar. Tarayıcı açılamazsa ajan sizden
 `theaipanel ui` çalıştırmanızı ister. Çalışma açmak, durumu okumak ve özetlemek yine ajandan yapılabilir.
+
+Pencere desteği bildiren araçlarda (Claude Code, Codex, Antigravity) panel hiçbir zaman tarayıcı açmaz: eklenti
+olarak kullandığınız programın dışına çıkılmaz. Ajan da web arayüzünü kendisi başlatmaz; web arayüzü yalnızca siz
+terminalde `theaipanel ui` çalıştırdığınızda açılır.
 
 MCP üzerinden başlayan çalışmada karar modu yapılandırmada `auto` olsa bile "Siz karar verirsiniz" olur.
 
@@ -113,8 +116,9 @@ MCP üzerinden başlayan çalışmada karar modu yapılandırmada `auto` olsa bi
   CLI'lar bulunamayabilir. `theaipanel mcp` açılışta giriş kabuğunuzu bir kez çalıştırıp
   yalnızca PATH'i alır (kapatmak için `THEAIPANEL_KABUK_ORTAMI=0`).
 - **Pencere açılmazsa:** Antigravity masaüstü uygulaması (2026-12-06 ve 2026-12-09) soruyu göstermeden anında geri
-  çevirdi. Panel 1,5 saniyeden kısa süren bir reddi ya da iptali "pencere gösterilmedi" sayar ve karar sayfasını
-  tarayıcıda açar.
+  çevirdi. Panel 1,5 saniyeden kısa süren bir reddi ya da iptali "pencere gösterilmedi" sayar; ajan size
+  bunu söyler ve durur. Bu Antigravity'nin bilinen bir hatasıdır
+  ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)).
   Sunucu her bağlantıda istemcinin adını, bildirdiği yetenekleri ve soruların sonucunu (metin olmadan)
   `works_dir/.mcp-gunluk.log` dosyasına yazar; sorun bildirirken bu dosya yardımcı olur.
 - **Çalışma klasörü:** Ajanı panelin kendi kaynak kodunun bulunduğu klasörde değil, metninizin durduğu ayrı bir

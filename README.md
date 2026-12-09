@@ -80,9 +80,11 @@ Geri almak için `theaipanel uninstall` (önce `--dry-run` ile neyin kaldırıla
 Sonra aracınıza "bu metni panele inceletelim" diyebilirsiniz. Ajan çalışmayı açar, görev tanımını sizin söylediklerinizle
 doldurur ve karar adımında bulguları özetler. Metni sağlayıcılara göndermeden önce, her karar adımında ve son kabulde panel
 size **kendisi** sorar: soru aracın ekranında açılan bir pencerede gelir ve onu ajan değil siz yanıtlarsınız (MCP
-elicitation). Ajanın önerisi ön seçili gelir; kaydedilen sizin seçtiğinizdir. Pencereyi gösteremeyen araçlarda
-(Kimi Code, Kimi masaüstü, Antigravity masaüstü) panel o çalışmanın sayfasını tarayıcınızda kendisi açar; inceleme
-başlatma, karar adımı ve son kabul orada düğmelerle verilir. Ayrıntı ve
+elicitation). Ajanın önerisi ön seçili gelir; kaydedilen sizin seçtiğinizdir. Pencere desteği hiç olmayan
+Kimi'de (Kimi Code, Kimi masaüstü) panel o çalışmanın sayfasını tarayıcınızda kendisi açar; inceleme başlatma, karar
+adımı ve son kabul orada düğmelerle verilir. Öteki araçlarda panel tarayıcı açmaz, akış aracın kendi ekranında kalır;
+web arayüzü yalnızca siz terminalde `theaipanel ui` çalıştırdığınızda açılır. Antigravity masaüstü bugün pencereyi
+göstermeden geri çeviriyor (Antigravity'nin bilinen bir hatası); ajan size bunu söyler. Ayrıntı ve
 araç başına durum: [docs/ajanlar.md](docs/ajanlar.md).
 
 **Eklenti olarak (önerilen):** Claude Code, Codex, Antigravity ve Kimi masaüstü için panel bir eklenti olarak da

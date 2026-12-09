@@ -23,9 +23,10 @@ in Claude Code, Codex, Antigravity and Kimi Code.
   `panel_decide` takes your proposal built from the user's words; what the user picks in the dialog is what gets saved.
   At a gate, `panel_continue` runs only after the user decided in the `panel_decide` dialog of this session.
   If a tool answers that the user did not confirm, stop and ask the user what they want; do not retry on your own.
-  If the dialog cannot be shown (the client has none, or turns it down unseen), the panel opens the work's page in the
-  user's browser and says so: tell the user to take that step there with the buttons. If it could not open the page,
-  tell the user to run `theaipanel ui`. You can still create the work, read the state and summarise.
+  If the client has no dialogs at all (Kimi), the panel opens the work's page in the user's browser and says so: tell
+  the user to take that step there with the buttons. If the client turns the dialog down unseen, tell the user the
+  dialog was not shown and stop. Never start `theaipanel ui` or open a browser yourself: the web interface is only for
+  the user to start in their own terminal. You can still create the work, read the state and summarise.
   When the MCP tools are available, never run `review`, `continue` or `finish` yourself instead: those steps are the
   user's, in a dialog or in `theaipanel ui`.
 - **Commands:** only if you have no `theaipanel` MCP tools, run the `theaipanel` commands in the steps below. The rules
@@ -45,7 +46,7 @@ in Claude Code, Codex, Antigravity and Kimi Code.
   their yes. Before each `continue`, run `theaipanel doctor` again; if a provider changed, ask again.
   If the panel's data guard stops with a warning, show the whole warning to the user. `--yes` confirms every
   data-guard warning of that command; pass it only after the user has seen the warning and said yes.
-- **Commands you may run:** `doctor`, `adaptorler`, `new`, `review --gate manual`, `continue`, `status`, `ui`, and
+- **Commands you may run:** `doctor`, `adaptorler`, `new`, `review --gate manual`, `continue`, `status`, and
   `finish` after the user's acceptance. Run `brief`, `holdout` and `preflight` only when the user asks for that
   command; `preflight` and `holdout --now` use quota. Never run `init`, `setup` or `dogrula`, and never edit
   `config.yaml`. If the panel is not set up, tell the user to run `theaipanel setup` themselves.
@@ -74,7 +75,8 @@ in Claude Code, Codex, Antigravity and Kimi Code.
    Ask what to do with each item. Then edit `decisions.yaml` exactly as the user answered (`decision: kabul` or
    `decision: ret`, edited action, severity, note, their own `user_items`). If the user left items
    unanswered, list them and ask whether to keep the editor's choices; do not run `continue` until they say so.
-   The user may prefer to decide in the browser: `theaipanel ui` opens a local page with buttons for the same gate.
+   The user may prefer to decide in the browser: they can run `theaipanel ui` in their own terminal (never start it
+   yourself); it opens a local page with buttons for the same gate.
 7. **Next round:** `theaipanel continue <work>`. Repeat step 6 at each gate.
 8. **Finish:** when the panel says it is waiting for final acceptance, show the user `theaipanel status <work>` and ask.
    Run `theaipanel finish <work>` only after the user accepts. The final text is `son-metin.<ext>` in the work folder.
