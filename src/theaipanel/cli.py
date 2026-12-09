@@ -120,6 +120,10 @@ Sık kullanılan sıra:
   theaipanel finish <çalışma>            son kabulü verir
   theaipanel ui                          aynı işleri tarayıcıdan yapmak için web arayüzü
 
+Her çalışmanın kendi ayarları vardır (<çalışma>/ayarlar.yaml: roller, modeller, düşünme düzeyleri, tur sayısı).
+Genel ayar dosyası yalnızca yeni çalışmanın başlangıç değeridir; değiştirmek için web arayüzünde çalışmanın Ayarlar
+sayfasını kullanın.
+
 Bilgisayarınızda kapladığı yer:
   ~/theaipanel-calismalar/      çalışmalar (works_dir). Her çalışma, her turdaki model yanıtlarını denetim için saklar:
                                 çalışma başına genellikle 1-10 MB. Silinen çalışma .cop/ altında 30 gün bekler.

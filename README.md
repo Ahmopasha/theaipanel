@@ -140,6 +140,22 @@ ile başka bir ayar dosyası kullanabilir.
 - CLI yolları yazılmazsa PATH'te aranır. Çalışmalar `works_dir` klasöründe durur (varsayılan `~/theaipanel-calismalar`).
 - Kendi ölçütlerinizi `~/.config/theaipanel/olcutler/<ad>.md` olarak ekleyebilirsiniz.
 
+### Her çalışmanın kendi ayarları
+
+Her çalışma kendi ayarlarını kendi klasöründeki `ayarlar.yaml` dosyasında tutar: hangi hakemlerin çalışacağı, editör,
+düzeltici ve bağımsız hakem; her birinin aracı, modeli ve düşünme düzeyi; en çok tur sayısı, en az hakem sayısı, karar
+adımı modu ve uyku ayarı. Bir çalışmanın ayarı başka hiçbir çalışmayı etkilemez.
+
+- Genel yapılandırma (`config.yaml`) yalnızca yeni çalışmanın **başlangıç değeridir**. Çalışma açılırken ya da ilk
+  kez başlatılırken çalışmanın klasörüne kopyalanır; genel ayarı sonradan değiştirmek o çalışmayı değiştirmez.
+- **Web arayüzünde:** "Yeni çalışma" sayfasında o çalışmanın rollerini ve modellerini baştan seçebilirsiniz. Var olan
+  bir çalışmanın sayfasındaki **Ayarlar** bağlantısı yalnızca o çalışmanın ayarlarını açar. Çalışma sürerken ayarlar
+  değiştirilemez; tur bitince değiştirebilirsiniz.
+- **Elle:** `~/theaipanel-calismalar/<çalışma>/ayarlar.yaml` dosyasını düzenleyebilirsiniz. Dosyada anahtar ya da
+  gizli değer tutulmaz.
+- Ajan araçlarından (MCP) açılan çalışmalar da aynı şekilde kendi ayarlarını alır; değiştirmek için çalışmanın
+  Ayarlar sayfasını kullanın.
+
 ## Dil
 
 Panel her zaman Türkçe konuşur: terminal iletileri, `--help`, raporlar, istemler ve web arayüzü Türkçedir. Komut ve

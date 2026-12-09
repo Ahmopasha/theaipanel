@@ -2,6 +2,12 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [Yayımlanmamış]
+
+### Belgeler
+- README ve `theaipanel help`: her çalışmanın kendi ayarları (`<çalışma>/ayarlar.yaml`), genel ayarın yalnızca
+  başlangıç değeri olduğu ve web arayüzünde nasıl değiştirileceği anlatıldı.
+
 ## [0.6.4] - 2026-12-09
 
 ### Kaldırıldı
