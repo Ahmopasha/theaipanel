@@ -173,42 +173,7 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
                         "reviser": _rol_disari(cfg.get("reviser")),
                         "holdout": _rol_disari(cfg.get("holdout"), holdout=True),
                         "max_rounds": cfg.get("max_rounds"), "min_reviewers": cfg.get("min_reviewers"),
-                        "gate": cfg.get("gate"), "keep_awake": cfg.get("keep_awake", True) is not False,
-                        "evren": _evren_disari(cfg)}}
-
-
-def _evren_disari(cfg: dict) -> dict:
-    """EVREN bölümü: adres ve anahtar DEĞİŞKENİNİN ADI. Anahtarın değeri asla okunmaz/gönderilmez."""
-    from ..adapters.evren import _ayarlar, _guvenli_adres, degisken_adi_gecerli
-    adres, degisken = _ayarlar(cfg)
-    # Geçersiz değerler geri gösterilmez (adreste kullanıcı bilgisi, değişken alanında anahtarın kendisi olabilir);
-    # sorun listesi neyin yanlış olduğunu söyler.
-    return {"base_url": adres if adres and _guvenli_adres(adres) else "",
-            "api_key_env": degisken if degisken_adi_gecerli(degisken) else ""}
-
-
-def _evren(gelen) -> dict | None:
-    """None: istemci göndermedi (dosyadaki değer korunur)."""
-    from ..adapters.evren import VARSAYILAN_ADRES, VARSAYILAN_ANAHTAR_DEGISKENI, _DEGISKEN_ADI, _guvenli_adres
-    if gelen is None:
-        return None
-    if not isinstance(gelen, dict):
-        _hata("evren nesne olmalı", "evren must be an object", "evren")
-    adres = gelen.get("base_url")
-    if adres in (None, ""):
-        adres = VARSAYILAN_ADRES                       # boş: EVREN'in bilinen API adresi
-    elif not isinstance(adres, str) or len(adres) > 500 or not _guvenli_adres(adres.strip()) \
-            or endpoint_host(adres.strip()) in (None, "?") or any(c.isspace() for c in adres.strip()):
-        _hata("EVREN adresi https:// ile başlayan geçerli bir adres olmalı (http yalnızca localhost için)",
-              "the EVREN address must be a valid https:// address (http only for localhost)", "evren.base_url")
-    else:
-        adres = adres.strip()
-    degisken = gelen.get("api_key_env")
-    degisken = VARSAYILAN_ANAHTAR_DEGISKENI if degisken in (None, "") else degisken
-    if not isinstance(degisken, str) or not _DEGISKEN_ADI.fullmatch(degisken):
-        _hata("anahtar değişkeninin adı geçersiz (örnek: EVREN_API_KEY)",
-              "invalid key variable name (example: EVREN_API_KEY)", "evren.api_key_env")
-    return {"base_url": adres, "api_key_env": degisken}
+                        "gate": cfg.get("gate"), "keep_awake": cfg.get("keep_awake", True) is not False}}
 
 
 def _rol(gelen, alan: str, bins: dict, *, revizor=False, holdout=False) -> dict:
@@ -294,7 +259,6 @@ def _dogrula(gelen: dict, cfg: dict) -> dict:
     if not isinstance(gelen.get("keep_awake"), bool):
         _hata("uyku ayarı açık ya da kapalı olmalı", "the sleep setting must be on or off", "keep_awake")
     sonuc.update({k: gelen.get(k) for k in GENEL})
-    sonuc["evren"] = _evren(gelen.get("evren"))
     # Son adım: her rol için gerçek adaptör kurulabilmeli (efor/model kuralları adaptörün kendisinde de denetlenir).
     deneme = dict(cfg, **{k: v for k, v in sonuc.items() if k in ROL_ANAHTARLARI})
     # Yapılandırma yüklenirken yalnızca o an kullanılan CLI'ların yolu çözülür; Ayarlar'da yeni seçilen (ör. editör
@@ -356,9 +320,6 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
             eski.pop(k, None)
         else:
             eski[k] = yeni[k]
-    onceki_degerler["evren"] = eski.get("evren")
-    if yeni.get("evren") is not None:
-        eski["evren"] = {**(eski.get("evren") if isinstance(eski.get("evren"), dict) else {}), **yeni["evren"]}
     baslik = _(f"# The AI Panel yapılandırması (web arayüzünden kaydedildi; önceki sürüm: {hedef.name}.bak).\n",
                f"# The AI Panel configuration (saved from the web interface; previous version: {hedef.name}.bak).\n")
     icerik = (baslik + yaml.safe_dump(eski, allow_unicode=True, sort_keys=False)).encode("utf-8")
@@ -377,7 +338,7 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
     from .. import gunluk
     with gunluk.kaynak("arayuz"):
         gunluk.ekle(hedef.parent, "ayarlar_kaydedildi", dosya=gunluk.AYAR_DOSYASI, yapilandirma=hedef.name,
-                    degisen=[k for k in (*ROL_ANAHTARLARI, *GENEL, "evren") if onceki_degerler.get(k) != eski.get(k)])
+                    degisen=[k for k in (*ROL_ANAHTARLARI, *GENEL) if onceki_degerler.get(k) != eski.get(k)])
     print(_(f"Ayarlar kaydedildi: {hedef}" + (f" (yedek: {hedef.name}.bak)" if eski_bayt is not None else ""),
             f"Settings saved: {hedef}" + (f" (backup: {hedef.name}.bak)" if eski_bayt is not None else "")))
     return ayarlar_bilgisi(uyg.cfg, uyg)
@@ -387,8 +348,6 @@ def _ayarlari_kaydet(govde: dict, uyg) -> dict:
 def calisma_ayarlarini_dogrula(gelen, cfg: dict) -> dict:
     """Yeni çalışma ya da çalışmanın Ayarlar sayfası için: doğrulanmış ayarlar (CALISMA_ANAHTARLARI)."""
     sonuc = _dogrula(gelen, cfg)
-    if sonuc.get("evren") is None:
-        sonuc["evren"] = {k: (cfg.get("evren") or {}).get(k) for k in ("base_url", "api_key_env")}
     return {k: sonuc.get(k) for k in config.CALISMA_ANAHTARLARI}
 
 

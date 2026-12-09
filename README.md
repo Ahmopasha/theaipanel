@@ -124,7 +124,6 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel integrate [--tools claude,codex,agy,kimi] [--skill-only\|--mcp-only] [--dry-run] [--force]` | ajan araçlarına beceri dosyası ve MCP sunucusu ekler (seçimi size sorar) |
 | `theaipanel uninstall [--data] [--dry-run] [--yes]` | `integrate` ile kurulanları kaldırır (önce listeler ve sorar, klasörler Çöp Sepeti'ne); `--data` ile ayarlar ve bütün çalışmalar da (ayrıca sorulur); sonda panelin ve eklentilerin kaldırma komutlarını yazar |
 | `theaipanel skill [--write klasör] [--force]` | beceri dosyasını (SKILL.md) basar ya da bir klasöre yazar |
-| `theaipanel key evren [--status\|--delete] [--file]` | EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne) |
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
 | `theaipanel preflight [--timeout saniye]` | her rol için kısa bir deneme çağrısı yapar (kullanım hakkı harcar) |
 | `theaipanel verify [--tools araçlar]` | gerçek yalıtım testlerini çalıştırır (kullanım hakkı harcar) |
@@ -162,7 +161,7 @@ testleri Windows'ta henüz çalıştırılmadı. Windows'ta `agy` ve `kimi` iste
 ## Belgeler
 
 - [Hızlı başlangıç](docs/hizli-baslangic.md) · [Yalıtım modeli](docs/yalitim.md) · [Veri uyarısı](docs/veri-uyarisi.md) ·
-  [Karar günlüğü ve kullanım](docs/kayitlar.md) · [EVREN'i hakem olarak kullanmak](docs/evren.md) · [Ajan araçlarından kullanmak](docs/ajanlar.md) ·
+  [Karar günlüğü ve kullanım](docs/kayitlar.md) · [Ajan araçlarından kullanmak](docs/ajanlar.md) ·
   [Yeni bir CLI eklemek](docs/yeni-cli.md)
 - [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Sürüm notları](CHANGELOG.md)
 

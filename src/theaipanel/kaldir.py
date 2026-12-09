@@ -277,8 +277,6 @@ def calistir(cfg: dict, *, veri: bool = False, goster: bool = False, evet: bool 
                  "To remove the panel itself and its plugins (this command does not do that):"))
     for satir in eklentiler:
         out(f"  {satir}")
-    out("  " + _("EVREN anahtarı kaydettiyseniz: theaipanel key evren --delete",
-                 "If you saved an EVREN key: theaipanel key evren --delete"))
     if not veri:
         out("  " + _("Ayarlar ve çalışmalar için: theaipanel uninstall --data",
                      "For settings and works: theaipanel uninstall --data"))

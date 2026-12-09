@@ -31,16 +31,6 @@ _ENV_DROP_PREFIXES = ("CLAUDE_CODE_",)
 _ENV_DROP_KEYS = {"CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT"}
 # Kullanıcının bilerek koyduğu ayarlar önekle silinmesin: yan trafiği (hata raporu, istatistik) kapatır.
 _ENV_KEEP_KEYS = {"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"}
-# Panelin doğrudan API çağrılarının anahtarları (ör. EVREN): yalnızca kendi isteklerine verilir, CLI'lara geçmez.
-_GIZLI_DEGISKENLER = {"EVREN_API_KEY"}
-# Adı EVREN ile başlayan her değişken (anahtar, istek değişkenleri, kabuktan alınan ikinci bir anahtar) panele özgüdür.
-_GIZLI_ONEKLER = ("EVREN",)
-
-
-def gizli_degisken_ekle(ad) -> None:
-    """Yapılandırmada adı verilen anahtar değişkeni (evren.api_key_env) alt süreç ortamından düşürülür."""
-    if isinstance(ad, str) and re.fullmatch(r"[A-Z_][A-Z0-9_]{0,63}", ad):
-        _GIZLI_DEGISKENLER.add(ad)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -63,7 +53,7 @@ class AdapterInfo:
     # kullanıcının ortamını devraldığı için bunlar tanımlıysa metin veri notundaki sağlayıcıya değil o adrese gider.
     endpoint_env: tuple[str, ...] = ()
     default_hosts: tuple[str, ...] = ()   # bu adreslerden biri yazılıysa sağlayıcı değişmemiştir
-    # CLI gerektirmeyen, panelin kendi Python'uyla çalışan adaptör (ör. evren: sağlayıcının API'sine doğrudan istek).
+    # CLI gerektirmeyen, panelin kendi Python'uyla çalışan adaptör (sağlayıcının API'sine doğrudan istek).
     yerlesik: bool = False
     # efforts boşken (CLI eforu kendisi doğrular) Ayarlar ekranında açılır menüde önerilecek eforlar; zorunlu değil.
     effort_choices: tuple[str, ...] = ()
@@ -194,7 +184,7 @@ class Adapter:
 
     @classmethod
     def config_options(cls, entry: dict, cfg: dict) -> dict:
-        """Yapılandırmanın adaptöre özgü bölümünden gelen seçenekler (ör. evren: base_url, api_key_env)."""
+        """Yapılandırmanın adaptöre özgü bölümünden gelen seçenekler (ör. base_url, api_key_env)."""
         return {}
 
     @classmethod
@@ -543,14 +533,13 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
 
 
 def sirsiz_env() -> dict[str, str]:
-    """Kullanıcının ortamı, EVREN anahtarı gibi panele özgü sırlar çıkarılmış (sürüm/oturum/model sorguları için)."""
-    return {k: v for k, v in os.environ.items() if k not in _GIZLI_DEGISKENLER and not k.startswith(_GIZLI_ONEKLER)}
+    """Kullanıcının ortamı (sürüm/oturum/model sorguları için)."""
+    return dict(os.environ)
 
 
 def child_env(call_dir: pathlib.Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items()
-           if k not in _GIZLI_DEGISKENLER and not k.startswith(_GIZLI_ONEKLER)
-           and (k in _ENV_KEEP_KEYS or (k not in _ENV_DROP_KEYS and not k.startswith(_ENV_DROP_PREFIXES)))}
+           if (k in _ENV_KEEP_KEYS or (k not in _ENV_DROP_KEYS and not k.startswith(_ENV_DROP_PREFIXES)))}
     env["PWD"] = str(call_dir)
     return env
 

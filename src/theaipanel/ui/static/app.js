@@ -39,12 +39,6 @@ const T = {
     reviser: "Düzeltici",
     holdout: "Bağımsız hakem",
     genel: "Genel",
-    evren: "EVREN",
-    evren_aciklama: "Panel EVREN API'sine doğrudan bağlanır (arada CLI yok). Anahtar buraya yazılmaz: kabukta aşağıdaki ortam değişkenine koyun ve theaipanel ui'yi o kabuktan başlatın. Model listesi anahtar tanımlıyken EVREN'den gelir.",
-    base_url: "Bağlantı adresi (https ile başlar)",
-    api_key_env: "Anahtarı tutan ortam değişkeninin ADI (anahtarın kendisi değil; örnek: EVREN_API_KEY)",
-    anahtar_degil_ad: "Bu kutuya anahtarın kendisi değil, onu tutan ortam değişkeninin ADI yazılır (EVREN ile başlar, örnek: EVREN_API_KEY). Anahtarı yapıştırdıysanız kutu temizlendi ve kaydedilmedi; anahtarı terminalde export EVREN_API_KEY='...' ile tanımlayın.",
-    evren_hazir: "Hazır: adres tanımlı, anahtar değişkeni bulundu.",
     adapter: "Araç",
     adaptor_sec: "Araç seçin",
     kurulu_degil: "Kurulu olmayan yapay zekâ araçları",
@@ -1613,12 +1607,6 @@ async function yeniSayfasi(signal) {
   return sayfa;
 }
 
-// Sunucudaki kuralın aynısı (adapters/evren.py): boş = varsayılan EVREN_API_KEY.
-function evrenDegiskenAdiGecerli(deger) {
-  const ad = deger.trim();
-  return ad === "" || /^EVREN[A-Z0-9_]{0,59}$/.test(ad);
-}
-
 function ayarAlani(anahtar, kontrol, etiket = anahtar) {
   const kutu = oge("div", null, "ayar-alani");
   kutu.dataset.ayarAlani = anahtar;
@@ -1722,7 +1710,7 @@ function ayarRolu(rol, katalog, secenekler) {
     if (bilgi?.efor_var !== false) {
       ayrinti.append(eforAlani);
     } else {
-      efor.value = "";                               // eforu olmayan adaptör (ör. EVREN): alan gösterilmez
+      efor.value = "";                               // eforu olmayan adaptör: alan gösterilmez
       efor.disabled = true;
     }
     if (bilgi?.model_listesi_notu) {
@@ -1873,48 +1861,6 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji, 
   genel.append(genelAlanlar);
   duzen.append(genel);
 
-  // EVREN: adres ve anahtar DEĞİŞKENİNİN ADI. Anahtarın değeri sunucudan hiç gelmez, buradan hiç gitmez.
-  const evrenBilgisi = katalog.get("evren");
-  const evrenAlanlari = {};
-  if (evrenBilgisi) {
-    const bolum = ayarBolumu("evren");
-    bolum.append(oge("p", yazi("evren_aciklama"), "ikincil-metin"));
-    const alanlar = oge("div", null, "ayar-alanlari");
-    for (const anahtar of ["base_url", "api_key_env"]) {
-      const giris = oge("input");
-      giris.value = ayarlar.evren?.[anahtar] ?? "";
-      giris.autocomplete = "off";
-      giris.spellcheck = false;
-      if (anahtar === "base_url") giris.type = "url";
-      if (anahtar === "api_key_env") giris.placeholder = "EVREN_API_KEY";
-      alanlar.append(ayarAlani(anahtar, giris));
-      evrenAlanlari[anahtar] = giris;
-    }
-    bolum.append(alanlar);
-    // Değişken adı kutusuna anahtarın kendisi yapıştırılırsa: uyar, kutuyu temizle, gönderme.
-    const adUyarisi = oge("p", yazi("anahtar_degil_ad"), "uyari");
-    adUyarisi.setAttribute("role", "alert");
-    adUyarisi.hidden = true;
-    bolum.append(adUyarisi);
-    evrenAlanlari.adUyarisi = adUyarisi;
-    evrenAlanlari.api_key_env.addEventListener("input", () => {
-      adUyarisi.hidden = evrenDegiskenAdiGecerli(evrenAlanlari.api_key_env.value);
-    });
-    const durum = evrenBilgisi.yapilandirma;
-    const kullaniliyor = [...ayarlar.reviewers.filter((r) => r.enabled), ayarlar.editor, ayarlar.reviser,
-      ayarlar.holdout].some((r) => r?.adapter === "evren");
-    if (durum && kullaniliyor) {
-      if (durum.ready) {
-        bolum.append(oge("p", yazi("evren_hazir"), "ikincil-metin"));
-      } else {
-        const liste = oge("ul", null, "uyari");
-        for (const sorun of durum.problems) liste.append(oge("li", sorun));
-        bolum.append(liste);
-      }
-    }
-    duzen.append(bolum);
-  }
-
   const eksikler = adaptorler.filter((bilgi) => !bilgi.kurulu);
   if (eksikler.length) {
     const bolum = ayarBolumu("kurulu_degil");
@@ -1980,16 +1926,6 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji, 
     for (const [anahtar, giris] of Object.entries(genelDegerler)) {
       body[anahtar] = giris.type === "number" ? giris.valueAsNumber
         : anahtar === "keep_awake" ? giris.value === "acik" : giris.value;
-    }
-    if (evrenAlanlari.api_key_env && !evrenDegiskenAdiGecerli(evrenAlanlari.api_key_env.value)) {
-      evrenAlanlari.api_key_env.value = "";          // anahtar olabilir: sayfada ve istekte kalmasın
-      evrenAlanlari.adUyarisi.hidden = false;
-      evrenAlanlari.api_key_env.focus();
-      return;
-    }
-    if (evrenAlanlari.base_url) {
-      body.evren = {base_url: evrenAlanlari.base_url.value.trim() || null,
-        api_key_env: evrenAlanlari.api_key_env.value.trim() || null};
     }
     denetimler.disabled = true;
     const dugmeyiGeriAl = dugmeBekliyor(tus, "kaydediliyor");

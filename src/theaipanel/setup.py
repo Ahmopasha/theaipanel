@@ -42,22 +42,6 @@ class _InstalledCLI:
     configured_bin: str | None
 
 
-def _evren_ekle(result: dict, old: dict) -> None:
-    """Önceki yapılandırmadaki EVREN hakemleri ve evren bölümü yeniden kurulumda korunur (sihirbaz EVREN
-    seçtirmez: adres ve anahtar değişkeni gerekir; kapalı örnek hakem `init` ile gelir, Ayarlar'dan eklenir)."""
-    eski_hakemler = [r for r in old.get("reviewers") or [] if isinstance(r, dict) and r.get("adapter") == "evren"]
-    kimlikler = {r.get("id") for r in result["reviewers"]}
-    for r in eski_hakemler:
-        if r.get("id") not in kimlikler:
-            result["reviewers"].append(r)
-            kimlikler.add(r.get("id"))
-    eski_holdout = old.get("holdout")
-    if isinstance(eski_holdout, dict) and eski_holdout.get("adapter") == "evren" and "holdout" not in result:
-        result["holdout"] = eski_holdout
-    if isinstance(old.get("evren"), dict):
-        result["evren"] = old["evren"]
-
-
 def _detect(bins: dict, out) -> list[_InstalledCLI]:
     from .adapters import ADAPTERS, catalog
 
@@ -364,7 +348,7 @@ def run_setup(path: str | pathlib.Path | None = None, *, preset: str | None = No
     installed = _detect(bins if isinstance(bins, dict) else {}, out)
     if not installed:
         return 2
-    # Dosya araçlı revizörler (Claude Code) önce gelir: metin kipindekiler (Codex, Antigravity, Kimi, EVREN) tam
+    # Dosya araçlı revizörler (Claude Code) önce gelir: metin kipindekiler (Codex, Antigravity, Kimi) tam
     # metni yanıtta yeniden yazar; uzun taslakta daha yavaştır.
     revisers = sorted((cli for cli in installed if cli.info.can_edit
                        and not (cli.info.prompt_channel == "arguman" and surec.is_windows_batch(cli.path))),
@@ -441,7 +425,6 @@ def run_setup(path: str | pathlib.Path | None = None, *, preset: str | None = No
             result["data_guard"] = guard
     if isinstance(old.get("limits"), dict):          # kullanım sınırları (Y3) yeniden kurulumda korunur
         result["limits"] = old["limits"]
-    _evren_ekle(result, old)
     content = _(*_HEADER) + yaml.safe_dump(result, allow_unicode=True, sort_keys=False)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)

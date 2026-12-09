@@ -805,7 +805,7 @@ class TestSilentReviewerFeedback(LoopBase):
             d = run_dir / f"tur-{n:02d}"
             d.mkdir(parents=True)
             (d / "mapping.json").write_text(json.dumps({
-                "A": {"reviewer": "evren", "adapter": "evren", "ok": ok, "error": None if ok else "HTTP 503"},
+                "A": {"reviewer": "agy", "adapter": "agy", "ok": ok, "error": None if ok else "HTTP 503"},
                 "B": {"reviewer": "kimi", "adapter": "kimi", "ok": False, "error": f"zaman aşımı (tur {n})"}}),
                 encoding="utf-8")
         self.assertEqual(silent_reviewers(run_dir), [{"id": "kimi", "adapter": "kimi", "model": None, "rounds": 3,

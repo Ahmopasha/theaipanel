@@ -177,7 +177,7 @@ class TestMetinRevizor(unittest.TestCase):
         self.assertEqual(r.workdir_files, ["fazla.txt", "taslak.md"])
 
     def test_all_cli_adapters_are_text_revisers_except_claude(self):
-        for ad in ("codex", "agy", "kimi", "evren"):
+        for ad in ("codex", "agy", "kimi"):
             with self.subTest(ad=ad):
                 self.assertTrue(ADAPTERS[ad].info.can_edit and ADAPTERS[ad].info.text_edit)
         self.assertFalse(ADAPTERS["claude"].info.text_edit)

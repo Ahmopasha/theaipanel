@@ -30,10 +30,6 @@ reviewers:                    # yalıtılmış hakemler (birbirlerini görmezler
     adapter: agy
     # model: <model adı>
     enabled: false
-  - id: hakem-evren             # EVREN platformu (panel EVREN API'sine doğrudan bağlanır, arada CLI yok);
-    adapter: evren              # anahtarı kabukta EVREN_API_KEY olarak tanımlayın, modeli seçin
-    model: glm-5.3              # örnek; geçerli adlar: Ayarlar ekranındaki liste ya da EVREN'in /models ucu
-    enabled: false
 
 editor:                       # hakem raporlarını birleştirir, planı yazar
   adapter: claude
@@ -47,12 +43,6 @@ reviser:                      # onaylanan planı taslağa uygular (yalnızca tas
 # holdout:
 #   adapter: kimi
 #   enabled: false
-
-# EVREN (adapter: evren). Anahtar buraya YAZILMAZ: kabukta `export EVREN_API_KEY=...` ile tanımlayın;
-# panel yalnızca değişkenin adını bilir ve değeri yalnızca EVREN isteğine aktarır. Kontrol: theaipanel doctor
-evren:
-  base_url: https://evren-llmapi.ssyz.org.tr/v1
-  api_key_env: EVREN_API_KEY
 
 data_guard:
   enabled: true

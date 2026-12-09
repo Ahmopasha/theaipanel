@@ -159,7 +159,7 @@ def load_config(path: str | os.PathLike | None = None, *, allow_missing: bool = 
 
 
 def _rolleri_hazirla(cfg: dict) -> dict:
-    """Kullanılan adaptörlerin CLI yolları, EVREN anahtar değişkeninin gizlenmesi ve anahtarın yüklenmesi."""
+    """Kullanılan adaptörlerin CLI yolları."""
     bins = dict(cfg.get("bins") or {})
     names = _bin_names()
     for kind in _used_adapters(cfg):
@@ -170,13 +170,6 @@ def _rolleri_hazirla(cfg: dict) -> dict:
         elif kind in names and not bins.get(kind):
             bins[kind] = shutil.which(names[kind])
     cfg["bins"] = bins
-    from .adapters.base import gizli_degisken_ekle
-    evren = cfg.get("evren") if isinstance(cfg.get("evren"), dict) else {}
-    gizli_degisken_ekle(evren.get("api_key_env"))       # EVREN anahtarı öteki CLI süreçlerine geçmesin
-    if "evren" in _used_adapters(cfg):                  # anahtar ortamda yoksa Anahtar Zinciri'nden ya da dosyadan
-        from .anahtar import ortama_yukle
-        from .adapters.evren import VARSAYILAN_ANAHTAR_DEGISKENI
-        ortama_yukle(evren.get("api_key_env") or VARSAYILAN_ANAHTAR_DEGISKENI)
     return cfg
 
 
@@ -185,7 +178,7 @@ def _rolleri_hazirla(cfg: dict) -> dict:
 # çalışmayı etkilemez. Dosya yoksa (eski çalışma) genel yapılandırma kullanılır; ilk işten önce kopyalanır.
 CALISMA_AYARI = "ayarlar.yaml"
 CALISMA_ANAHTARLARI = ("reviewers", "editor", "reviser", "holdout", "max_rounds", "min_reviewers", "gate",
-                       "keep_awake", "evren")
+                       "keep_awake")
 
 
 def calisma_ayarlari(run_dir) -> dict | None:
@@ -206,8 +199,6 @@ def work_config(cfg: dict, run_dir) -> dict:
     if not kendi:
         return cfg
     birlesik = {**cfg, **kendi}
-    if isinstance(cfg.get("evren"), dict) and isinstance(kendi.get("evren"), dict):
-        birlesik["evren"] = {**cfg["evren"], **{k: v for k, v in kendi["evren"].items() if v}}
     if cfg.get("_uyku_izni"):                                   # komut satırındaki --allow-sleep sürer
         birlesik["keep_awake"] = False
     if cfg.get("_kapi_elle"):                                   # MCP'den başlayan çalışmada kapı hep elle
@@ -220,8 +211,6 @@ def calisma_ayarlarini_yaz(run_dir, ayarlar: dict) -> None:
     """Yalnızca CALISMA_ANAHTARLARI yazılır (anahtar ya da gizli değer yazılmaz); atomik."""
     yol = pathlib.Path(run_dir) / CALISMA_AYARI
     veri = {k: ayarlar.get(k) for k in CALISMA_ANAHTARLARI if k in ayarlar}
-    if isinstance(veri.get("evren"), dict):
-        veri["evren"] = {k: veri["evren"].get(k) for k in ("base_url", "api_key_env")}
     gecici = yol.with_name(f".{CALISMA_AYARI}.{os.getpid()}.tmp")
     gecici.write_text("# Bu çalışmanın ayarları (yalnızca bu çalışmayı etkiler).\n"
                       + yaml.safe_dump(veri, allow_unicode=True, sort_keys=False), encoding="utf-8")

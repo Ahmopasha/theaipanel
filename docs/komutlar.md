@@ -63,8 +63,6 @@ komutlar:
                   Antigravity, Kimi Code)
     uninstall     integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp Sepeti'ne
                   taşınır)
-    key           EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne, öteki sistemlerde yalnızca sizin
-                  okuyabildiğiniz bir dosyaya)
     mcp           paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)
     help          bütün komutları ve seçeneklerini sayfa sayfa gösterir
     preflight     her aracın kurulu, oturum açılmış ve çalışır olduğunu dener (kullanım hakkı harcar)
@@ -372,22 +370,6 @@ seçenekler:
   --data      ayarları ve bütün çalışmaları da Çöp Sepeti'ne taşır (ayrıca sorulur)
   --dry-run   bulunanları yazar, hiçbir şeyi değiştirmez
   --yes       integrate kurulumu için sormaz (ayarlar ve çalışmalar için yine sorar)
-
-
-====================================================================================================
-theaipanel key — EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne, öteki sistemlerde yalnızca sizin okuyabildiğiniz bir dosyaya)
-====================================================================================================
-
-kullanım: theaipanel key [-h] [--status | --delete] [--file] evren
-
-değerler:
-  evren       anahtarın sağlayıcısı (şimdilik yalnızca evren)
-
-seçenekler:
-  -h, --help  bu yardımı gösterir
-  --status    anahtarın nereden okunacağını yazar (anahtarı göstermez)
-  --delete    kayıtlı anahtarı siler
-  --file      macOS'ta da Anahtar Zinciri yerine dosyaya kaydeder
 
 
 ====================================================================================================

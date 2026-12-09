@@ -176,7 +176,7 @@ def endpoints(cfg: dict) -> dict[str, dict]:
 def endpoint_notice(eps: dict) -> list[str]:
     notlar = []
     for cli, ep in eps.items():
-        if "." in ep["env"]:                 # yapılandırmadan gelen adres (ör. evren.base_url): adaptörün kendi yeri
+        if "." in ep["env"]:                 # yapılandırmadan gelen adres (ör. <adaptör>.base_url): adaptörün kendi yeri
             notlar.append(_(f"Not: {cli} metni {ep['host']} adresine gönderiyor ({ep['env']}).",
                             f"Note: {cli} sends text to {ep['host']} ({ep['env']})."))
         else:

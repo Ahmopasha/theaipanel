@@ -2,23 +2,16 @@
 
 Dock'tan ya da Finder'dan açılan bir uygulama (Kimi, Codex, Antigravity masaüstü) kabuk başlangıç dosyalarını
 (`~/.zprofile`, `~/.zshrc`) okumaz. O uygulamanın başlattığı MCP sunucusunda PATH kısa kalır (ör. `~/.local/bin`
-yoktur, `claude` bulunamaz) ve terminalde tanımlı EVREN anahtarı görünmez. Terminalden çalışan panel ile aynı
-koşulları sağlamak için sunucu açılışta kullanıcının giriş kabuğunu bir kez çalıştırıp yalnızca şunları alır:
-
-- PATH: kabuğun PATH'i önce, mevcut PATH'te olup kabukta olmayanlar sonra;
-- adı EVREN ile başlayan değişkenler (EVREN anahtarı ve adresi), yalnızca süreçte tanımlı değilse.
-
-Başka hiçbir değişken alınmaz; hiçbir şey diske yazılmaz. Anahtar, her zamanki gibi yalnızca EVREN istek sürecine
-aktarılır. Kapatmak için THEAIPANEL_KABUK_ORTAMI=0.
+yoktur, `claude` bulunamaz). Terminalden çalışan panel ile aynı koşulları sağlamak için sunucu açılışta kullanıcının
+giriş kabuğunu bir kez çalıştırıp yalnızca PATH'i alır: kabuğun PATH'i önce, mevcut PATH'te olup kabukta olmayanlar
+sonra. Başka hiçbir değişken alınmaz; hiçbir şey diske yazılmaz. Kapatmak için THEAIPANEL_KABUK_ORTAMI=0.
 """
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 
 ISARET = "__THEAIPANEL_ORTAM__"
-_EVREN = re.compile(r"^EVREN[A-Z0-9_]*$")
 SON_EKLENEN: list[str] = []          # tanı için: son çağrıda eklenen değişken adları
 
 
@@ -64,9 +57,5 @@ def kabuk_ortamini_ekle(ortam: dict[str, str] | None = None) -> list[str]:
     if yeni != [p for p in os.environ.get("PATH", "").split(os.pathsep) if p]:
         os.environ["PATH"] = os.pathsep.join(yeni)
         eklenen.append("PATH")
-    for ad, deger in kabuk.items():
-        if _EVREN.match(ad) and ad not in os.environ:
-            os.environ[ad] = deger
-            eklenen.append(ad)
     SON_EKLENEN[:] = eklenen
     return eklenen

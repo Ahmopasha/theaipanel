@@ -1,4 +1,4 @@
-"""Masaüstünden açılan uygulamada eksik PATH ve EVREN değişkenlerinin giriş kabuğundan tamamlanması."""
+"""Masaüstünden açılan uygulamada eksik PATH'in giriş kabuğundan tamamlanması."""
 import os
 import pathlib
 import shutil
@@ -11,10 +11,9 @@ from theaipanel import ortam
 KABUK = """#!/bin/sh
 # Sahte giriş kabuğu: -l -i -c <komut>
 PATH="{bin}:/usr/bin:/bin"
-EVREN_API_KEY="kabuktaki-anahtar"
 OPENAI_API_KEY="alinmamali"
 echo "karsilama metni"
-export PATH EVREN_API_KEY OPENAI_API_KEY
+export PATH OPENAI_API_KEY
 eval "$4"
 """
 
@@ -29,23 +28,19 @@ class TestOrtam(unittest.TestCase):
         kabuk = self.tmp / "kabuk"
         kabuk.write_text(KABUK.format(bin=self.bin))
         kabuk.chmod(0o755)
-        temiz = {k: v for k, v in os.environ.items() if not k.startswith("EVREN") and k != "OPENAI_API_KEY"}
+        temiz = {k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"}
         temiz.update({"SHELL": str(kabuk), "PATH": "/usr/bin:/bin"})
         y = mock.patch.dict(os.environ, temiz, clear=True)
         y.start()
         self.addCleanup(y.stop)
 
-    def test_adds_path_and_evren_only(self):
+    def test_adds_path_only(self):
         eklenen = ortam.kabuk_ortamini_ekle()
-        self.assertEqual(sorted(eklenen), ["EVREN_API_KEY", "PATH"])
+        self.assertEqual(eklenen, ["PATH"])
         self.assertEqual(os.environ["PATH"].split(os.pathsep)[0], str(self.bin))
-        self.assertEqual(os.environ["EVREN_API_KEY"], "kabuktaki-anahtar")
         self.assertNotIn("OPENAI_API_KEY", os.environ)
 
-    def test_existing_values_win_and_can_be_disabled(self):
-        os.environ["EVREN_API_KEY"] = "surecteki"
-        ortam.kabuk_ortamini_ekle()
-        self.assertEqual(os.environ["EVREN_API_KEY"], "surecteki")
+    def test_can_be_disabled(self):
         os.environ["THEAIPANEL_KABUK_ORTAMI"] = "0"
         self.assertIsNone(ortam.kabuk_ortamini_oku())
 

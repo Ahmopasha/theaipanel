@@ -2,6 +2,14 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.6.4] - 2026-12-09
+
+### Kaldırıldı
+- Doğrudan API ile çalışan hakem aracı, `theaipanel key` komutu, belgesi ve testleri kaldırıldı. Panel artık yalnızca
+  ajan araçlarının CLI'larıyla (Claude Code, Codex, Antigravity, Kimi Code) çalışır. Ayar dosyanızda bu araçla bir rol
+  kaldıysa panel "bilinmeyen araç" der; o rolü Ayarlar'dan ya da ayar dosyasından çıkarın.
+- `theaipanel mcp` giriş kabuğundan artık yalnızca PATH'i alır.
+
 ## [0.6.3] - 2026-12-09
 
 ### Eklendi
@@ -115,11 +123,8 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 - Editör raporu, Özet, Metin, Son kabul ve Karar günlüğü sekmelerinde "Kopyala" düğmesi. / Copy buttons.
 
 ### Düzeltildi / Fixed
-- EVREN "model dolu" (HTTP 502/503/504/529) yanıtında istek 15, 30, 60, 120 sn arayla (sunucu Retry-After verdiyse o
-  kadar) yeniden gönderilir; toplam süre hakem zaman aşımını geçmez. / EVREN retries busy-model errors with growing
-  waits, within the reviewer timeout.
 - Web arayüzü metni ilk kez hakemlere göndermeden önce açıkça onay ister: metnin gideceği roller, modeller ve
-  sağlayıcılar (ör. EVREN adresi) gösterilir; kutu işaretlenmeden hiçbir şey gönderilmez ve çalışma klasörü
+  sağlayıcılar gösterilir; kutu işaretlenmeden hiçbir şey gönderilmez ve çalışma klasörü
   oluşturulmaz. Sunucu da onaysız başlatma isteğini reddeder. / The web interface asks for explicit confirmation,
   listing the roles and providers, before the text is first sent; the server refuses an unconfirmed start.
 - Web arayüzündeki ölçüt listesi aynı ölçütü iki kez göstermiyor ("Genel" ve "General"): yalnızca arayüz dilindeki
@@ -129,22 +134,17 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 ## [0.4.3] - 2026-12-06
 
 ### Eklendi / Added
-- `theaipanel anahtar evren` (`key`): EVREN anahtarı macOS Anahtar Zinciri'ne ya da yalnızca kullanıcının okuyabildiği
-  bir dosyaya kaydedilir; panel ortam değişkeni yoksa oradan okur. Masaüstü uygulamaları da anahtarı görür. /
-  `theaipanel key evren`: stores the EVREN key in the macOS Keychain or a private file.
 - `theaipanel dogrula --araclar agy`: yalnızca seçilen CLI'ların gerçek yalıtım testleri ve kaydı. Antigravity 1.5.25
   doğrulandı. / `theaipanel verify --tools agy`: test and record only the chosen CLIs.
 
 ### Düzeltildi / Fixed
-- `theaipanel mcp` masaüstünden açılan ajan uygulamalarında (Kimi, Codex, Antigravity) PATH'i ve EVREN değişkenlerini
+- `theaipanel mcp` masaüstünden açılan ajan uygulamalarında (Kimi, Codex, Antigravity) PATH'i
   giriş kabuğundan tamamlar; Kimi'den başlatılan incelemede Claude hakeminin "kurulu değil" sayılması düzeldi. /
-  `theaipanel mcp` takes PATH and EVREN variables from the login shell when started by a desktop app.
+  `theaipanel mcp` takes PATH from the login shell when started by a desktop app.
 - İstemci soruyu göstermeden anında reddederse panel bunu "pencere gösterilmedi" diye bildirir; sunucu tanı günlüğü
   `works_dir/.mcp-gunluk.log`. / An instant decline is reported as "dialog not shown"; diagnostic log added.
 - Beceri: MCP araçları varken ajan `review`, `continue`, `finish` komutlarını kendisi çalıştırmaz; yalnızca kurulu
   `theaipanel` komutunu kullanır. / Skill: with MCP tools the agent never runs gate commands itself; installed command only.
-- Adı EVREN ile başlayan hiçbir değişken CLI'lara ve git çağrılarına geçmez (kabuktan gelen ikinci bir anahtar
-  dahil). / No EVREN* variable reaches CLIs or git calls.
 
 ## [0.4.2] - 2026-12-06
 
@@ -181,8 +181,8 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
   yanıtında işaret satırları arasında verir, dosyayı panel yazar. Codex hakemle aynı yalıtımda kalır; çalışma
   klasörünün dışına (okumak için bile) çıkamaz. Ayarlar'da revizörde Codex ve efor menüsü. / Codex can be the
   reviser: no file tool; it returns the revised text and the panel writes the file.
-- Antigravity, Kimi ve EVREN de aynı metin kipiyle revizör olabilir; yalıtımları hakemdekiyle aynı kalır. Kurulum
-  sihirbazı varsayılan olarak yine Claude Code'u önerir. / Antigravity, Kimi and EVREN can be the reviser in the same
+- Antigravity ve Kimi de aynı metin kipiyle revizör olabilir; yalıtımları hakemdekiyle aynı kalır. Kurulum
+  sihirbazı varsayılan olarak yine Claude Code'u önerir. / Antigravity and Kimi can be the reviser in the same
   text mode.
 
 ### Düzeltildi / Fixed
@@ -201,21 +201,10 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 - Ayarlar: Codex efor alanı serbest metin yerine açılır menü (low, medium, high, xhigh, max). / Codex effort is a dropdown.
 - Ayarlar: yeni seçilen ve kurulu olan bir CLI (ör. editör olarak Kimi) "bulunamadı" diye kaydedilemiyordu; kaydetme
   hatası artık nedeni söyler. / Settings: a newly chosen installed CLI could not be saved; the error now says why.
-- Ayarlar (EVREN): değişken adı kutusuna anahtarın kendisi yapıştırılırsa uyarı verilir, kutu temizlenir ve
-  gönderilmez; model listesi EVREN'den alınamazsa nedeni yazılır ve örnek modeller gösterilir; EVREN için efor alanı
-  yok. / Settings (EVREN): pasting the key into the variable-name box is caught; the model list explains failures.
 - Testler kullanıcının gerçek yapılandırmasından (ör. `ui_language: en`) etkilenmiyor. / Tests ignore the user's config.
 
 ### Eklendi / Added
-- `evren` adaptörü: EVREN platformu (Savunma Sanayii Başkanlığı) hakem, editör ya da son sınav hakemi olarak
-  atanabilir. Panel EVREN'in OpenAI uyumlu API'sine doğrudan istek atar, arada CLI yoktur: model yalnızca istemi görür.
-  Anahtar yalnızca ortam değişkeninden okunur (`evren.api_key_env`, varsayılan `EVREN_API_KEY`), yapılandırmaya ve
-  kayıtlara yazılmaz; yönlendirme izlenmez. Model listesi EVREN'in `/models` ucundan gelir. `doctor`, `adaptorler`,
-  Ayarlar ekranında EVREN bölümü; örnek yapılandırmada kapalı `hakem-evren`. Bkz. `docs/evren.md`. / `evren` adapter:
-  direct calls to the EVREN API, no CLI in between.
-- EVREN anahtarını tutan değişken öteki CLI süreçlerine (çağrılar, sürüm ve oturum sorguları) aktarılmaz; değişken adı
-  `EVREN` ile başlamalıdır. Bir çağrı Ctrl+C ile kesildiğinde alt süreç ağacı da kapatılır. / The EVREN key variable
-  is not passed to other CLI processes; its name must start with `EVREN`. Ctrl+C also stops the child process tree.
+- Bir çağrı Ctrl+C ile kesildiğinde alt süreç ağacı da kapatılır. / Ctrl+C also stops the child process tree.
 - Kabukta `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` tanımlıysa artık Claude Code çağrılarına aktarılır. / The
   traffic opt-out is now passed through to Claude Code calls.
 
@@ -226,7 +215,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
   and "Delivery"; prompts use them.
 - Veri koruması kullanıcının kendi ölçütünü de tarar (ölçüt de sağlayıcıya gider). / The data guard also scans your
   own rubric.
-- Veri uyarısında "metin nereye gider" tablosu: sağlayıcı, şirketin merkezi, EVREN ve kurum ağ geçidi; metin yurt
+- Veri uyarısında "metin nereye gider" tablosu: sağlayıcı, şirketin merkezi ve kurum ağ geçidi; metin yurt
   dışına çıkmamalıysa ne yapılır. / "Where does the text go" table in the data warning.
 
 ## [0.2.2] - 2026-12-03

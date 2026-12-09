@@ -69,7 +69,7 @@ theaipanel uninstall --data         # ayrıca ayarları ve bütün çalışmalar
 ```
 
 Ayarlar ve çalışmalar yalnızca `--data` ile ve ayrı bir soruyla taşınır; `--yes` bu soruyu atlatmaz. Süren bir
-çalışma varsa hiçbiri taşınmaz. Komut sonda eklentileri, EVREN anahtarını ve panelin kendisini (`pipx uninstall
+çalışma varsa hiçbiri taşınmaz. Komut sonda eklentileri ve panelin kendisini (`pipx uninstall
 theaipanel`) kaldırma komutlarını yazar; bunları kendisi çalıştırmaz.
 
 ## Karar neden sizde kalır?
@@ -110,8 +110,8 @@ MCP üzerinden başlayan çalışmada karar modu yapılandırmada `auto` olsa bi
 ## Notlar
 
 - **Masaüstü uygulamaları:** Dock'tan açılan uygulamalar kabuk başlangıç dosyalarını okumaz; bu yüzden `claude` gibi
-  CLI'lar bulunamayabilir, EVREN anahtarı görünmeyebilir. `theaipanel mcp` açılışta giriş kabuğunuzu bir kez çalıştırıp
-  yalnızca PATH'i ve adı EVREN ile başlayan değişkenleri alır (kapatmak için `THEAIPANEL_KABUK_ORTAMI=0`).
+  CLI'lar bulunamayabilir. `theaipanel mcp` açılışta giriş kabuğunuzu bir kez çalıştırıp
+  yalnızca PATH'i alır (kapatmak için `THEAIPANEL_KABUK_ORTAMI=0`).
 - **Pencere açılmazsa:** Antigravity masaüstü uygulaması (2026-12-06 ve 2026-12-09) soruyu göstermeden anında geri
   çevirdi. Panel 1,5 saniyeden kısa süren bir reddi ya da iptali "pencere gösterilmedi" sayar ve karar sayfasını
   tarayıcıda açar.

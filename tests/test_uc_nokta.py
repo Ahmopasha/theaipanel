@@ -18,7 +18,7 @@ GIZLI = "sk-gizli-anahtar-123"
 
 class TestEndpointHost(unittest.TestCase):
     def test_only_host_and_port_are_kept(self):
-        self.assertEqual(endpoint_host("https://evren.example.org.tr/v1/claude?key=x"), "evren.example.org.tr")
+        self.assertEqual(endpoint_host("https://saglayici.example.org.tr/v1/claude?key=x"), "saglayici.example.org.tr")
         self.assertEqual(endpoint_host("https://kullanici:" + GIZLI + "@ag.example:8443/yol"), "ag.example:8443")
         self.assertEqual(endpoint_host("  HTTP://Ornek.Example  "), "ornek.example")
         self.assertEqual(endpoint_host("ag.example:9000/x"), "ag.example:9000")
@@ -52,10 +52,10 @@ class TestEndpointHost(unittest.TestCase):
 
     def test_secret_never_appears_in_note(self):
         info = ADAPTERS["claude"].info
-        env = {"ANTHROPIC_BASE_URL": f"https://u:{GIZLI}@evren.example/api?token={GIZLI}"}
-        self.assertEqual(info.endpoint(env), {"env": "ANTHROPIC_BASE_URL", "host": "evren.example"})
+        env = {"ANTHROPIC_BASE_URL": f"https://u:{GIZLI}@saglayici.example/api?token={GIZLI}"}
+        self.assertEqual(info.endpoint(env), {"env": "ANTHROPIC_BASE_URL", "host": "saglayici.example"})
         self.assertNotIn(GIZLI, info.note(env))
-        self.assertIn("evren.example", info.note(env))
+        self.assertIn("saglayici.example", info.note(env))
 
     def test_default_note_without_override(self):
         info = ADAPTERS["claude"].info
@@ -79,7 +79,7 @@ class TestEndpointSurfaces(unittest.TestCase):
             p.write_text("#!/bin/sh\ncase \"$*\" in --version) echo 1.0.0 ;; *) exit 99 ;; esac\n", encoding="utf-8")
             p.chmod(0o755)
         env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_BASE_URL", "OPENAI_BASE_URL")}
-        env.update(PATH=str(self.tmp), ANTHROPIC_BASE_URL=f"https://k:{GIZLI}@evren.example/v1")
+        env.update(PATH=str(self.tmp), ANTHROPIC_BASE_URL=f"https://k:{GIZLI}@saglayici.example/v1")
         for patch in (mock.patch.dict("os.environ", env, clear=True),
                       mock.patch.dict(conditions._cache, clear=True),
                       mock.patch.object(config, "DEFAULT_CONFIG", self.config_path),
@@ -101,34 +101,34 @@ class TestEndpointSurfaces(unittest.TestCase):
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_doctor_json_and_text_show_host_not_secret(self):
         report = json.loads(self.run_cli("doctor", "--json"))
-        self.assertEqual(report["clis"]["claude"]["endpoint"], {"env": "ANTHROPIC_BASE_URL", "host": "evren.example"})
+        self.assertEqual(report["clis"]["claude"]["endpoint"], {"env": "ANTHROPIC_BASE_URL", "host": "saglayici.example"})
         self.assertIsNone(report["clis"]["agy"]["endpoint"])
-        self.assertTrue(any("evren.example" in w and "ANTHROPIC_BASE_URL" in w for w in report["warnings"]))
+        self.assertTrue(any("saglayici.example" in w and "ANTHROPIC_BASE_URL" in w for w in report["warnings"]))
         text = self.run_cli("doctor")
-        self.assertIn("evren.example (ANTHROPIC_BASE_URL)", text)
+        self.assertIn("saglayici.example (ANTHROPIC_BASE_URL)", text)
         for output in (json.dumps(report), text):
             self.assertNotIn(GIZLI, output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_adapters_listing(self):
         rows = {r["name"]: r for r in json.loads(self.run_cli("adaptorler", "--json"))}
-        self.assertEqual(rows["claude"]["endpoint"]["host"], "evren.example")
-        self.assertIn("evren.example", self.run_cli("adaptorler"))
+        self.assertEqual(rows["claude"]["endpoint"]["host"], "saglayici.example")
+        self.assertIn("saglayici.example", self.run_cli("adaptorler"))
 
     def test_round_conditions_and_notice(self):
         cfg = config.load_config(self.config_path)
         eps = conditions.endpoints(cfg)
-        self.assertEqual(eps, {"claude": {"env": "ANTHROPIC_BASE_URL", "host": "evren.example"}})
+        self.assertEqual(eps, {"claude": {"env": "ANTHROPIC_BASE_URL", "host": "saglayici.example"}})
         self.assertEqual(conditions.snapshot(cfg)["endpoints"], eps)
         notice = conditions.endpoint_notice(eps)
         self.assertEqual(len(notice), 1)
-        self.assertIn("evren.example", notice[0])
+        self.assertIn("saglayici.example", notice[0])
 
     def test_settings_api_marks_endpoint(self):
         cfg = config.load_config(self.config_path)
         rows = {a["ad"]: a for a in ayarlar.ayarlar_bilgisi(cfg)["adaptorler"]}
-        self.assertEqual(rows["claude"]["uc_nokta"]["host"], "evren.example")
-        self.assertIn("evren.example", rows["claude"]["veri_notu"])
+        self.assertEqual(rows["claude"]["uc_nokta"]["host"], "saglayici.example")
+        self.assertIn("saglayici.example", rows["claude"]["veri_notu"])
         self.assertIsNone(rows["kimi"]["uc_nokta"])
         self.assertNotIn(GIZLI, json.dumps(rows))
 

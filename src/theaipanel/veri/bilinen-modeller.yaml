@@ -11,6 +11,3 @@ codex:
   - [gpt-6.1-sol, GPT-6.1 Sol]
 kimi:
   - [kimi-code/k3.1-pro, Kimi K3.1 Pro]
-evren:                      # topluluk rehberlerinden; anahtar tanimliyken liste EVREN'in /models yanitindan gelir
-  - [glm-5.3, GLM-5.3]
-  - [deepseek-v4.1-flash, DeepSeek V4.1 Flash]

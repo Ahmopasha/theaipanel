@@ -31,7 +31,7 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
     logged_in = ADAPTERS[cli].login_status(path) if path and has_auth else None
     durum = ADAPTERS[cli].config_status(cfg or {})
     problems = []
-    if durum is not None:                    # giriş yerine yapılandırma + ortam değişkeni (ör. evren)
+    if durum is not None:                    # giriş yerine yapılandırma + ortam değişkeni
         logged_in, problems = durum["ready"], durum["problems"]
         login_status = (translate(f"hazır ({durum['api_key_env']} tanımlı)", f"ready ({durum['api_key_env']} is set)")
                         if logged_in else translate("hazır değil", "not ready"))
@@ -62,7 +62,7 @@ def _print_report(report: dict) -> None:
         installed = _("kurulu", "installed") if row["installed"] else _("kurulu değil", "not installed")
         roles = ", ".join(row["roles"]) or _("yok", "none")
         version = row["version"] or _("bilinmiyor", "unknown")
-        if row["path"] == "yerlesik":                  # CLI değil (ör. evren): sürüm sorulmaz
+        if row["path"] == "yerlesik":                  # CLI değil: sürüm sorulmaz
             surum = row["version_status"]
         else:
             surum = (f"{_('ikili', 'binary')} {row['path'] or '-'} | {_('sürüm', 'version')} {version} "

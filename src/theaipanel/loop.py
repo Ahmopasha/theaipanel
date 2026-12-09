@@ -266,7 +266,7 @@ def revise(run_dir: pathlib.Path, n: int, approved: list[dict], cfg: dict, out=p
     (rd / "prompts" / f"reviser{tag}.md").write_text(prompt, encoding="utf-8")
     out(_(f"Düzeltici çalışıyor ({len(approved)} madde)...", f"Running reviser ({len(approved)} item(s))..."))
     # Revizör her zaman düzenleme kipinde çağrılır (elle yazılan YAML'da edit eksik olsa da); dosya
-    # düzenleyemeyen adaptör (ör. evren) bu kipte precheck'te reddedilir.
+    # düzenleyemeyen adaptör bu kipte precheck'te reddedilir.
     reviser = {**cfg["reviser"], "edit": True}
     res = call_with_retry(make_adapter(reviser, cfg), prompt, cfg["timeouts"]["reviser"],
                           retries=cfg.get("retries", 1), raw_dir=rd / "raw", label=f"reviser{tag}",

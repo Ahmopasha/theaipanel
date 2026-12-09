@@ -18,18 +18,16 @@ from .setup import PRESETS, run_setup
 
 # İngilizce eşanlamlılar: alt komutlar ve ön ayar adları.
 # Komut ve seçenek adları İngilizcedir. Eski Türkçe adlar gizli takma ad olarak çalışmaya devam eder (yardımda görünmez).
-COMMAND_ALIASES = {"verify": "dogrula", "adapters": "adaptorler", "beceri": "skill", "integrate": "entegre",
-                   "key": "anahtar"}                                   # İngilizce ad → koddaki iç ad
-ESKI_KOMUTLAR = {"dogrula": "verify", "adaptorler": "adapters", "beceri": "skill", "entegre": "integrate",
-                 "anahtar": "key"}
+COMMAND_ALIASES = {"verify": "dogrula", "adapters": "adaptorler", "beceri": "skill", "integrate": "entegre"}
+# İngilizce ad → koddaki iç ad
+ESKI_KOMUTLAR = {"dogrula": "verify", "adaptorler": "adapters", "beceri": "skill", "entegre": "integrate"}
 ESKI_SECENEKLER = {
     "--sahte": "--fake", "--calismalar": "--works-dir", "--on-ayar": "--preset", "--metin": "--text",
     "--ornek": "--example", "--vitrin": "--showcase", "--olcut": "--rubric", "--dogrulama-turu": "--verify-round",
     "--sinir-asimi": "--over-limit", "--eksik-hakemle": "--partial-reviewers", "--brief-turu": "--brief-round",
     "--gerekce": "--reason", "--onayla": "--confirm", "--ac": "--on", "--kapat": "--off", "--simdi": "--now",
     "--araclar": "--tools", "--tarayici-yok": "--no-browser", "--yaz": "--write", "--yalniz-beceri": "--skill-only",
-    "--yalniz-mcp": "--mcp-only", "--goster": "--dry-run", "--durum": "--status", "--sil": "--delete",
-    "--dosya": "--file",
+    "--yalniz-mcp": "--mcp-only", "--goster": "--dry-run",
 }
 PRESET_ALIASES = {"economy": "ekonomik", "balanced": "dengeli", "thorough": "titiz"}   # İngilizce → iç ad
 ESKI_ON_AYARLAR = {v: k for k, v in PRESET_ALIASES.items()}
@@ -275,15 +273,6 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--yes", action="store_true",
                    help="integrate kurulumu için sormaz (ayarlar ve çalışmalar için yine sorar)")
 
-    p = sub.add_parser("key", help="EVREN anahtarını kaydeder (macOS'ta Anahtar Zinciri'ne, öteki sistemlerde "
-                                   "yalnızca sizin okuyabildiğiniz bir dosyaya)")
-    p.add_argument("saglayici", choices=["evren"], metavar="evren", help="anahtarın sağlayıcısı (şimdilik yalnızca evren)")
-    g = p.add_mutually_exclusive_group()
-    g.add_argument("--status", dest="durum", action="store_true",
-                   help="anahtarın nereden okunacağını yazar (anahtarı göstermez)")
-    g.add_argument("--delete", dest="sil", action="store_true", help="kayıtlı anahtarı siler")
-    p.add_argument("--file", dest="dosya", action="store_true", help="macOS'ta da Anahtar Zinciri yerine dosyaya kaydeder")
-
     sub.add_parser("mcp", help="paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)")
 
     p = sub.add_parser("help", help="bütün komutları ve seçeneklerini sayfa sayfa gösterir")
@@ -321,8 +310,6 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_init(args)
     if args.command == "skill":
         return cmd_skill(args)
-    if args.command == "anahtar":
-        return cmd_anahtar(args)
     if args.command == "setup":
         return run_setup(args.config, preset=args.on_ayar, yes=args.yes, force=args.force)
     if args.command == "entegre":
@@ -383,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_adaptorler(cfg, as_json=args.json)
         from .doctor import run_doctor
         return run_doctor(cfg, as_json=args.json)
-    if args.command == "mcp":                          # masaüstü uygulamasından açıldıysa PATH/EVREN eksik olabilir
+    if args.command == "mcp":                          # masaüstü uygulamasından açıldıysa PATH eksik olabilir
         from .ortam import kabuk_ortamini_ekle
         kabuk_ortamini_ekle()
     try:
@@ -623,37 +610,6 @@ def cmd_arsiv(args) -> int:
         print(e)
         return 2
     return 0
-
-
-def cmd_anahtar(args) -> int:
-    from . import anahtar
-    from .adapters.evren import VARSAYILAN_ANAHTAR_DEGISKENI
-    eski = os.environ.get("THEAIPANEL_ANAHTAR_DEPOSU")
-    os.environ["THEAIPANEL_ANAHTAR_DEPOSU"] = "0"            # yalnızca değişkenin adı okunur
-    try:
-        cfg = load_config(args.config, allow_missing=True)
-    except (OSError, UnicodeError, yaml.YAMLError):
-        cfg = {}
-    finally:
-        if eski is None:
-            os.environ.pop("THEAIPANEL_ANAHTAR_DEPOSU")
-        else:
-            os.environ["THEAIPANEL_ANAHTAR_DEPOSU"] = eski
-    bolum = cfg.get("evren") if isinstance(cfg.get("evren"), dict) else {}
-    ad = bolum.get("api_key_env") or VARSAYILAN_ANAHTAR_DEGISKENI
-    if not isinstance(ad, str):
-        ad = ""                  # anahtar modülü geçersiz adı reddeder ve tekrarlamaz
-    if args.durum:
-        return anahtar.durum(ad)
-    if args.sil:
-        return anahtar.sil(ad)
-    kod = anahtar.kaydet(ad, dosyaya=args.dosya)
-    if kod == 0:
-        print(_("Masaüstü uygulamaları ve terminal artık anahtarı görür. Terminaldeki eski bir "
-                f"`export {ad}=...` satırı varsa önce o kullanılır; anahtar değiştiyse onu silin.",
-                "Desktop apps and the terminal now see the key. If an old "
-                f"`export {ad}=...` line exists in your shell profile, it is used first; remove it if the key changed."))
-    return kod
 
 
 def cmd_dogrula(cfg, araclar: str | None = None) -> int:

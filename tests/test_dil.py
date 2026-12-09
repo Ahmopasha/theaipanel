@@ -119,7 +119,7 @@ class TestCliLanguage(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("KOMUTLAR VE SEÇENEKLER", out)
         for komut in ("init", "setup", "new", "review", "continue", "brief", "finish", "status", "holdout", "verify",
-                      "doctor", "adapters", "ui", "skill", "integrate", "key", "mcp", "preflight", "archive",
+                      "doctor", "adapters", "ui", "skill", "integrate", "uninstall", "mcp", "preflight", "archive",
                       "unarchive", "delete", "restore", "trash"):
             self.assertIn(f"kullanım: theaipanel {komut} ", out, komut)
         for secenek in ("--rubric", "--over-limit", "--no-browser", "--dry-run", "--allow-sleep"):
@@ -177,7 +177,7 @@ class TestCliLanguage(unittest.TestCase):
         yardim = io.StringIO()
         with redirect_stdout(yardim), self.assertRaises(SystemExit):
             cli.main(["--help"])
-        for eski in ("dogrula", "adaptorler", "entegre", "anahtar", "beceri"):
+        for eski in ("dogrula", "adaptorler", "entegre", "beceri"):
             self.assertNotRegex(yardim.getvalue(), rf"(?m)^\s+{eski}\b")
 
     def test_preset_alias_maps_to_turkish_name(self):

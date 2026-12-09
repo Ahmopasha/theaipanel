@@ -35,7 +35,6 @@ class TestAyarlar(SunucuTabani):
         self.assertTrue(adlar["claude"]["kurulu"])
         self.assertTrue(adlar["claude"]["revizor_olabilir"])
         self.assertTrue(adlar["codex"]["revizor_olabilir"])      # metin çıktılı revizör (Y12)
-        self.assertTrue(adlar["evren"]["revizor_olabilir"])     # metin çıktılı revizör
         self.assertEqual(adlar["codex"]["efor_anahtari"], "reasoning_effort")
         self.assertIn("ultra", adlar["codex"]["yasak_eforlar"])
         self.assertEqual(len(v["ayarlar"]["reviewers"]), 3)
@@ -71,45 +70,8 @@ class TestAyarlar(SunucuTabani):
         self.assertIn("max_rounds", kayit["degisen"])
         self.assertNotIn("works_dir", kayit["degisen"])
 
-    def test_evren_section_saved_and_key_value_never_returned(self):
-        import os
-        from unittest import mock
-        v = self.gecerli()["ayarlar"]
-        from theaipanel.adapters import ADAPTERS
-        from theaipanel.adapters.evren import VARSAYILAN_ADRES
-        self.assertEqual(v["evren"], {"base_url": VARSAYILAN_ADRES, "api_key_env": "EVREN_API_KEY"})
-        modeller = mock.patch.object(ADAPTERS["evren"], "list_models_cfg", classmethod(lambda cls, cfg: [("glm-5.3", "glm-5.3")]))
-        modeller.start()
-        self.addCleanup(modeller.stop)
-        v["evren"] = {"base_url": " https://evren.example.org.tr/v1 ", "api_key_env": "EVREN_BENIM"}
-        with mock.patch.dict(os.environ, {"EVREN_BENIM": "cok-gizli-deger-123456"}):
-            kod, r, _ = self.istek("PUT", "/api/ayarlar", {"ayarlar": v})
-            self.assertEqual(kod, 200, r)
-            yazilan = yaml.safe_load(self.cfg_path.read_text(encoding="utf-8"))
-            self.assertEqual(yazilan["evren"], {"base_url": "https://evren.example.org.tr/v1",
-                                                "api_key_env": "EVREN_BENIM"})
-            kod, veri, _ = self.istek("GET", "/api/ayarlar")
-            adlar = {a["ad"]: a for a in veri["adaptorler"]}
-            self.assertIs(adlar["evren"]["yapilandirma"]["ready"], True)
-            self.assertEqual(adlar["evren"]["uc_nokta"]["host"], "evren.example.org.tr")
-            self.assertNotIn("cok-gizli-deger", json.dumps(veri))
-            self.assertEqual(adlar["evren"]["modeller"][0][0], "glm-5.3")
-        kayit = [json.loads(s) for s in (self.cfg_path.parent / "ayar-gunlugu.jsonl").read_text(encoding="utf-8").splitlines()]
-        self.assertIn("evren", kayit[-1]["degisen"])
-        del v["evren"]                                     # istemci gondermezse dosyadaki deger korunur
-        kod, r, _ = self.istek("PUT", "/api/ayarlar", {"ayarlar": v})
-        self.assertEqual(kod, 200, r)
-        self.assertEqual(yaml.safe_load(self.cfg_path.read_text(encoding="utf-8"))["evren"]["api_key_env"], "EVREN_BENIM")
-
-    def test_evren_without_key_explains_model_list_and_offers_examples(self):
-        import os
-        from unittest import mock
-        with mock.patch.dict(os.environ, {"EVREN_API_KEY": ""}):
-            kod, veri, _ = self.istek("GET", "/api/ayarlar")
-        evren = {a["ad"]: a for a in veri["adaptorler"]}["evren"]
-        self.assertIn("EVREN_API_KEY", evren["model_listesi_notu"])
-        self.assertIn("glm-5.3", [m[0] for m in evren["modeller"]])
-        self.assertIs(evren["efor_var"], False)
+    def test_cli_adapters_have_no_model_list_note(self):
+        kod, veri, _ = self.istek("GET", "/api/ayarlar")
         codex = {a["ad"]: a for a in veri["adaptorler"]}["codex"]
         self.assertIsNone(codex["model_listesi_notu"])
 
@@ -160,12 +122,6 @@ class TestAyarlar(SunucuTabani):
             ("reviewers.0.enabled", lambda v: v["reviewers"][0].update(enabled="false")),
             ("editor.adapter", lambda v: v.update(editor={"adapter": ""})),
             ("holdout.adapter", lambda v: v.update(holdout={"adapter": "agy", "enabled": True})),
-            ("evren.base_url", lambda v: v.update(evren={"base_url": "http://duz.example", "api_key_env": "K"})),
-            ("evren.base_url", lambda v: v.update(evren={"base_url": "https://a b.example", "api_key_env": "K"})),
-            ("evren.api_key_env", lambda v: v.update(evren={"base_url": None, "api_key_env": "EVREN-KEY; rm"})),
-            ("evren.api_key_env", lambda v: v.update(evren={"base_url": None, "api_key_env": "OPENAI_API_KEY"})),
-            ("evren.base_url", lambda v: v.update(evren={"base_url": "https://evren.example/v1?", "api_key_env": None})),
-            ("evren", lambda v: v.update(evren="https://x.example")),
         ]
         once = self.cfg_path.read_text(encoding="utf-8")
         for alan, degistir in durumlar:
