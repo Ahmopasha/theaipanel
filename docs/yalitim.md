@@ -38,7 +38,10 @@ Hiçbir model başka bir modelin istemini (girdisini) görmez; yalnızca kendi g
 - **Antigravity (agy):** `--sandbox` (terminal kısıtlı), `--mode plan` (dosya yazma kapalı); onay gerektiren araçlar
   başsız modda reddedilir. Uzun istem çağrı klasöründeki `prompt.md` üzerinden verilir.
 - **Kimi Code:** her çağrıya özel ajan dosyası bütün araçları ve alt ajanları kapatır; AGENTS.md sistem istemine girmez.
-- **Düzelticide metin kipi (Codex, Antigravity, Kimi):** bu üçü düzelticiyken de hakemle aynı yalıtımda kalır.
+- **Ollama (yerel modeller):** arada CLI yok; panel bu bilgisayardaki Ollama'ya kendi Python'uyla (`python -I`, boş
+  çağrı klasöründe) yalnızca istemi gönderir. İstekte araç tanımı yoktur; yanıtta araç çağrısı olsa da yürütülmez.
+  Adres yalnızca bu bilgisayar olabilir; yönlendirme izlenmez, vekil sunucu kullanılmaz.
+- **Düzelticide metin kipi (Codex, Antigravity, Kimi, Ollama):** bunlar düzelticiyken de hakemle aynı yalıtımda kalır.
   Panel taslağı isteme koyar, model düzeltilmiş tam metni yanıtında verir, dosyayı panel yazar. Yalnızca Claude Code
   düzelticisi dosyayı kendisi düzenler (yalnızca çağrı klasöründeki dosyayı). Metin kipi uzun taslakta daha yavaştır.
 

@@ -33,8 +33,12 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
     problems = []
     if durum is not None:                    # giriş yerine yapılandırma + ortam değişkeni
         logged_in, problems = durum["ready"], durum["problems"]
-        login_status = (translate(f"hazır ({durum['api_key_env']} tanımlı)", f"ready ({durum['api_key_env']} is set)")
-                        if logged_in else translate("hazır değil", "not ready"))
+        if not logged_in:
+            login_status = translate("hazır değil", "not ready")
+        elif durum.get("api_key_env"):
+            login_status = translate(f"hazır ({durum['api_key_env']} tanımlı)", f"ready ({durum['api_key_env']} is set)")
+        else:
+            login_status = translate("hazır", "ready")
     elif logged_in is None:
         login_status = translate("bilinmiyor", "unknown")
         if not has_auth:

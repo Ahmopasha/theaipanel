@@ -12,7 +12,7 @@ görev tanımı ve ölçüt, yapılandırmada seçtiğiniz her CLI aracılığı
 | Antigravity | Google | ABD | |
 | Kimi Code | Moonshot AI ya da uluslararası hizmeti işleten kuruluş | Çin (Moonshot AI) | Hangi kuruluşun hizmet verdiğini Kimi'nin gizlilik koşullarında görün. |
 | Claude Code ya da Codex, adresi kurum ağ geçidine yönlendirilmiş | Kurumunuzun belirlediği yer | | Ağ geçidinin metni hangi sağlayıcıya ilettiğini kurumunuzun BT birimine sorun. |
-| Yerel model | Makinenizden çıkmaz | | Henüz desteklenmiyor, planlanıyor. |
+| Ollama (yerel model) | Makinenizden çıkmaz | | Panel yalnızca bu bilgisayardaki Ollama adresine izin verir. Modeli Ollama'ya kendiniz indirirsiniz; modelin lisansını indirdiğiniz yerden okuyun. |
 | sahte | Hiçbir yere | | Yalnızca deneme ve demo için. |
 
 Verinin hangi ülkede işlendiği ve saklandığı, şirketin merkezinden farklı olabilir ve aboneliğinize göre değişir;

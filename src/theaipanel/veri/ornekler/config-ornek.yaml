@@ -30,6 +30,10 @@ reviewers:                    # yalıtılmış hakemler (birbirlerini görmezler
     adapter: agy
     # model: <model adı>
     enabled: false
+  - id: hakem-yerel             # bu bilgisayardaki Ollama (yerel model; metin makineden çıkmaz)
+    adapter: ollama             # önce: ollama pull qwen3:14b
+    model: qwen3:14b
+    enabled: false
 
 editor:                       # hakem raporlarını birleştirir, planı yazar
   adapter: claude

@@ -2,6 +2,16 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.7.0] - 2026-12-10
+
+### Eklendi
+- Yerel modeller (Ollama): bilgisayarınızda çalışan Ollama'daki modeller hakem, editör, düzeltici ya da bağımsız hakem
+  olabilir; abonelik ya da anahtar gerekmez. Panel Ollama'ya doğrudan istek atar (arada CLI yok); adres yalnızca bu
+  bilgisayar olabilir, metin makineden çıkmaz. İstekte araç tanımı yoktur, model dosyalara erişemez; düzelticide
+  dosyayı panel yazar. Bağlam boyu her çağrıda metne göre ayarlanır; sığmayan metin gönderilmez, kesilmiş yanıt hata
+  sayılır. Ayarlar ekranında model listesi Ollama'dan gelir; `doctor` Ollama'nın çalışıp çalışmadığını ve modelin
+  kurulu olup olmadığını söyler. Yeni ayar bölümü: `ollama` (`base_url`, `max_ctx`).
+
 ## [0.6.5] - 2026-12-09
 
 ### Değişti

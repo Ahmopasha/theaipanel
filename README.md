@@ -9,7 +9,8 @@ onayladığınız düzeltmeleri bir düzeltici modele uygulatır ve metin kabul 
 ## Ne yapar, ne yapmaz
 
 - **Model sağlamaz.** Bilgisayarınızda kurulu ve giriş yapılmış CLI'ları (Claude Code, Codex, Antigravity,
-  Kimi Code …) çağırır. Hesabınıza giriş yapmaz, kimlik dosyalarınızı okumaz, CLI'ları paketlemez, sunucusu yoktur.
+  Kimi Code …) ya da bilgisayarınızda çalışan Ollama'daki yerel modelleri çağırır. Hesabınıza giriş yapmaz, kimlik
+  dosyalarınızı okumaz, CLI'ları ve modelleri paketlemez, sunucusu yoktur.
 - **Hakemler yalıtılmıştır.** Her çağrı yalnızca kendi dosyalarının bulunduğu taze bir klasörde, araçları kapalı
   olarak çalışır. Hakemler birbirinin istemini ve raporunu görmez; editör onları yalnızca A/B/C etiketleriyle görür.
   Ayrıntı: [docs/yalitim.md](docs/yalitim.md).
@@ -141,6 +142,35 @@ ile başka bir ayar dosyası kullanabilir.
   `THEAIPANEL_HOME` ile değiştirilebilir). Yazdığınız değerler varsayılanların üzerine geçer.
 - CLI yolları yazılmazsa PATH'te aranır. Çalışmalar `works_dir` klasöründe durur (varsayılan `~/theaipanel-calismalar`).
 - Kendi ölçütlerinizi `~/.config/theaipanel/olcutler/<ad>.md` olarak ekleyebilirsiniz.
+
+### Yerel modeller (Ollama)
+
+Abonelik gerektirmeyen, kendi bilgisayarınızda çalışan modeller de panelde rol alabilir: hakem, editör, düzeltici ya
+da bağımsız hakem. Panel bilgisayarınızdaki [Ollama](https://ollama.com)'ya doğrudan istek atar; metin
+bilgisayarınızdan çıkmaz.
+
+1. Ollama'yı kurun ve açın (macOS'ta Ollama uygulaması ya da `brew install ollama` ve `ollama serve`).
+2. Bir model indirin, örneğin `ollama pull qwen3:14b`. Model seçerken belleğinizi göz önüne alın: modelin boyutu
+   kabaca boş belleğinizin yarısını geçmesin.
+3. `theaipanel ui` → çalışmanın **Ayarlar** sayfasında bir role araç olarak **Ollama**'yı seçin; model listesi
+   Ollama'da kurulu modellerden gelir. `theaipanel doctor` Ollama'nın çalışıp çalışmadığını ve modelin kurulu
+   olup olmadığını söyler.
+
+Bilmeniz gerekenler:
+
+- **Yalnızca bu bilgisayar:** `ollama.base_url` yalnızca bu bilgisayardaki bir adres olabilir (varsayılan
+  `http://127.0.0.1:11434`). Uzak bir adres yazılırsa panel istek atmaz.
+- **Yalıtım:** Modele yalnızca istem gider; istekte araç tanımı yoktur, model dosyalara ve komutlara erişemez.
+  Düzelticide de dosyayı model değil panel yazar.
+- **Uzun metinler:** Ollama, bağlam penceresine sığmayan metni sessizce keser. Panel her çağrıda bağlam boyunu
+  metnin uzunluğuna göre kendisi ayarlar. Metin yine de `ollama.max_ctx` sınırına (varsayılan 32 768 token)
+  sığmazsa çağrı yapılmaz; yanıtta metnin kesildiği görülürse sonuç hata sayılır. Yarım metinle inceleme yapılmaz.
+  Belleğiniz yetiyorsa ayar dosyasında `ollama.max_ctx` değerini artırabilirsiniz. Bu sınır bilgisayarınızın
+  belleğine bağlı olduğu için çalışmaya değil bilgisayara özgü genel bir ayardır.
+- **Süre:** Yerel modeller bulut modellerinden yavaştır ve aynı anda birden çok rol Ollama'yı kullanırsa istekler
+  sıraya girer. Uzun metinde zaman aşımları (`timeouts`) yetmezse artırın.
+- **Disk:** İndirdiğiniz modeller Ollama'nın klasöründe (`~/.ollama/models`) durur ve birkaç GB'tan onlarca GB'a
+  kadar yer kaplar. Panel model indirmez ve silmez; `ollama rm <model>` ile siz silersiniz.
 
 ### Her çalışmanın kendi ayarları
 

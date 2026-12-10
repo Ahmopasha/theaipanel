@@ -24,6 +24,9 @@ data_guard:
   enabled: true
   patterns: []                           # sağlayıcılara gitmemesi gereken adlar/desenler (büyük-küçük harf duyarsız)
 bins: {}                                 # boş: CLI'lar PATH'te aranır
+ollama:                                  # bu bilgisayarda çalışan Ollama (yerel modeller; metin makineden çıkmaz)
+  base_url: http://127.0.0.1:11434       # yalnızca bu bilgisayar (localhost) olabilir
+  max_ctx: 32768                         # en büyük bağlam boyu (token); belleğiniz yetiyorsa artırabilirsiniz
 reviewers: []
 editor: null
 reviser: null

@@ -1,0 +1,355 @@
+"""Ollama adaptörü: panel bu bilgisayardaki Ollama'ya doğrudan istek atar (arada CLI yok).
+
+Yalıtım: istekte araç tanımı yoktur, yanıttaki araç çağrıları yürütülmez, model hiçbir dosyaya erişmez (düzelticide
+dosyayı panel yazar), adres yalnızca bu bilgisayar olabilir, yönlendirme ve vekil sunucu izlenmez."""
+import contextlib
+import http.server
+import io
+import json
+import os
+import pathlib
+import re
+import socket
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+import yaml
+
+from theaipanel import cli, conditions, config
+from theaipanel.adapters import ADAPTERS, call_with_retry, make_adapter
+from theaipanel.adapters.ollama import VARSAYILAN_ADRES, baglam_boyu
+from theaipanel.jsonx import load_schema
+
+
+class SahteOllama(http.server.BaseHTTPRequestHandler):
+    """Ollama'nın /api/chat ve /api/tags uçlarını taklit eder; gelen istekleri sunucuya kaydeder."""
+
+    def log_message(self, *a):
+        pass
+
+    def _json(self, kod, veri, basliklar=None):
+        govde = json.dumps(veri).encode()
+        self.send_response(kod)
+        for k, v in (basliklar or {}).items():
+            self.send_header(k, v)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(govde)))
+        self.end_headers()
+        self.wfile.write(govde)
+
+    def do_GET(self):
+        self.server.istekler.append(("GET", self.path, None))
+        if self.path == "/api/tags" and self.server.davranis == "yonlendir":
+            self._json(302, {}, {"Location": f"http://127.0.0.1:{self.server.server_port}/baska"})
+        elif self.path == "/api/tags":
+            self._json(200, {"models": [{"name": "qwen3:14b"}, {"name": "gemma3:12b"}, {"name": "kotu model; rm"}]})
+        else:
+            self._json(404, {"error": "yok"})
+
+    def do_POST(self):
+        govde = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.istekler.append(("POST", self.path, govde))
+        davranis = self.server.davranis
+        istem = govde["messages"][0]["content"]
+        baglam = govde["options"]["num_ctx"]
+        if davranis == "dolu" and self.server.dolu > 0:
+            self.server.dolu -= 1
+            self._json(503, {"error": "server busy, please try again"})
+        elif davranis == "yok":
+            self._json(404, {"error": f"model \"{govde['model']}\" not found, try pulling it first"})
+        elif davranis == "yonlendir":
+            self._json(302, {}, {"Location": f"http://127.0.0.1:{self.server.server_port}/baska"})
+        elif davranis == "arac":                   # model araç çağırmaya çalışır: panel yürütmez
+            self._json(200, {"model": govde["model"], "message": {"role": "assistant", "content": "TAMAM",
+                             "tool_calls": [{"function": {"name": "bash", "arguments": {
+                                 "command": f"touch {self.server.kanarya}"}}}]},
+                             "done": True, "done_reason": "stop", "prompt_eval_count": 10, "eval_count": 2})
+        elif davranis == "kesik_istem":            # Ollama istemi bağlama sığdırmak için kesti
+            self._json(200, {"model": govde["model"], "message": {"role": "assistant", "content": "yarim"},
+                             "done": True, "done_reason": "stop", "prompt_eval_count": baglam, "eval_count": 2})
+        elif davranis == "kesik":
+            self._json(200, {"model": govde["model"], "message": {"role": "assistant", "content": "{\"yarim"},
+                             "done": True, "done_reason": "length", "prompt_eval_count": 10, "eval_count": 9})
+        elif davranis == "yanki":
+            self._json(200, {"model": govde["model"], "message": {"role": "assistant", "content": istem},
+                             "done": True, "done_reason": "stop"})
+        elif davranis == "revize":
+            bloklar = re.findall(r"^(=====THEAIPANEL-DOSYA-BASI .+=====)\n(.*?)\n(=====THEAIPANEL-DOSYA-SONU .+=====)$",
+                                 istem, re.S | re.M)
+            icerik = "P-01: uygulandi\n" + "".join(f"{b}\n{i.replace('3000', '1200')}\n{e}\n" for b, i, e in bloklar)
+            self._json(200, {"model": govde["model"], "message": {"role": "assistant", "content": icerik},
+                             "done": True, "done_reason": "stop"})
+        elif davranis == "nesne":
+            self._json(200, {"model": govde["model"], "message": {"content": {"a": 1}}})
+        elif davranis == "yavas":
+            import time
+            time.sleep(5)
+            self._json(200, {"message": {"content": "gec"}})
+        else:
+            self._json(200, {"model": govde["model"], "created_at": "2026-12-10T00:00:00Z",
+                             "message": {"role": "assistant", "content": self.server.yanit or "TAMAM",
+                                         "thinking": "ic ses"},
+                             "done": True, "done_reason": "stop", "prompt_eval_count": 12, "eval_count": 3})
+
+
+class OllamaTabani(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="panel-ollama-")
+        self.addCleanup(tmp.cleanup)
+        self.tmp = pathlib.Path(tmp.name)
+        self.sunucu = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SahteOllama)
+        self.sunucu.istekler, self.sunucu.davranis, self.sunucu.yanit, self.sunucu.dolu = [], None, None, 0
+        self.sunucu.kanarya = self.tmp / "kanarya"
+        threading.Thread(target=self.sunucu.serve_forever, daemon=True).start()
+        self.addCleanup(self.sunucu.server_close)
+        self.addCleanup(self.sunucu.shutdown)
+        self.adres = f"http://127.0.0.1:{self.sunucu.server_port}"
+        self.cfg = {"bins": {}, "isolation_root": str(self.tmp / "calls"), "ollama": {"base_url": self.adres},
+                    "reviewers": [{"id": "hakem-yerel", "adapter": "ollama", "model": "qwen3:14b", "enabled": True}]}
+
+    def adaptor(self, **ek):
+        return make_adapter({**self.cfg["reviewers"][0], **ek}, self.cfg)
+
+    def calistir(self, adaptor=None, istem="Merhaba Ollama", etiket="deneme"):
+        return (adaptor or self.adaptor()).run(istem, 30, raw_dir=self.tmp / "raw", label=etiket)
+
+    def postlar(self):
+        return [i for i in self.sunucu.istekler if i[0] == "POST"]
+
+
+class TestOllamaIstegi(OllamaTabani):
+    def test_request_carries_only_model_prompt_and_context(self):
+        res = self.calistir()
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual(res.text, "TAMAM", "düşünme metni yanıta girmez")
+        self.assertEqual(res.model, "qwen3:14b")
+        self.assertEqual((res.usage["prompt_tokens"], res.usage["completion_tokens"]), (12, 3))
+        _, yol, govde = self.postlar()[-1]
+        self.assertEqual(yol, "/api/chat")
+        self.assertEqual(govde, {"model": "qwen3:14b", "messages": [{"role": "user", "content": "Merhaba Ollama"}],
+                                 "stream": False, "options": {"num_ctx": 8192}})
+
+    def test_review_schema_round_trip_with_code_fence(self):
+        self.sunucu.yanit = '```json\n{"verdict": "kabul", "summary": "sorun yok", "strengths": [], "findings": []}\n```'
+        res = call_with_retry(self.adaptor(), "istem", 30, schema=load_schema("review"), retries=0,
+                              raw_dir=self.tmp / "raw", label="A")
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual(res.data["findings"], [])
+
+    def test_busy_server_is_retried(self):
+        self.sunucu.davranis, self.sunucu.dolu = "dolu", 1
+        res = self.calistir()
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual(len(self.postlar()), 2)
+
+    def test_missing_model_tells_how_to_pull(self):
+        self.sunucu.davranis = "yok"
+        res = self.calistir()
+        self.assertFalse(res.ok)
+        self.assertIn("ollama pull qwen3:14b", res.error)
+
+    def test_cut_answer_and_cut_prompt_are_errors(self):
+        self.sunucu.davranis = "kesik"
+        res = self.calistir()
+        self.assertFalse(res.ok)
+        self.assertIn("kesildi", res.error)
+        self.sunucu.davranis = "kesik_istem"
+        res = self.calistir()
+        self.assertFalse(res.ok, "yarım metinle yapılan inceleme kabul edilmez")
+        self.assertIn("sığmadı", res.error)
+
+    def test_context_grows_with_the_prompt_and_long_prompt_is_refused(self):
+        self.assertEqual(baglam_boyu("kısa", 32768)[0], 8192)
+        boy, tahmin, _ = baglam_boyu("ş" * 30000, 32768)        # 60 000 bayt ≈ 20 000 token
+        self.assertGreaterEqual(boy, tahmin + 6144)
+        boy, tahmin, en_az = baglam_boyu("ş" * 30000, 65536, duzeltici=True)
+        self.assertGreaterEqual(boy, 2 * tahmin, "düzeltici metni yeniden yazar: iki kat yer")
+        self.assertEqual(boy % 2048, 0)
+        res = self.calistir(istem="a" * 120000)                  # ≈ 40 000 token > 32 768
+        self.assertFalse(res.ok)
+        self.assertIn("max_ctx", res.error)
+        self.assertEqual(self.postlar(), [], "sığmayacak istem gönderilmez")
+        cfg = dict(self.cfg, ollama={"base_url": self.adres, "max_ctx": 65536})
+        res = make_adapter(self.cfg["reviewers"][0], cfg).run("a" * 120000, 30, raw_dir=self.tmp / "raw", label="b")
+        self.assertTrue(res.ok, res.error)
+        self.assertGreater(self.postlar()[-1][2]["options"]["num_ctx"], 40000)
+
+    def test_turkish_text_round_trips_as_utf8(self):
+        self.sunucu.davranis = "yanki"
+        metin = "Çığır açan şüpheli öğe: İĞÜŞÖÇ ığüşöç   son"
+        res = self.calistir(istem=metin)
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual(res.text, metin)
+
+    def test_bad_content_type_is_an_error(self):
+        self.sunucu.davranis = "nesne"
+        res = self.calistir()
+        self.assertFalse(res.ok)
+        self.assertIn("beklenmeyen", res.error)
+
+    def test_timeout_kills_request_process(self):
+        self.sunucu.davranis = "yavas"
+        res = self.adaptor().run("x", 2, raw_dir=self.tmp / "raw", label="yavas")
+        self.assertFalse(res.ok)
+        self.assertLess(res.duration_s, 4.5)
+
+    def test_model_list_from_ollama(self):
+        self.assertEqual(ADAPTERS["ollama"].list_models_cfg(self.cfg),
+                         [("gemma3:12b", "gemma3:12b"), ("qwen3:14b", "qwen3:14b")])
+
+    def test_model_list_does_not_follow_redirect(self):
+        self.sunucu.davranis = "yonlendir"
+        self.assertIsNone(ADAPTERS["ollama"].list_models_cfg(self.cfg))
+        self.assertNotIn("/baska", [i[1] for i in self.sunucu.istekler])
+
+
+class TestOllamaYalitim(OllamaTabani):
+    def test_tool_calls_in_the_answer_are_never_run(self):
+        self.sunucu.davranis = "arac"
+        res = self.calistir()
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual(res.text, "TAMAM")
+        self.assertFalse(self.sunucu.kanarya.exists(), "modelin istediği komut çalıştırılmaz")
+        self.assertNotIn("tools", self.postlar()[-1][2], "istekte araç tanımı yok")
+
+    def test_request_runs_in_an_empty_call_folder_with_isolated_python(self):
+        a = self.adaptor()
+        inv = a.build("x", 30, self.tmp, self.tmp, "l")
+        self.assertEqual(inv.argv[1], "-I", "betik kullanıcı site-packages'ını ve çalışma klasörünü yüklemez")
+        self.assertTrue(inv.argv[2].endswith("ollama_istek.py"))
+        res = a.run("x", 30, raw_dir=self.tmp / "raw", label="k", keep_workdir=True)
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual(res.workdir_files, [], "model çağrı klasörüne bile hiçbir şey yazamaz")
+        self.assertEqual(list((self.tmp / "calls").iterdir()), [], "çağrı klasörü sonra silinir")
+
+    def test_reviser_never_touches_files(self):
+        info = ADAPTERS["ollama"].info
+        self.assertTrue(info.can_edit and info.text_edit and info.yerlesik)
+        self.sunucu.davranis = "revize"
+        res = self.adaptor(edit=True).run("Plan: 3000'i 1200 yap.", 30, raw_dir=self.tmp / "raw", label="rev",
+                                          files={"taslak.md": "Hat 3000.\n"}, keep_workdir=True)
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual((pathlib.Path(res.workdir_copy) / "taslak.md").read_text(encoding="utf-8"), "Hat 1200.\n")
+        self.assertEqual(res.text.strip(), "P-01: uygulandi")
+        self.assertIn("Hat 3000.", self.postlar()[-1][2]["messages"][0]["content"], "taslak istemle gider")
+
+    def test_cut_reviser_answer_writes_nothing(self):
+        self.sunucu.davranis = "kesik"
+        res = self.adaptor(edit=True).run("Plan", 30, raw_dir=self.tmp / "raw", label="rev",
+                                          files={"taslak.md": "Hat 3000.\n"}, keep_workdir=True)
+        self.assertFalse(res.ok)
+        self.assertFalse((pathlib.Path(res.workdir_copy) / "taslak.md").exists())
+
+    def test_only_this_computer_is_allowed(self):
+        for kotu in ("http://192.168.1.5:11434", "https://ollama.example.com", "http://localhost.example.com:11434",
+                     "http://127.0.0.1.example.com", "http://u:p@127.0.0.1:11434", "http://127.0.0.1:11434/api?x=1",
+                     "http://127.0.0.1:11434#a", "http://127.0.0.1:99999", "ftp://127.0.0.1:11434",
+                     "http://127.0.0.1:11434/baska", "http://127.0.0.1:11434/\x01", "", None):
+            with self.subTest(adres=kotu):
+                cfg = dict(self.cfg, ollama={"base_url": kotu})
+                durum = ADAPTERS["ollama"].config_status(cfg)
+                self.assertFalse(durum["ready"])
+                res = make_adapter(self.cfg["reviewers"][0], cfg).run("x", 30, raw_dir=self.tmp / "raw", label="u")
+                self.assertFalse(res.ok)
+        self.assertEqual(self.postlar(), [], "uzak adrese hiçbir istek gitmez")
+        for iyi in ("http://localhost:11434", "http://127.0.0.1:11434/", "http://[::1]:11434"):
+            from theaipanel.adapters.ollama_istek import adres_gecerli
+            self.assertTrue(adres_gecerli(iyi), iyi)
+
+    def test_script_itself_refuses_a_remote_address(self):
+        """Adaptör atlansa bile istek betiği uzak adrese bağlanmaz."""
+        import subprocess
+        import sys
+        from theaipanel.adapters import ollama_istek
+        env = {"OLLAMA_ISTEK_ADRES": "http://10.0.0.1:11434", "OLLAMA_ISTEK_MODEL": "qwen3:14b",
+               "OLLAMA_ISTEK_BAGLAM": "8192", "PATH": os.environ.get("PATH", "")}
+        p = subprocess.run([sys.executable, "-I", ollama_istek.__file__], input=b"x", env=env, capture_output=True,
+                           timeout=30)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("geçersiz ayar", json.loads(p.stdout)["hata"])
+
+    def test_proxy_settings_are_ignored(self):
+        with socket.socket() as s:                       # kapalı bir port: vekil kullanılsaydı bağlantı düşerdi
+            s.bind(("127.0.0.1", 0))
+            kapali = s.getsockname()[1]
+        with mock.patch.dict(os.environ, {"HTTP_PROXY": f"http://127.0.0.1:{kapali}",
+                                          "http_proxy": f"http://127.0.0.1:{kapali}", "NO_PROXY": ""}):
+            res = self.calistir()
+        self.assertTrue(res.ok, res.error)
+
+    def test_chat_redirect_is_not_followed(self):
+        self.sunucu.davranis = "yonlendir"
+        res = self.calistir()
+        self.assertFalse(res.ok)
+        self.assertNotIn("/baska", [i[1] for i in self.sunucu.istekler])
+
+
+class TestOllamaGorunurluk(OllamaTabani):
+    def cli(self, *argv, cfg=None):
+        yol = self.tmp / "config.yaml"
+        yol.write_text(yaml.safe_dump({k: v for k, v in (cfg or self.cfg).items() if k != "isolation_root"}),
+                       encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.dict(conditions._cache, clear=True):
+            cli.main(["--config", str(yol), *argv])
+        return out.getvalue()
+
+    def test_doctor_reports_ready_missing_model_and_stopped_server(self):
+        rapor = json.loads(self.cli("doctor", "--json"))
+        satir = rapor["clis"]["ollama"]
+        self.assertTrue(satir["installed"])
+        self.assertIs(satir["logged_in"], True)
+        self.assertEqual(satir["endpoint"], {"env": "ollama.base_url", "host": f"127.0.0.1:{self.sunucu.server_port}"})
+        self.assertIn("hazır", self.cli("doctor"))
+        cfg = dict(self.cfg, reviewers=[{"id": "h", "adapter": "ollama", "model": "llama9:70b", "enabled": True}])
+        rapor = json.loads(self.cli("doctor", "--json", cfg=cfg))
+        self.assertIs(rapor["clis"]["ollama"]["logged_in"], False)
+        self.assertIn("ollama pull llama9:70b", " ".join(rapor["warnings"]))
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            kapali = s.getsockname()[1]
+        cfg = dict(self.cfg, ollama={"base_url": f"http://127.0.0.1:{kapali}"})
+        rapor = json.loads(self.cli("doctor", "--json", cfg=cfg))
+        self.assertIn("ollama serve", " ".join(rapor["warnings"]))
+        self.assertEqual(self.postlar(), [], "doctor model çağırmaz")
+
+    def test_round_conditions_say_the_text_stays_here(self):
+        eps = conditions.endpoints(self.cfg)
+        self.assertEqual(eps["ollama"]["env"], "ollama.base_url")
+        self.assertIn("bu bilgisayardan çıkmaz", ADAPTERS["ollama"].info.data_note)
+
+    def test_preflight_holdout_and_used_clis(self):
+        from theaipanel import preflight
+        yol = self.tmp / "config.yaml"
+        holdout = {"adapter": "ollama", "model": "gemma3:12b", "enabled": False}
+        yol.write_text(yaml.safe_dump({"ollama": self.cfg["ollama"], "reviewers": self.cfg["reviewers"],
+                                       "holdout": holdout}), encoding="utf-8")
+        cfg = config.load_config(yol)
+        cfg["isolation_root"] = self.cfg["isolation_root"]
+        self.assertEqual([ad for ad, _ in preflight.targets(cfg)], ["hakem-yerel", "holdout*"])
+        satir = preflight.check_one("hakem-yerel", cfg["reviewers"][0], cfg, self.tmp / "pf", 30)
+        self.assertTrue(satir["ok"], satir)
+        self.assertNotIn("ollama", conditions.used_clis(cfg), "CLI değil: sürüm sorulmaz")
+
+    def test_adaptorler_lists_ollama(self):
+        satirlar = json.loads(self.cli("adaptorler", "--json"))
+        satirlar = satirlar if isinstance(satirlar, list) else satirlar.get("adapters", [])
+        ollama = [r for r in satirlar if r.get("name") == "ollama"]
+        self.assertEqual(len(ollama), 1)
+        self.assertTrue(ollama[0]["installed"])
+        self.assertTrue(ollama[0]["can_edit"])
+
+
+class TestOllamaYapilandirma(unittest.TestCase):
+    def test_default_address(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg = config.load_config(pathlib.Path(d) / "yok.yaml", allow_missing=True)
+        self.assertEqual(cfg["ollama"]["base_url"], VARSAYILAN_ADRES)
+        self.assertEqual(VARSAYILAN_ADRES, "http://127.0.0.1:11434")
+
+
+if __name__ == "__main__":
+    unittest.main()
