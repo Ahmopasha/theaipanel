@@ -43,6 +43,8 @@ Komut, tarayıcınızda yerel bir arayüz açar (açılmazsa terminalde yazan ad
 bir site değildir: sunucu yalnızca bu bilgisayardan (`127.0.0.1`) erişilebilir ve her açılışta tek kullanımlık bir
 anahtar üretir. Terminal penceresi açık kaldığı sürece çalışır; işiniz bitince terminalde Ctrl+C ile kapatın.
 
+![Web arayüzünde Çalışmalar sayfası: bir çalışma, durumu ve tur sayısı](https://raw.githubusercontent.com/Ahmopasha/theaipanel/main/docs/img/web-calismalar.png)
+
 Arayüzde bir çalışma baştan sona şöyle yürür:
 
 1. **Yeni çalışma:** metni yapıştırın ya da dosyadan yükleyin, görev tanımını (amaç, okur, kalite çıtası) doldurun,
@@ -54,6 +56,12 @@ Arayüzde bir çalışma baştan sona şöyle yürür:
 4. **Son kabul:** durma kuralı sağlanınca son taslağı okursunuz. İsterseniz "Son taslağı düzenle" ile tarayıcıda
    düzeltirsiniz (ör. `[YAZAR: ...]` notlarını doldurursunuz), sonra "Son kabulü ver" dersiniz.
 5. **Son metin:** biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır.
+
+![Karar adımı: editörün maddesi bir kart olarak görünür; yapılacak iş düzenlenir, Kabul ya da Ret seçilir](https://raw.githubusercontent.com/Ahmopasha/theaipanel/main/docs/img/web-karar-adimi.png)
+
+![Biten çalışmanın sayfası: Son metin sekmesi, dosyanın yeri ve Kopyala düğmesi](https://raw.githubusercontent.com/Ahmopasha/theaipanel/main/docs/img/web-son-metin.png)
+
+Ekran görüntüleri deneme aracıyla (`theaipanel init --fake`) açılmış örnek bir çalışmadandır; gerçek model çağrılmamıştır.
 
 Çalışmaları arşivleyebilir ya da silebilirsiniz (silinen çalışma 30 gün çöp kutusunda kalır). Komut satırı aynen
 çalışır; ikisi aynı dosyaları kullanır ve aynı çalışmada aynı anda iş yapmaz (çalışma kilidi). Ayrıntı:

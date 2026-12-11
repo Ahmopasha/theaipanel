@@ -1,11 +1,8 @@
 {
   "mcpServers": {
     "theaipanel": {
-      "command": "/bin/sh",
-      "args": [
-        "-c",
-        "for d in \"$HOME/.local/bin\" /opt/homebrew/bin /usr/local/bin; do [ -x \"$d/theaipanel\" ] && exec \"$d/theaipanel\" mcp; done; command -v theaipanel >/dev/null 2>&1 && exec theaipanel mcp; echo \"theaipanel bulunamadi: pipx install theaipanel\" >&2; exit 127"
-      ]
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/theaipanel-mcp.sh",
+      "args": []
     }
   }
 }

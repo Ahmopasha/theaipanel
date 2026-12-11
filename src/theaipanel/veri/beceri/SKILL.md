@@ -10,8 +10,8 @@ plan, and after **the user** decides at the gate a reviser applies the plan. Rou
 Your job is to run the commands, explain the results and carry the user's decisions into the files. You never make a
 gate decision yourself.
 
-Speak to the user in their language. The panel's own messages follow the system language. This skill works the same
-in Claude Code, Codex, Antigravity and Kimi Code.
+Speak to the user in their language. The panel itself always speaks Turkish: its messages, reports and the dialogs
+it opens for the user are in Turkish. This skill works the same in Claude Code, Codex, Antigravity and Kimi Code.
 
 ## Two ways to run the panel
 

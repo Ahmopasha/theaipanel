@@ -9,6 +9,6 @@ leaking to another model) or a credential/personal-data leak, please **do not op
 "Security → Report a vulnerability" (private advisory).
 
 Bildirimde şunları yazın / Please include: CLI adı ve sürümü, `theaipanel doctor --json` (yollar gözden geçirilmiş),
-yeniden üretme adımları, mümkünse `theaipanel dogrula` çıktısı. Metninizi paylaşmayın; bunun yerine yapay bir örnek kullanın.
+yeniden üretme adımları, mümkünse `theaipanel verify` çıktısı. Metninizi paylaşmayın; bunun yerine yapay bir örnek kullanın.
 CLI name and version, `theaipanel doctor --json` (with the paths reviewed), steps to reproduce, and the `theaipanel verify`
 output if possible. Do not share your text; use a made-up sample instead.
