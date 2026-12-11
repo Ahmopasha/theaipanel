@@ -18,6 +18,25 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
   söylenir ve sorulur; disk ya da bellek yetmezse uyarılır. Ollama çalışmıyorsa panel inceleme başlarken onu yalnızca
   bu bilgisayara bağlı olarak arka planda kendisi başlatır; yalnızca kendi başlattığını durdurur.
 
+## [0.6.6] - 2026-12-11
+
+Yayın düzeltmeleri. Panelin davranışı değişmedi.
+
+### Değişti
+- Claude Code eklentisi MCP sunucusunu artık satır içi kabuk komutuyla değil, eklentinin içindeki
+  `scripts/theaipanel-mcp.sh` betiğiyle başlatır. Betik aynı yerlere bakar (`~/.local/bin`, `/opt/homebrew/bin`,
+  `/usr/local/bin`, sonra PATH) ve komut yoksa aynı iletiyi yazar. Codex ve Antigravity kayıtları değişmedi.
+
+### Eklendi
+- Eklenti klasörüne İngilizce `README.md` (ne yaptığı, ayrıca kurulan `theaipanel` komutunu gerektirdiği, neyi
+  çalıştırdığı, verinin nereye gittiği) ve `LICENSE` eklendi.
+- Paket bilgisine proje bağlantıları eklendi (ana sayfa, depo, sorun bildirimi, sürüm notları); PyPI sayfasında görünür.
+- README'nin "Web arayüzü" bölümüne ekran görüntüleri eklendi.
+
+### Düzeltildi
+- Beceri (`SKILL.md`) panelin iletilerinin sistem dilini izlediğini söylüyordu; panel her zaman Türkçe konuşur.
+- `SECURITY.md`: eski `theaipanel dogrula` komut adı `theaipanel verify` olarak düzeltildi.
+
 ## [0.6.5] - 2026-12-09
 
 ### Değişti

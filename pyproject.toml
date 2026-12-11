@@ -18,6 +18,12 @@ classifiers = [
     "Environment :: Console",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Ahmopasha/theaipanel"
+Repository = "https://github.com/Ahmopasha/theaipanel"
+Issues = "https://github.com/Ahmopasha/theaipanel/issues"
+Changelog = "https://github.com/Ahmopasha/theaipanel/blob/main/CHANGELOG.md"
+
 [project.scripts]
 theaipanel = "theaipanel.cli:main"
 
