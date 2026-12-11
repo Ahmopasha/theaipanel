@@ -38,7 +38,18 @@ class TestClaudePlugin(unittest.TestCase):
         manifest = _json(EKLENTI / ".claude-plugin" / "plugin.json")
         sunucular = _json(EKLENTI / manifest["mcpServers"])["mcpServers"]
         self.assertEqual(list(sunucular), ["theaipanel"])
-        self.assertEqual(sunucular["theaipanel"]["command"], "/bin/sh")
+        # Claude Code: satır içi kabuk komutu yerine eklentinin içindeki betik (eklenti dizini bunu ister).
+        self.assertEqual(sunucular["theaipanel"]["command"], "${CLAUDE_PLUGIN_ROOT}/scripts/theaipanel-mcp.sh")
+        betik = EKLENTI / "scripts" / "theaipanel-mcp.sh"
+        self.assertTrue(betik.is_file())
+        if os.name != "nt":
+            self.assertTrue(os.access(betik, os.X_OK), "scripts/theaipanel-mcp.sh çalıştırılabilir olmalı")
+
+    def test_plugin_has_its_own_readme_and_license(self):
+        self.assertEqual((EKLENTI / "LICENSE").read_text(encoding="utf-8"), (KOK / "LICENSE").read_text(encoding="utf-8"))
+        beni_oku = (EKLENTI / "README.md").read_text(encoding="utf-8")
+        self.assertIn("pipx install theaipanel", beni_oku)
+        self.assertFalse(list(EKLENTI.rglob(".DS_Store")))
 
     def test_codex_and_antigravity_manifests_match_claude(self):
         claude = _json(EKLENTI / ".claude-plugin" / "plugin.json")
@@ -58,16 +69,29 @@ class TestClaudePlugin(unittest.TestCase):
         self.assertEqual((KOK / kayit["source"]["path"]).resolve(), EKLENTI.resolve())
 
     def test_every_tool_gets_the_same_mcp_server(self):
-        claude = _json(EKLENTI / ".mcp.json")["mcpServers"]["theaipanel"]
-        codex = _json(EKLENTI / _json(EKLENTI / ".codex-plugin" / "plugin.json")["mcpServers"])["mcpServers"]
-        self.assertEqual(codex, {"theaipanel": dict(claude, tool_timeout_sec=900)})
+        # Codex ve Antigravity satır içi başlatıcıyı kullanır; Claude Code aynı adımları betikten çalıştırır.
         agy = _json(EKLENTI / "mcp_config.json")["mcpServers"]   # Antigravity bu adı okur
-        self.assertEqual(agy, {"theaipanel": claude})
+        codex = _json(EKLENTI / _json(EKLENTI / ".codex-plugin" / "plugin.json")["mcpServers"])["mcpServers"]
+        self.assertEqual(codex, {"theaipanel": dict(agy["theaipanel"], tool_timeout_sec=900)})
+        self.assertEqual(agy["theaipanel"]["command"], "/bin/sh")
+        satir_ici = agy["theaipanel"]["args"][1]
+        betik = (EKLENTI / "scripts" / "theaipanel-mcp.sh").read_text(encoding="utf-8")
+        govde = " ".join(s.strip() for s in betik.splitlines() if s.strip() and not s.startswith("#"))
+        for parca in ('"$HOME/.local/bin" /opt/homebrew/bin /usr/local/bin', 'exec "$d/theaipanel" mcp',
+                      "exec theaipanel mcp", 'echo "theaipanel bulunamadi: pipx install theaipanel" >&2', "exit 127"):
+            with self.subTest(parca=parca):
+                self.assertIn(parca, satir_ici)
+                self.assertIn(parca, govde)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk gerekir")
     def test_launcher_finds_the_panel_without_the_shell_path(self):
         # Masaüstü uygulamaları kabuğun PATH'ini almaz: başlatıcı ~/.local/bin'deki (pipx) komutu kendisi bulur.
-        sunucu = _json(EKLENTI / "mcp_config.json")["mcpServers"]["theaipanel"]
+        satir_ici = _json(EKLENTI / "mcp_config.json")["mcpServers"]["theaipanel"]
+        for komut in ([satir_ici["command"], *satir_ici["args"]], [str(EKLENTI / "scripts" / "theaipanel-mcp.sh")]):
+            with self.subTest(komut=komut[0]):
+                self._baslaticiyi_dene(komut)
+
+    def _baslaticiyi_dene(self, komut):
         with tempfile.TemporaryDirectory() as ev:
             bin_ = pathlib.Path(ev) / ".local" / "bin"
             bin_.mkdir(parents=True)
@@ -75,10 +99,10 @@ class TestClaudePlugin(unittest.TestCase):
             sahte.write_text('#!/bin/sh\necho "calisti: $*"\n')
             sahte.chmod(0o755)
             ortam = {"HOME": ev, "PATH": "/usr/bin:/bin"}
-            p = subprocess.run([sunucu["command"], *sunucu["args"]], env=ortam, capture_output=True, text=True, timeout=10)
+            p = subprocess.run(komut, env=ortam, capture_output=True, text=True, timeout=10)
             self.assertEqual(p.stdout.strip(), "calisti: mcp")
             sahte.unlink()
-            p = subprocess.run([sunucu["command"], *sunucu["args"]], env=ortam, capture_output=True, text=True, timeout=10)
+            p = subprocess.run(komut, env=ortam, capture_output=True, text=True, timeout=10)
             self.assertEqual(p.returncode, 127)
             self.assertIn("pipx install theaipanel", p.stderr)
 
