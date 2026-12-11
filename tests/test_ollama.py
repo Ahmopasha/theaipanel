@@ -41,16 +41,41 @@ class SahteOllama(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.server.istekler.append(("GET", self.path, None))
-        if self.path == "/api/tags" and self.server.davranis == "yonlendir":
+        if self.path == "/api/version":
+            self._json(200, {"version": "0.40.21"})
+        elif self.path == "/api/tags" and self.server.davranis == "yonlendir":
             self._json(302, {}, {"Location": f"http://127.0.0.1:{self.server.server_port}/baska"})
         elif self.path == "/api/tags":
-            self._json(200, {"models": [{"name": "qwen3:14b"}, {"name": "gemma3:12b"}, {"name": "kotu model; rm"}]})
+            self._json(200, {"models": [{"name": "qwen3:14b", "size": 9276198565}, {"name": "gemma3:12b"},
+                                        {"name": "kotu model; rm"}]})
         else:
             self._json(404, {"error": "yok"})
+
+    def do_DELETE(self):
+        govde = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.istekler.append(("DELETE", self.path, govde))
+        if govde.get("model") == "qwen3:14b":
+            self._json(200, {})
+        else:
+            self._json(404, {"error": "model not found"})
 
     def do_POST(self):
         govde = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.istekler.append(("POST", self.path, govde))
+        if self.path == "/api/pull":
+            satirlar = [{"status": "pulling manifest"},
+                        {"status": "pulling a1", "digest": "sha256:a1", "total": 1000, "completed": 400},
+                        {"status": "pulling a1", "digest": "sha256:a1", "total": 1000, "completed": 1000},
+                        {"status": "verifying sha256 digest"}, {"status": "success"}]
+            if govde.get("model") == "yok:1b":
+                satirlar = [{"status": "pulling manifest"}, {"error": "pull model manifest: file does not exist"}]
+            ham = "".join(json.dumps(x) + "\n" for x in satirlar).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Content-Length", str(len(ham)))
+            self.end_headers()
+            self.wfile.write(ham)
+            return
         davranis = self.server.davranis
         istem = govde["messages"][0]["content"]
         baglam = govde["options"]["num_ctx"]
@@ -313,7 +338,7 @@ class TestOllamaGorunurluk(OllamaTabani):
             kapali = s.getsockname()[1]
         cfg = dict(self.cfg, ollama={"base_url": f"http://127.0.0.1:{kapali}"})
         rapor = json.loads(self.cli("doctor", "--json", cfg=cfg))
-        self.assertIn("ollama serve", " ".join(rapor["warnings"]))
+        self.assertIn("theaipanel ollama", " ".join(rapor["warnings"]))
         self.assertEqual(self.postlar(), [], "doctor model çağırmaz")
 
     def test_round_conditions_say_the_text_stays_here(self):
@@ -341,6 +366,166 @@ class TestOllamaGorunurluk(OllamaTabani):
         self.assertEqual(len(ollama), 1)
         self.assertTrue(ollama[0]["installed"])
         self.assertTrue(ollama[0]["can_edit"])
+
+
+SAHTE_OLLAMA = """import http.server, json, os, sys
+if sys.argv[1:] != ["serve"]:
+    sys.exit(3)
+host, port = os.environ["OLLAMA_HOST"].rsplit(":", 1)
+open(os.environ["SAHTE_IZ"], "w").write(os.environ["OLLAMA_HOST"])
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+    def do_GET(self):
+        g = json.dumps({"version": "9.9"} if self.path == "/api/version" else {"models": []}).encode()
+        self.send_response(200); self.send_header("Content-Length", str(len(g))); self.end_headers(); self.wfile.write(g)
+http.server.HTTPServer((host, int(port)), H).serve_forever()
+"""
+
+
+class TestYerelModelYonetimi(OllamaTabani):
+    """Kullanıcı yalnızca panelle uğraşır: kurma, başlatma, indirme, listeleme, silme panelden yapılır."""
+
+    def setUp(self):
+        super().setUp()
+        patch = mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(self.tmp / "onbellek"),
+                                             "OLLAMA_MODELS": str(self.tmp / "modeller")})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_status_lists_models_with_sizes(self):
+        from theaipanel import yerel_model as ym
+        d = ym.durum(self.cfg)
+        self.assertTrue(d["calisiyor"])
+        self.assertEqual(d["surum"], "0.40.21")
+        self.assertEqual(d["modeller"], [{"ad": "gemma3:12b", "boyut": None}, {"ad": "qwen3:14b", "boyut": 9276198565}])
+        self.assertEqual(d["klasor"], str(self.tmp / "modeller"))
+
+    def test_pull_reports_progress_and_errors(self):
+        from theaipanel import yerel_model as ym
+        adimlar = []
+        ym.indir(self.cfg, "qwen3:8b", lambda d, t, top: adimlar.append((t, top)))
+        self.assertEqual(adimlar[-1], (1000, 1000))
+        self.assertIn((400, 1000), adimlar)
+        self.assertEqual(self.postlar()[-1][2], {"model": "qwen3:8b", "stream": True})
+        with self.assertRaises(ym.YerelHata) as h:
+            ym.indir(self.cfg, "yok:1b")
+        self.assertIn("file does not exist", str(h.exception))
+        for kotu in ("", "../x", "a b", "x;rm", None):
+            with self.subTest(ad=kotu), self.assertRaises(ym.YerelHata):
+                ym.indir(self.cfg, kotu)
+
+    def test_remove(self):
+        from theaipanel import yerel_model as ym
+        ym.sil(self.cfg, "qwen3:14b")
+        self.assertEqual(self.sunucu.istekler[-1], ("DELETE", "/api/delete", {"model": "qwen3:14b"}))
+        with self.assertRaises(ym.YerelHata) as h:
+            ym.sil(self.cfg, "gemma3:1b")
+        self.assertIn("kurulu değil", str(h.exception))
+        self.assertEqual(ym.rollerde_kullanilan(self.cfg, "qwen3:14b"), ["hakem-yerel"])
+
+    def test_size_before_download(self):
+        from theaipanel import yerel_model as ym
+        self.assertEqual(ym._kayit_yolu("qwen3:14b"), ("library/qwen3", "14b"))
+        self.assertEqual(ym._kayit_yolu("kullanici/model"), ("kullanici/model", "latest"))
+        self.assertIsNone(ym._kayit_yolu("hf.co/kurum/model-GGUF:Q4_K_M"), "başka kayıtta boyut bilinmez")
+        with mock.patch.object(ym, "model_boyutu", return_value=400 * 10 ** 9), \
+                mock.patch.object(ym, "bos_disk", return_value=100 * 10 ** 9), \
+                mock.patch.object(ym, "bellek", return_value=48 * 10 ** 9):
+            ozet = ym.indirme_ozeti("dev:400b")
+        self.assertEqual(len(ozet["uyarilar"]), 2, "disk ve bellek uyarısı")
+        self.assertIn("400,0 GB", " ".join(ozet["uyarilar"]))
+
+    def test_cli_asks_before_pull_and_remove(self):
+        from theaipanel import yerel_komut, yerel_model as ym
+        import argparse
+        cikti = []
+        with mock.patch.object(ym, "model_boyutu", return_value=5 * 10 ** 9):
+            kod = yerel_komut.calistir(argparse.Namespace(eylem="pull", model="qwen3:8b", yes=False), self.cfg,
+                                       girdi=lambda s: "h", out=cikti.append)
+        self.assertEqual(kod, 1)
+        self.assertIn("5,0 GB", cikti[0])
+        self.assertFalse([i for i in self.postlar() if i[1] == "/api/pull"], "onaysız indirilmez")
+        kod = yerel_komut.calistir(argparse.Namespace(eylem="rm", model="qwen3:14b", yes=False), self.cfg,
+                                   girdi=lambda s: "e", out=cikti.append)
+        self.assertEqual(kod, 0)
+        self.assertIn("hakem-yerel", " ".join(cikti), "silinen modeli kullanan roller söylenir")
+        self.assertEqual(self.sunucu.istekler[-1][0], "DELETE")
+
+    def test_panel_starts_ollama_bound_to_this_computer_and_stops_only_its_own(self):
+        import stat
+        import sys
+        from theaipanel import yerel_model as ym
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        betik = self.tmp / "bin" / "ollama"
+        betik.parent.mkdir()
+        betik.write_text(f"#!{sys.executable}\n" + SAHTE_OLLAMA, encoding="utf-8")
+        betik.chmod(betik.stat().st_mode | stat.S_IEXEC)
+        iz = self.tmp / "iz"
+        cfg = {"ollama": {"base_url": f"http://127.0.0.1:{port}"}}
+        with mock.patch.dict(os.environ, {"PATH": str(betik.parent) + os.pathsep + os.environ["PATH"],
+                                          "SAHTE_IZ": str(iz)}):
+            s = ym.baslat(cfg)
+            self.addCleanup(ym.durdur)
+            self.assertEqual(s, {"surum": "9.9", "baslatildi": True})
+            self.assertEqual(iz.read_text(), f"127.0.0.1:{port}", "servis yalnızca bu bilgisayara bağlanır")
+            self.assertEqual(ym.baslat(cfg)["baslatildi"], False, "çalışanı ikinci kez başlatmaz")
+            self.assertTrue(ym.durum(cfg)["panel_baslatti"])
+            self.assertTrue(ym.durdur())
+            self.assertFalse(ym.durdur(), "panelin başlatmadığı bir şeyi durdurmaz")
+        # Başkasının süreç numarası dosyaya yazılmış olsa bile panel onu durdurmaz.
+        (self.tmp / "onbellek" / "theaipanel" / "ollama-serve.pid").write_text(str(os.getpid()))
+        self.assertFalse(ym.durdur())
+
+    def test_not_installed_tells_how_to_install_with_the_panel(self):
+        from theaipanel import yerel_model as ym
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            kapali = s.getsockname()[1]
+        with mock.patch.object(ym, "ollama_yolu", return_value=None):
+            with self.assertRaises(ym.YerelHata) as h:
+                ym.baslat({"ollama": {"base_url": f"http://127.0.0.1:{kapali}"}})
+        self.assertIn("theaipanel ollama install", str(h.exception))
+        with mock.patch.object(ym, "ollama_yolu", return_value=None), \
+                mock.patch.object(ym.shutil, "which", side_effect=lambda ad: "/opt/homebrew/bin/brew"
+                                  if ad == "brew" else None), \
+                mock.patch.object(ym.platform, "system", return_value="Darwin"):
+            self.assertEqual(ym.kurulum_plani()["komut"], ["/opt/homebrew/bin/brew", "install", "ollama"])
+
+    def test_web_interface_needs_confirmation_and_runs_one_job_at_a_time(self):
+        from theaipanel.ui import yerel
+        from theaipanel.ui.api import ApiHatasi
+        isler = yerel.YerelIsler()
+        kod, bilgi = yerel.api("GET", ["yerel"], None, self.cfg, isler)
+        self.assertEqual(kod, 200)
+        self.assertEqual([m["kullanan"] for m in bilgi["modeller"]], [[], ["hakem-yerel"]])
+        for eylem in ("indir", "sil", "kur", "kaldir"):
+            with self.subTest(eylem=eylem), self.assertRaises(ApiHatasi) as h:
+                yerel.api("POST", ["yerel", eylem], {"model": "qwen3:14b"}, self.cfg, isler)
+            self.assertEqual(h.exception.kod, 400, "onaysız değişiklik yapılmaz")
+        self.assertEqual([i for i in self.sunucu.istekler if i[0] in ("DELETE",) or i[1] == "/api/pull"], [])
+        kod, is_ = yerel.api("POST", ["yerel", "indir"], {"model": "qwen3:8b", "onay": True}, self.cfg, isler)
+        self.assertEqual(kod, 202)
+        for _ in range(100):
+            if isler.durum()["durum"] != "suruyor":
+                break
+            import time
+            time.sleep(0.05)
+        self.assertEqual(isler.durum()["durum"], "bitti", isler.durum())
+        self.assertEqual((isler.durum()["tamam"], isler.durum()["toplam"]), (1000, 1000))
+        isler.is_ = {"durum": "suruyor"}
+        with self.assertRaises(ApiHatasi) as h:
+            yerel.api("POST", ["yerel", "indir"], {"model": "qwen3:8b", "onay": True}, self.cfg, isler)
+        self.assertEqual(h.exception.kod, 409)
+
+    def test_adapter_starts_ollama_itself_before_a_call(self):
+        from theaipanel import yerel_model as ym
+        with mock.patch.object(ym, "baslat", return_value={"surum": "x", "baslatildi": True}) as b:
+            res = self.calistir()
+        self.assertTrue(res.ok, res.error)
+        b.assert_called_once()
 
 
 class TestOllamaYapilandirma(unittest.TestCase):

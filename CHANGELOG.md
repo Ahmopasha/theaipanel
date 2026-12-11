@@ -11,6 +11,12 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
   dosyayı panel yazar. Bağlam boyu her çağrıda metne göre ayarlanır; sığmayan metin gönderilmez, kesilmiş yanıt hata
   sayılır. Ayarlar ekranında model listesi Ollama'dan gelir; `doctor` Ollama'nın çalışıp çalışmadığını ve modelin
   kurulu olup olmadığını söyler. Yeni ayar bölümü: `ollama` (`base_url`, `max_ctx`).
+- Yerel modelleri panelden yönetmek: kullanıcı Ollama ile ayrıca uğraşmaz. Web arayüzünde **Yerel modeller**
+  sayfası ve `theaipanel ollama` komutu (`status`, `install`, `start`, `stop`, `models`, `pull`, `rm`,
+  `uninstall`): Ollama'yı kurar (macOS'ta Homebrew ya da imzası denetlenen resmi uygulama, Windows'ta winget,
+  Linux'ta terminalden resmi betik), modelleri indirir, listeler ve siler. İndirmeden önce boyut, boş disk ve bellek
+  söylenir ve sorulur; disk ya da bellek yetmezse uyarılır. Ollama çalışmıyorsa panel inceleme başlarken onu yalnızca
+  bu bilgisayara bağlı olarak arka planda kendisi başlatır; yalnızca kendi başlattığını durdurur.
 
 ## [0.6.5] - 2026-12-09
 

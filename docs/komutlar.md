@@ -68,6 +68,8 @@ komutlar:
     uninstall     integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp Sepeti'ne
                   taşınır)
     mcp           paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)
+    ollama        yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler, siler (önce boyutu
+                  söyler ve sorar)
     help          bütün komutları ve seçeneklerini sayfa sayfa gösterir
     preflight     her aracın kurulu, oturum açılmış ve çalışır olduğunu dener (kullanım hakkı harcar)
 
@@ -385,6 +387,27 @@ kullanım: theaipanel mcp [-h] [--allow-sleep]
 seçenekler:
   -h, --help     bu yardımı gösterir
   --allow-sleep  panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+
+
+====================================================================================================
+theaipanel ollama — yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler, siler (önce boyutu söyler ve sorar)
+====================================================================================================
+
+kullanım: theaipanel ollama [-h] eylem ...
+
+değerler:
+  eylem
+    status     Ollama kurulu mu, çalışıyor mu; kurulu modeller, boş disk ve bellek
+    install    Ollama'yı kurar (macOS: Homebrew ya da resmi uygulama; önce sorar)
+    start      Ollama'yı arka planda başlatır (panel gerektiğinde kendisi de başlatır)
+    stop       panelin başlattığı Ollama'yı durdurur
+    models     kurulu modelleri ve boyutlarını listeler
+    pull       bir modeli indirir (önce boyutunu, boş diski ve belleği söyler, sorar)
+    rm         bir modeli siler (önce sorar)
+    uninstall  Ollama'yı kaldırır (önce sorar); --models ile indirilen modelleri de Çöp Sepeti'ne taşır
+
+seçenekler:
+  -h, --help   bu yardımı gösterir
 
 
 ====================================================================================================

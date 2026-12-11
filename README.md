@@ -149,12 +149,25 @@ Abonelik gerektirmeyen, kendi bilgisayarınızda çalışan modeller de panelde 
 da bağımsız hakem. Panel bilgisayarınızdaki [Ollama](https://ollama.com)'ya doğrudan istek atar; metin
 bilgisayarınızdan çıkmaz.
 
-1. Ollama'yı kurun ve açın (macOS'ta Ollama uygulaması ya da `brew install ollama` ve `ollama serve`).
-2. Bir model indirin, örneğin `ollama pull qwen3:14b`. Model seçerken belleğinizi göz önüne alın: modelin boyutu
-   kabaca boş belleğinizin yarısını geçmesin.
-3. `theaipanel ui` → çalışmanın **Ayarlar** sayfasında bir role araç olarak **Ollama**'yı seçin; model listesi
-   Ollama'da kurulu modellerden gelir. `theaipanel doctor` Ollama'nın çalışıp çalışmadığını ve modelin kurulu
-   olup olmadığını söyler.
+Ollama ile ayrıca uğraşmanız gerekmez; kurulum, model indirme ve silme paneldendir. Web arayüzünde **Yerel
+modeller** sayfası ya da komut satırında `theaipanel ollama`:
+
+1. **Ollama'yı kurun:** sayfadaki **Ollama'yı kur** düğmesi ya da `theaipanel ollama install`. macOS'ta Homebrew
+   varsa onunla, yoksa Ollama'nın resmi uygulaması indirilip imzası denetlenerek kurulur. Windows'ta winget
+   kullanılır. Linux'ta resmi kurulum betiği çalışır ve yönetici parolası sorabilir; bu yüzden orada kurulum yalnızca
+   terminalden yapılır. Panel önce ne yapacağını söyler ve sorar.
+2. **Bir model indirin:** sayfadaki **İndir** düğmesi ya da `theaipanel ollama pull qwen3:14b`. Panel indirmeden
+   önce modelin boyutunu, boş diskinizi ve belleğinizi söyler. Model belleğiniz için büyükse ya da diske sığmıyorsa
+   uyarır, sonra sorar.
+3. **Kullanın:** çalışmanın **Ayarlar** sayfasında bir role araç olarak **Ollama**'yı, model olarak da indirdiğiniz
+   modeli seçin. Ollama çalışmıyorsa panel inceleme başlarken onu arka planda kendisi başlatır.
+4. **Silin ya da kaldırın:** sayfadaki **Sil** düğmesi ya da `theaipanel ollama rm <model>`; Ollama'nın kendisini
+   kaldırmak için **Ollama'yı kaldır…** ya da `theaipanel ollama uninstall [--models]`. Modeller Çöp Sepeti'ne
+   taşınır.
+
+`theaipanel ollama status` durumu, kurulu modelleri, boş diski ve belleği gösterir; `theaipanel doctor` rollerde
+seçilen modelin indirilip indirilmediğini söyler. Panelin başlattığı Ollama servisi yalnızca bu bilgisayardan
+erişilebilir; `theaipanel ollama stop` onu durdurur (panel başka bir yoldan açılmış bir Ollama'yı durdurmaz).
 
 Bilmeniz gerekenler:
 
@@ -170,7 +183,10 @@ Bilmeniz gerekenler:
 - **Süre:** Yerel modeller bulut modellerinden yavaştır ve aynı anda birden çok rol Ollama'yı kullanırsa istekler
   sıraya girer. Uzun metinde zaman aşımları (`timeouts`) yetmezse artırın.
 - **Disk:** İndirdiğiniz modeller Ollama'nın klasöründe (`~/.ollama/models`) durur ve birkaç GB'tan onlarca GB'a
-  kadar yer kaplar. Panel model indirmez ve silmez; `ollama rm <model>` ile siz silersiniz.
+  kadar yer kaplar. Panel yalnızca siz onayladığınızda indirir ve siler. `theaipanel uninstall` Ollama'ya ve
+  modellere dokunmaz; onlar için `theaipanel ollama uninstall --models`.
+- **Hugging Face modelleri:** Ollama, Hugging Face'teki GGUF biçimli modelleri de çalıştırabilir:
+  `theaipanel ollama pull hf.co/<kurum>/<depo>:<nicemleme>`. Bu modellerin boyutu indirmeden önce bilinemez.
 
 ### Her çalışmanın kendi ayarları
 

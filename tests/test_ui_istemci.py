@@ -271,12 +271,14 @@ class TestUiIstemci(unittest.TestCase):
             with self.subTest(dil=dil):
                 self.assertEqual(beklenen - sozluk, set())
 
-    def test_ana_menude_yalnizca_calismalar_ve_yeni_calisma_var(self):
+    def test_ana_menude_calismalar_yeni_calisma_ve_yerel_modeller_var(self):
         # Genel Ayarlar menüde yok: ayarlar her çalışmaya özeldir (yeni çalışmanın 2. adımı ve çalışma sayfası).
+        # Yerel modeller bilgisayara özgüdür (indirilen modeller bütün çalışmalarda seçilebilir).
         denetim = HtmlDenetimi()
         denetim.feed(self.oku("index.html"))
         denetim.close()
-        self.assertEqual(denetim.menu, [("calismalar-baglanti", "#/"), ("yeni-baglanti", "#/yeni")])
+        self.assertEqual(denetim.menu, [("calismalar-baglanti", "#/"), ("yeni-baglanti", "#/yeni"),
+                                        ("yerel-baglanti", "#/yerel-modeller")])
         kaynak = self.oku("app.js")
         self.assertRegex(kaynak, r'\byol === "#/nasil"\) sayfa = nasilSayfasi\(\)')
         self.assertRegex(kaynak, r'baglanti\(yazi\("nasil"\), "#/nasil"\)')

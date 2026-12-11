@@ -279,6 +279,26 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("mcp", help="paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)")
 
+    p = sub.add_parser("ollama", help="yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler, siler "
+                                      "(önce boyutu söyler ve sorar)")
+    osub = p.add_subparsers(dest="eylem", required=True, metavar="eylem")
+    osub.add_parser("status", help="Ollama kurulu mu, çalışıyor mu; kurulu modeller, boş disk ve bellek")
+    q = osub.add_parser("install", help="Ollama'yı kurar (macOS: Homebrew ya da resmi uygulama; önce sorar)")
+    q.add_argument("--yes", action="store_true", help="sormaz")
+    osub.add_parser("start", help="Ollama'yı arka planda başlatır (panel gerektiğinde kendisi de başlatır)")
+    osub.add_parser("stop", help="panelin başlattığı Ollama'yı durdurur")
+    osub.add_parser("models", help="kurulu modelleri ve boyutlarını listeler")
+    q = osub.add_parser("pull", help="bir modeli indirir (önce boyutunu, boş diski ve belleği söyler, sorar)")
+    q.add_argument("model", help="model adı, ör. qwen3:14b")
+    q.add_argument("--yes", action="store_true", help="sormaz")
+    q = osub.add_parser("rm", help="bir modeli siler (önce sorar)")
+    q.add_argument("model", help="model adı")
+    q.add_argument("--yes", action="store_true", help="sormaz")
+    q = osub.add_parser("uninstall", help="Ollama'yı kaldırır (önce sorar); --models ile indirilen modelleri de "
+                                          "Çöp Sepeti'ne taşır")
+    q.add_argument("--models", action="store_true", help="indirilen modelleri de kaldırır (ayrıca sorulur)")
+    q.add_argument("--yes", action="store_true", help="sormaz")
+
     p = sub.add_parser("help", help="bütün komutları ve seçeneklerini sayfa sayfa gösterir")
     p.add_argument("konu", nargs="?", metavar="komut", help="yalnızca bu komutun yardımı (ör. review)")
 
@@ -352,6 +372,13 @@ def main(argv: list[str] | None = None) -> int:
                     "Cannot ask. To see first: theaipanel uninstall --dry-run; add --yes if you agree."))
             return 2
         return kaldir_calistir(cfg, veri=args.veri, goster=args.goster, evet=args.yes)
+    if args.command == "ollama":
+        from .yerel_komut import calistir as yerel_calistir
+        try:
+            cfg = load_config(args.config, allow_missing=True)
+        except (OSError, UnicodeError, yaml.YAMLError):
+            cfg = {}
+        return yerel_calistir(args, cfg)
     if args.command in ("doctor", "adaptorler"):
         try:
             cfg = load_config(args.config, allow_missing=True)

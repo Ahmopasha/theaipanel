@@ -46,6 +46,8 @@ class Uygulama:
         self.config_yolu = config_yolu
         self.belirtec = belirtec or secrets.token_urlsafe(32)
         self.isler = IsYoneticisi()
+        from .yerel import YerelIsler
+        self.yerel = YerelIsler()
         self.port = 0
 
     def yapilandirmayi_yenile(self, yol) -> None:
@@ -193,6 +195,9 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
     def _api(self, yontem: str, p: list[str]) -> tuple[int, dict]:
         cfg, isler = self.uyg.cfg, self.uyg.isler
         from . import ayarlar
+        if p and p[0] == "yerel":
+            from . import yerel
+            return yerel.api(yontem, p, self._govde() if yontem == "POST" else None, cfg, self.uyg.yerel)
         if p == ["ayarlar"]:
             if yontem == "GET":
                 return 200, ayarlar.ayarlar_bilgisi(cfg, self.uyg)

@@ -28,6 +28,38 @@ const T = {
     yeni_calisma: "Yeni çalışma",
     kurulum: "Çalışmaya başlamak için rolleri tanımlayın.",
     ayarlar: "Ayarlar",
+    yerel_modeller: "Yerel modeller",
+    yerel_giris: "Bu bilgisayarda çalışan, abonelik gerektirmeyen modeller. Panel bunları Ollama ile çalıştırır; metin bilgisayarınızdan çıkmaz. Kurulum, indirme ve silme işlerini buradan yaparsınız.",
+    yerel_kurulu_degil: "Ollama bu bilgisayarda kurulu değil.",
+    yerel_kur: "Ollama'yı kur",
+    yerel_kur_soru: "Ollama bu bilgisayara kurulacak. {aciklama} Kurulsun mu?",
+    evet_kur: "Evet, kur",
+    yerel_calismiyor: "Ollama kurulu, ama şu an çalışmıyor. Panel bir yerel model kullanacağı zaman onu kendisi başlatır.",
+    yerel_baslat: "Şimdi başlat",
+    yerel_calisiyor: "Ollama çalışıyor (sürüm {surum}).",
+    yerel_kurulu_modeller: "İndirilmiş modeller",
+    yerel_model_yok: "Henüz indirilmiş model yok.",
+    yerel_kullanan: "Genel ayarlarda kullanan roller: {roller}",
+    yerel_sil: "Sil",
+    yerel_sil_soru: "{ad} silinsin mi? {boyut} yer açılır. Geri almak için yeniden indirmeniz gerekir.",
+    yerel_sil_kullaniliyor: " Bu model şu rollerde seçili: {roller}.",
+    evet_model_sil: "Evet, sil",
+    yerel_indir_baslik: "Model indir",
+    yerel_indir_aciklama: "Model adını yazın ya da önerilenlerden birini seçin. İndirmeden önce boyutu, boş diskiniz ve belleğiniz gösterilir.",
+    yerel_model_adi: "Model adı",
+    yerel_indir: "İndir…",
+    yerel_indir_soru: "{model} indirilecek: {boyut}. Boş disk: {disk}, bellek: {bellek}. Model {klasor} klasörüne iner. İndirilsin mi?",
+    evet_indir: "Evet, indir",
+    yerel_bilgiler: "Modellerin klasörü: {klasor} · boş disk: {disk} · bellek: {bellek}",
+    yerel_is_kur: "Ollama kuruluyor…",
+    yerel_is_indir: "{model} indiriliyor…",
+    yerel_is_kaldir: "Ollama kaldırılıyor…",
+    yerel_kaldir: "Ollama'yı kaldır…",
+    yerel_kaldir_soru: "Ollama bu bilgisayardan kaldırılacak. İndirdiğiniz modeller de kaldırılsın mı? Modeller Çöp Sepeti'ne taşınır.",
+    kaldir_modelsiz: "Yalnızca Ollama'yı kaldır",
+    kaldir_modelli: "Ollama'yı ve modelleri kaldır",
+    yerel_rol_notu: "Bir modeli kullanmak için çalışmanın Ayarlar sayfasında bir role araç olarak Ollama'yı, model olarak da bu modeli seçin.",
+    bilinmiyor_boyut: "bilinmiyor",
     reviewers: "Hakemler",
     reviewer: "Hakem",
     hakem_ekle: "Hakem ekle",
@@ -199,6 +231,7 @@ const T = {
 const kok = document.getElementById("uygulama");
 const anaBaglanti = document.getElementById("calismalar-baglanti");
 const yeniBaglanti = document.getElementById("yeni-baglanti");
+const yerelBaglanti = document.getElementById("yerel-baglanti");
 const durumlar = [
   "hazirlik", "kapida", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor",
   "kisaltma", "son_kabul", "bitti", "calisiyor", "hata", "bilinmiyor",
@@ -1981,6 +2014,152 @@ async function ayarlarSayfasi(signal) {
   return sayfa;
 }
 
+function gbYaz(bayt) {
+  if (bayt == null) return yazi("bilinmiyor_boyut");
+  return (bayt / 1e9).toFixed(1).replace(".", ",") + " GB";
+}
+
+function metinDoldur(anahtar, degerler) {
+  return Object.entries(degerler).reduce((m, [k, v]) => m.replaceAll("{" + k + "}", v ?? ""), yazi(anahtar));
+}
+
+async function yerelSayfasi(signal) {
+  const veri = await istek("/api/yerel", {signal});
+  const sayfa = oge("div");
+  const hataKutusu = bildirim();
+  const durumKutusu = bildirim("status");
+  sayfa.append(oge("h1", yazi("yerel_modeller")), oge("p", yazi("yerel_giris")), durumKutusu, hataKutusu);
+
+  async function yap(tus, eylem) {
+    hataKutusu.textContent = "";
+    if (tus) tus.disabled = true;
+    try {
+      await eylem();
+      if (!signal.aborted) sayfayiAc();
+    } catch (hata) {
+      if (signal.aborted) return;
+      hataKutusu.textContent = hata.message;
+      if (tus) tus.disabled = false;
+    }
+  }
+
+  // Süren iş (kurulum, indirme, kaldırma): ilerleme gösterilir, bitince sayfa yenilenir.
+  const is_ = veri.is;
+  if (is_ && is_.durum === "suruyor") {
+    const ad = {kur: "yerel_is_kur", indir: "yerel_is_indir", kaldir: "yerel_is_kaldir"}[is_.eylem];
+    const satir = oge("p", metinDoldur(ad, {model: is_.model}));
+    const cubuk = oge("progress");
+    cubuk.max = is_.toplam || 1;
+    cubuk.value = is_.toplam ? is_.tamam : 0;
+    if (!is_.toplam) cubuk.removeAttribute("value");
+    const ayrinti = oge("p", is_.toplam ? `${gbYaz(is_.tamam)} / ${gbYaz(is_.toplam)}` : is_.ileti, "ikincil-metin");
+    sayfa.append(satir, cubuk, ayrinti);
+    setTimeout(() => { if (!signal.aborted) sayfayiAc(); }, 1500);
+    return sayfa;
+  }
+  if (is_ && is_.durum === "hata") hataKutusu.textContent = is_.ileti;
+  if (is_ && is_.durum === "bitti" && is_.ileti) durumKutusu.textContent = is_.ileti;
+
+  if (!veri.kurulu) {
+    sayfa.append(oge("p", yazi("yerel_kurulu_degil"), "uyari"), oge("p", veri.kurulum ?? "", "ikincil-metin"));
+    const kurTus = dugme("yerel_kur", async () => {
+      const secim = await onayPenceresi(metinDoldur("yerel_kur_soru", {aciklama: veri.kurulum}),
+        [["evet_kur", "birincil"], ["vazgec"]]);
+      if (secim === "evet_kur") await yap(kurTus, () => istek("/api/yerel/kur", {method: "POST", body: {onay: true}}));
+    }, "birincil");
+    sayfa.append(kurTus);
+    return sayfa;
+  }
+  if (!veri.calisiyor) {
+    const baslatTus = dugme("yerel_baslat", () => yap(baslatTus, () => istek("/api/yerel/baslat", {method: "POST"})));
+    sayfa.append(oge("p", yazi("yerel_calismiyor")), baslatTus);
+  } else {
+    sayfa.append(oge("p", metinDoldur("yerel_calisiyor", {surum: veri.surum})));
+  }
+  sayfa.append(oge("p", metinDoldur("yerel_bilgiler", {klasor: veri.klasor, disk: gbYaz(veri.bos_disk),
+    bellek: gbYaz(veri.bellek)}), "ikincil-metin"));
+
+  if (veri.calisiyor) {
+    sayfa.append(oge("h2", yazi("yerel_kurulu_modeller")));
+    if (!veri.modeller.length) sayfa.append(oge("p", yazi("yerel_model_yok"), "bos"));
+    const liste = oge("ul", null, "calisma-listesi");
+    for (const m of veri.modeller) {
+      const satir = oge("li", null, "calisma-satiri");
+      const silTus = dugme("yerel_sil", async () => {
+        let soru = metinDoldur("yerel_sil_soru", {ad: m.ad, boyut: gbYaz(m.boyut)});
+        if (m.kullanan?.length) soru += metinDoldur("yerel_sil_kullaniliyor", {roller: m.kullanan.join(", ")});
+        const secim = await onayPenceresi(soru, [["evet_model_sil", "tehlike"], ["vazgec"]]);
+        if (secim === "evet_model_sil") {
+          await yap(silTus, () => istek("/api/yerel/sil", {method: "POST", body: {model: m.ad, onay: true}}));
+        }
+      }, "tehlike-ikincil");
+      satir.append(oge("strong", m.ad), oge("span", gbYaz(m.boyut), "ikincil-metin"));
+      if (m.kullanan?.length) satir.append(oge("span", metinDoldur("yerel_kullanan", {roller: m.kullanan.join(", ")}),
+        "ikincil-metin"));
+      satir.append(silTus);
+      liste.append(satir);
+    }
+    sayfa.append(liste);
+    if (veri.modeller.length) sayfa.append(oge("p", yazi("yerel_rol_notu"), "ikincil-metin"));
+  }
+
+  // İndirme: önce boyut sorulur, sonra onay penceresi.
+  sayfa.append(oge("h2", yazi("yerel_indir_baslik")), oge("p", yazi("yerel_indir_aciklama"), "ikincil-metin"));
+  const girdi = oge("input");
+  girdi.type = "text";
+  girdi.id = "yerel-model-adi";
+  girdi.autocomplete = "off";
+  girdi.setAttribute("list", "yerel-onerilen");
+  girdi.placeholder = veri.onerilen?.[0] ?? "";
+  const oneriler = oge("datalist");
+  oneriler.id = "yerel-onerilen";
+  for (const ad of veri.onerilen ?? []) {
+    const secenek = oge("option");
+    secenek.value = ad;
+    oneriler.append(secenek);
+  }
+  const etiket = oge("label", yazi("yerel_model_adi"));
+  etiket.htmlFor = girdi.id;
+  const indirTus = dugme("yerel_indir", async () => {
+    const model = girdi.value.trim() || girdi.placeholder;
+    hataKutusu.textContent = "";
+    indirTus.disabled = true;
+    let ozet;
+    try {
+      ozet = await istek("/api/yerel/ozet", {method: "POST", body: {model}, signal});
+    } catch (hata) {
+      hataKutusu.textContent = hata.message;
+      indirTus.disabled = false;
+      return;
+    }
+    let soru = metinDoldur("yerel_indir_soru", {model: ozet.model, boyut: gbYaz(ozet.boyut),
+      disk: gbYaz(ozet.bos_disk), bellek: gbYaz(ozet.bellek), klasor: ozet.klasor});
+    if (ozet.uyarilar?.length) soru += " " + ozet.uyarilar.join(" ");
+    const secim = await onayPenceresi(soru, [["evet_indir", "birincil"], ["vazgec"]]);
+    if (secim !== "evet_indir") {
+      indirTus.disabled = false;
+      return;
+    }
+    await yap(indirTus, () => istek("/api/yerel/indir", {method: "POST", body: {model: ozet.model, onay: true}}));
+  }, "birincil");
+  const satir = oge("div", null, "eylemler");
+  satir.append(girdi, oneriler, indirTus);
+  sayfa.append(etiket, satir);
+
+  if (veri.kaldirilabilir) {
+    const kaldirTus = dugme("yerel_kaldir", async () => {
+      const secim = await onayPenceresi(yazi("yerel_kaldir_soru"),
+        [["kaldir_modelsiz", "tehlike"], ["kaldir_modelli", "tehlike"], ["vazgec"]]);
+      if (secim === "kaldir_modelsiz" || secim === "kaldir_modelli") {
+        await yap(kaldirTus, () => istek("/api/yerel/kaldir", {method: "POST",
+          body: {onay: true, modeller: secim === "kaldir_modelli"}}));
+      }
+    }, "tehlike-ikincil");
+    sayfa.append(oge("h2", yazi("yerel_kaldir").replace("…", "")), kaldirTus);
+  }
+  return sayfa;
+}
+
 async function calismaAyarSayfasi(ad, signal) {
   const api = "/api/calisma/" + encodeURIComponent(ad) + "/ayarlar";
   const veri = await istek(api, {signal});
@@ -2064,6 +2243,7 @@ function arayuzDiliniGoster(etkinDil, yol) {
   document.documentElement.lang = "tr";
   for (const [dugum, anahtar, hedef] of [
     [anaBaglanti, "calismalar", "#/"], [yeniBaglanti, "yeni_calisma", "#/yeni"],
+    [yerelBaglanti, "yerel_modeller", "#/yerel-modeller"],
   ]) {
     dugum.textContent = yazi(anahtar);
     if (yol === hedef) dugum.setAttribute("aria-current", "page");
@@ -2096,6 +2276,7 @@ async function sayfayiAc() {
     else if (yol === "#/yeni") sayfa = await yeniSayfasi(signal);
     else if (yol === "#/arsiv") sayfa = await arsivSayfasi(signal);
     else if (yol === "#/cop") sayfa = await copSayfasi(signal);
+    else if (yol === "#/yerel-modeller") sayfa = await yerelSayfasi(signal);
     else if (ayarlariAcilan(yol)) sayfa = await calismaAyarSayfasi(ayarlariAcilan(yol), signal);
     else if (ad) sayfa = await calismaSayfasi(ad, signal);
     else {

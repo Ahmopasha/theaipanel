@@ -88,10 +88,15 @@ def _sorunlar(adres: str | None, cfg: dict) -> list[tuple[str, str]]:
                  "are not allowed, the text never leaves the machine)")]
     modeller = kurulu_modeller(adres)
     if modeller is None:
-        return [(f"Ollama çalışmıyor ya da {endpoint_host(adres)} adresinde yanıt vermiyor (Ollama uygulamasını "
-                 f"açın ya da terminalde `ollama serve` çalıştırın)",
-                 f"Ollama is not running or not answering at {endpoint_host(adres)} (open the Ollama app or run "
-                 f"`ollama serve`)")]
+        if not _ollama_kurulu():
+            return [("Ollama kurulu değil (kurmak için: theaipanel ollama install ya da web arayüzünde Yerel "
+                     "modeller sayfası)",
+                     "Ollama is not installed (to install it: theaipanel ollama install or the Local models page "
+                     "in the web interface)")]
+        return [(f"Ollama {endpoint_host(adres)} adresinde çalışmıyor; panel inceleme başlarken onu kendisi "
+                 f"başlatır (hemen başlatmak için: theaipanel ollama start)",
+                 f"Ollama is not running at {endpoint_host(adres)}; the panel starts it itself when a review "
+                 f"begins (to start it now: theaipanel ollama start)")]
     sorunlar = []
     for e in _roller(cfg):
         if e.get("adapter") != "ollama":
@@ -101,8 +106,8 @@ def _sorunlar(adres: str | None, cfg: dict) -> list[tuple[str, str]]:
             s = ("Ollama rolü için model yazılmalı (Ayarlar'daki listeden seçin)",
                  "an Ollama role needs a model (pick one from the list in Settings)")
         elif m not in modeller and f"{m}:latest" not in modeller:
-            s = (f"{m} modeli Ollama'da kurulu değil (`ollama pull {m}`)",
-                 f"model {m} is not installed in Ollama (`ollama pull {m}`)")
+            s = (f"{m} modeli indirilmemiş (indirmek için: theaipanel ollama pull {m})",
+                 f"model {m} is not downloaded (to download it: theaipanel ollama pull {m})")
         else:
             continue
         if s not in sorunlar:
@@ -166,6 +171,12 @@ class OllamaAdapter(Adapter):
             return "ollama: " + _("model yazılmalı", "a model is required")
         if not MODEL_ADI.fullmatch(self.model):
             return "ollama: " + _("geçersiz model adı", "invalid model name")
+        if self.options.get("otomatik_baslat", True):
+            from .. import yerel_model
+            try:                        # servis kapalıysa panel kendisi başlatır (kullanıcı Ollama ile uğraşmaz)
+                yerel_model.baslat({"ollama": {"base_url": self.options["base_url"]}})
+            except yerel_model.YerelHata as e:
+                return f"ollama: {e}"
         return None
 
     def build(self, prompt_text, timeout, call_dir, out_dir, label):
@@ -190,7 +201,7 @@ class OllamaAdapter(Adapter):
             ayrinti = zarf.get("ayrinti") if isinstance(zarf.get("ayrinti"), str) else ""
             hata = f"ollama: {str(zarf['hata'])[:100]} {ayrinti[:200]}".strip()
             if zarf["hata"] == "HTTP 404" and "not found" in ayrinti:
-                hata += f" (`ollama pull {self.model}`)"
+                hata += f" (indirmek için: theaipanel ollama pull {self.model})"
             return "", None, None, hata
         metin = zarf.get("metin")
         if not isinstance(metin, str):
@@ -220,6 +231,11 @@ def _sayac(deger) -> int | None:
 class _YonlendirmeYok(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+
+def _ollama_kurulu() -> bool:
+    from ..yerel_model import ollama_yolu
+    return ollama_yolu() is not None
 
 
 def _roller(cfg: dict) -> list[dict]:
