@@ -80,7 +80,9 @@ class TestDoctor(unittest.TestCase):
         report = json.loads(output)
         rows = report["clis"]
         self.assertEqual(set(rows), {"claude", "codex", "agy", "kimi", "ollama"})
-        self.assertTrue(all(row["installed"] for row in rows.values()))
+        self.assertTrue(all(row["installed"] for ad, row in rows.items() if ad != "ollama"))
+        self.assertEqual(rows["ollama"]["installed"], ADAPTERS["ollama"].kurulu_mu(),
+                         "Ollama yalnızca bu bilgisayarda kuruluysa kurulu sayılır")
         self.assertEqual(rows["claude"]["path"], str(claude))
         self.assertEqual(rows["claude"]["version"], "1.2.3")
         self.assertEqual(rows["claude"]["version_status"], "aynı")

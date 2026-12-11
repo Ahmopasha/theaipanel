@@ -16,6 +16,8 @@ Sık kullanılan sıra:
   theaipanel continue <çalışma>          karar adımındaki kararlarınızı uygular, sonraki turu çalıştırır
   theaipanel finish <çalışma>            son kabulü verir
   theaipanel ui                          aynı işleri tarayıcıdan yapmak için web arayüzü
+  theaipanel ollama status               yerel modeller (Ollama): kurmak, model indirmek, silmek için
+                                         install, pull <model>, rm <model>; önce boyutu söyler ve sorar
 
 Her çalışmanın kendi ayarları vardır (<çalışma>/ayarlar.yaml: roller, modeller, düşünme düzeyleri, tur sayısı).
 Genel ayar dosyası yalnızca yeni çalışmanın başlangıç değeridir; değiştirmek için web arayüzünde çalışmanın Ayarlar
@@ -27,6 +29,8 @@ Bilgisayarınızda kapladığı yer:
   ~/.config/theaipanel/         ayarlar, kendi ölçütleriniz, doğrulama kayıtları (birkaç KB)
   ~/.cache/theaipanel/          ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir
   integrate ile                 ajan araçlarının klasörlerine beceri dosyası ve ayar yedekleri (*.theaipanel-*.bak)
+  Ollama ve modeller            yalnızca siz kurup indirirseniz; modeller ~/.ollama/models altında, model başına
+                                birkaç GB'tan onlarca GB'a. Kaldırmak için: theaipanel ollama uninstall --models
 Hepsini kaldırmak için: theaipanel uninstall --data (önce gösterir ve sorar; Çöp Sepeti'ne taşır).
 
 Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).

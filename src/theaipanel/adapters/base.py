@@ -193,6 +193,16 @@ class Adapter:
         return cls.info.endpoint(env)
 
     @classmethod
+    def yerlesik_surum(cls, cfg: dict) -> str | None:
+        """Yerleşik adaptörün arkasındaki programın sürümü (gösterim için; ör. Ollama servisi)."""
+        return None
+
+    @classmethod
+    def kurulu_mu(cls) -> bool:
+        """Yerleşik (CLI'sız) adaptörde programın bu bilgisayarda bulunup bulunmadığı (ör. Ollama)."""
+        return True
+
+    @classmethod
     def config_status(cls, cfg: dict, env=None) -> dict | None:
         """CLI girişi yerine yapılandırmayla hazırlanan adaptörler için {"ready": bool, "problems": [...]}."""
         return None

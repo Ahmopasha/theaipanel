@@ -16,7 +16,10 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
     cli = info.name
     default_command = info.bin_name
     command = bins.get(cli, default_command)
-    path = "yerlesik" if info.yerlesik else (shutil.which(command) if command else None)
+    if info.yerlesik:
+        path = "yerlesik" if ADAPTERS[cli].kurulu_mu() else None
+    else:
+        path = shutil.which(command) if command else None
     version = None if info.yerlesik else conditions.cli_version(path)
     if info.yerlesik:
         version_status = translate("CLI yok, doğrudan API", "no CLI, direct API")
@@ -30,6 +33,8 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
     has_auth = info.auth_args is not None
     logged_in = ADAPTERS[cli].login_status(path) if path and has_auth else None
     durum = ADAPTERS[cli].config_status(cfg or {})
+    if info.yerlesik and path is None and durum and durum.get("ready"):
+        path = "yerlesik"                    # program bu bilgisayarda bulunamadı ama servisi yanıt veriyor
     problems = []
     if durum is not None:                    # giriş yerine yapılandırma + ortam değişkeni
         logged_in, problems = durum["ready"], durum["problems"]

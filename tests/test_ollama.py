@@ -121,6 +121,9 @@ class SahteOllama(http.server.BaseHTTPRequestHandler):
 
 class OllamaTabani(unittest.TestCase):
     def setUp(self):
+        kurulu = mock.patch("theaipanel.adapters.ollama._ollama_kurulu", return_value=True)
+        kurulu.start()
+        self.addCleanup(kurulu.stop)
         tmp = tempfile.TemporaryDirectory(prefix="panel-ollama-")
         self.addCleanup(tmp.cleanup)
         self.tmp = pathlib.Path(tmp.name)
@@ -340,6 +343,35 @@ class TestOllamaGorunurluk(OllamaTabani):
         rapor = json.loads(self.cli("doctor", "--json", cfg=cfg))
         self.assertIn("theaipanel ollama", " ".join(rapor["warnings"]))
         self.assertEqual(self.postlar(), [], "doctor model çağırmaz")
+
+    def test_not_installed_ollama_is_shown_as_not_installed(self):
+        from theaipanel.ui import ayarlar
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            kapali = s.getsockname()[1]
+        with mock.patch("theaipanel.adapters.ollama._ollama_kurulu", return_value=False):
+            self.assertIsNone(ayarlar._kurulu(ADAPTERS["ollama"].info, {}))
+            cfg = dict(self.cfg, ollama={"base_url": f"http://127.0.0.1:{kapali}"})
+            rapor = json.loads(self.cli("doctor", "--json", cfg=cfg))
+            self.assertIs(rapor["clis"]["ollama"]["installed"], False)
+            self.assertIn("theaipanel ollama install", " ".join(rapor["warnings"]))
+            rapor = json.loads(self.cli("doctor", "--json"))
+            self.assertIs(rapor["clis"]["ollama"]["installed"], True, "servis yanıt veriyorsa kurulu sayılır")
+        self.assertEqual(ayarlar._kurulu(ADAPTERS["ollama"].info, {}), "yerlesik")
+
+    def test_verify_accepts_ollama(self):
+        """`theaipanel verify --tools ollama` gerçek yalıtım testlerini Ollama rolleriyle çalıştırır."""
+        import unittest as ut
+        cikti = io.StringIO()
+        sonuc = mock.Mock(wasSuccessful=lambda: True, skipped=[], testsRun=6)
+        with contextlib.redirect_stdout(cikti), mock.patch.dict(os.environ), \
+                mock.patch.object(ut.TextTestRunner, "run", return_value=sonuc) as kos, \
+                mock.patch("theaipanel.conditions.record_verified") as kaydet:
+            kod = cli.cmd_dogrula(dict(self.cfg, editor=None, reviser=None), "ollama")
+        self.assertEqual(kod, 0, cikti.getvalue())
+        kos.assert_called_once()
+        self.assertIn("ollama 0.40.21", cikti.getvalue())
+        kaydet.assert_called_once()
 
     def test_round_conditions_say_the_text_stays_here(self):
         eps = conditions.endpoints(self.cfg)

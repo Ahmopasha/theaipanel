@@ -4,18 +4,33 @@ Kendi CLI aboneliklerinizle çalışan, **çok modelli bir hakem paneli**. Bir m
 birden çok yapay zekâ modeline birbirinden habersiz inceletir, bulguları bir editör modeline birleştirtir,
 onayladığınız düzeltmeleri bir düzeltici modele uygulatır ve metin kabul edilene kadar turları sürdürür.
 
-> Durum: erken sürüm (0.6). Panelin bütün iletileri, raporları ve web arayüzü Türkçedir; yalnızca komut ve seçenek adları İngilizcedir. macOS ve Linux; Windows deneysel.
+> Durum: erken sürüm (0.7). Panelin bütün iletileri, raporları ve web arayüzü Türkçedir; yalnızca komut ve seçenek adları İngilizcedir. macOS ve Linux; Windows deneysel.
 
-## Ne yapar, ne yapmaz
+**İçindekiler:** [Bir bakışta](#bir-bakışta) · [Kurulum ve ilk deneme](#kurulum-ve-ilk-deneme) ·
+[Web arayüzü](#web-arayüzü) · [Ajan araçlarından kullanmak](#ajan-araçlarından-kullanmak-beceri-skill-ve-mcp) ·
+[Yerel modeller (Ollama)](#yerel-modeller-ollama) · [Komutlar](#komutlar) · [Yapılandırma](#yapılandırma) ·
+[Dil ve platformlar](#dil-ve-platformlar) · [Bilgisayarınızda kapladığı yer](#bilgisayarınızda-kapladığı-yer) ·
+[Belgeler](#belgeler) · [Lisans](#lisans)
 
-- **Model sağlamaz.** Bilgisayarınızda kurulu ve giriş yapılmış CLI'ları (Claude Code, Codex, Antigravity,
-  Kimi Code …) ya da bilgisayarınızda çalışan Ollama'daki yerel modelleri çağırır. Hesabınıza giriş yapmaz, kimlik
-  dosyalarınızı okumaz, CLI'ları ve modelleri paketlemez, sunucusu yoktur.
-- **Hakemler yalıtılmıştır.** Her çağrı yalnızca kendi dosyalarının bulunduğu taze bir klasörde, araçları kapalı
-  olarak çalışır. Hakemler birbirinin istemini ve raporunu görmez; editör onları yalnızca A/B/C etiketleriyle görür.
-  Ayrıntı: [docs/yalitim.md](docs/yalitim.md).
-- **Karar sizindir.** Her turun sonunda bir karar adımı vardır: editörün planını okur, kabul/ret verirsiniz. Durma kuralı
-  sağlanınca son kabulü de siz verirsiniz.
+## Bir bakışta
+
+| | |
+|---|---|
+| **Model sağlamaz.** | Bilgisayarınızda kurulu ve giriş yapılmış CLI'ları (Claude Code, Codex, Antigravity, Kimi Code …) ya da bilgisayarınızda çalışan Ollama'daki yerel modelleri çağırır. Hesabınıza giriş yapmaz, kimlik dosyalarınızı okumaz, CLI'ları ve modelleri paketlemez, sunucusu yoktur. |
+| **Hakemler yalıtılmıştır.** | Her çağrı yalnızca kendi dosyalarının bulunduğu taze bir klasörde, araçları kapalı olarak çalışır. Hakemler birbirinin istemini ve raporunu görmez; editör onları yalnızca A/B/C etiketleriyle görür. Ayrıntı: [docs/yalitim.md](docs/yalitim.md). |
+| **Karar sizindir.** | Her turun sonunda bir karar adımı vardır: editörün planını okur, kabul/ret verirsiniz. Durma kuralı sağlanınca son kabulü de siz verirsiniz. |
+
+Hangi yapay zekâ araçlarıyla çalışır ve metin nereye gider:
+
+| Araç | Panel nasıl çağırır | Metnin gittiği yer |
+|---|---|---|
+| Claude Code | kurulu CLI, aboneliğinizle | Anthropic |
+| Codex | kurulu CLI, aboneliğinizle | OpenAI |
+| Antigravity | kurulu CLI, aboneliğinizle | Google |
+| Kimi Code | kurulu CLI, aboneliğinizle | Moonshot AI |
+| Ollama (yerel model) | bu bilgisayardaki Ollama, abonelik gerekmez | Bilgisayarınızdan çıkmaz |
+
+Ayrıntı ve kurum ağ geçitleri: [docs/veri-uyarisi.md](docs/veri-uyarisi.md).
 
 Marka adları yalnızca hangi CLI'ın desteklendiğini belirtmek için geçer; bu proje o şirketlerle ilişkili değildir.
 
@@ -48,21 +63,24 @@ anahtar üretir. Terminal penceresi açık kaldığı sürece çalışır; işin
 
 Arayüzde bir çalışma baştan sona şöyle yürür:
 
-1. **Yeni çalışma:** metni yapıştırın ya da dosyadan yükleyin, görev tanımını (amaç, okur, kalite çıtası) doldurun,
-   ölçütü seçin. İkinci adımda yalnızca bu çalışmaya ait ayarları (hakemler, editör, düzeltici, tur sayısı) seçersiniz.
-   Metin ilk kez gönderilmeden önce hangi sağlayıcılara gideceği gösterilir ve onayınız istenir.
-2. **Turlar:** iş arka planda yürür, ilerlemesi canlı görünür. Sayfadan ayrılabilirsiniz; iş sürer.
-3. **Karar adımı:** editörün her maddesi bir karttır. Kabul ya da ret verir, isterseniz yapılacak işi düzenler, not ya
-   da kendi maddenizi eklersiniz. "Kaydet ve devam et" sonraki turu başlatır.
-4. **Son kabul:** durma kuralı sağlanınca son taslağı okursunuz. İsterseniz "Son taslağı düzenle" ile tarayıcıda
-   düzeltirsiniz (ör. `[YAZAR: ...]` notlarını doldurursunuz), sonra "Son kabulü ver" dersiniz.
-5. **Son metin:** biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır.
+| Adım | Ne olur |
+|---|---|
+| 1. **Yeni çalışma** | Metni yapıştırın ya da dosyadan yükleyin, görev tanımını (amaç, okur, kalite çıtası) doldurun, ölçütü seçin. İkinci adımda yalnızca bu çalışmaya ait ayarları (hakemler, editör, düzeltici, tur sayısı) seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara gideceği gösterilir ve onayınız istenir. |
+| 2. **Turlar** | İş arka planda yürür, ilerlemesi canlı görünür. Sayfadan ayrılabilirsiniz; iş sürer. |
+| 3. **Karar adımı** | Editörün her maddesi bir karttır. Kabul ya da ret verir, isterseniz yapılacak işi düzenler, not ya da kendi maddenizi eklersiniz. "Kaydet ve devam et" sonraki turu başlatır. |
+| 4. **Son kabul** | Durma kuralı sağlanınca son taslağı okursunuz. İsterseniz "Son taslağı düzenle" ile tarayıcıda düzeltirsiniz (ör. `[YAZAR: ...]` notlarını doldurursunuz), sonra "Son kabulü ver" dersiniz. |
+| 5. **Son metin** | Biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır. |
+
+<details>
+<summary>Karar adımı ve son metin ekranları</summary>
 
 ![Karar adımı: editörün maddesi bir kart olarak görünür; yapılacak iş düzenlenir, Kabul ya da Ret seçilir](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.6.6/docs/img/web-karar-adimi.png)
 
 ![Biten çalışmanın sayfası: Son metin sekmesi, dosyanın yeri ve Kopyala düğmesi](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.6.6/docs/img/web-son-metin.png)
 
 Ekran görüntüleri deneme aracıyla (`theaipanel init --fake`) açılmış örnek bir çalışmadandır; gerçek model çağrılmamıştır.
+
+</details>
 
 Çalışmaları arşivleyebilir ya da silebilirsiniz (silinen çalışma 30 gün çöp kutusunda kalır). Komut satırı aynen
 çalışır; ikisi aynı dosyaları kullanır ve aynı çalışmada aynı anda iş yapmaz (çalışma kilidi). Ayrıntı:
@@ -74,6 +92,22 @@ Panel; Claude Code, Codex, Antigravity ve Kimi Code içinden bir eklenti gibi ku
 eklenir: aracın ne zaman ve nasıl paneli çağıracağını anlatan bir **beceri dosyası** (SKILL.md) ve panelin araçlarını
 sunan **MCP sunucusu**. Kurulum projeye değil kullanıcıya yapılır: bir kez kurarsınız, o araçta açtığınız her projede
 çalışır.
+
+**Eklenti olarak (önerilen):** Claude Code, Codex, Antigravity ve Kimi masaüstü için panel bir eklenti olarak da
+kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır (`theaipanel` komutu yine kurulu
+olmalı).
+
+| Araç | Eklentiyi kurmak |
+|---|---|
+| Claude Code | `/plugin install theaipanel --marketplace Ahmopasha/theaipanel` |
+| Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@theaipanel` |
+| Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude` |
+| Kimi masaüstü | [docs/ajanlar.md](docs/ajanlar.md#eklenti-olarak-kurmak-önerilen) |
+
+Aynı araçta eklentiyle `integrate`'i birlikte kullanmayın. Kimi masaüstü ve kaldırma adımları:
+[docs/ajanlar.md](docs/ajanlar.md#eklenti-olarak-kurmak-önerilen).
+
+**`integrate` ile:**
 
 ```bash
 theaipanel integrate --dry-run      # hangi araçların bulunduğunu ve nereye ne yazılacağını gösterir
@@ -87,7 +121,12 @@ seçtiklerinizi bir kez daha sorar. Paneli yeni bir sürüme yükselttikten sonr
 Geri almak için `theaipanel uninstall` (önce `--dry-run` ile neyin kaldırılacağını görün).
 
 Sonra aracınıza "bu metni panele inceletelim" diyebilirsiniz. Ajan çalışmayı açar, görev tanımını sizin söylediklerinizle
-doldurur ve karar adımında bulguları özetler. Metni sağlayıcılara göndermeden önce, her karar adımında ve son kabulde panel
+doldurur ve karar adımında bulguları özetler.
+
+<details>
+<summary>Kararları kim verir, soru pencereleri nerede açılır?</summary>
+
+Metni sağlayıcılara göndermeden önce, her karar adımında ve son kabulde panel
 size **kendisi** sorar: soru aracın ekranında açılan bir pencerede gelir ve onu ajan değil siz yanıtlarsınız (MCP
 elicitation). Ajanın önerisi ön seçili gelir; kaydedilen sizin seçtiğinizdir. Pencere desteği hiç olmayan
 Kimi'de (Kimi Code, Kimi masaüstü) panel o çalışmanın sayfasını tarayıcınızda kendisi açar; inceleme başlatma, karar
@@ -96,24 +135,67 @@ web arayüzü yalnızca siz terminalde `theaipanel ui` çalıştırdığınızda
 göstermeden geri çeviriyor (Antigravity'nin bilinen bir hatası); ajan size bunu söyler. Ayrıntı ve
 araç başına durum: [docs/ajanlar.md](docs/ajanlar.md).
 
-**Eklenti olarak (önerilen):** Claude Code, Codex, Antigravity ve Kimi masaüstü için panel bir eklenti olarak da
-kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır (`theaipanel` komutu yine kurulu
-olmalı). Claude Code'da:
+</details>
 
-```text
-/plugin install theaipanel --marketplace Ahmopasha/theaipanel
-```
+## Yerel modeller (Ollama)
 
-Codex'te `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@theaipanel`;
-Antigravity'de (Claude Code eklentisi kuruluysa) `agy plugin import claude`. Aynı araçta eklentiyle `integrate`'i
-birlikte kullanmayın. Kimi masaüstü ve kaldırma adımları:
-[docs/ajanlar.md](docs/ajanlar.md#eklenti-olarak-kurmak-önerilen).
+Abonelik gerektirmeyen, kendi bilgisayarınızda çalışan modeller de panelde rol alabilir: hakem, editör, düzeltici ya
+da bağımsız hakem. Panel bilgisayarınızdaki [Ollama](https://ollama.com)'ya doğrudan istek atar; metin
+bilgisayarınızdan çıkmaz.
+
+Ollama ile ayrıca uğraşmanız gerekmez; kurulum, model indirme ve silme paneldendir. Web arayüzünde **Yerel
+modeller** sayfası ya da komut satırında `theaipanel ollama`:
+
+| Adım | Web arayüzünde (Yerel modeller) | Komut satırında | Ayrıntı |
+|---|---|---|---|
+| 1. **Ollama'yı kurun** | **Ollama'yı kur** düğmesi | `theaipanel ollama install` | macOS'ta Homebrew varsa onunla, yoksa Ollama'nın resmi uygulaması indirilip imzası denetlenerek kurulur. Windows'ta winget kullanılır. Linux'ta resmi kurulum betiği çalışır ve yönetici parolası sorabilir; bu yüzden orada kurulum yalnızca terminalden yapılır. Panel önce ne yapacağını söyler ve sorar. |
+| 2. **Bir model indirin** | **İndir** düğmesi | `theaipanel ollama pull qwen3:14b` | Panel indirmeden önce modelin boyutunu, boş diskinizi ve belleğinizi söyler. Model belleğiniz için büyükse ya da diske sığmıyorsa uyarır, sonra sorar. |
+| 3. **Kullanın** | çalışmanın **Ayarlar** sayfası | | Bir role araç olarak **Ollama**'yı, model olarak da indirdiğiniz modeli seçin. Ollama çalışmıyorsa panel inceleme başlarken onu arka planda kendisi başlatır. |
+| 4. **Silin ya da kaldırın** | **Sil** · **Ollama'yı kaldır…** | `theaipanel ollama rm <model>` · `theaipanel ollama uninstall [--models]` | Modeller Çöp Sepeti'ne taşınır. |
+
+`theaipanel ollama status` durumu, kurulu modelleri, boş diski ve belleği gösterir; `theaipanel doctor` rollerde
+seçilen modelin indirilip indirilmediğini söyler. Panelin başlattığı Ollama servisi yalnızca bu bilgisayardan
+erişilebilir; `theaipanel ollama stop` onu durdurur (panel başka bir yoldan açılmış bir Ollama'yı durdurmaz).
+
+<details>
+<summary>Bilmeniz gerekenler: yalıtım, uzun metinler, süre, disk, Hugging Face modelleri</summary>
+
+- **Yalnızca bu bilgisayar:** `ollama.base_url` yalnızca bu bilgisayardaki bir adres olabilir (varsayılan
+  `http://127.0.0.1:11434`). Uzak bir adres yazılırsa panel istek atmaz.
+- **Yalıtım:** Modele yalnızca istem gider; istekte araç tanımı yoktur, model dosyalara ve komutlara erişemez.
+  Düzelticide de dosyayı model değil panel yazar.
+- **Uzun metinler:** Ollama, bağlam penceresine sığmayan metni sessizce keser. Panel her çağrıda bağlam boyunu
+  metnin uzunluğuna göre kendisi ayarlar. Metin yine de `ollama.max_ctx` sınırına (varsayılan 32 768 token)
+  sığmazsa çağrı yapılmaz; yanıtta metnin kesildiği görülürse sonuç hata sayılır. Yarım metinle inceleme yapılmaz.
+  Belleğiniz yetiyorsa ayar dosyasında `ollama.max_ctx` değerini artırabilirsiniz. Bu sınır bilgisayarınızın
+  belleğine bağlı olduğu için çalışmaya değil bilgisayara özgü genel bir ayardır.
+- **Süre:** Yerel modeller bulut modellerinden yavaştır ve aynı anda birden çok rol Ollama'yı kullanırsa istekler
+  sıraya girer. Uzun metinde zaman aşımları (`timeouts`) yetmezse artırın.
+- **Disk:** İndirdiğiniz modeller Ollama'nın klasöründe (`~/.ollama/models`) durur ve birkaç GB'tan onlarca GB'a
+  kadar yer kaplar. Panel yalnızca siz onayladığınızda indirir ve siler. `theaipanel uninstall` Ollama'ya ve
+  modellere dokunmaz; onlar için `theaipanel ollama uninstall --models`.
+- **Hugging Face modelleri:** Ollama, Hugging Face'teki GGUF biçimli modelleri de çalıştırabilir:
+  `theaipanel ollama pull hf.co/<kurum>/<depo>:<nicemleme>`. Bu modellerin boyutu indirmeden önce bilinemez.
+
+</details>
 
 ## Komutlar
 
 Her komutun kendi yardımı vardır: `theaipanel <komut> --help`. Bütün komutlar ve seçenekleri tek metinde, sayfa
 sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkılır). Aynı metin:
 [docs/komutlar.md](docs/komutlar.md).
+
+| Ne için | Komutlar |
+|---|---|
+| Kurulum ve ayarlar | `setup` · `init` · `doctor` · `adapters` · `preflight` · `verify` |
+| Bir metni inceletmek | `new` · `review` · `continue` · `brief` · `finish` · `status` · `holdout` |
+| Çalışmaları düzenlemek | `archive` · `unarchive` · `delete` · `restore` · `trash` |
+| Web arayüzü ve ajan araçları | `ui` · `integrate` · `uninstall` · `skill` · `mcp` |
+| Yerel modeller | `ollama` |
+| Yardım | `help` |
+
+<details>
+<summary>Bütün komutlar ve seçenekleri</summary>
 
 | Komut | Ne yapar |
 |---|---|
@@ -136,8 +218,11 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel uninstall [--data] [--dry-run] [--yes]` | `integrate` ile kurulanları kaldırır (önce listeler ve sorar, klasörler Çöp Sepeti'ne); `--data` ile ayarlar ve bütün çalışmalar da (ayrıca sorulur); sonda panelin ve eklentilerin kaldırma komutlarını yazar |
 | `theaipanel skill [--write klasör] [--force]` | beceri dosyasını (SKILL.md) basar ya da bir klasöre yazar |
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
+| `theaipanel ollama status\|install\|start\|stop\|models\|pull <model>\|rm <model>\|uninstall [--models] [--yes]` | yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler, siler (önce boyutu söyler ve sorar) |
 | `theaipanel preflight [--timeout saniye]` | her rol için kısa bir deneme çağrısı yapar (kullanım hakkı harcar) |
 | `theaipanel verify [--tools araçlar]` | gerçek yalıtım testlerini çalıştırır (kullanım hakkı harcar) |
+
+</details>
 
 Uzun süren komutlarda (`review`, `continue`, `finish`, `holdout`, `verify`, `preflight`, `ui`, `mcp`) panel
 çalışırken bilgisayar uyumaz; `--allow-sleep` bu engeli o çalıştırma için kapatır. Bütün komutlar `--config dosya`
@@ -150,53 +235,11 @@ ile başka bir ayar dosyası kullanabilir.
   `THEAIPANEL_HOME` ile değiştirilebilir). Yazdığınız değerler varsayılanların üzerine geçer.
 - CLI yolları yazılmazsa PATH'te aranır. Çalışmalar `works_dir` klasöründe durur (varsayılan `~/theaipanel-calismalar`).
 - Kendi ölçütlerinizi `~/.config/theaipanel/olcutler/<ad>.md` olarak ekleyebilirsiniz.
+- **Her çalışmanın kendi ayarları vardır** (aşağıya bakın): genel yapılandırma yalnızca yeni çalışmanın başlangıç
+  değeridir.
 
-### Yerel modeller (Ollama)
-
-Abonelik gerektirmeyen, kendi bilgisayarınızda çalışan modeller de panelde rol alabilir: hakem, editör, düzeltici ya
-da bağımsız hakem. Panel bilgisayarınızdaki [Ollama](https://ollama.com)'ya doğrudan istek atar; metin
-bilgisayarınızdan çıkmaz.
-
-Ollama ile ayrıca uğraşmanız gerekmez; kurulum, model indirme ve silme paneldendir. Web arayüzünde **Yerel
-modeller** sayfası ya da komut satırında `theaipanel ollama`:
-
-1. **Ollama'yı kurun:** sayfadaki **Ollama'yı kur** düğmesi ya da `theaipanel ollama install`. macOS'ta Homebrew
-   varsa onunla, yoksa Ollama'nın resmi uygulaması indirilip imzası denetlenerek kurulur. Windows'ta winget
-   kullanılır. Linux'ta resmi kurulum betiği çalışır ve yönetici parolası sorabilir; bu yüzden orada kurulum yalnızca
-   terminalden yapılır. Panel önce ne yapacağını söyler ve sorar.
-2. **Bir model indirin:** sayfadaki **İndir** düğmesi ya da `theaipanel ollama pull qwen3:14b`. Panel indirmeden
-   önce modelin boyutunu, boş diskinizi ve belleğinizi söyler. Model belleğiniz için büyükse ya da diske sığmıyorsa
-   uyarır, sonra sorar.
-3. **Kullanın:** çalışmanın **Ayarlar** sayfasında bir role araç olarak **Ollama**'yı, model olarak da indirdiğiniz
-   modeli seçin. Ollama çalışmıyorsa panel inceleme başlarken onu arka planda kendisi başlatır.
-4. **Silin ya da kaldırın:** sayfadaki **Sil** düğmesi ya da `theaipanel ollama rm <model>`; Ollama'nın kendisini
-   kaldırmak için **Ollama'yı kaldır…** ya da `theaipanel ollama uninstall [--models]`. Modeller Çöp Sepeti'ne
-   taşınır.
-
-`theaipanel ollama status` durumu, kurulu modelleri, boş diski ve belleği gösterir; `theaipanel doctor` rollerde
-seçilen modelin indirilip indirilmediğini söyler. Panelin başlattığı Ollama servisi yalnızca bu bilgisayardan
-erişilebilir; `theaipanel ollama stop` onu durdurur (panel başka bir yoldan açılmış bir Ollama'yı durdurmaz).
-
-Bilmeniz gerekenler:
-
-- **Yalnızca bu bilgisayar:** `ollama.base_url` yalnızca bu bilgisayardaki bir adres olabilir (varsayılan
-  `http://127.0.0.1:11434`). Uzak bir adres yazılırsa panel istek atmaz.
-- **Yalıtım:** Modele yalnızca istem gider; istekte araç tanımı yoktur, model dosyalara ve komutlara erişemez.
-  Düzelticide de dosyayı model değil panel yazar.
-- **Uzun metinler:** Ollama, bağlam penceresine sığmayan metni sessizce keser. Panel her çağrıda bağlam boyunu
-  metnin uzunluğuna göre kendisi ayarlar. Metin yine de `ollama.max_ctx` sınırına (varsayılan 32 768 token)
-  sığmazsa çağrı yapılmaz; yanıtta metnin kesildiği görülürse sonuç hata sayılır. Yarım metinle inceleme yapılmaz.
-  Belleğiniz yetiyorsa ayar dosyasında `ollama.max_ctx` değerini artırabilirsiniz. Bu sınır bilgisayarınızın
-  belleğine bağlı olduğu için çalışmaya değil bilgisayara özgü genel bir ayardır.
-- **Süre:** Yerel modeller bulut modellerinden yavaştır ve aynı anda birden çok rol Ollama'yı kullanırsa istekler
-  sıraya girer. Uzun metinde zaman aşımları (`timeouts`) yetmezse artırın.
-- **Disk:** İndirdiğiniz modeller Ollama'nın klasöründe (`~/.ollama/models`) durur ve birkaç GB'tan onlarca GB'a
-  kadar yer kaplar. Panel yalnızca siz onayladığınızda indirir ve siler. `theaipanel uninstall` Ollama'ya ve
-  modellere dokunmaz; onlar için `theaipanel ollama uninstall --models`.
-- **Hugging Face modelleri:** Ollama, Hugging Face'teki GGUF biçimli modelleri de çalıştırabilir:
-  `theaipanel ollama pull hf.co/<kurum>/<depo>:<nicemleme>`. Bu modellerin boyutu indirmeden önce bilinemez.
-
-### Her çalışmanın kendi ayarları
+<details>
+<summary>Her çalışmanın kendi ayarları</summary>
 
 Her çalışma kendi ayarlarını kendi klasöründeki `ayarlar.yaml` dosyasında tutar: hangi hakemlerin çalışacağı, editör,
 düzeltici ve bağımsız hakem; her birinin aracı, modeli ve düşünme düzeyi; en çok tur sayısı, en az hakem sayısı, karar
@@ -212,35 +255,39 @@ adımı modu ve uyku ayarı. Bir çalışmanın ayarı başka hiçbir çalışma
 - Ajan araçlarından (MCP) açılan çalışmalar da aynı şekilde kendi ayarlarını alır; değiştirmek için çalışmanın
   Ayarlar sayfasını kullanın.
 
-## Dil
+</details>
 
-Panel her zaman Türkçe konuşur: terminal iletileri, `--help`, raporlar, istemler ve web arayüzü Türkçedir. Komut ve
-seçenek adları (`review`, `continue`, `--rubric` …) İngilizcedir. Eski Türkçe komut adları (`dogrula`, `adaptorler` …)
+## Dil ve platformlar
+
+| | |
+|---|---|
+| **Dil** | Panel her zaman Türkçe konuşur: terminal iletileri, `--help`, raporlar, istemler ve web arayüzü Türkçedir. Komut ve seçenek adları (`review`, `continue`, `--rubric` …) İngilizcedir. Ajan araçlarına (MCP) dönen yanıtlar İngilizcedir; size açılan soru pencereleri Türkçedir. |
+| **Platformlar** | macOS ve Linux desteklenir. Windows deneysel: süreç yönetimi ve yollar Windows'a uyarlandı ama gerçek CLI yalıtım testleri Windows'ta henüz çalıştırılmadı. |
+
+<details>
+<summary>Eski adlar, terimler ve Windows ayrıntıları</summary>
+
+Eski Türkçe komut adları (`dogrula`, `adaptorler` …)
 gizli takma ad olarak çalışmaya devam eder. Eski `ui_language`, `report_language` ayarları ve `THEAIPANEL_LANG`
-değişkeni yok sayılır. Ajan araçlarına (MCP) dönen yanıtlar İngilizcedir; size açılan soru pencereleri Türkçedir.
+değişkeni yok sayılır.
 
 Belgelerde kullanılan terimler: **görev tanımı** (brief), **değerlendirme ölçütü** (rubric), **karar adımı** (gate),
 **madde listesi** (ledger), **düzeltici** (reviser), **bağımsız hakem** (holdout), **yapay zekâ aracı** (adapter),
 **çaba düzeyi** (effort), **hazır ayar** (preset), **kullanım hakkı** (quota).
 
-## Platformlar
-
-macOS ve Linux desteklenir. Windows deneysel: süreç yönetimi ve yollar Windows'a uyarlandı ama gerçek CLI yalıtım
-testleri Windows'ta henüz çalıştırılmadı. Windows'ta `agy` ve `kimi` istemi argümanla alır (sınır 30.000 bayt);
+Windows'ta `agy` ve `kimi` istemi argümanla alır (sınır 30.000 bayt);
 `.cmd/.bat` ikililerine argümanla istem verilmez (`cmd.exe` istemdeki karakterleri komut sayabilir): `agy` istemi
 `prompt.md` üzerinden verir, `kimi` `.exe` ister.
 
-## Belgeler
-
-- [Hızlı başlangıç](docs/hizli-baslangic.md) · [Yalıtım modeli](docs/yalitim.md) · [Veri uyarısı](docs/veri-uyarisi.md) ·
-  [Karar günlüğü ve kullanım](docs/kayitlar.md) · [Ajan araçlarından kullanmak](docs/ajanlar.md) ·
-  [Yeni bir CLI eklemek](docs/yeni-cli.md)
-- [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Sürüm notları](CHANGELOG.md)
+</details>
 
 ## Bilgisayarınızda kapladığı yer
 
 Panel yalnızca aşağıdaki yerlere yazar. Hepsini görmek ve kaldırmak için `theaipanel uninstall --data --dry-run`
 (önce gösterir), sonra `theaipanel uninstall --data` (sorar, Çöp Sepeti'ne taşır).
+
+<details>
+<summary>Yerler ve boyutları</summary>
 
 | Yer | Ne var | Ne kadar |
 |---|---|---|
@@ -248,14 +295,23 @@ Panel yalnızca aşağıdaki yerlere yazar. Hepsini görmek ve kaldırmak için 
 | `~/theaipanel-calismalar/.cop/` | Sildiğiniz çalışmalar | 30 gün sonra kendiliğinden silinir; web arayüzünden hemen de boşaltılabilir |
 | `~/theaipanel-calismalar/.mcp-gunluk.log` | Ajan araçlarıyla bağlantı kaydı (metin içermez) | En çok 512 KB |
 | `~/.config/theaipanel/` | Ayar dosyası, kendi ölçütleriniz, doğrulanmış sürümler | Birkaç KB |
-| `~/.cache/theaipanel/` | Ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir | Birkaç yüz KB |
+| `~/.cache/theaipanel/` | Ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir; panelin başlattığı Ollama servisinin kaydı | Birkaç yüz KB |
 | Panelin kendisi (pipx) | Program | Yaklaşık 6 MB |
 | `integrate` ile | Ajan araçlarının klasörlerinde beceri dosyası; değiştirilen ayar dosyalarının yanında `*.theaipanel-<tarih>.bak` yedekleri (her `--force` yeni yedek ekler) | Birkaç KB |
+| Ollama ve modeller (yalnızca siz kurup indirirseniz) | Ollama programı; indirdiğiniz modeller `~/.ollama/models` altında | Model başına birkaç GB'tan onlarca GB'a; `theaipanel uninstall` bunlara dokunmaz, `theaipanel ollama uninstall --models` kaldırır |
 
 Windows'ta ayarlar `%APPDATA%\theaipanel`, önbellek `%LOCALAPPDATA%\theaipanel` altındadır. Çalışmalar
 klasörünü `theaipanel init --works-dir <klasör>` ya da ayar dosyasındaki `works_dir` ile değiştirebilirsiniz.
 
+</details>
+
+## Belgeler
+
+- [Hızlı başlangıç](docs/hizli-baslangic.md) · [Yalıtım modeli](docs/yalitim.md) · [Veri uyarısı](docs/veri-uyarisi.md) ·
+  [Karar günlüğü ve kullanım](docs/kayitlar.md) · [Ajan araçlarından kullanmak](docs/ajanlar.md) ·
+  [Web arayüzü](docs/web-arayuzu.md) · [Bütün komutlar](docs/komutlar.md) · [Yeni bir CLI eklemek](docs/yeni-cli.md)
+- [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Sürüm notları](CHANGELOG.md)
+
 ## Lisans
 
 MIT. Ayrıntı: [LICENSE](LICENSE).
-

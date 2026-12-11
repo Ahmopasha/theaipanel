@@ -37,7 +37,7 @@ def _kurulu(info, bins: dict) -> str | None:
     if info.name == "sahte":
         return "sahte"
     if info.yerlesik:
-        return "yerlesik"
+        return "yerlesik" if ADAPTERS[info.name].kurulu_mu() else None
     yol = bins.get(info.name) if info.name in bins else info.bin_name
     if not isinstance(yol, str) or not yol:
         return None

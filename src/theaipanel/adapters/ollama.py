@@ -131,6 +131,19 @@ class OllamaAdapter(Adapter):
     name = info.name
 
     @classmethod
+    def yerlesik_surum(cls, cfg: dict) -> str | None:
+        from .. import yerel_model
+        try:
+            yerel_model.baslat(cfg)          # sınamadan önce servis kapalıysa açılır
+            return yerel_model.surum(yerel_model.adres(cfg)) or "?"
+        except yerel_model.YerelHata:
+            return None
+
+    @classmethod
+    def kurulu_mu(cls) -> bool:
+        return _ollama_kurulu()
+
+    @classmethod
     def config_options(cls, entry: dict, cfg: dict) -> dict:
         adres, azami = _ayarlar(cfg)
         return {"base_url": adres, "max_ctx": azami}

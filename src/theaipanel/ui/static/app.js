@@ -31,6 +31,7 @@ const T = {
     yerel_modeller: "Yerel modeller",
     yerel_giris: "Bu bilgisayarda çalışan, abonelik gerektirmeyen modeller. Panel bunları Ollama ile çalıştırır; metin bilgisayarınızdan çıkmaz. Kurulum, indirme ve silme işlerini buradan yaparsınız.",
     yerel_kurulu_degil: "Ollama bu bilgisayarda kurulu değil.",
+    yerel_kur_baglanti: "Yerel modeller sayfasından kurabilirsiniz",
     yerel_kur: "Ollama'yı kur",
     yerel_kur_soru: "Ollama bu bilgisayara kurulacak. {aciklama} Kurulsun mu?",
     evet_kur: "Evet, kur",
@@ -1901,7 +1902,11 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji, 
     for (const bilgi of eksikler) {
       const satir = oge("li");
       satir.append(oge("strong", bilgi.marka));
-      if (bilgi.kurulum) satir.append(oge("p", bilgi.kurulum));
+      if (bilgi.ad === "ollama") {
+        const p = oge("p");
+        p.append(baglanti(yazi("yerel_kur_baglanti"), "#/yerel-modeller"));
+        satir.append(p);
+      } else if (bilgi.kurulum) satir.append(oge("p", bilgi.kurulum));
       if (bilgi.veri_notu) satir.append(oge("small", bilgi.veri_notu, "ikincil-metin"));
       liste.append(satir);
     }
