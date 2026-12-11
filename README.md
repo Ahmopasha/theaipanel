@@ -43,7 +43,7 @@ Komut, tarayıcınızda yerel bir arayüz açar (açılmazsa terminalde yazan ad
 bir site değildir: sunucu yalnızca bu bilgisayardan (`127.0.0.1`) erişilebilir ve her açılışta tek kullanımlık bir
 anahtar üretir. Terminal penceresi açık kaldığı sürece çalışır; işiniz bitince terminalde Ctrl+C ile kapatın.
 
-![Web arayüzünde Çalışmalar sayfası: bir çalışma, durumu ve tur sayısı](https://raw.githubusercontent.com/Ahmopasha/theaipanel/main/docs/img/web-calismalar.png)
+![Web arayüzünde Çalışmalar sayfası: bir çalışma, durumu ve tur sayısı](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.6.6/docs/img/web-calismalar.png)
 
 Arayüzde bir çalışma baştan sona şöyle yürür:
 
@@ -57,9 +57,9 @@ Arayüzde bir çalışma baştan sona şöyle yürür:
    düzeltirsiniz (ör. `[YAZAR: ...]` notlarını doldurursunuz), sonra "Son kabulü ver" dersiniz.
 5. **Son metin:** biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır.
 
-![Karar adımı: editörün maddesi bir kart olarak görünür; yapılacak iş düzenlenir, Kabul ya da Ret seçilir](https://raw.githubusercontent.com/Ahmopasha/theaipanel/main/docs/img/web-karar-adimi.png)
+![Karar adımı: editörün maddesi bir kart olarak görünür; yapılacak iş düzenlenir, Kabul ya da Ret seçilir](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.6.6/docs/img/web-karar-adimi.png)
 
-![Biten çalışmanın sayfası: Son metin sekmesi, dosyanın yeri ve Kopyala düğmesi](https://raw.githubusercontent.com/Ahmopasha/theaipanel/main/docs/img/web-son-metin.png)
+![Biten çalışmanın sayfası: Son metin sekmesi, dosyanın yeri ve Kopyala düğmesi](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.6.6/docs/img/web-son-metin.png)
 
 Ekran görüntüleri deneme aracıyla (`theaipanel init --fake`) açılmış örnek bir çalışmadandır; gerçek model çağrılmamıştır.
 
