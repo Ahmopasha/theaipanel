@@ -165,6 +165,7 @@ _OLAYLAR = {
     "tur_basladi": ("tur başladı", "round started"),
     "kararlar_kaydedildi": ("kararlar kaydedildi", "decisions saved"),
     "kararlar_uygulandi": ("kararlar uygulandı", "decisions applied"),
+    "hepsi_kabul": ("editörün planının hepsi kabul edildi", "the whole editor plan accepted"),
     "brief_guncellendi": ("görev tanımı güncellendi", "brief updated"),
     "brief_ek_tur": ("görev tanımı için ek tur", "extra round for the brief"),
     "dogrulama_turu": ("doğrulama turu açıldı", "verification round opened"),

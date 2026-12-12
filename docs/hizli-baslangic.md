@@ -20,14 +20,26 @@ theaipanel review cay --rubric genel      # kısa ad yeter (klasörün tam adı 
 ```
 
 Panel ilk turu çalıştırıp **karar adımında** durur. `~/theaipanel-calismalar/<tarih>_cay/tur-01/editor.md` dosyasını açın:
-hakemlerin bulguları ve editörün planı oradadır. Kararlarınızı aynı klasördeki `decisions.yaml`'a yazarsınız
-(değiştirmezseniz editörün kabul ettikleri uygulanır). Sonra:
+hakemlerin bulguları ve editörün planı oradadır. Demoda görecekleriniz:
+
+- İki hakem açılış cümlesinde aynı sorunu bulur ama biri "önemli", öteki "küçük" der; editör ikisini tek maddede
+  birleştirip yüksek olanı seçer.
+- İki hakem aynı uzun cümleyi bulur; editör "virgülden ikiye böl" maddesini önerir.
+- Bir hakem taslakta geçmeyen bir cümleyi alıntılar. Rapor bunu **ALINTI TASLAKTA YOK** diye işaretler, editör de
+  bulguyu reddeder.
+
+Kararlarınızı aynı klasördeki `decisions.yaml`'a yazarsınız. Dosyaya dokunmadan `continue` derseniz panel hiçbir şey
+uygulamaz ve karar vermenizi ister: editörün önerisi kendiliğinden uygulanmaz. Örneğin uzun cümle maddesini
+`decision: ret` yapın:
 
 ```bash
-theaipanel continue cay     # plan uygulanır, 2. tur çalışır
-theaipanel continue cay     # durma kuralı sağlandı: son kabul bekleniyor
+theaipanel continue cay     # yalnızca kabul ettiğiniz madde uygulanır (tur-01/changes.diff), 2. tur çalışır
+theaipanel continue cay     # 2. turda madde yok; son kabul bekleniyor
 theaipanel finish cay       # son-metin.md yazılır
 ```
+
+Editörün önerdiklerinin hepsini kabul etmek isterseniz: `theaipanel continue cay --accept-all`. Aynı adımı tarayıcıda
+düğmelerle yapmak için `theaipanel ui`.
 
 ## 3. Gerçek CLI'larla
 

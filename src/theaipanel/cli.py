@@ -234,6 +234,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="yanıt veren hakem sayısı en az hakem sayısının altındaysa turu gelen yanıtlarla sürdürür")
     p.add_argument("--brief-round", dest="brief_turu", action="store_true",
                    help="görev tanımının henüz incelenmemiş yeni sürümü için yeni bir tur açar (tur sınırı bir artar)")
+    p.add_argument("--accept-all", dest="hepsini_kabul", action="store_true",
+                   help="karar adımında editörün planındaki, karar vermediğiniz bütün maddeleri kabul eder "
+                        "(bu olmadan dokunulmamış decisions.yaml uygulanmaz)")
 
     p = sub.add_parser("brief", help="çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
@@ -531,7 +534,7 @@ def _komut(args, cfg) -> int:
             # --sinir-asimi: sınır yüzünden çağrılmamış hakemler de yeniden çağrılır.
             return continue_run(run_dir, cfg, retry_reviewers=args.retry_reviewers or args.sinir_asimi,
                                 brief_round=args.brief_turu, verify_round=args.dogrulama_turu,
-                                partial_reviewers=args.eksik_hakemle)
+                                partial_reviewers=args.eksik_hakemle, accept_all=args.hepsini_kabul)
         if args.command == "finish":
             return finish_run(run_dir, cfg)
         from .summary import write_summary

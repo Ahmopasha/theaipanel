@@ -146,7 +146,10 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
         except yaml.YAMLError:
             kararlar = None
         if isinstance(kararlar, dict):
+            from ..round import onay_bekleyen_planlar
             kararlar["round"] = kt
+            # Editörün önerisi dosyada öylece duran (kullanıcının henüz seçmediği) plan maddeleri.
+            kararlar["onay_bekleyen"] = onay_bekleyen_planlar(run_dir / f"tur-{kt:02d}")
         else:
             kararlar = None
     son_ad = meta.get("final_text")

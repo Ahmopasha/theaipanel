@@ -121,8 +121,9 @@ class LoopBase(unittest.TestCase):
     def save_decisions(self, run_dir, n, doc):
         (run_dir / f"tur-{n:02d}" / "decisions.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True), encoding="utf-8")
 
-    def cont(self, run_dir):
-        return loop.continue_run(run_dir, self.cfg, out=self.out.append)
+    def cont(self, run_dir, accept_all=True):
+        """Testlerde kullanıcı editörün planını olduğu gibi kabul eder (--accept-all)."""
+        return loop.continue_run(run_dir, self.cfg, out=self.out.append, accept_all=accept_all)
 
     def accept(self, run_dir):
         """gate: manual → panel bitişte son kabulü bekler; kullanıcı theaipanel finish ile kabul eder."""
@@ -134,6 +135,26 @@ class LoopBase(unittest.TestCase):
 
 
 class TestLoop(LoopBase):
+    def test_untouched_plan_is_not_applied_without_explicit_choice(self):
+        self.reviewers(review("Hat 3000 metre."), review("Hat 3000 metre."), review("Hat 3000 metre."))
+        self.queues["editor"] = [editor([item("I-001", "major", "kabul", ["A-1", "B-1", "C-1"])])]
+        run_dir = self.start()
+        self.assertEqual(self.cont(run_dir, accept_all=False), 4)
+        self.assertIn("P-01", "\n".join(self.out[-2:]))
+        self.assertIn("--accept-all", self.out[-1])
+        self.assertFalse((run_dir / "tur-02").exists(), "editörün önerisi kendiliğinden uygulanmaz")
+        # 0.8.0'dan önce açılmış çalışma (kayıtlı özet yok): eski davranış sürer.
+        rj = run_dir / "tur-01" / "round.json"
+        meta = json.loads(rj.read_text(encoding="utf-8"))
+        meta.pop("kararlar_sha256")
+        rj.write_text(json.dumps(meta), encoding="utf-8")
+        self.queues["reviser"] = ['<replace>{"file": "not.md", "old": "3000", "new": "1200"}']
+        class Tur2(Exception):
+            pass
+        with mock.patch.object(loop, "run_reviews", side_effect=Tur2), self.assertRaises(Tur2):
+            self.cont(run_dir, accept_all=False)      # kararlar uygulandı, revize edildi, 2. tura geçiliyor
+        self.assertTrue((run_dir / "tur-02").exists())
+
     def test_two_rounds_until_stop_rule(self):
         # Tur 1: A ve C aynı major'u, B bir minor'u buluyor. Editör: major kabul (yazar bilgisi
         # gerekiyor), minor kullaniciya_sor (plansız).

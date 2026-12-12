@@ -70,6 +70,38 @@ def update_round_meta(rd: pathlib.Path, **kw) -> dict:
     return meta
 
 
+def plan_kimlikleri(rd: pathlib.Path) -> list[str]:
+    """decisions.yaml'daki plan maddelerinin kimlikleri (dosya bozuksa boş)."""
+    import yaml
+    try:
+        doc = yaml.safe_load(read(rd / "decisions.yaml")) or {}
+    except (OSError, yaml.YAMLError):
+        return []
+    plan = doc.get("plan") if isinstance(doc, dict) else None
+    return [str(m["id"]) for m in plan or [] if isinstance(m, dict) and m.get("id")]
+
+
+def kararlar_yazildi(rd: pathlib.Path, onaylanan: list[str] | None = None) -> None:
+    """Panelin (ya da arayüzün) yazdığı decisions.yaml'ın özetini ve kullanıcının açıkça karar verdiği plan
+    maddelerini kaydeder. onaylanan None → yeni üretilen dosya: henüz hiçbir plan maddesi onaylanmadı."""
+    meta = load_json(rd / "round.json", {})
+    onceki = [] if onaylanan is None else list(meta.get("onaylanan_planlar") or [])
+    update_round_meta(rd, kararlar_sha256=sha256(rd / "decisions.yaml"),
+                      onaylanan_planlar=sorted(set(onceki) | set(onaylanan or [])))
+
+
+def onay_bekleyen_planlar(rd: pathlib.Path) -> list[str]:
+    """Kullanıcının henüz açıkça karar vermediği plan maddeleri (editörün önerisi dosyada öylece duruyor).
+    Dosya komut satırında elle düzenlendiyse (özet farklı) ya da çalışma 0.8.0'dan eskiyse boş: karar verilmiş sayılır."""
+    meta = load_json(rd / "round.json", {})
+    if not meta.get("kararlar_sha256") or not (rd / "decisions.yaml").exists():
+        return []
+    if sha256(rd / "decisions.yaml") != meta["kararlar_sha256"]:
+        return []
+    onayli = set(meta.get("onaylanan_planlar") or [])
+    return [k for k in plan_kimlikleri(rd) if k not in onayli]
+
+
 def slugify(name: str) -> str:
     table = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
     s = re.sub(r"[^a-z0-9]+", "-", name.translate(table).lower()).strip("-")
@@ -514,6 +546,7 @@ def render_gate(run_dir: pathlib.Path, n: int, cfg: dict, overwrite_decisions: b
                       length={"words": words, "limit": limit})
     if overwrite_decisions or not (rd / "decisions.yaml").exists():
         write_decisions(rd / "decisions.yaml", n, editor, plan_ids, run_dir.name, orch_items)
+        kararlar_yazildi(rd)
     write_editor_md(rd / "editor.md", n, editor, plan_ids, load_reviews(rd), load_json(rd / "mapping.json"),
                     load_json(rd / "editor_call.json"),
                     stop=stop_lines(state, n, meta["max_rounds"]), prior_status=prior_status,

@@ -64,10 +64,11 @@ class Dugum {
     return dugumBul(this, (dugum) => dugum.tur === "button" && dugum.type === "submit");
   }
   reportValidity() { return true; }
+  closest() { return null; }
   addEventListener(ad, isleyici) { this.olaylar.set(ad, isleyici); }
-  async tetikle(ad) {
-    await this.olaylar.get(ad)?.({preventDefault() {}});
-    await this.ebeveyn?.tetikle(ad);
+  async tetikle(ad, ek = {}) {
+    await this.olaylar.get(ad)?.({preventDefault() {}, target: this, ...ek});
+    await this.ebeveyn?.tetikle(ad, ek);
   }
   focus() {}
 }
@@ -733,6 +734,55 @@ class TestUiIstemci(unittest.TestCase):
           assert.deepEqual(istekler[0], ["/api/calisma/biten/sil", "POST", {onay: true}]);
           await arsivTus.tetikle("click");
           assert.deepEqual(istekler.at(-1).slice(0, 2), ["/api/calisma/biten/arsivle", "POST"]);
+        """)
+
+    def test_karar_ekrani_kimlikleri_gosterir_ve_editor_onerisini_kendiliginden_uygulamaz(self):
+        self.javascript_calistir("""
+          const kararlar = {round: 1, onay_bekleyen: ["P-01", "P-02"], user_items: [],
+            plan: [{id: "P-01", ledger_id: "I-003", title: "Bir", decision: "kabul", severity: "major", action: "a",
+                    location: "ilk paragraf", note: ""},
+                   {id: "P-02", ledger_id: "I-004", title: "Iki", decision: "kabul", severity: "minor", action: "b",
+                    location: "", note: ""}],
+            ask: [{ledger_id: "I-081", title: "Soru", decision: null, severity: "minor", action: ""}]};
+          let giden, basladi = 0;
+          const form = kararFormu(kararlar, "", async (body) => { giden = body; return {kararlar: {...body, onay_bekleyen: []}}; },
+            async () => { basladi += 1; }, false, null);
+          const kimlikler = [];
+          (function topla(d) {
+            if (typeof d === "string") return;
+            if (d.className === "madde-kimligi") kimlikler.push(d.textContent);
+            d.children.forEach(topla);
+          })(form);
+          // Ajan araçlarıyla aynı biçim: plan maddesi "P-01 · I-003", soru maddesi "I-081".
+          assert.deepEqual(kimlikler, ["P-01 · I-003", "P-02 · I-004", "I-081"]);
+          // Sade görünüm: yer, önem ve not "Gelişmiş" bölümünde; bölüm kapalı gelir.
+          const gelismis = dugumBul(form, (d) => d.tur === "details");
+          assert.ok(alaniBul(gelismis, "location") && alaniBul(gelismis, "note") && alaniBul(gelismis, "severity"));
+          assert.equal(Boolean(gelismis.open), false);
+          // Editörün önerisi seçili gelmez.
+          const basili = [];
+          (function topla(d) {
+            if (typeof d === "string") return;
+            if (d.tur === "button" && d.nitelikler.get("aria-pressed") === "true") basili.push(d);
+            d.children.forEach(topla);
+          })(form);
+          assert.equal(basili.length, 0);
+          const tus = (anahtar) => dugumBul(form, (d) => d.tur === "button" && d.textContent === yazi(anahtar));
+          // Karar verilmeden "Kaydet ve devam" gönderilmez, eksik maddeler adıyla söylenir.
+          await form.tetikle("submit", {submitter: tus("kaydet_ve_devam")});
+          assert.equal(giden, undefined);
+          assert.equal(basladi, 0);
+          const hata = dugumBul(form, (d) => typeof d.textContent === "string" && d.textContent.includes("P-02 · I-004"));
+          assert.ok(hata, "eksik maddeler hata kutusunda");
+          // Yalnızca kaydet: seçilmemiş plan maddesi için karar gönderilmez (dosyadaki öneri olduğu gibi kalır).
+          await form.tetikle("submit", {submitter: tus("kaydet")});
+          assert.equal(Object.hasOwn(giden.plan[0], "decision"), false);
+          assert.equal(basladi, 0);
+          // Toplu düğme açık bir seçimdir: ikisi de kabul gider ve iş başlar.
+          await tus("hepsini_kabul").tetikle("click");
+          await form.tetikle("submit", {submitter: tus("kaydet_ve_devam")});
+          assert.deepEqual(giden.plan.map((m) => m.decision), ["kabul", "kabul"]);
+          assert.equal(basladi, 1);
         """)
 
     def test_karar_taslagi_saklanir_geri_yuklenir_ve_kayitta_silinir(self):

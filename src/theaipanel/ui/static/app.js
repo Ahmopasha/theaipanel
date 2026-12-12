@@ -140,6 +140,15 @@ const T = {
     soru: "Yazara soru",
     kabul: "Kabul",
     ret: "Ret",
+    gelismis: "Gelişmiş: yer, önem, not, tekrar bağı",
+    editor_onerisi_kabul: "Editörün önerisi: kabul. Siz seçmeden uygulanmaz.",
+    editor_onerisi_ret: "Editörün önerisi: ret. Siz seçmeden uygulanmaz.",
+    hepsini_kabul: "Editörün önerdiklerinin hepsini kabul et",
+    hepsini_ret: "Hepsini reddet",
+    kimlik_aciklamasi: "Her kartın üstündeki numara (plan maddesinde P-01 · I-003, soru maddesinde I-081) ajan araçlarında da aynıdır; sayfada aratarak bulabilirsiniz.",
+    plan_aciklamasi: "Editör bu maddelerin uygulanmasını öneriyor. Her birini kabul ya da ret yapın; seçmediğiniz madde uygulanmaz.",
+    ask_aciklamasi: "Editör bu maddelerde kararı size bıraktı.",
+    secilmemis_maddeler: "Editörün planında karar vermediğiniz {n} madde var ({liste}). Her birini Kabul ya da Ret yapın ya da \"Editörün önerdiklerinin hepsini kabul et\" düğmesine basın.",
     kaydet: "Kaydet",
     kaydet_ve_devam: "Kaydet ve devam et",
     kaydediliyor: "Kaydediliyor...",
@@ -846,11 +855,20 @@ function olcutSecici(olcutler) {
 const PLAN_ALANLARI = ["decision", "action", "location", "severity", "note", "author_input", "duplicate_of"];
 const KULLANICI_ALANLARI = ["action", "location", "title", "severity", "note"];
 
+// Madde kimliği: bütün ajan araçlarında ve bu sayfada aynı biçim. Plan maddesi "P-01 · I-003" (bu turun plan
+// numarası ve kalıcı kayıt numarası), soru maddesi "I-081". Aratınca bulunsun diye kartın üstünde düz metin.
+function maddeKimligi(madde) {
+  return [madde.id, madde.ledger_id].filter(Boolean).join(" · ");
+}
+
 function kararKarti(madde, kaldir) {
   const kart = oge("article", null, "madde");
+  const kimlik = maddeKimligi(madde);
+  if (kimlik) kart.id = "madde-" + (madde.ledger_id || madde.id);
   const bas = oge("header", null, "madde-ustu");
-  const baslik = oge("h4", madde.title || madde.id || madde.ledger_id || yazi("madde"));
+  const baslik = oge("h4", madde.title || kimlik || yazi("madde"));
   const rozet = oge("span", null, "rozet");
+  if (kimlik) bas.append(oge("span", kimlik, "madde-kimligi"));
   bas.append(baslik, rozet);
   kart.append(bas);
   for (const [anahtar, metin] of [["gerekce", madde.rationale], ["soru", madde.author_question]]) {
@@ -860,51 +878,63 @@ function kararKarti(madde, kaldir) {
       kart.append(aciklama);
     }
   }
+  const oneriSatiri = madde.oneri ? oge("p", yazi(madde.oneri === "ret" ? "editor_onerisi_ret" : "editor_onerisi_kabul"), "madde-aciklamasi oneri") : null;
+  if (oneriSatiri) kart.append(oneriSatiri);
 
+  // Sade görünüm: yapılacak iş ve kabul/ret. Yer, önem, not ve tekrar bağı "Gelişmiş" bölümünde.
   const alanlar = oge("div", null, "madde-alanlari");
-  function bagla(anahtar, giris, sinif, degisti = () => {}) {
+  const gelismis = oge("details", null, "gelismis");
+  gelismis.append(oge("summary", yazi("gelismis")));
+  const gelismisAlanlar = oge("div", null, "madde-alanlari");
+  gelismis.append(gelismisAlanlar);
+  function bagla(anahtar, giris, sinif, degisti = () => {}, yer = alanlar) {
     giris.addEventListener("input", () => {
       madde[anahtar] = giris.value;
       degisti();
     });
-    alanlar.append(alan(anahtar, giris, sinif));
+    yer.append(alan(anahtar, giris, sinif));
     return giris;
   }
-  function metinGirisi(anahtar, cokSatirli, sinif, degisti) {
+  function metinGirisi(anahtar, cokSatirli, sinif, degisti, yer) {
     const giris = oge(cokSatirli ? "textarea" : "input");
     if (cokSatirli) giris.rows = 2;
     giris.value = madde[anahtar] ?? "";
-    return bagla(anahtar, giris, sinif, degisti);
+    return bagla(anahtar, giris, sinif, degisti, yer);
   }
   if (kaldir) metinGirisi("title", false, "tam-genislik", () => {
     baslik.textContent = madde.title || yazi("madde");
   });
   const action = metinGirisi("action", true, "tam-genislik");
   action.required = Boolean(kaldir);
-  metinGirisi("location", false);
+  if (!kaldir && madde.author_question) metinGirisi("author_input", true, "tam-genislik");
+  metinGirisi("location", false, null, undefined, gelismisAlanlar);
   const secenekler = onemler.includes(madde.severity) ? onemler : ["", ...onemler];
   const onem = secici(secenekler, madde.severity ?? "", (v) => v ? yazi(v) : "—");
   function onemGoster() {
     rozet.textContent = onem.value ? yazi(onem.value) : "—";
     rozet.className = "rozet onem-" + onem.value;
   }
-  bagla("severity", onem, null, onemGoster);
+  // Editör bir hakemin önemli bulgusunu küçüğe indirdiyse son önemi kullanıcı seçer: alan sade görünümde kalır.
+  bagla("severity", onem, null, onemGoster, madde.reviewer_severity ? alanlar : gelismisAlanlar);
   onemGoster();
-  metinGirisi("note", true, "tam-genislik");
+  metinGirisi("note", true, "tam-genislik", undefined, gelismisAlanlar);
   kart.append(alanlar);
 
   const eylemler = oge("div", null, "eylemler");
   if (kaldir) {
+    kart.append(gelismis);
     eylemler.append(dugme("kaldir", kaldir));
   } else {
     eylemler.classList.add("karar-secimi");
-    metinGirisi("author_input", true, "tam-genislik");
-    const tekrar = metinGirisi("duplicate_of", false, "tam-genislik", secimiGoster);
+    if (!madde.author_question) metinGirisi("author_input", true, "tam-genislik", undefined, gelismisAlanlar);
+    const tekrar = metinGirisi("duplicate_of", false, "tam-genislik", secimiGoster, gelismisAlanlar);
+    kart.append(gelismis);
     const kabul = dugme("kabul", () => kararVer("kabul"));
     const ret = dugme("ret", () => kararVer("ret"));
     function secimiGoster() {
       if (tekrar.value.trim()) madde.decision = null;
       kart.dataset.karar = madde.decision ?? "";
+      if (oneriSatiri) oneriSatiri.hidden = Boolean(madde.decision || tekrar.value.trim());
       kabul.setAttribute("aria-pressed", String(madde.decision === "kabul"));
       ret.setAttribute("aria-pressed", String(madde.decision === "ret"));
     }
@@ -913,9 +943,13 @@ function kararKarti(madde, kaldir) {
       if (tekrar.value) madde.duplicate_of = tekrar.value = "";
       secimiGoster();
     }
+    kart.kararVer = kararVer;
     secimiGoster();
     eylemler.append(kabul, ret);
   }
+  // Gelişmiş alanlardan biri doluysa bölüm açık gelir: girilmiş bir değer gözden kaçmasın.
+  gelismis.open = ["note", "duplicate_of"].some((k) => String(madde[k] ?? "").trim())
+    || (!madde.author_question && String(madde.author_input ?? "").trim() !== "");
   kart.append(eylemler);
   return kart;
 }
@@ -951,9 +985,18 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
   });
 
   function kartlariGoster(veri, taslak) {
+    // Editörün önerisi kendiliğinden uygulanmaz: kullanıcının henüz seçmediği plan maddeleri seçimsiz gelir.
+    const bekleyen = new Set(veri.onay_bekleyen ?? []);
     belge = {
       round: veri.round,
-      plan: (veri.plan ?? []).map((madde) => ({...madde, rationale: madde.rationale ?? gerekceler.get(madde.id)})),
+      plan: (veri.plan ?? []).map((madde) => {
+        const yeni = {...madde, rationale: madde.rationale ?? gerekceler.get(madde.id)};
+        if (bekleyen.has(String(madde.id)) && !madde.duplicate_of) {
+          yeni.oneri = madde.decision === "ret" ? "ret" : "kabul";
+          yeni.decision = null;
+        }
+        return yeni;
+      }),
       ask: (veri.ask ?? []).map((madde) => ({...madde})),
       user_items: (veri.user_items ?? []).map((madde) => ({...madde})),
     };
@@ -970,11 +1013,22 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
     }
     kartlar.replaceChildren();
     if (!belge.plan.length && !belge.ask.length) kartlar.append(oge("p", yazi("madde_yok"), "bos"));
+    else kartlar.append(oge("p", yazi("kimlik_aciklamasi"), "bolum-aciklamasi"));
     for (const grup of ["plan", "ask"]) {
       if (!belge[grup].length) continue;
       const bolum = oge("section");
-      bolum.append(oge("h3", yazi(grup)));
-      for (const madde of belge[grup]) bolum.append(kararKarti(madde));
+      bolum.append(oge("h3", yazi(grup)), oge("p", yazi(grup === "plan" ? "plan_aciklamasi" : "ask_aciklamasi"), "bolum-aciklamasi"));
+      const kartListesi = belge[grup].map((madde) => kararKarti(madde));
+      if (grup === "plan") {
+        const toplu = oge("div", null, "toplu-karar");
+        const hepsi = (karar) => () => {
+          for (const kart of kartListesi) kart.kararVer(karar);
+          taslakKaydet();
+        };
+        toplu.append(dugme("hepsini_kabul", hepsi("kabul")), dugme("hepsini_ret", hepsi("ret")));
+        bolum.append(toplu);
+      }
+      bolum.append(...kartListesi);
       kartlar.append(bolum);
     }
     for (const madde of belge.user_items) kartEkle(madde);
@@ -1002,9 +1056,14 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
       return Object.fromEntries(alanlar.filter((alan) => Object.hasOwn(madde, alan))
         .map((alan) => [alan, madde[alan]]));
     }
+    function planMaddesi(madde) {
+      const giden = {id: madde.id, ...sec(madde, PLAN_ALANLARI)};
+      if (giden.decision == null) delete giden.decision;    // seçilmemiş: dosyadaki öneri olduğu gibi kalır
+      return giden;
+    }
     return {
       round: belge.round,
-      plan: belge.plan.map((madde) => ({id: madde.id, ...sec(madde, PLAN_ALANLARI)})),
+      plan: belge.plan.map(planMaddesi),
       ask: belge.ask.map((madde) => ({ledger_id: madde.ledger_id, ...sec(madde, PLAN_ALANLARI)})),
       user_items: belge.user_items.map((madde) => sec(madde, KULLANICI_ALANLARI)),
     };
@@ -1045,6 +1104,12 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
     if (alanlar.disabled) return;
     const devam = olay.submitter === devamTus;
     durumKutusu.textContent = "";
+    const secilmemis = belge.plan.filter((madde) => !madde.decision && !String(madde.duplicate_of ?? "").trim());
+    if (devam && secilmemis.length) {
+      hataKutusu.textContent = yazi("secilmemis_maddeler").replace("{n}", secilmemis.length)
+        .replace("{liste}", secilmemis.map(maddeKimligi).join(", "));
+      return;
+    }
     return gonder(gidenBelge(), devam ? devamTus : kaydetTus, "kaydediliyor", async (body) => {
       const yanit = await kaydet(body);
       clearTimeout(taslakZamani);

@@ -113,7 +113,7 @@ class TestPendingBriefAtFinish(BriefBase):
         self.assertEqual(self.cont(run_dir), 8)
         self.reviewers(CLEAN, CLEAN, CLEAN)
         self.queues["editor"] = [editor([])]
-        self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, brief_round=True), 0)
+        self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, brief_round=True, accept_all=True), 0)
         meta = self.meta(run_dir)
         self.assertEqual(meta["max_rounds"], 2)
         self.assertNotIn("awaiting_brief_review", meta)
@@ -805,7 +805,7 @@ class TestQuorumAndVerification(LoopBase):
         self.assertFalse((run_dir / "tur-01" / "editor.json").exists())
         self.assertIn("--partial-reviewers", "\n".join(self.out))
         self.queues["editor"] = [editor([item("I-001", "major", "kabul", ["A-1"])])]
-        self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, partial_reviewers=True), 0)
+        self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, partial_reviewers=True, accept_all=True), 0)
         self.assertTrue((run_dir / "tur-01" / "editor.json").exists())
 
     def test_verification_round_after_max_rounds(self):
@@ -820,7 +820,7 @@ class TestQuorumAndVerification(LoopBase):
         self.assertIn("hiçbir hakem turunda sınanmadı", "\n".join(self.out))
         self.reviewers(CLEAN, CLEAN, CLEAN)
         self.queues["editor"] = [editor([], resolved=["I-001"])]
-        self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, verify_round=True), 0)
+        self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, verify_round=True, accept_all=True), 0)
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["max_rounds"], 2)
         self.assertTrue((run_dir / "tur-02" / "mapping.json").exists())

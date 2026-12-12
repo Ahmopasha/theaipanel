@@ -215,7 +215,7 @@ theaipanel continue — karar adımındaki kararlarınızı uygular ve sonraki t
 ====================================================================================================
 
 kullanım: theaipanel continue [-h] [--retry-reviewers] [--verify-round] [--over-limit] [--partial-reviewers]
-                              [--brief-round] [--allow-sleep]
+                              [--brief-round] [--accept-all] [--allow-sleep]
                               çalışma
 
 değerler:
@@ -231,6 +231,8 @@ seçenekler:
                        sürdürür
   --brief-round        görev tanımının henüz incelenmemiş yeni sürümü için yeni bir tur açar (tur sınırı bir
                        artar)
+  --accept-all         karar adımında editörün planındaki, karar vermediğiniz bütün maddeleri kabul eder (bu
+                       olmadan dokunulmamış decisions.yaml uygulanmaz)
   --allow-sleep        panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
 
 

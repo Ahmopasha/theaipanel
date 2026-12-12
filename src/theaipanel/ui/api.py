@@ -309,6 +309,10 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
             gecici = yol.with_name(f".decisions.{os.getpid()}.yaml")
             gecici.write_text(yeni, encoding="utf-8", newline="")   # satır sonu çevrilmez: özet diskle aynı
             os.replace(gecici, yol)                          # atomik: okuyucu yarım dosya görmez
+            # Kullanıcının bu kayıtta açıkça seçtiği plan maddeleri (kabul/ret ya da tekrar bağı) onaylı sayılır.
+            secilen = [str(m.get("id")) for m in govde.get("plan") or []
+                       if isinstance(m, dict) and (m.get("decision") in ("kabul", "ret") or m.get("duplicate_of"))]
+            rnd.kararlar_yazildi(rd, secilen)
             with gunluk.kaynak("arayuz"):
                 gunluk.ekle(run_dir, "kararlar_kaydedildi", tur=n,
                             plan={str(m.get("id")): m.get("decision") for m in doc["plan"]} or None,
@@ -319,6 +323,7 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
         raise ApiHatasi(409, _("çalışma şu an çalışıyor", "the work is running")) from None
     kararlar = yaml.safe_load(yeni)
     kararlar["round"] = n
+    kararlar["onay_bekleyen"] = rnd.onay_bekleyen_planlar(rd)
     return {"kararlar": kararlar, "sha256": hashlib.sha256(yeni.encode("utf-8")).hexdigest()}
 
 

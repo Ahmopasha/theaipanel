@@ -160,7 +160,8 @@ class TestContinueRobustness(LoopBase):
         self.queues["editor"] = [editor([item("I-001", "major", "kabul", ["A-1"]),
                                          item("I-002", "minor", "ret", ["B-1"])])]
         from theaipanel import loop
-        self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, retry_reviewers=True), 0)
+        self.assertEqual(loop.continue_run(run_dir, self.cfg, out=self.out.append, retry_reviewers=True,
+                                            accept_all=True), 0)
         mapping = json.loads((rd / "mapping.json").read_text(encoding="utf-8"))
         self.assertTrue(mapping["B"]["ok"])
         self.assertEqual(mapping["B"]["reruns"], 1)

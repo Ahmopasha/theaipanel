@@ -1,5 +1,6 @@
 """theaipanel mcp: JSON-RPC araçları, kullanıcıya soru (elicitation) ve kapının kullanıcıda kalması."""
 import json
+import re
 import urllib.error
 import urllib.parse
 import pathlib
@@ -351,6 +352,10 @@ class TestMcp(unittest.TestCase):
         hata, s = i.arac("panel_decide", work=ad, user_items=[{"action": "YENI"}])
         self.assertFalse(hata, s)
         mesaj = i.sorular[-1]["params"]["message"]
+        # Maddeler web sayfasındaki kartla aynı numarayla anılır: "P-01 · I-001".
+        self.assertRegex(mesaj, r"- P-\d+ · I-\d+ ")
+        alanlar = i.sorular[-1]["params"]["requestedSchema"]["properties"].values()
+        self.assertTrue(any(re.match(r"P-\d+ · I-\d+ \[", a.get("title", "")) for a in alanlar))
         self.assertIn("DOSYADAKI NOT", mesaj)
         self.assertIn("ONCEKI MADDE", mesaj)
         kayit = yaml.safe_load(yol.read_text(encoding="utf-8"))

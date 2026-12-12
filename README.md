@@ -47,7 +47,10 @@ theaipanel new yedek --showcase        # hataları bilerek yerleştirilmiş örn
 theaipanel review yedek --rubric genel      # kısa ad yeter; tam adı 2026-12-12_yedek gibidir
 ```
 
-Sahte yapay zekâ aracı (`--fake`) yalnızca akışı gösterir (tek bir yapay bulgu üretir). Vitrindeki 7 hatanın kaçının bulunduğunu görmek
+Sahte yapay zekâ aracı (`--fake`) yalnızca akışı gösterir: önceden yazılmış birkaç yapay bulgu üretir (iki hakem aynı
+sorunda önemde ayrışır, biri taslakta olmayan bir cümleyi alıntılar ve panel bunu işaretler, editör bulguları
+birleştirir). Karar adımında editörün önerisi kendiliğinden uygulanmaz: her maddeye kabul ya da ret dersiniz
+(`decisions.yaml`'da, `theaipanel ui`'da ya da hepsi için `theaipanel continue yedek --accept-all`). Vitrindeki 7 hatanın kaçının bulunduğunu görmek
 için aynı örneği gerçek CLI'larla çalıştırıp `tur-01/editor.md`'yi `cevap-anahtari.md` ile karşılaştırın.
 
 Gerçek CLI'larla: `theaipanel doctor` → `theaipanel setup --force` → `theaipanel preflight`.
@@ -210,7 +213,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel init [--fake] [--works-dir klasör] [--force]` | örnek yapılandırma yazar |
 | `theaipanel new <ad> [--text dosya \| --example \| --showcase]` | yeni çalışma klasörü açar (görev tanımı şablonuyla) |
 | `theaipanel review <çalışma> --rubric <ölçüt> [--max-rounds N] [--gate manual\|auto] [--yes]` | 1. turu çalıştırır, karar adımında durur |
-| `theaipanel continue <çalışma> [--retry-reviewers] [--verify-round] [--brief-round] [--partial-reviewers] [--over-limit]` | kararlarınızı uygular, sonraki turu çalıştırır |
+| `theaipanel continue <çalışma> [--accept-all] [--retry-reviewers] [--verify-round] [--brief-round] [--partial-reviewers] [--over-limit]` | kararlarınızı uygular, sonraki turu çalıştırır (dokunulmamış `decisions.yaml` uygulanmaz; editörün planının hepsi için `--accept-all`) |
 | `theaipanel brief <çalışma> <yeni-dosya> --reason "..." [--confirm] [--yes]` | görev tanımını yeni sürümle günceller |
 | `theaipanel finish <çalışma>` | son kabulü verir ya da açık maddelerle bitirir |
 | `theaipanel status <çalışma>` | özeti basar |

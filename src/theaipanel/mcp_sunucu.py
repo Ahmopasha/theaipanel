@@ -96,6 +96,11 @@ def _kisalt(s: str | None, n: int = MAX_METIN) -> str | None:
                      f"\n… ({len(s) - n} characters cut; the full file is in the work folder)")
 
 
+def madde_kimligi(m: dict) -> str:
+    """Karar maddesinin her yerde aynı görünen kimliği: plan maddesi "P-01 · I-003", soru maddesi "I-081"."""
+    return " · ".join(str(m[k]) for k in ("id", "ledger_id") if m.get(k)) or "?"
+
+
 class Sunucu:
     def __init__(self, cfg: dict, giris, cikis, kok: pathlib.Path):
         from .ui.isler import IsYoneticisi
@@ -346,9 +351,14 @@ class Sunucu:
                          "serverInfo": {"name": "theaipanel", "version": __version__},
                          "instructions": _(
                              "The AI Panel: metni yalıtılmış hakem modellerine inceletir. Kararlar kullanıcınındır: "
-                             "kullanıcının yerine karar verme; araçlar kullanıcıya kendileri sorar.",
+                             "kullanıcının yerine karar verme; araçlar kullanıcıya kendileri sorar. Kullanıcıya bir karar maddesinden "
+                             "söz ederken onu web sayfasındaki gibi yazın: plan maddesi 'P-01 · I-003' (plan no · kayıt no), "
+                             "kararı kullanıcıya bırakılan madde 'I-081'; ardından maddenin başlığı.",
                              "The AI Panel reviews a text with isolated reviewer models. Gate decisions belong to the "
-                             "user: never decide for them; the tools ask the user themselves.")}
+                             "user: never decide for them; the tools ask the user themselves. When you mention a gate "
+                             "item to the user, cite it exactly as the web page shows it: plan items as 'P-01 · I-003' "
+                             "(plan id · record id), items awaiting the user's decision as 'I-081', followed by the "
+                             "item's title.")}
             elif yontem == "ping":
                 sonuc = {}
             elif yontem == "tools/list":
@@ -558,6 +568,7 @@ class Sunucu:
                                                ("ask", kararlar.get("ask") or [], "ledger_id", oneri_ask)):
                 for m in liste:
                     kim = str(m.get(anahtar))
+                    etiket = madde_kimligi(m)              # web sayfasındaki kartla aynı: "P-01 · I-003" ya da "I-081"
                     o = oneri.get(kim, {})
                     varsayilan = o.get("decision") if o.get("decision") in ("kabul", "ret") else m.get("decision")
                     ek = {x: str(o[x]) for x in ("action", "severity", "note", "author_input", "location")
@@ -573,13 +584,13 @@ class Sunucu:
                         adlar.append(kisi(f"{m['duplicate_of']} kararını izle", f"follow the decision on {m['duplicate_of']}"))
                         varsayilan = "kopya" if o.get("decision") not in ("kabul", "ret") else varsayilan
                     alan = {"type": "string", "enum": secenek, "enumNames": adlar,
-                            "title": f"{kim} [{gorunen.get('severity')}] {m.get('title') or ''}"[:120]}
+                            "title": f"{etiket} [{gorunen.get('severity')}] {m.get('title') or ''}"[:120]}
                     if varsayilan in secenek:
                         alan["default"] = varsayilan
                     alanlar[k] = alan
                     harita[k] = (tur, anahtar, kim, ek)
                     degisen = [x for x in ek if str(m.get(x) or "") != ek[x]]
-                    satirlar.append(f"- {kim} {m.get('title') or ''}" + self._madde_metni(gorunen)
+                    satirlar.append(f"- {etiket} {m.get('title') or ''}" + self._madde_metni(gorunen)
                                     + (kisi(f"\n    (ajanın değiştirdiği alanlar: {', '.join(degisen)})",
                                          f"\n    (fields changed by the agent: {', '.join(degisen)})") if degisen else ""))
             for j, m in enumerate(kendi):

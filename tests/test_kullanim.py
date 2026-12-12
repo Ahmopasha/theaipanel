@@ -160,13 +160,13 @@ class TestUctanUca(unittest.TestCase):
         self.assertEqual({k["tur"] for k in kayitlar}, {1})
         self.assertIn("## Kullanım", (work / "summary.md").read_text(encoding="utf-8"))
 
-        code, out = self.run_cli("continue", work.name)        # revizör çağrısı sınır yüzünden yapılmaz
+        code, out = self.run_cli("continue", work.name, "--accept-all")  # revizör çağrısı sınır yüzünden yapılmaz
         self.assertNotEqual(code, 0)
         self.assertIn("kullanım sınırı aşıldı", out)
         self.assertEqual(len(kullanim.oku(work)), 4)
         self.assertIn("kota_asildi", [k["olay"] for k in gunluk.oku(work)])
 
-        code, out = self.run_cli("continue", work.name, "--over-limit")
+        code, out = self.run_cli("continue", work.name, "--over-limit", "--accept-all")
         self.assertNotIn("kullanım sınırı aşıldı", out)
         self.assertGreater(len(kullanim.oku(work)), 4)
         code, out = self.run_cli("status", work.name)

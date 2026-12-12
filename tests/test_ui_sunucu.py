@@ -233,7 +233,8 @@ class TestUctanUca(SunucuTabani):
         self.assertEqual(c["durum"], "kapida")
         self.assertTrue(c["editor_md"])
         plan = c["kararlar"]["plan"]
-        self.assertEqual(len(plan), 1)
+        self.assertEqual(len(plan), 2, "demo: editor iki maddeyi birlestirip kabul eder")
+        self.assertEqual(c["kararlar"]["onay_bekleyen"], [m["id"] for m in plan], "kullanici henuz secmedi")
         # Geçersiz karar 422 ve dosya değişmez.
         tur = c["kararlar"]["round"]
         self.assertEqual(tur, 1)
@@ -252,6 +253,17 @@ class TestUctanUca(SunucuTabani):
         self.assertEqual(kod, 200, r)
         self.assertEqual(r["kararlar"]["plan"][0]["note"], "web notu")
         self.assertEqual(len(r["kararlar"]["user_items"]), 1)
+        self.assertEqual(r["kararlar"]["onay_bekleyen"], [m["id"] for m in plan], "yalniz not: karar verilmedi")
+        # Karar verilmeden devam: editorun onerisi kendiliginden uygulanmaz.
+        kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/devam", {})
+        self.assertEqual(kod, 202, r)
+        i = self.bekle(r["is"])
+        self.assertEqual(i["cikis_kodu"], 4, i["satirlar"])
+        self.assertEqual(self.istek("GET", f"/api/calisma/{ad}")[1]["durum"], "kapida")
+        self.assertFalse((self.works / ad / "tur-02").exists(), "hicbir sey uygulanmadi")
+        kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar",
+                               {"round": tur, "plan": [{"id": m["id"], "decision": "kabul"} for m in plan]})
+        self.assertEqual((kod, r["kararlar"]["onay_bekleyen"]), (200, []), r)
         # Devam: kilitliyken 409.
         with calisma_kilidi(self.works / ad):
             self.assertEqual(self.istek("POST", f"/api/calisma/{ad}/devam", {})[0], 409)
@@ -408,7 +420,8 @@ class TestUctanUca(SunucuTabani):
         self.assertTrue((self.works / ad / "summary.md").is_file())
         plan = self.istek("GET", f"/api/calisma/{ad}")[1]["kararlar"]["plan"]
         kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar",
-                               {"round": 1, "plan": [{"id": plan[0]["id"], "decision": "ret", "note": "gerek yok"}]})
+                               {"round": 1, "plan": [{"id": plan[0]["id"], "decision": "ret", "note": "gerek yok"},
+                                                     {"id": plan[1]["id"], "decision": "kabul"}]})
         self.assertEqual(kod, 200, r)
         kayitli = yml.safe_load((rd / "decisions.yaml").read_text(encoding="utf-8"))
         self.assertEqual(kayitli["plan"][0]["decision"], "ret", "kaydet: karar hemen diskte")
@@ -420,7 +433,9 @@ class TestUctanUca(SunucuTabani):
             defter = js.loads((self.works / ad / "ledger.json").read_text(encoding="utf-8"))
             gecmis = [h for e in defter for h in e["history"] if h["round"] == 1 and h.get("user_decision")]
             olaylar = [js.loads(x)["olay"] for x in (self.works / ad / "gunluk.jsonl").read_text().splitlines()]
-            goruldu.append((adim, karar["plan"][0]["decision"], [h["user_decision"] for h in gecmis],
+            goruldu.append((adim, karar["plan"][0]["decision"],
+                            [h["user_decision"] for e in defter for h in e["history"]
+                             if h["round"] == 1 and h.get("plan_id") == plan[0]["id"] and h.get("user_decision")],
                             "kararlar_uygulandi" in olaylar))
 
         def revise(*a, **k):

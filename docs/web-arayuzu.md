@@ -3,9 +3,14 @@
 ## Ne yapar
 
 - **Çalışmalar:** bütün çalışmalar, durumları ve tur sayıları.
-- **Karar adımı:** editörün her maddesi bir kart; kabul/ret, yapılacak işi ve yeri düzenleme, not, yazar bilgisi,
-  önem derecesi, "kendi maddeni ekle"; "Kaydet ve devam et". Arka planda `decisions.yaml` yazılır ve
-  `theaipanel continue` ile aynı işlem çalışır.
+- **Karar adımı:** editörün her maddesi bir kart. Kartta bulgunun başlığı, gerekçesi, yapılacak iş ve Kabul/Ret
+  düğmeleri durur; yer, önem, not ve tekrar bağı "Gelişmiş" bölümündedir (dolu bir alan varsa bölüm açık gelir).
+  Editörün planındaki maddeler seçili gelmez: her birini kabul ya da ret yapın ya da "Editörün önerdiklerinin hepsini
+  kabul et" düğmesine basın; seçmediğiniz madde varken "Kaydet ve devam et" çalışmaz. "Kendi maddeni ekle" ile kendi
+  maddenizi yazarsınız. Arka planda `decisions.yaml` yazılır ve `theaipanel continue` ile aynı işlem çalışır.
+- **Madde numaraları:** her kartın üstünde maddenin numarası yazar: editörün planında `P-01 · I-003` (bu turun plan
+  numarası · kalıcı kayıt numarası), kararı size bırakılan maddelerde `I-081`. Ajan araçları (Claude Code, Codex,
+  Antigravity, Kimi) maddeleri aynı biçimde anar; tarayıcıda aratarak (Ctrl+F / Cmd+F) kartı bulabilirsiniz.
 - **İş günlüğü:** hakem, editör ve düzeltici çağrılarının ilerlemesi canlı.
 - **Son kabul:** kabul etmeden önce son taslağı tarayıcıda düzenleyebilirsiniz ("Son taslağı düzenle"); örneğin
   `[YAZAR: ...]` notlarını doldurur ya da silersiniz. "Sonraki [YAZAR] notuna git" düğmesi notları sırayla seçer.

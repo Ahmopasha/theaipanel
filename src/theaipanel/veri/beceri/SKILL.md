@@ -42,7 +42,13 @@ Kimi desktop app.
 - **The gate is the user's.** Always run `review` with `--gate manual`, even if the configuration says `auto`. Never
   accept, reject or change a plan item, severity or action unless the user said so for that item in this conversation.
   Silence is not a decision: before `continue`, the user must have answered every item, or said in words to keep the
-  editor's choices for the items they did not mention. Final acceptance (`finish`) is also the user's.
+  editor's choices for the items they did not mention. The panel enforces this: it does not apply an untouched
+  `decisions.yaml`. Pass `--accept-all` to `continue` only when the user said in words to accept every plan item the
+  editor proposed. Final acceptance (`finish`) is also the user's.
+- **One way to name items.** Cite a gate item exactly as the web page shows it on the item's card, then its title:
+  editor plan items as `P-01 · I-003` (plan id · record id), items awaiting the user's decision (`ask`) as `I-081`.
+  Use the same form in every summary and question, so the user can find the item in `theaipanel ui` with the
+  browser's search.
 - **Data leaves the machine.** The draft, the brief and the rubric go to the providers of the configured roles.
   Before the first `review`, run `theaipanel doctor`, tell the user which providers will receive the text, and wait for
   their yes. Roles on a local model (Ollama) run on this computer and the text sent to them does not leave it: name
@@ -77,13 +83,15 @@ Kimi desktop app.
 4. **Rubric:** `general` (or `genel`) fits most texts. The user may name their own rubric.
 5. **Round 1:** `theaipanel review <work> --rubric <rubric> --gate manual`. It stops at the decision gate.
 6. **Gate:** read `tur-NN/editor.md` (findings and the editor's plan) and `tur-NN/decisions.yaml` (the instructions are
-   in its header comments). Summarise for the user, item by item: the finding, its severity, the proposed action.
+   in its header comments). Summarise for the user, item by item, named as in the rule above (`P-01 · I-003`,
+   `I-081`): the finding, its severity, the proposed action.
    Show the `ask` items and any `author_question` separately: those need the user's answer. A reviewer may have the
    `imla` task: it checks only Turkish spelling and punctuation, and its findings are corrections of the form
    `wrong form -> right form`. Group those spelling items together so the user can decide them quickly.
    Ask what to do with each item. Then edit `decisions.yaml` exactly as the user answered (`decision: kabul` or
    `decision: ret`, edited action, severity, note, their own `user_items`). If the user left items
    unanswered, list them and ask whether to keep the editor's choices; do not run `continue` until they say so.
+   If the user accepts the editor's whole plan without changes, run `theaipanel continue <work> --accept-all`.
    The user may prefer to decide in the browser: they can run `theaipanel ui` in their own terminal (never start it
    yourself); it opens a local page with buttons for the same gate. `theaipanel ui` closes itself a few minutes after
    all of its browser tabs are closed (it waits while a job is running); if the page stops answering, the user runs

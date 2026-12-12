@@ -15,8 +15,7 @@ import theaipanel
 PAKET_KOKU = str(pathlib.Path(theaipanel.__file__).resolve().parents[1])
 
 
-@unittest.skipIf(os.name == "nt", "ev klasörü HOME ile değiştirilir (POSIX)")
-class TestIlkKullanim(unittest.TestCase):
+class _GeciciEv:
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="panel-ilk-")).resolve()
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -33,6 +32,9 @@ class TestIlkKullanim(unittest.TestCase):
                            cwd=cwd or self.is_, env=env, capture_output=True, text=True, timeout=120)
         return r.returncode, r.stdout + r.stderr
 
+
+@unittest.skipIf(os.name == "nt", "ev klasörü HOME ile değiştirilir (POSIX)")
+class TestIlkKullanim(_GeciciEv, unittest.TestCase):
     def test_demo_akisi_kisa_ad_ve_yollar(self):
         self.assertEqual(self.calistir("init", "--fake")[0], 0)
         kod, cikti = self.calistir("new", "yedek", "--showcase")
@@ -93,3 +95,64 @@ class TestIlkKullanim(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(os.name == "nt", "ev klasörü HOME ile değiştirilir (POSIX)")
+class TestDemoSenaryosu(_GeciciEv, unittest.TestCase):
+    """Zengin demo: hakemler aynı sorunda önemde ayrışır, biri taslakta olmayan bir alıntı uydurur, editör
+    birleştirir ve uydurmayı reddeder; dokunulmamış karar dosyası uygulanmaz; düzeltici yalnızca kabul edileni uygular."""
+
+    def test_demo_turu_ve_acik_karar(self):
+        import json
+        import yaml
+        self.assertEqual(self.calistir("init", "--fake")[0], 0)
+        self.assertEqual(self.calistir("new", "cay", "--example")[0], 0)
+        kod, cikti = self.calistir("review", "cay", "--rubric", "genel", "--yes")
+        self.assertEqual(kod, 0, cikti)
+        self.assertIn("--accept-all", cikti, "karar adımı iletisi toplu kabul yolunu söyler")
+        work = next((self.ev / "theaipanel-calismalar").glob("*_cay"))
+        rd = work / "tur-01"
+        editor = json.loads((rd / "editor.json").read_text(encoding="utf-8"))
+        kararlar = {it["decision"] for it in editor["items"]}
+        self.assertEqual(kararlar, {"kabul", "ret"})
+        kabul = [it for it in editor["items"] if it["decision"] == "kabul"]
+        self.assertEqual([len(it["merged_from"]) for it in kabul], [2, 2], "iki hakemin bulguları birleşir")
+        acilis = next(it for it in kabul if "Açılış" in it["title"])
+        self.assertIn("önemde ayrıştılar", acilis["rationale"])
+        self.assertEqual(acilis["severity"], "major")
+        rapor = (rd / "editor.md").read_text(encoding="utf-8")
+        self.assertIn("ALINTI TASLAKTA YOK", rapor, "uydurma alıntı raporda işaretlenir")
+
+        # Dokunulmamış decisions.yaml uygulanmaz: hiçbir şey değişmez, iki yol söylenir.
+        kod, cikti = self.calistir("continue", "cay")
+        self.assertEqual(kod, 4, cikti)
+        self.assertIn("henüz karar vermediniz", cikti)
+        self.assertIn("--accept-all", cikti)
+        self.assertFalse((work / "tur-02").exists())
+
+        # Kullanıcı uzun cümle maddesini reddeder: düzeltici yalnızca açılış cümlesine ek yapar.
+        yol = rd / "decisions.yaml"
+        doc = yaml.safe_load(yol.read_text(encoding="utf-8"))
+        uzun = next(m for m in doc["plan"] if "böl" in m["action"])
+        uzun["decision"] = "ret"
+        yol.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        kod, cikti = self.calistir("continue", "cay")
+        self.assertEqual(kod, 0, cikti)
+        fark = (rd / "changes.diff").read_text(encoding="utf-8")
+        self.assertIn("Sahte revizör ekledi", fark)
+        self.assertNotIn("On beş dakika demlenmeye bırakın. Sonra", fark, "reddedilen madde uygulanmaz")
+        self.assertIn("tur 2 karar adımında", self.calistir("status", "cay")[1])
+        kod, cikti = self.calistir("continue", "cay")        # 2. turda madde yok: karar gerekmez
+        self.assertEqual(kod, 0, cikti)
+        self.assertIn("son kabul", self.calistir("status", "cay")[1].lower())
+
+    def test_hepsini_kabul_uzun_cumleyi_boler(self):
+        self.calistir("init", "--fake")
+        self.calistir("new", "cay", "--example")
+        self.assertEqual(self.calistir("review", "cay", "--rubric", "genel", "--yes")[0], 0)
+        kod, cikti = self.calistir("continue", "cay", "--accept-all")
+        self.assertEqual(kod, 0, cikti)
+        work = next((self.ev / "theaipanel-calismalar").glob("*_cay"))
+        fark = (work / "tur-01" / "changes.diff").read_text(encoding="utf-8")
+        self.assertIn("On beş dakika demlenmeye bırakın. Sonra bardağa", fark)
+        self.assertIn("hepsi_kabul", (work / "gunluk.jsonl").read_text(encoding="utf-8"))

@@ -2,6 +2,27 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.8.0] - 2026-12-13
+
+Karar adımı daha sade ve daha açık: editörün önerisi artık kendiliğinden uygulanmaz.
+
+### Değişti
+- **Editörün planı kendiliğinden uygulanmaz.** `decisions.yaml`'a hiç dokunmadan `theaipanel continue` derseniz panel
+  hiçbir şey uygulamaz, karar verilmemiş plan maddelerini sayar ve iki yol söyler: istemediğinizi `decision: ret`
+  yapmak ya da editörün önerdiklerinin hepsi için `theaipanel continue <çalışma> --accept-all`. Dosyayı elle
+  düzenlemek karar vermek sayılır. 0.8.0'dan önce açılmış çalışmalarda eski davranış sürer. `gate: auto` değişmedi.
+- **Web arayüzünde sade karar kartı:** kartta başlık, gerekçe, yapılacak iş ve Kabul/Ret durur; yer, önem, not ve tekrar
+  bağı "Gelişmiş" bölümünde. Editörün planındaki maddeler seçili gelmez ("Editörün önerisi: kabul" yazar); her birini
+  seçin ya da "Editörün önerdiklerinin hepsini kabul et" düğmesine basın. Seçilmemiş madde varken "Kaydet ve devam et"
+  çalışmaz ve eksik maddeleri numaralarıyla söyler.
+- **Tek madde numarası biçimi:** her kartın üstünde maddenin numarası yazar (plan maddesi `P-01 · I-003`, kararı size
+  bırakılan madde `I-081`) ve tarayıcıda aratınca bulunur. Ajan araçlarına (beceri metni ve MCP yönergesi) maddeleri
+  aynı biçimde anmaları söylenir; ajan aracındaki karar penceresi de aynı biçimi kullanır.
+- **Daha öğretici demo (`init --fake`):** üç sahte hakem farklı bakar: ikisi açılış cümlesinde aynı sorunu bulur ama
+  önemde ayrışır, biri taslakta olmayan bir cümleyi alıntılar (rapor "ALINTI TASLAKTA YOK" der, editör reddeder), ikisi
+  aynı uzun cümleyi bulur. Sahte düzeltici yalnızca kabul ettiğiniz maddeleri uygular; uzun cümleyi gerçekten ikiye
+  böler, böylece `changes.diff`'te farkı görürsünüz.
+
 ## [0.7.3] - 2026-12-12
 
 Yayın öncesi dış incelemelerde bulunan hatalar ve ilk kullanım düzeltmeleri.

@@ -127,7 +127,7 @@ class TestGunlukUctanUca(unittest.TestCase):
         for _ in range(4):
             if json.loads((work / "run.json").read_text(encoding="utf-8")).get("awaiting_final_acceptance"):
                 break
-            self.run_cli("continue", work.name)
+            self.run_cli("continue", work.name, "--accept-all")
         self.assertEqual(self.run_cli("finish", work.name)[0], 0)
 
         olaylar = [k["olay"] for k in gunluk.oku(work)]
