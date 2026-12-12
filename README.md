@@ -83,7 +83,7 @@ Arayüzde bir çalışma baştan sona şöyle yürür:
 <details>
 <summary>Karar adımı ve son metin ekranları</summary>
 
-![Karar adımı: editörün maddesi bir kart olarak görünür; yapılacak iş düzenlenir, Kabul ya da Ret seçilir](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.6.6/docs/img/web-karar-adimi.png)
+![Karar adımı: editörün her maddesi numarasıyla (P-01 · I-001) bir kart olarak görünür; kabul edilen kart işaretli, seçilmemiş kartta editörün önerisi yazar; yer, önem ve not Gelişmiş bölümünde](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.8.0/docs/img/web-karar-adimi.png)
 
 ![Biten çalışmanın sayfası: Son metin sekmesi, dosyanın yeri ve Kopyala düğmesi](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.6.6/docs/img/web-son-metin.png)
 
