@@ -370,7 +370,7 @@ def editor_validator(reviews: dict[str, dict], ledger: list[dict]):
         for it in data["items"]:
             lid = it["ledger_id"]
             if lid in seen:
-                errs.append(istem(f"{lid} birden fazla kez var", f"{lid} appears more than önce"))
+                errs.append(istem(f"{lid} birden fazla kez var", f"{lid} appears more than once"))
             seen.add(lid)
             unknown = [x for x in it["merged_from"] if x not in finding_ids]
             if unknown:

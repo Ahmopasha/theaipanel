@@ -54,7 +54,7 @@ verirsiniz.
 
 ## Nasıl sınanır
 
-Çevrimdışı testler (`python -m unittest discover -s tests -t .`) yalıtımın mekaniğini gerçek alt süreçlerle sınar.
+Çevrimdışı testler (kaynak deposunda `PYTHONPATH=src python -m unittest discover -s tests -t .`) yalıtımın mekaniğini gerçek alt süreçlerle sınar.
 Gerçek CLI'larla yalıtım testleri `theaipanel verify` ile (kaynak deposundan) çalışır ve her CLI için şunları dener:
 
 - dosya oluşturma ve taslağı değiştirme (yapamamalı; düzeltici yalnızca kendi dosyasını düzenleyebilmeli),

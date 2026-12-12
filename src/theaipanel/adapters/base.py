@@ -537,7 +537,8 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
                 raise
             if err:
                 result.ok, result.error, outcome = False, err, FORMAT
-                note = RETRY_NOTE.format(err=err)
+                ozel_not = getattr(type(current), "bicim_notu", None)      # görevli hakem (imla) kendi notunu verir
+                note = ozel_not(err) if callable(ozel_not) else RETRY_NOTE.format(err=err)
             else:
                 result.data = data
         elif not result.ok:

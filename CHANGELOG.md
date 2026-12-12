@@ -2,6 +2,55 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.7.3] - 2026-12-12
+
+Yayın öncesi dış incelemelerde bulunan hatalar ve ilk kullanım düzeltmeleri.
+
+### Düzeltildi
+- **Web arayüzünde eski gönderim onayı:** yeni çalışmada gönderim onayı istendikten sonra geri dönüp metni ya da
+  ayarları değiştirince eski onay kutusu eski metni ve eski seçimi gönderebiliyordu. Artık her değişiklik bekleyen
+  onayı düşürür; onay yeniden sorulur.
+- **Ajan aracındaki onay penceresi yanlış sağlayıcıyı gösteriyordu:** başlatma ve devam pencereleri metnin gideceği
+  yerleri genel ayardan okuyordu. Artık çalışmanın kendi ayarlarından (`ayarlar.yaml`) okur.
+- `theaipanel new --text` yalnızca düz metin (.md, .txt, .tex, UTF-8) kabul eder; `.docx` gibi bir dosya önceden
+  kabul edilip `review` adımında çöküyordu.
+- Bozuk `decisions.yaml` artık Türkçe, dosyanın yerini ve satırını söyleyen bir iletiyle durur.
+- Okunamayan bir klasör (izin) `ollama status` ve `uninstall --dry-run` komutlarını Python 3.10–3.12'de
+  çökertmiyor. macOS'ta bellek, `sysctl` PATH'te olmasa da okunur.
+- `theaipanel adapters`: Ollama'nın kurulu olup olmadığı doğru gösterilir; Codex'in çaba düzeyleri listelenir.
+- Ollama rolleri için gönderim onayında ve `panel_status`'ta "metin 127.0.0.1:11434 adresine gönderilir" yerine
+  "metin bu bilgisayardan çıkmaz" yazar.
+- Yazım hakemi (`gorev: imla`) biçime uymazsa yeniden deneme notu artık JSON değil `yanlış -> doğru` satırları ister.
+  İstemdeki TDK'ya aykırı virgül örneği değiştirildi.
+- Komut satırı iletilerinde yollar `~/` ile yazılır (karar adımı iletisi `theaipanel-calismalar/...` diyordu; ev
+  klasöründen `--help` `.config/...` gösteriyordu). "run bulunamadı" Türkçeleşti.
+- Editör raporunda "alıntı dogrulandi" yerine "alıntı taslakta var" (panel yalnızca alıntının taslakta geçtiğini
+  denetler, iddianın doğruluğunu değil); kayıt sayacı yazardan bilgi isteyen maddeleri de sayar.
+- Yazım düzeltmeleri: "ön seçili", "taşınsın mı", "Hazır ayar"; eski `entegre`/`adaptorler` adları belgelerden çıktı.
+
+### Değişti
+- **Veri koruma:** kimlik tablosuna benzeyen satırlar (5 ya da daha çok satırda uzun sayılar) artık kesin engel
+  değil; satırlar gösterilir ve açık onayla (`--yes` dahil) gönderilir. Bütün roller yerel modeldeyse (Ollama) metin
+  bilgisayardan çıkmadığı için denetim yapılmaz.
+- **Kurulum sihirbazı Ollama'yı tanır:** yalnızca Ollama'sı ve indirilmiş bir modeli olan kişi de abonelik olmadan
+  `theaipanel setup` yapabilir. Hiçbir araç yoksa sihirbaz Ollama kurulumunu da önerir.
+- Sihirbazın çağrı tahmini yeniden denemeleri de sayar (en kötü durumdaki deneme sayısı) ve `limits.calls_per_work`
+  ile üst sınır koymayı önerir; sonda gizli veri göndermeme uyarısı verir.
+- Çalışma adı kısa yazılabilir: `theaipanel review yedek` (tam ad `2026-12-12_yedek`); birden çok çalışma uyarsa
+  panel tam adı ister.
+- `--config` komuttan sonra da yazılabilir (`theaipanel doctor --config dosya`). Yalnızca `theaipanel` yazınca kısa
+  bir yol gösterme çıkar; `--help` ayrıntı için proje adresini verir.
+
+### Belgeler
+- README'deki bağlantılar tam adres oldu (PyPI sayfasında da çalışır); başa kısa bir İngilizce özet eklendi;
+  Antigravity'nin bilinen sınırı (#2191) eklenti tablosunda görünür.
+- Web arayüzü belgesi artık olmayan genel Ayarlar sayfasını anlatmıyor; hızlı başlangıç Mac'te `brew install pipx`
+  önerir ve "2 dakika" yalnızca CLI'lar kurulu ve giriş yapılmışsa geçerlidir.
+
+### Testler
+- 552 + yeni çevrimdışı test macOS'ta geçti. Gerçek CLI'larla yalıtım testleri (`PANEL_REAL=1`, `theaipanel verify`)
+  bu koşuya dahil değildir; son doğrulanan sürümler `theaipanel doctor` çıktısında görünür.
+
 ## [0.7.2] - 2026-12-12
 
 Eklentilerdeki ve `integrate` ile kurulan beceri metni (`SKILL.md`) güncellendi. Panelin davranışı değişmedi.

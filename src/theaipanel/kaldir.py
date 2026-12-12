@@ -202,11 +202,16 @@ def eklenti_komutlari() -> list[str]:
         codex = ""
     if f'[plugins."{SUNUCU_ADI}@' in codex:
         satirlar.append("Codex: codex plugin remove theaipanel@theaipanel && codex plugin marketplace remove theaipanel")
-    if (ev() / ".gemini" / "config" / "plugins" / SUNUCU_ADI).is_dir():
+    def var_mi(kosul) -> bool:          # okunamayan klasör (izin) kaldırma listesini bozmasın
+        try:
+            return bool(kosul())
+        except OSError:
+            return False
+    if var_mi(lambda: (ev() / ".gemini" / "config" / "plugins" / SUNUCU_ADI).is_dir()):
         satirlar.append("Antigravity: agy plugin uninstall theaipanel")
     kimi = ev().joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon", "runtime",
                          "kimi-code", "home", "plugins", "managed")
-    if any(kimi.glob(f"{SUNUCU_ADI}@*")):
+    if var_mi(lambda: any(kimi.glob(f"{SUNUCU_ADI}@*"))):
         satirlar.append(_("Kimi masaüstü: Plugins sayfasından kaldırın",
                           "Kimi desktop: remove it on the Plugins page"))
     return satirlar

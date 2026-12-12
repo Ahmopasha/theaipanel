@@ -334,8 +334,11 @@ class TestUctanUca(SunucuTabani):
         kod, r2, _ = self.istek("POST", f"/api/calisma/{r['ad']}/baslat", {"olcut": "genel"})
         self.assertEqual((kod, r2.get("kod")), (422, "veri_koruma_onay"))
         tablo = "\n".join(f"{10000000 + i},{20000000 + i},x" for i in range(6))
-        kod, r3, _ = self.istek("POST", "/api/calismalar", {"ad": "t", "metin": tablo, "brief": "b", "onay": True})
-        self.assertEqual((kod, r3.get("kod")), (422, "veri_koruma_engel"))
+        kod, r3, _ = self.istek("POST", "/api/calismalar", {"ad": "t", "metin": tablo, "brief": "b"})
+        self.assertEqual((kod, r3.get("kod")), (422, "veri_koruma_onay"), "kimlik tablosu onayla geçer")
+        self.assertEqual(r3["satirlar"], {"metin": [1, 2, 3, 4, 5, 6]})
+        self.assertEqual(self.istek("POST", "/api/calismalar",
+                                    {"ad": "t", "metin": tablo, "brief": "b", "onay": True})[0], 201)
 
     def test_start_prepared_work_and_no_orphan_on_missing_roles(self):
         kod, r, _ = self.istek("POST", "/api/calismalar", {"ad": "hazir", "metin": "Bir metin burada.\n", "brief": "# B\n"})

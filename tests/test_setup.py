@@ -32,6 +32,27 @@ class TestSetup(unittest.TestCase):
         path = mock.patch.dict(os.environ, {"PATH": str(self.bin_dir)})
         path.start()
         self.addCleanup(path.stop)
+        # Bu bilgisayarda Ollama kurulu olsa da testler onu görmez (yerel model testi kendisi açar).
+        ollama = mock.patch.object(ADAPTERS["ollama"], "kurulu_mu", return_value=False)
+        ollama.start()
+        self.addCleanup(ollama.stop)
+
+    def test_ollama_only_user_can_set_up_without_subscription(self):
+        # README abonelik gerektirmeyen yol olarak Ollama'yı anlatır: yalnızca Ollama'sı olan kişi kurulum yapabilmeli.
+        with mock.patch.object(ADAPTERS["ollama"], "kurulu_mu", return_value=True), \
+                mock.patch.object(ADAPTERS["ollama"], "list_models_cfg",
+                                  return_value=[("qwen3:14b", "qwen3:14b"), ("gemma3:12b", "gemma3:12b")]):
+            output, _p = self.run_setup(yes=True)
+        cfg = yaml.safe_load(self.target.read_text(encoding="utf-8"))
+        self.assertEqual([(r["adapter"], r["model"]) for r in cfg["reviewers"]], [("ollama", "qwen3:14b")])
+        self.assertEqual((cfg["editor"]["adapter"], cfg["editor"]["model"]), ("ollama", "qwen3:14b"))
+        self.assertEqual(cfg["reviser"]["adapter"], "ollama")
+        self.assertNotIn("bins", cfg)
+        self.assertIn("çıkmaz", output)
+
+    def test_no_cli_and_no_local_model_points_to_ollama(self):
+        output, _p = self.run_setup(yes=True, code=2)
+        self.assertIn("theaipanel ollama install", output)
 
     def write_cli(self, name, command="exit 99", *, bin_dir=None):
         path = (bin_dir or self.bin_dir) / name
@@ -111,7 +132,9 @@ class TestSetup(unittest.TestCase):
                 names = [name for name, _, _ in reviewers]
                 self.assertEqual([r["id"] for r in cfg["reviewers"]], [f"hakem-{name}" for name in names])
                 self.assertTrue(cfg["reviser"]["edit"])
-                self.assertIn(f"tur başına {len(names) + 2}, en kötü durumda {rounds * (len(names) + 2)}", output)
+                en_cok = rounds * (len(names) + 2)
+                self.assertIn(f"tur başına {len(names) + 2}; {rounds} turun hepsi kullanılırsa {en_cok}.", output)
+                self.assertIn(f"en kötü durumda {en_cok * 2} deneme", output, "yeniden denemeler de sayılır")
                 for secret in ("gizli@example.invalid", "Gizli Kullanici", "gizli-stderr", "Not logged in"):
                     self.assertNotIn(secret, raw + output)
                 self.target.unlink()
@@ -311,7 +334,7 @@ class TestSetup(unittest.TestCase):
                      "Codex | giriş yapılmamış | Metin OpenAI'a gönderilir.",
                      "Antigravity (Gemini) | giriş durumu bilinmiyor | Metin Google'a gönderilir.",
                      "hakem-agy | Antigravity (Gemini) | neon-high | high",
-                     "tur başına 5, en kötü durumda 26 (bağımsız hakem dahil)", "theaipanel preflight (kullanım hakkı harcar)"):
+                     "tur başına 5; 5 turun hepsi kullanılırsa 26 (bağımsız hakem dahil)", "en kötü durumda 52 deneme", "theaipanel preflight (kullanım hakkı harcar)"):
             self.assertIn(line, output)
         self.assertIn("Yazılsın mı? [E/h]", prompts)
         self.assertNotIn("gizli@example.invalid", output + prompts + self.target.read_text(encoding="utf-8"))
@@ -437,7 +460,7 @@ class TestSetup(unittest.TestCase):
     def test_no_installed_clis_lists_install_links(self):
         self.write_cli("sahte")
         output, _ = self.run_setup(yes=True, code=2)
-        self.assertIn("Kurulu CLI bulunamadı", output)
+        self.assertIn("Kurulu CLI ya da indirilmiş yerel model bulunamadı", output)
         self.assertIn("theaipanel init --fake", output)
         for info in catalog():
             if info.install_url and info.bin_name:          # CLI olmayan adaptor sihirbazda listelenmez
@@ -479,7 +502,7 @@ class TestSetup(unittest.TestCase):
         self.assertEqual(cfg["min_reviewers"], 1)
         self.assertEqual(cfg["max_rounds"], 5)
         self.assert_roles_work([("claude", CLAUDE_MODEL, "high")] * 3)
-        self.assertIn("en kötü durumda 15", output)
+        self.assertIn("kullanılırsa 15.", output)
         self.assertIn("bins.claude yolu kullanılamıyor. PATH'teki Claude Code kullanılacak.", output)
         self.assertEqual((self.bin_dir / "claude.calls").read_text(encoding="utf-8"), "auth status\n")
 

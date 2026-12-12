@@ -160,7 +160,7 @@ const T = {
     cop_bos: "Çöp kutusu boş.",
     geri_al: "Geri al",
     kalici_sil: "Kalıcı olarak sil",
-    sil_soru: "\"{ad}\" çöp kutusuna taşınsın mi? {gun} gün içinde geri alabilirsiniz; sonra kalıcı olarak silinir.",
+    sil_soru: "\"{ad}\" çöp kutusuna taşınsın mı? {gun} gün içinde geri alabilirsiniz; sonra kalıcı olarak silinir.",
     kalici_sil_soru: "\"{ad}\" kalıcı olarak silinsin mi? Bu geri alınamaz.",
     kalan_gun: "{gun} gün sonra kalıcı silinir",
     vazgec: "Vazgeç",
@@ -1131,6 +1131,10 @@ function onayliGonderim(form, alanlar, hataKutusu) {
   }
 
   onayiKaldir();
+  // Onaydan sonra metin, görev tanımı ya da ayarlar değişirse eski onay (ve eski gövde) geçersizdir: yeniden sorulur.
+  const degisince = (olay) => { if (olay?.target !== onay) onayiKaldir(); };
+  form.addEventListener("input", degisince);
+  form.addEventListener("change", degisince);
   alanlar.addEventListener("input", onayiKaldir);
   alanlar.addEventListener("click", (olay) => {
     if (olay.target.closest("button")) onayiKaldir();
@@ -1138,6 +1142,7 @@ function onayliGonderim(form, alanlar, hataKutusu) {
   onay.addEventListener("change", () => {
     if (onay.checked) bekleyenOnay?.();
   });
+  gonder.iptal = onayiKaldir;
   return gonder;
 }
 
@@ -1607,6 +1612,7 @@ async function yeniSayfasi(signal) {
   const ikinciHata = bildirim();
   ikinciBildirimler.append(ikinciHata);
   const geriTus = dugme("geri", () => {
+    gonder.iptal();                                 // geri dönüp metni ya da ayarları değiştirince eski onay geçmez
     ikinci.hidden = true;
     form.hidden = false;
     olustur.focus();

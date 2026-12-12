@@ -57,16 +57,36 @@ class TestHelpers(unittest.TestCase):
     def test_guard_pattern_needs_confirmation(self):
         rep = scan("Tablolar musteri_no ile birlestirildi.\nBaska satir.", ["musteri_no", "siparis_no"])
         self.assertTrue(rep.needs_confirmation)
-        self.assertFalse(rep.blocked)
+        self.assertFalse(rep.tablo_suphesi)
         cfg = {"data_guard": {"enabled": True, "patterns": ["musteri_no"]}}
         self.assertFalse(check_inputs({"t": "musteri_no var"}, cfg, ask=lambda _: "", out=lambda *_: None))
         self.assertTrue(check_inputs({"t": "musteri_no var"}, cfg, ask=lambda _: "evet", out=lambda *_: None))
 
-    def test_guard_blocks_id_tables(self):
-        rows = "musteri_no,siparis_no,value\n" + "\n".join(f"{10000000 + i},{20000000 + i},5.1" for i in range(6))
-        cfg = {"data_guard": {"enabled": True, "patterns": ["musteri_no"]}}
-        self.assertTrue(scan(rows, ["musteri_no"]).blocked)
-        self.assertFalse(check_inputs({"t": rows}, cfg, assume_yes=True, out=lambda *_: None))
+    def test_guard_id_tables_need_confirmation(self):
+        # Kimlik tablosuna benzeyen satırlar kesin engel değil: gösterilir, açık onayla gönderilir.
+        rows = "kod,siparis,value\n" + "\n".join(f"{10000000 + i},{20000000 + i},5.1" for i in range(6))
+        cfg = {"data_guard": {"enabled": True, "patterns": []}}
+        self.assertTrue(scan(rows, []).tablo_suphesi)
+        cikti = []
+        self.assertFalse(check_inputs({"t": rows}, cfg, ask=lambda _: "", out=cikti.append))
+        self.assertTrue(any("tablo" in c for c in cikti))
+        self.assertTrue(check_inputs({"t": rows}, cfg, ask=lambda _: "evet", out=lambda *_: None))
+        self.assertTrue(check_inputs({"t": rows}, cfg, assume_yes=True, out=lambda *_: None))
+
+    def test_guard_skipped_when_every_role_is_local(self):
+        from theaipanel.guard import yalniz_yerel
+        rows = "\n".join(f"{10000000 + i},{20000000 + i},x" for i in range(6))
+        yerel = {"adapter": "ollama", "model": "qwen3:14b"}
+        cfg = {"data_guard": {"enabled": True, "patterns": ["gizli"]},
+               "reviewers": [dict(yerel, id="h1")], "editor": yerel, "reviser": yerel}
+        self.assertTrue(yalniz_yerel(cfg))
+        self.assertTrue(check_inputs({"t": rows + "\ngizli"}, cfg, ask=lambda _: "", out=lambda *_: None))
+        cfg["reviewers"].append({"id": "h2", "adapter": "codex"})
+        self.assertFalse(yalniz_yerel(cfg))
+        cfg["reviewers"][-1]["enabled"] = False
+        self.assertTrue(yalniz_yerel(cfg), "kapalı hakem metni almaz")
+        cfg["holdout"] = {"adapter": "claude", "enabled": True}
+        self.assertFalse(yalniz_yerel(cfg))
 
 
 class TestRoundPipeline(unittest.TestCase):

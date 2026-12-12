@@ -38,7 +38,7 @@ Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel)
 kullanım: theaipanel [-h] [--version] [--config dosya] <komut> ...
 
 The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli. Bütün komutlar ve
-seçenekleri, sayfa sayfa: theaipanel help. Ayrıntı: README.md
+seçenekleri, sayfa sayfa: theaipanel help. Ayrıntı: https://github.com/Ahmopasha/theaipanel
 
 seçenekler:
   -h, --help      bu yardımı gösterir
@@ -66,7 +66,7 @@ komutlar:
     doctor        model çağırmadan araçların kurulumunu ve rollerin hazır olup olmadığını denetler
     adapters      panelin desteklediği yapay zekâ araçlarını ve kurulu olup olmadıklarını listeler
     ui            web arayüzünü açar (yalnızca bu bilgisayardan erişilir)
-    skill         Claude Code için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
+    skill         ajan araçları için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
     integrate     paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex,
                   Antigravity, Kimi Code)
     uninstall     integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp Sepeti'ne
@@ -195,7 +195,8 @@ kullanım: theaipanel review [-h] [--brief dosya] --rubric ölçüt [--max-round
                             çalışma
 
 değerler:
-  çalışma               çalışma klasörü (içinde metin ve brief.md olur) ya da incelenecek metnin dosyası
+  çalışma               çalışmanın adı (kısa adı da olur: yedek) ya da klasörü (içinde metin ve brief.md
+                        olur) ya da incelenecek metnin dosyası
 
 seçenekler:
   -h, --help            bu yardımı gösterir
@@ -218,7 +219,7 @@ kullanım: theaipanel continue [-h] [--retry-reviewers] [--verify-round] [--over
                               çalışma
 
 değerler:
-  çalışma              çalışmanın adı ya da klasörü
+  çalışma              çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
 
 seçenekler:
   -h, --help           bu yardımı gösterir
@@ -240,7 +241,7 @@ theaipanel brief — çalışmanın görev tanımını yeni bir sürümle günce
 kullanım: theaipanel brief [-h] --reason metin [--confirm] [--yes] çalışma dosya
 
 değerler:
-  çalışma         çalışmanın adı ya da klasörü
+  çalışma         çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
   dosya           yeni görev tanımı dosyası (ör. düzenlediğiniz brief.md)
 
 seçenekler:
@@ -257,7 +258,7 @@ theaipanel finish — son kabulü verir ya da çalışmayı açık maddelerle bi
 kullanım: theaipanel finish [-h] [--allow-sleep] çalışma
 
 değerler:
-  çalışma        çalışmanın adı ya da klasörü
+  çalışma        çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
 
 seçenekler:
   -h, --help     bu yardımı gösterir
@@ -271,7 +272,7 @@ theaipanel status — çalışmanın özetini (summary.md) gösterir
 kullanım: theaipanel status [-h] çalışma
 
 değerler:
-  çalışma     çalışmanın adı ya da klasörü
+  çalışma     çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
 
 seçenekler:
   -h, --help  bu yardımı gösterir
@@ -284,7 +285,7 @@ theaipanel holdout — bağımsız hakemi bu çalışma için açar, kapatır ya
 kullanım: theaipanel holdout [-h] [--on | --off | --now] [--allow-sleep] çalışma
 
 değerler:
-  çalışma        çalışmanın adı ya da klasörü
+  çalışma        çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
 
 seçenekler:
   -h, --help     bu yardımı gösterir
@@ -342,7 +343,7 @@ seçenekler:
 
 
 ====================================================================================================
-theaipanel skill — Claude Code için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
+theaipanel skill — ajan araçları için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
 ====================================================================================================
 
 kullanım: theaipanel skill [-h] [--write klasör] [--force]

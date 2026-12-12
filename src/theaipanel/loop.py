@@ -13,6 +13,7 @@ from . import gunluk
 from .adapters import call_with_retry, make_adapter
 from .brief import brief_path, pending_version, sync_brief_copies, word_limit_for_round
 from .dil import _, deger, istem
+from .config import gosterim_yolu
 from .gitops import commit_path
 from .ledger import add_user_items, apply_editor, apply_user, next_ledger_no, stop_state
 from .prompts import render
@@ -36,12 +37,34 @@ _STALLED_REASONS = (
 )
 
 
+def kisa_ad_coz(name: str) -> str:
+    """`yedek` gibi kısa bir ad, çalışmalar klasöründe tek bir `<tarih>_yedek` (ya da `-2` …) klasörüne uyuyorsa
+    o klasörün adını döndürür; birden çok uyuyorsa hangisinin kastedildiğini sorar. Yol ya da tam ad olduğu gibi kalır."""
+    import re
+    from .round import slugify
+    if not name or any(ayrac in name for ayrac in "/\\~") or name.startswith(".") \
+            or (RUNS_DIR / name).exists() or pathlib.Path(name).exists():
+        return name
+    adlar = {re.escape(name), re.escape(slugify(name))}
+    desen = re.compile(r"\d{4}-\d{2}-\d{2}_(?:" + "|".join(adlar) + r")(?:-\d+)?")
+    try:
+        uyanlar = sorted(d.name for d in RUNS_DIR.iterdir() if d.is_dir() and desen.fullmatch(d.name))
+    except OSError:
+        return name
+    if len(uyanlar) > 1:
+        raise FileNotFoundError(_(f"'{name}' adına birden çok çalışma uyuyor: {', '.join(uyanlar)}. Tam adı yazın.",
+                                  f"several works match '{name}': {', '.join(uyanlar)}. Give the full name."))
+    return uyanlar[0] if uyanlar else name
+
+
 def resolve_run(name: str) -> pathlib.Path:
+    name = kisa_ad_coz(name)
     p = pathlib.Path(name)
     for cand in (p, RUNS_DIR / name, RUNS_DIR / p.name):
         if (cand / "run.json").exists():
             return cand.resolve()
-    raise FileNotFoundError(_(f"run bulunamadı: {name}", f"Work not found: {name}"))
+    raise FileNotFoundError(_(f"çalışma bulunamadı ya da henüz başlatılmamış: {name}",
+                              f"Work not found or not started yet: {name}"))
 
 
 def latest_round(run_dir: pathlib.Path) -> int:
@@ -62,7 +85,18 @@ def write_draft(path: pathlib.Path, text: str) -> None:
 def parse_decisions(rd: pathlib.Path, editor: dict, *, auto: bool = False,
                     ledger: list[dict] | None = None) -> tuple[list[dict], list[dict], list[dict]]:
     """(onaylı plan maddeleri, kullanıcı kararları, kullanıcının kendi maddeleri). Hatalıysa GateError."""
-    doc = yaml.safe_load(read(rd / "decisions.yaml")) or {}
+    try:
+        doc = yaml.safe_load(read(rd / "decisions.yaml")) or {}
+    except yaml.YAMLError as e:
+        yer = getattr(e, "problem_mark", None)
+        satir = _(f" (satır {yer.line + 1})", f" (line {yer.line + 1})") if yer is not None else ""
+        raise GateError(_(f"{gosterim_yolu(rd / 'decisions.yaml')} okunamadı: YAML biçimi bozuk{satir}. Dosyayı düzeltin "
+                          f"(girintiye ve parantezlere bakın) ya da kararları web arayüzünde verin.",
+                          f"{gosterim_yolu(rd / 'decisions.yaml')} could not be read: invalid YAML{satir}. Fix the file "
+                          f"(check indentation and brackets) or decide in the web interface.")) from None
+    if not isinstance(doc, dict):
+        raise GateError(_(f"{gosterim_yolu(rd / 'decisions.yaml')} beklenen biçimde değil (en üstte anahtarlar olmalı).",
+                          f"{gosterim_yolu(rd / 'decisions.yaml')} is not in the expected shape (top-level keys expected)."))
     items = {it["ledger_id"]: it for it in editor["items"]}
     errors, approved, user = [], [], []
     plan_ids = assign_plan_ids(editor)
@@ -323,7 +357,7 @@ def waiting_for_author(open_blocking: list[str], editor: dict, approved: list[di
 
 
 def awaiting_message(run_dir: pathlib.Path, waiting: list[dict], n: int, out=print) -> int:
-    rel = round_dir(run_dir, n).relative_to(run_dir.parent.parent)
+    rel = gosterim_yolu(round_dir(run_dir, n))
     out(_("\nYazar bilgisi bekleniyor: açık kritik/önemli kayıtların hepsi yalnızca sizin bilginizi bekliyor.",
           "\nAwaiting author input: all open critical or major records are waiting only for your input."))
     out(_("Yeni hakem turu başlatılmadı. Eksik bilgiler:", "No new review round started. Missing information:"))
@@ -456,7 +490,7 @@ def shortening_blocked(run_dir: pathlib.Path, n: int, item: dict, res: dict, out
     write_summary(run_dir)
     commit_path(run_dir, _(f"{run_dir.name} r{n:02d}: kısaltma durduruldu (korunan cümle)",
                            f"{run_dir.name} r{n:02d}: shortening blocked (protected sentence)"))
-    rel = round_dir(run_dir, n).relative_to(run_dir.parent.parent)
+    rel = gosterim_yolu(round_dir(run_dir, n))
     out(_("\nKısaltma uygulanmadı: düzeltici iki denemede de korunan cümleleri sildi:",
           "\nShortening was discarded because the reviser removed protected sentences in both attempts:"))
     for s in res["missing"]:
@@ -825,7 +859,7 @@ def request_final_acceptance(run_dir: pathlib.Path, final_draft: pathlib.Path, r
 
 
 def final_acceptance_message(run_dir: pathlib.Path, info: dict, out=print) -> int:
-    rel = (run_dir / "son-kabul.md").relative_to(run_dir.parent.parent)
+    rel = gosterim_yolu(run_dir / "son-kabul.md")
     out(_(f"\nSon kabul bekleniyor: {info['reason']}. Çalışma henüz bitmedi.",
           f"\nAwaiting final acceptance: {info['reason']}. The work is still open."))
     out(_(f"Önce {rel}'yi okuyun (son düzeltmenin ve kısaltmanın farkı, korunan cümleler).",
@@ -1088,7 +1122,7 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
 def decision_message(run_dir: pathlib.Path, info: dict, out=print) -> int:
     """Açık kritik/önemli kayıt varken metin değişmedi: yeni tur anlamsız, run da bitmemeli."""
     n = info["round"]
-    rel = round_dir(run_dir, n).relative_to(run_dir.parent.parent)
+    rel = gosterim_yolu(round_dir(run_dir, n))
     ledger = {e["id"]: e for e in load_json(run_dir / "ledger.json", [])}
     detail = info["reason"].split(" ama ")[-1].split(" but ")[-1]
     detail = next((_(*pair) for pair in _STALLED_REASONS if detail in pair), detail)
@@ -1129,7 +1163,7 @@ def quorum_message(run_dir: pathlib.Path, n: int, mapping: dict, got: int, need:
 
 def gate_message(run_dir: pathlib.Path, n: int, out=print) -> int:
     rd = round_dir(run_dir, n)
-    rel = rd.relative_to(run_dir.parent.parent)
+    rel = gosterim_yolu(rd)
     out(_(f"\nKarar adımı (tur {n}): önce {rel}/editor.md'yi okuyun, gerekirse {rel}/decisions.yaml'i düzenleyin.",
           f"\nDecision gate (round {n}): read {rel}/editor.md, then edit {rel}/decisions.yaml if needed."))
     out(_(f"Sonra: theaipanel continue {run_dir.name}", f"Then: theaipanel continue {run_dir.name}"))

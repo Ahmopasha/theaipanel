@@ -4,6 +4,10 @@ Kendi CLI aboneliklerinizle çalışan, **çok modelli bir hakem paneli**. Bir m
 birden çok yapay zekâ modeline birbirinden habersiz inceletir, bulguları bir editör modeline birleştirtir,
 onayladığınız düzeltmeleri bir düzeltici modele uygulatır ve metin kabul edilene kadar turları sürdürür.
 
+> *In English:* The AI Panel sends a text to several AI models (via the CLI subscriptions you already have, or local
+> Ollama models), each reviewing it in isolation; an editor model merges their findings, you decide what to apply, and
+> a reviser applies only what you accepted. The interface, messages and reports are Turkish only for now.
+
 > Durum: erken sürüm (0.7). Panelin bütün iletileri, raporları ve web arayüzü Türkçedir; yalnızca komut ve seçenek adları İngilizcedir. macOS ve Linux; Windows deneysel.
 
 **İçindekiler:** [Bir bakışta](#bir-bakışta) · [Kurulum ve ilk deneme](#kurulum-ve-ilk-deneme) ·
@@ -17,7 +21,7 @@ onayladığınız düzeltmeleri bir düzeltici modele uygulatır ve metin kabul 
 | | |
 |---|---|
 | **Model sağlamaz.** | Bilgisayarınızda kurulu ve giriş yapılmış CLI'ları (Claude Code, Codex, Antigravity, Kimi Code …) ya da bilgisayarınızda çalışan Ollama'daki yerel modelleri çağırır. Hesabınıza giriş yapmaz, kimlik dosyalarınızı okumaz, CLI'ları ve modelleri paketlemez, sunucusu yoktur. |
-| **Hakemler yalıtılmıştır.** | Her çağrı yalnızca kendi dosyalarının bulunduğu taze bir klasörde, araçları kapalı olarak çalışır. Hakemler birbirinin istemini ve raporunu görmez; editör onları yalnızca A/B/C etiketleriyle görür. Ayrıntı: [docs/yalitim.md](docs/yalitim.md). |
+| **Hakemler yalıtılmıştır.** | Her çağrı yalnızca kendi dosyalarının bulunduğu taze bir klasörde, araçları kapalı olarak çalışır. Hakemler birbirinin istemini ve raporunu görmez; editör onları yalnızca A/B/C etiketleriyle görür. Ayrıntı: [docs/yalitim.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/yalitim.md). |
 | **Karar sizindir.** | Her turun sonunda bir karar adımı vardır: editörün planını okur, kabul/ret verirsiniz. Durma kuralı sağlanınca son kabulü de siz verirsiniz. |
 
 Hangi yapay zekâ araçlarıyla çalışır ve metin nereye gider:
@@ -30,7 +34,7 @@ Hangi yapay zekâ araçlarıyla çalışır ve metin nereye gider:
 | Kimi Code | kurulu CLI, aboneliğinizle | Moonshot AI |
 | Ollama (yerel model) | bu bilgisayardaki Ollama, abonelik gerekmez | Bilgisayarınızdan çıkmaz |
 
-Ayrıntı ve kurum ağ geçitleri: [docs/veri-uyarisi.md](docs/veri-uyarisi.md).
+Ayrıntı ve kurum ağ geçitleri: [docs/veri-uyarisi.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/veri-uyarisi.md).
 
 Marka adları yalnızca hangi CLI'ın desteklendiğini belirtmek için geçer; bu proje o şirketlerle ilişkili değildir.
 
@@ -40,14 +44,14 @@ Marka adları yalnızca hangi CLI'ın desteklendiğini belirtmek için geçer; b
 pipx install theaipanel
 theaipanel init --fake              # abonelik gerektirmeyen demo yapılandırması
 theaipanel new yedek --showcase        # hataları bilerek yerleştirilmiş örnek metin + cevap anahtarı
-theaipanel review <tarih>_yedek --rubric genel
+theaipanel review yedek --rubric genel      # kısa ad yeter; tam adı 2026-12-12_yedek gibidir
 ```
 
 Sahte yapay zekâ aracı (`--fake`) yalnızca akışı gösterir (tek bir yapay bulgu üretir). Vitrindeki 7 hatanın kaçının bulunduğunu görmek
 için aynı örneği gerçek CLI'larla çalıştırıp `tur-01/editor.md`'yi `cevap-anahtari.md` ile karşılaştırın.
 
 Gerçek CLI'larla: `theaipanel doctor` → `theaipanel setup --force` → `theaipanel preflight`.
-Adım adım: [docs/hizli-baslangic.md](docs/hizli-baslangic.md).
+Adım adım: [docs/hizli-baslangic.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md).
 
 ## Web arayüzü
 
@@ -86,7 +90,7 @@ Ekran görüntüleri deneme aracıyla (`theaipanel init --fake`) açılmış ör
 
 Çalışmaları arşivleyebilir ya da silebilirsiniz (silinen çalışma 30 gün çöp kutusunda kalır). Komut satırı aynen
 çalışır; ikisi aynı dosyaları kullanır ve aynı çalışmada aynı anda iş yapmaz (çalışma kilidi). Ayrıntı:
-[docs/web-arayuzu.md](docs/web-arayuzu.md).
+[docs/web-arayuzu.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/web-arayuzu.md).
 
 ## Ajan araçlarından kullanmak: beceri (Skill) ve MCP
 
@@ -103,11 +107,11 @@ olmalı).
 |---|---|
 | Claude Code | `/plugin install theaipanel --marketplace Ahmopasha/theaipanel` |
 | Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@theaipanel` |
-| Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude` |
-| Kimi masaüstü | [docs/ajanlar.md](docs/ajanlar.md#eklenti-olarak-kurmak-önerilen) |
+| Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude`. **Bilinen sınır:** Antigravity masaüstü bugün karar pencerelerini göstermiyor ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)); başlatma ve kararları `theaipanel ui` üzerinden verin. |
+| Kimi masaüstü | [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-önerilen) |
 
 Aynı araçta eklentiyle `integrate`'i birlikte kullanmayın. Kimi masaüstü ve kaldırma adımları:
-[docs/ajanlar.md](docs/ajanlar.md#eklenti-olarak-kurmak-önerilen).
+[docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-önerilen).
 
 **`integrate` ile:**
 
@@ -135,7 +139,7 @@ Kimi'de (Kimi Code, Kimi masaüstü) panel o çalışmanın sayfasını tarayıc
 adımı ve son kabul orada düğmelerle verilir. Öteki araçlarda panel tarayıcı açmaz, akış aracın kendi ekranında kalır;
 web arayüzü yalnızca siz terminalde `theaipanel ui` çalıştırdığınızda açılır. Antigravity masaüstü bugün pencereyi
 göstermeden geri çeviriyor (Antigravity'nin bilinen bir hatası); ajan size bunu söyler. Ayrıntı ve
-araç başına durum: [docs/ajanlar.md](docs/ajanlar.md).
+araç başına durum: [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md).
 
 </details>
 
@@ -185,7 +189,7 @@ erişilebilir; `theaipanel ollama stop` onu durdurur (panel başka bir yoldan a�
 
 Her komutun kendi yardımı vardır: `theaipanel <komut> --help`. Bütün komutlar ve seçenekleri tek metinde, sayfa
 sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkılır). Aynı metin:
-[docs/komutlar.md](docs/komutlar.md).
+[docs/komutlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/komutlar.md).
 
 | Ne için | Komutlar |
 |---|---|
@@ -312,11 +316,11 @@ klasörünü `theaipanel init --works-dir <klasör>` ya da ayar dosyasındaki `w
 
 ## Belgeler
 
-- [Hızlı başlangıç](docs/hizli-baslangic.md) · [Yalıtım modeli](docs/yalitim.md) · [Veri uyarısı](docs/veri-uyarisi.md) ·
-  [Karar günlüğü ve kullanım](docs/kayitlar.md) · [Ajan araçlarından kullanmak](docs/ajanlar.md) ·
-  [Web arayüzü](docs/web-arayuzu.md) · [Bütün komutlar](docs/komutlar.md) · [Yeni bir CLI eklemek](docs/yeni-cli.md)
-- [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Sürüm notları](CHANGELOG.md)
+- [Hızlı başlangıç](https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md) · [Yalıtım modeli](https://github.com/Ahmopasha/theaipanel/blob/main/docs/yalitim.md) · [Veri uyarısı](https://github.com/Ahmopasha/theaipanel/blob/main/docs/veri-uyarisi.md) ·
+  [Karar günlüğü ve kullanım](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kayitlar.md) · [Ajan araçlarından kullanmak](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md) ·
+  [Web arayüzü](https://github.com/Ahmopasha/theaipanel/blob/main/docs/web-arayuzu.md) · [Bütün komutlar](https://github.com/Ahmopasha/theaipanel/blob/main/docs/komutlar.md) · [Yeni bir CLI eklemek](https://github.com/Ahmopasha/theaipanel/blob/main/docs/yeni-cli.md)
+- [Katkı](https://github.com/Ahmopasha/theaipanel/blob/main/CONTRIBUTING.md) · [Güvenlik](https://github.com/Ahmopasha/theaipanel/blob/main/SECURITY.md) · [Sürüm notları](https://github.com/Ahmopasha/theaipanel/blob/main/CHANGELOG.md)
 
 ## Lisans
 
-MIT. Ayrıntı: [LICENSE](LICENSE).
+MIT. Ayrıntı: [LICENSE](https://github.com/Ahmopasha/theaipanel/blob/main/LICENSE).

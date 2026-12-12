@@ -202,7 +202,8 @@ class TestYollar(unittest.TestCase):
                     mock.patch.dict(os.environ, {"PATHEXT": ".CMD;.EXE"}, clear=True), \
                     mock.patch.object(panel_setup.shutil, "which",
                                       side_effect=lambda p: str(cmd) if p == str(path) else None) as which, \
-                    mock.patch.object(claude.ClaudeAdapter, "login_status", return_value=True) as login:
+                    mock.patch.object(claude.ClaudeAdapter, "login_status", return_value=True) as login, \
+                    mock.patch("theaipanel.adapters.ollama.OllamaAdapter.kurulu_mu", return_value=False):
                 installed = panel_setup._detect({"claude": str(path)}, mock.Mock())
                 self.assertEqual([(item.info.name, item.path) for item in installed], [("claude", str(exe))])
                 login.assert_called_once_with(str(exe))

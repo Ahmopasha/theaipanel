@@ -199,7 +199,7 @@ class TestKatalog(unittest.TestCase):
         output = self.run_catalog_command()
         self.assertTrue(output.startswith("Ad | Marka | Kurulu | Çaba düzeyleri | Düzeltici | İstem kanalı | Veri notu\n"))
         self.assertIn("agy | Antigravity (Gemini) | evet | low, medium, high, xhigh, max | evet | "
-                      "arguman+prompt.md | Metin Google'a gönderilir.", output)
+                      "argüman+prompt.md | Metin Google'a gönderilir.", output)
         self.assertIn("claude | Claude Code | hayır | low, medium, high, xhigh, max | evet | stdin | "
                       "Metin Anthropic'e gönderilir.", output)
         self.assertTrue(output.rstrip().endswith("sahte | Sahte (demo) | evet | - | evet | stdin | "

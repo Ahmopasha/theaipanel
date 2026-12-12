@@ -127,7 +127,7 @@ MCP üzerinden başlayan çalışmada karar modu yapılandırmada `auto` olsa bi
 - İşler (inceleme, devam) arka planda yürür; ajan `panel_work` ile ilerlemeyi okur. Ajan oturumu kapanırsa açık pencereler
   reddedilmiş sayılır; süren iş yarıda kesilmez, bitip sonucunu yazar ve sunucu ondan sonra kapanır.
 - Beceri dosyası MCP olmadan da çalışır: ajan aynı adımları `theaipanel` komutlarıyla yürütür ve kurallar aynıdır.
-- `entegre` yalnızca beceri dosyası ve MCP kaydı yazar; anahtar ya da kimlik bilgisi yazmaz. Var olan kayıt `--force`
+- `integrate` yalnızca beceri dosyası ve MCP kaydı yazar; anahtar ya da kimlik bilgisi yazmaz. Var olan kayıt `--force`
   olmadan değiştirilmez. Değiştirdiği her yapılandırma dosyasının (ve `--force` ile üzerine yazılan beceri dosyasının)
   önce `*.theaipanel-<tarih>.bak` adlı bir yedeğini alır; `--force` ile yenilenen kayıt eklenemezse eski yapılandırma
   yedekten geri yüklenir. Sembolik bağlantı olan yapılandırma dosyalarına dokunmaz.

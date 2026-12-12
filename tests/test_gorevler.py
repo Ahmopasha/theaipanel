@@ -42,6 +42,30 @@ class TestHakemGorevi(unittest.TestCase):
         self.assertEqual(imla_raporu("Metin güzel olmuş.", belge), "Metin güzel olmuş.",
                          "biçime uymayan yanıt hatasız rapora çevrilmez (biçim hatası, yeniden denenir)")
 
+    def test_retry_note_asks_for_lines_not_json(self):
+        # Biçime uymayan ilk yanıttan sonra yeniden deneme notu JSON değil satır istemeli (genel not "JSON" der).
+        from theaipanel.adapters import call_with_retry
+        from theaipanel.adapters.base import CallResult
+        from theaipanel.gorevler import GorevliAdaptor
+        from theaipanel.jsonx import load_schema
+        istemler = []
+
+        class Model:
+            name, model, effort = "sahte", "m", None
+
+            def run(self, prompt_text, timeout, **k):
+                istemler.append(prompt_text)
+                metin = "Metin güzel olmuş." if len(istemler) == 1 else "Herkez -> Herkes"
+                return CallResult(ok=True, text=metin, stdout_path="", stderr_path="", duration_s=0.0,
+                                  exit_code=0, model="m", usage=None, error=None)
+
+        sonuc = call_with_retry(GorevliAdaptor(Model(), "Herkez geldi."), "istem", 10,
+                                schema=load_schema("review"), retries=1, raw_dir=None, label="A")
+        self.assertTrue(sonuc.ok, sonuc.error)
+        self.assertEqual(len(istemler), 2)
+        self.assertIn("metindeki biçim -> doğru biçim", istemler[1])
+        self.assertNotIn("JSON nesnesi", istemler[1])
+
     def test_unknown_task_is_refused(self):
         self.assertFalse(gecerli("baska"))
         self.assertTrue(gecerli(None) and gecerli("imla"))

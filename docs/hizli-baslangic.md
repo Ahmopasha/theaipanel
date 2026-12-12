@@ -6,7 +6,8 @@
 pipx install theaipanel
 ```
 
-Python 3.10 ya da üstü gerekir. `pipx` yoksa: `python3 -m pip install --user pipx`.
+Python 3.10 ya da üstü gerekir. `pipx` yoksa macOS'ta `brew install pipx`, Linux'ta dağıtımınızın paket yöneticisiyle
+(ör. `sudo apt install pipx`) kurun; sonra `pipx ensurepath`.
 
 ## 2. Abonelik olmadan deneyin (2 dakika)
 
@@ -15,7 +16,7 @@ Sahte yapay zekâ aracı gerçek bir model çağırmaz; paneli uçtan uca görme
 ```bash
 theaipanel init --fake
 theaipanel new cay --example
-theaipanel review <tarih>_cay --rubric genel
+theaipanel review cay --rubric genel      # kısa ad yeter (klasörün tam adı <tarih>_cay)
 ```
 
 Panel ilk turu çalıştırıp **karar adımında** durur. `~/theaipanel-calismalar/<tarih>_cay/tur-01/editor.md` dosyasını açın:
@@ -23,12 +24,14 @@ hakemlerin bulguları ve editörün planı oradadır. Kararlarınızı aynı kla
 (değiştirmezseniz editörün kabul ettikleri uygulanır). Sonra:
 
 ```bash
-theaipanel continue <tarih>_cay     # plan uygulanır, 2. tur çalışır
-theaipanel continue <tarih>_cay     # durma kuralı sağlandı: son kabul bekleniyor
-theaipanel finish <tarih>_cay       # son-metin.md yazılır
+theaipanel continue cay     # plan uygulanır, 2. tur çalışır
+theaipanel continue cay     # durma kuralı sağlandı: son kabul bekleniyor
+theaipanel finish cay       # son-metin.md yazılır
 ```
 
-## 3. Gerçek CLI'larla (2 dakika)
+## 3. Gerçek CLI'larla
+
+CLI'lar kuruluysa ve giriş yaptıysanız birkaç dakika sürer; kurulum ve giriş için her aracın kendi süresini ekleyin.
 
 Kullanmak istediğiniz CLI'ları kendi sitelerinden kurun ve giriş yapın (Claude Code, Codex, Antigravity, Kimi Code).
 Panel kimlik bilgilerinize dokunmaz; yalnızca kurduğunuz komutu çağırır.
@@ -44,7 +47,7 @@ Sonra kendi metninizle:
 ```bash
 theaipanel new rapor --text taslak.md
 # brief.md'yi doldurun: amaç, okur, kalite çıtası, başarısızlık ölçütleri, teslim, isteğe bağlı uzunluk sınırı
-theaipanel review <tarih>_rapor --rubric genel
+theaipanel review rapor --rubric genel
 ```
 
 ### Görev tanımını iyi yazmak

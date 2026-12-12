@@ -346,7 +346,7 @@ class Sunucu:
                          "serverInfo": {"name": "theaipanel", "version": __version__},
                          "instructions": _(
                              "The AI Panel: metni yalıtılmış hakem modellerine inceletir. Kararlar kullanıcınındır: "
-                             "kullanıcının yerine karar verme; ara(c)lar kullanıcıya kendisi sorar.",
+                             "kullanıcının yerine karar verme; araçlar kullanıcıya kendileri sorar.",
                              "The AI Panel reviews a text with isolated reviewer models. Gate decisions belong to the "
                              "user: never decide for them; the tools ask the user themselves.")}
             elif yontem == "ping":
@@ -390,9 +390,12 @@ class Sunucu:
         except (ValueError, OSError) as e:
             return {"content": [{"type": "text", "text": str(e)}], "isError": True}
 
-    def _saglayicilar(self, meta: dict | None = None) -> list[dict]:
+    def _saglayicilar(self, meta: dict | None = None, run_dir=None) -> list[dict]:
+        """Metnin gideceği yerler. Çalışma verilirse o çalışmanın kendi ayarlarından (ayarlar.yaml) okunur:
+        onay penceresi genel ayarı değil, metni gerçekten alacak rolleri göstermeli."""
         from .ui import api
-        return api.saglayicilar(self.cfg, meta)
+        cfg = api.calisma_cfg(self.cfg, run_dir) if run_dir is not None else self.cfg
+        return api.saglayicilar(cfg, meta)
 
     def _kisi_mesaji(self, ad: str) -> str:
         """Çalışmanın durum iletisi, kullanıcıya gösterilecek pencere için (Türkçe)."""
@@ -400,11 +403,11 @@ class Sunucu:
         with dil.kisi_icin():
             return api.calisma(ad, self.isler).get("mesaj") or ""
 
-    def _veri_metni(self, meta: dict | None = None, kisiye: bool = False) -> str:
+    def _veri_metni(self, meta: dict | None = None, kisiye: bool = False, run_dir=None) -> str:
         if kisiye:
             with dil.kisi_icin():
-                return self._veri_metni(meta)
-        notlar = sorted({s["veri"] for s in self._saglayicilar(meta)})
+                return self._veri_metni(meta, run_dir=run_dir)
+        notlar = sorted({s["veri"] for s in self._saglayicilar(meta, run_dir)})
         return " ".join(notlar) or _("Rol tanımlı değil.", "No roles defined.")
 
     def _a_panel_status(self, a: dict) -> dict:
@@ -510,11 +513,11 @@ class Sunucu:
             taslak, metin, brief, imza = api._ozet(run_dir)  # onay bu içeriğe bağlı
             self.onayla(kisi(f"'{ad}' çalışması '{olcut}' ölçütüyle incelemeye gönderilecek.\n"
                           f"Metin: {taslak.name}, {len(metin.split())} sözcük; görev tanımı {len(brief.split())} sözcük "
-                          f"(özet {imza[:12]}).\n{self._veri_metni(kisiye=True)}\nMetin, görev tanımı ve ölçüt bu sağlayıcılara gider; "
+                          f"(özet {imza[:12]}).\n{self._veri_metni(kisiye=True, run_dir=run_dir)}\nMetin, görev tanımı ve ölçüt bu sağlayıcılara gider; "
                           f"bir tur kullanım hakkı harcar. Başlatılsın mı?",
                           f"The work '{ad}' will be reviewed with the rubric '{olcut}'.\n"
                           f"Text: {taslak.name}, {len(metin.split())} words; brief {len(brief.split())} words "
-                          f"(digest {imza[:12]}).\n{self._veri_metni()}\nThe text, brief and rubric go to these "
+                          f"(digest {imza[:12]}).\n{self._veri_metni(run_dir=run_dir)}\nThe text, brief and rubric go to these "
                           f"providers; a round uses quota. Start?"),
                         kisi("Evet, gönder ve başlat", "Yes, send and start"))
             govde = {"olcut": olcut, "imza": imza, "gonderim_onayi": True}   # kullanıcı pencerede onayladı
@@ -603,7 +606,7 @@ class Sunucu:
                 return {"kararlar": kararlar}
             icerik = self.sor(
                 kisi(f"'{ad}' tur {kararlar['round']} karar adımı kararları. Her madde için kabul ya da ret seçin; ajanın önerisi "
-                  f"on seçili. Aşağıdaki alanlar olduğu gibi kaydedilir. Kendi madde önerileri yalnızca işaretlerseniz "
+                  f"ön seçili. Aşağıdaki alanlar olduğu gibi kaydedilir. Kendi madde önerileri yalnızca işaretlerseniz "
                   f"eklenir.\n" + "\n".join(satirlar),
                   f"Gate decisions for '{ad}', round {kararlar['round']}. Choose accept or reject for each item; the "
                   f"agent's proposal is preselected. The fields below are saved as shown. Proposed own items are added "
@@ -705,10 +708,10 @@ class Sunucu:
                     kisi(f"\n- kendi maddeleriniz: {len(k.get('user_items') or [])}",
                       f"\n- your own items: {len(k.get('user_items') or [])}") if k.get("user_items") else "")
             self.onayla(kisi(f"'{ad}': {self._kisi_mesaji(ad)}{karar_metni}\nBu kararlar uygulanıp sonraki adım "
-                          f"çalıştırılsın mı? {self._veri_metni(meta, kisiye=True)} Kullanım hakkı harcar."
+                          f"çalıştırılsın mı? {self._veri_metni(meta, kisiye=True, run_dir=run_dir)} Kullanım hakkı harcar."
                           + (" Başarısız hakemler yeniden çağrılır." if tekrar else ""),
                           f"'{ad}': {b.get('mesaj') or ''}{karar_metni}\nApply these decisions and run the next "
-                          f"step? {self._veri_metni(meta)} Uses quota."
+                          f"step? {self._veri_metni(meta, run_dir=run_dir)} Uses quota."
                           + (" Failed reviewers are called again." if tekrar else "")),
                         kisi("Evet, devam", "Yes, continue"))
             degisti = _("çalışma ya da kararlar onaydan sonra değişti; devam edilmedi",

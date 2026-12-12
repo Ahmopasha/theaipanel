@@ -168,20 +168,23 @@ def calisma(ad: str, isler) -> dict:
 def veri_korumasi(cfg: dict, belgeler: dict[str, str], onay) -> None:
     """Komut satırındaki onay sorusunun karşılığı. Önce bütün belgelerde engelleyici tablo satırları; sonra korunan
     desenler bütün belgeler için birlikte raporlanır (onay hepsini kapsar). Eşleşen metin yanıtta tekrarlanmaz."""
-    from ..guard import scan
+    from ..guard import scan, yalniz_yerel
     koruma = cfg.get("data_guard") or {}
-    if not koruma.get("enabled", True):
+    if not koruma.get("enabled", True) or yalniz_yerel(cfg):     # bütün roller yerel: metin bilgisayardan çıkmaz
         return
     raporlar = {ad: scan(icerik or "", koruma.get("patterns") or []) for ad, icerik in belgeler.items()}
-    engel = {ad: [no for no, _x in r.table_rows] for ad, r in raporlar.items() if r.blocked}
-    if engel:
-        raise ApiHatasi(422, _("veri koruma: kimlik tablosuna benzeyen satırlar var; gönderilmez",
-                               "data guard: identifier-table-like lines found; this will not be sent"),
-                        kod="veri_koruma_engel", satirlar=engel)
-    isaret = {ad: [no for no, _x in r.pattern_hits] for ad, r in raporlar.items() if r.needs_confirmation}
+    # Korunan desenler ve kimlik tablosuna benzeyen satırlar (ör. müşteri numaraları) birlikte gösterilir; ikisi de
+    # açık onayla gönderilebilir (sıradan bir sayı tablosu da bu kurala uyabilir).
+    isaret = {ad: sorted({no for no, _x in r.pattern_hits} | ({no for no, _x in r.table_rows} if r.tablo_suphesi
+                                                                 else set()))
+              for ad, r in raporlar.items() if r.needs_confirmation}
     if isaret and onay is not True:
-        raise ApiHatasi(422, _("veri koruma: korunan desenler var; göndermek için onaylayın",
-                               "data guard: protected patterns found; confirm to send"),
+        tablo = any(r.tablo_suphesi for r in raporlar.values())
+        raise ApiHatasi(422, _("veri koruma: korunan desenler ya da kimlik tablosuna benzeyen satırlar var; "
+                               "göndermek için onaylayın" if tablo else
+                               "veri koruma: korunan desenler var; göndermek için onaylayın",
+                               "data guard: protected patterns or identifier-table-like lines found; confirm to send"
+                               if tablo else "data guard: protected patterns found; confirm to send"),
                         kod="veri_koruma_onay", satirlar=isaret)
 
 
@@ -486,6 +489,22 @@ def _ilk_tur(run_dir: pathlib.Path, olcut: str, imza: str, cfg: dict, out) -> in
     return gate_message(run, 1, out)
 
 
+def _yerel_adres(host: str) -> bool:
+    """Ana makine bu bilgisayar mı (127.0.0.0/8, ::1, localhost)? host "ad:port" ya da "[::1]:port" olabilir."""
+    import ipaddress
+    ad = host.strip()
+    if ad.startswith("["):
+        ad = ad[1:].split("]", 1)[0]
+    elif ad.count(":") == 1:
+        ad = ad.split(":", 1)[0]
+    if ad.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(ad).is_loopback
+    except ValueError:
+        return False
+
+
 def saglayicilar(cfg: dict, meta: dict | None = None) -> list[dict]:
     """Metni alacak roller ve verinin gideceği yer. Son sınav hakemi çalışmada açılmışsa (config kapalı olsa da)
     listededir."""
@@ -503,7 +522,7 @@ def saglayicilar(cfg: dict, meta: dict | None = None) -> list[dict]:
         sinif = ADAPTERS[r["adapter"]]
         uc = sinif.configured_endpoint(cfg)
         not_ = _(sinif.info.data_note, sinif.info.data_note_en or sinif.info.data_note)
-        if uc and uc.get("host"):
+        if uc and uc.get("host") and not _yerel_adres(uc["host"]):     # yerel Ollama: metin bilgisayardan çıkmaz
             not_ = _(f"Metin {uc['host']} adresine gönderilir.", f"Text is sent to {uc['host']}.")
         satirlar.append({"rol": rol or r.get("id") or "", "adapter": r["adapter"], "model": r.get("model"),
                          "veri": not_})

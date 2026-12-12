@@ -184,6 +184,21 @@ class TestMcp(unittest.TestCase):
         self.assertFalse((self.works / ad / "run.json").exists())
         self.assertIn("sağlayıcılara", i.sorular[-1]["params"]["message"])   # pencere kişiye: Türkçe
 
+    def test_start_window_lists_the_works_own_providers(self):
+        # Genel ayar sahte (metin makineden çıkmaz); çalışmanın kendi ayarında bir Codex hakemi var. Onay penceresi
+        # metni gerçekten alacak sağlayıcıyı (OpenAI) göstermeli.
+        from theaipanel.config import calisma_ayarlarini_yaz
+        i = self.istemci()
+        ad = self.yeni(i)
+        kendi = {k: self.cfg[k] for k in ("editor", "reviser", "max_rounds", "min_reviewers", "gate")}
+        kendi["reviewers"] = [*self.cfg["reviewers"], {"id": "hakem-codex", "adapter": "codex", "enabled": True}]
+        calisma_ayarlarini_yaz(self.works / ad, kendi)
+        hata, _s = i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertTrue(hata)
+        mesaj = i.sorular[-1]["params"]["message"]
+        self.assertIn("OpenAI", mesaj)
+        self.assertFalse((self.works / ad / "run.json").exists())
+
     def test_without_elicitation_gate_tools_refuse(self):
         i = self.istemci(elicitation=False)
         ad = self.yeni(i)

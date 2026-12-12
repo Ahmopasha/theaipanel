@@ -56,14 +56,30 @@ def _eski_adlari_cevir(argv: list[str]) -> list[str]:
     return sonuc
 
 
+def _config_one_al(argv: list[str]) -> list[str]:
+    """`--config dosya` komuttan sonra da yazılabilsin (theaipanel doctor --config x): öne alınır."""
+    once, sonra, i = [], [], 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--":
+            sonra.extend(argv[i:])
+            break
+        if a == "--config" and i + 1 < len(argv):
+            once += argv[i:i + 2]
+            i += 2
+            continue
+        if a.startswith("--config="):
+            once.append(a)
+        else:
+            sonra.append(a)
+        i += 1
+    return once + sonra
+
+
 def _rel(p: pathlib.Path) -> str:
-    """Kullanıcının bulunduğu klasöre göreli yol (dışındaysa ~ ile kısaltılmış tam yol)."""
-    try:
-        return str(p.resolve().relative_to(pathlib.Path.cwd().resolve()))
-    except ValueError:
-        home = str(pathlib.Path.home())
-        s = str(p)
-        return "~" + s[len(home):] if s.startswith(home + "/") else s
+    """Kullanıcıya yazılan yol (config.gosterim_yolu)."""
+    from .config import gosterim_yolu
+    return gosterim_yolu(p)
 
 
 def _choose_language(argv: list[str] | None = None) -> None:
@@ -89,7 +105,7 @@ def cmd_skill(args) -> int:
         print(_(f"Beceri zaten güncel: {_rel(hedef)}", f"The skill is already up to date: {_rel(hedef)}"))
         return 0
     print(_(f"Beceri yazıldı: {_rel(hedef)}\nYeni bir ajan oturumunda \"bu metni panele inceletelim\" gibi bir "
-            f"istekle çalışır. Kararlar yine sizdedir. Bütün araçlar için: theaipanel entegre",
+            f"istekle çalışır. Kararlar yine sizdedir. Bütün araçlar için: theaipanel integrate",
             f"Skill written: {_rel(hedef)}\nIn a new agent session it runs on a request like \"have the panel review this "
             f"text\". Gate decisions stay with you. For every tool: theaipanel integrate"))
     return 0
@@ -155,10 +171,10 @@ def main(argv: list[str] | None = None) -> int:
     _choose_language(argv)
     parser = _Ayristirici(
         prog="theaipanel", description="The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli. "
-        "Bütün komutlar ve seçenekleri, sayfa sayfa: theaipanel help. Ayrıntı: README.md")
+        "Bütün komutlar ve seçenekleri, sayfa sayfa: theaipanel help. Ayrıntı: https://github.com/Ahmopasha/theaipanel")
     parser.add_argument("--version", action="version", version=f"theaipanel {__version__}")
     parser.add_argument("--config", metavar="dosya", help=f"ayar dosyasının (config.yaml) yolu. Verilmezse: {_rel(DEFAULT_CONFIG)}")
-    sub = parser.add_subparsers(dest="command", required=True, metavar="<komut>", title="komutlar")
+    sub = parser.add_subparsers(dest="command", required=False, metavar="<komut>", title="komutlar")
 
     p = sub.add_parser("init", help="örnek bir ayar dosyası (config.yaml) yazar")
     g = p.add_mutually_exclusive_group()
@@ -196,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("review", help="çalışmayı başlatır: 1. turu çalıştırır ve karar adımında durur")
     p.add_argument("hedef", metavar="çalışma",
-                   help="çalışma klasörü (içinde metin ve brief.md olur) ya da incelenecek metnin dosyası")
+                   help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü (içinde metin ve brief.md olur) ya da incelenecek metnin dosyası")
     p.add_argument("--brief", metavar="dosya", help="yalnızca bir metin dosyası verdiyseniz: görev tanımı dosyası")
     p.add_argument("--rubric", dest="rubric", required=True, metavar="ölçüt",
                    help="değerlendirme ölçütünün adı (ör. genel; sizin ölçütleriniz: ~/.config/theaipanel/olcutler/)")
@@ -206,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar")
 
     p = sub.add_parser("continue", help="karar adımındaki kararlarınızı uygular ve sonraki turu çalıştırır")
-    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
     p.add_argument("--retry-reviewers", action="store_true",
                    help="yanıt vermeyen hakemleri editörden önce yeniden çağırır "
                         "(hiçbir hakem yanıt vermediyse bu kendiliğinden yapılır)")
@@ -220,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="görev tanımının henüz incelenmemiş yeni sürümü için yeni bir tur açar (tur sınırı bir artar)")
 
     p = sub.add_parser("brief", help="çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)")
-    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
     p.add_argument("yeni", metavar="dosya", help="yeni görev tanımı dosyası (ör. düzenlediğiniz brief.md)")
     p.add_argument("--reason", dest="gerekce", required=True, metavar="metin",
                    help="bu sürümün neden yazıldığı (çalışma kaydına yazılır)")
@@ -228,13 +244,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar")
 
     p = sub.add_parser("finish", help="son kabulü verir ya da çalışmayı açık maddelerle bitirir")
-    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
 
     p = sub.add_parser("status", help="çalışmanın özetini (summary.md) gösterir")
-    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
 
     p = sub.add_parser("holdout", help="bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır")
-    p.add_argument("run", metavar="çalışma", help="çalışmanın adı ya da klasörü")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--on", dest="ac", action="store_true",
                    help="bu çalışmada açar: panelin sonunda, son kabulden önce bir kez çalışır")
@@ -257,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-browser", dest="tarayici_yok", action="store_true",
                    help="tarayıcıyı açmaz, yalnızca adresi yazar")
 
-    p = sub.add_parser("skill", help="Claude Code için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar")
+    p = sub.add_parser("skill", help="ajan araçları için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar")
     p.add_argument("--write", dest="yaz", metavar="klasör",
                    help="beceri klasörü (ör. ~/.claude/skills); içine theaipanel/SKILL.md yazılır")
     p.add_argument("--force", action="store_true", help="farklı bir SKILL.md varsa üzerine yazar")
@@ -315,8 +331,20 @@ def main(argv: list[str] | None = None) -> int:
         sub.choices[ad].add_argument("--allow-sleep", dest="allow_sleep", action="store_true",
                                      help="panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)")
 
-    argv = _eski_adlari_cevir(list(sys.argv[1:] if argv is None else argv))
+    argv = _config_one_al(_eski_adlari_cevir(list(sys.argv[1:] if argv is None else argv)))
     args = parser.parse_args(argv)
+    if not args.command:                     # yalnızca `theaipanel`: kısa yol gösterme
+        print(_("The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli.\n"
+                "  İlk deneme (abonelik gerekmez): theaipanel init --fake\n"
+                "  Kurulu yapay zekâ araçlarınızla: theaipanel doctor, sonra theaipanel setup\n"
+                "  Web arayüzü: theaipanel ui\n"
+                "  Bütün komutlar: theaipanel help",
+                "The AI Panel: a multi-model reviewer panel for your text.\n"
+                "  First try (no subscription): theaipanel init --fake\n"
+                "  With your installed AI tools: theaipanel doctor, then theaipanel setup\n"
+                "  Web interface: theaipanel ui\n"
+                "  All commands: theaipanel help"))
+        return 2
     args.command = COMMAND_ALIASES.get(args.command, args.command)
     if getattr(args, "on_ayar", None):
         args.on_ayar = PRESET_ALIASES.get(args.on_ayar, args.on_ayar)
@@ -435,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
 def _kilitle(args, cfg) -> int:
     """Aynı çalışmada web arayüzüyle ya da başka bir komutla çakışmamak için çalışma kilidi."""
     from .kilit import Kilitli, calisma_kilidi
-    from .loop import resolve_run
+    from .loop import kisa_ad_coz, resolve_run
     from . import round as rnd
     hedef = getattr(args, "run", None) or getattr(args, "hedef", None)
     if not hedef:
@@ -443,6 +471,11 @@ def _kilitle(args, cfg) -> int:
     try:
         run_dir = resolve_run(hedef)
     except FileNotFoundError:
+        try:
+            hedef = kisa_ad_coz(hedef)
+        except FileNotFoundError as e:
+            print(e)
+            return 2
         p = pathlib.Path(hedef).expanduser()
         cand = p if p.is_dir() else rnd.RUNS_DIR / hedef
         run_dir = cand if cand.is_dir() else None
@@ -538,8 +571,11 @@ def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
         rows.append({
             "name": info.name,
             "brand": info.brand,
-            "installed": bool(shutil.which(command)) if command else info.bin_name is None,
-            "efforts": info.efforts,
+            # CLI'sız (yerleşik) araçta, ör. Ollama, kurulu olup olmadığını aracın kendisi söyler.
+            "installed": bool(shutil.which(command)) if command else (
+                info.bin_name is None and ADAPTERS[info.name].kurulu_mu()),
+            # Eforu CLI'ın kendisi doğruluyorsa (Codex) Ayarlar ekranının önerdiği düzeyler gösterilir.
+            "efforts": info.efforts or info.effort_choices,
             "can_edit": info.can_edit,
             "prompt_channel": info.prompt_channel,
             "data_note": info.data_note if as_json else info.note(),
@@ -556,8 +592,9 @@ def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
             installed = yes if row["installed"] else no
             can_edit = yes if row["can_edit"] else no
             efforts = ", ".join(row["efforts"]) or "-"
+            kanal = row["prompt_channel"].replace("arguman", _("argüman", "argument"))
             print(f"{row['name']} | {row['brand']} | {installed} | {efforts} | {can_edit} | "
-                  f"{row['prompt_channel']} | {row['data_note']}")
+                  f"{kanal} | {row['data_note']}")
     return 0
 
 
@@ -769,6 +806,19 @@ def cmd_new(args) -> int:
         if not src.is_file():
             print(_(f"dosya yok: {src}", f"no such file: {src}"))
             return 2
+        # Web arayüzü ve ajan araçlarıyla aynı kural: yalnızca düz metin (.md, .txt, .tex), UTF-8.
+        if src.suffix.lower() not in (".md", ".txt", ".tex"):
+            print(_(f"desteklenmeyen dosya türü: {src.name}. Panel yalnızca düz metin okur (.md, .txt, .tex); "
+                    f"Word ya da PDF belgesini önce düz metin olarak kaydedin.",
+                    f"unsupported file type: {src.name}. The panel reads plain text only (.md, .txt, .tex); "
+                    f"save a Word or PDF document as plain text first."))
+            return 2
+        try:
+            src.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            print(_(f"dosya UTF-8 düz metin olarak okunamadı: {src.name}",
+                    f"the file could not be read as UTF-8 plain text: {src.name}"))
+            return 2
     work = rnd.new_work_dir(args.ad)
     work.mkdir(parents=True)
     from . import dil
@@ -776,7 +826,7 @@ def cmd_new(args) -> int:
     if not showcase:
         shutil.copyfile(template if template.is_file() else TEMPLATES_DIR / "brief.md", work / "brief.md")
     if src:
-        shutil.copyfile(src, work / f"metin{src.suffix or '.md'}")
+        shutil.copyfile(src, work / f"metin{src.suffix.lower() or '.md'}")
     if showcase:
         # Hakemlere yalnızca metin.* ve brief.md gider; cevap anahtarı klasörde durur ama isteme girmez.
         shutil.copyfile(showcase / "brief.md", work / "brief.md")
@@ -832,9 +882,15 @@ def cmd_review(args, cfg) -> int:
     from . import round as rnd
     from .guard import check_inputs
 
-    target = pathlib.Path(args.hedef).expanduser()
-    if not target.exists() and (rnd.RUNS_DIR / args.hedef).exists():
-        target = rnd.RUNS_DIR / args.hedef
+    from .loop import kisa_ad_coz
+    try:
+        hedef = kisa_ad_coz(args.hedef)
+    except FileNotFoundError as e:
+        print(e)
+        return 2
+    target = pathlib.Path(hedef).expanduser()
+    if not target.exists() and (rnd.RUNS_DIR / hedef).exists():
+        target = rnd.RUNS_DIR / hedef
     target = target.resolve()
 
     if target.is_dir():                       # çalışma klasörü: metin.* + brief.md

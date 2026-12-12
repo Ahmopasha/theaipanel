@@ -195,7 +195,7 @@ def bellek() -> int | None:
     """Fiziksel bellek (bayt)."""
     try:
         if sys.platform == "darwin":
-            return int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True,
+            return int(subprocess.run([shutil.which("sysctl") or "/usr/sbin/sysctl", "-n", "hw.memsize"], capture_output=True, text=True,
                                       timeout=5).stdout.strip())
         return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
     except (OSError, ValueError, subprocess.SubprocessError, AttributeError):
@@ -204,9 +204,9 @@ def bellek() -> int | None:
 
 def bos_disk() -> int | None:
     yol = modeller_klasoru()
-    while not yol.exists() and yol != yol.parent:
-        yol = yol.parent
-    try:
+    try:                                    # Python 3.12 ve öncesinde exists() izin hatasını yükseltir
+        while not yol.exists() and yol != yol.parent:
+            yol = yol.parent
         return shutil.disk_usage(yol).free
     except OSError:
         return None

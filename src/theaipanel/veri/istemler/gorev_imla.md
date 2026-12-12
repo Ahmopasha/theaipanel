@@ -27,7 +27,7 @@ Soldaki bölüm metinde harfi harfine geçmeli. Noktalama hatasında hatanın ç
 
 - `birşey -> bir şey`
 - `İstanbulda -> İstanbul'da`
-- `geldi ama gitmedi ve -> geldi, ama gitmedi ve`
+- `Evet bunu biliyorum -> Evet, bunu biliyorum`
 
 ## İncelenecek metin
 

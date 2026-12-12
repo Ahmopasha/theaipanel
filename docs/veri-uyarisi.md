@@ -36,7 +36,7 @@ Bu bölüm hukuki görüş değildir; kurumunuzun veri politikası ve sağlayıc
 
 CLI'lar kabuğunuzdaki ortam değişkenlerini görür:
 `ANTHROPIC_BASE_URL` (Claude Code) ya da `OPENAI_BASE_URL` (Codex) tanımlıysa metin o adrese gider (ör. bir kurum ağ
-geçidi). Panel bu durumda `doctor`, `adaptorler`, kurulum sihirbazı ve web arayüzünde
+geçidi). Panel bu durumda `doctor`, `adapters`, kurulum sihirbazı ve web arayüzünde
 "Metin `<adres>` adresine gönderilir" yazar ve her turun başında bir not basar; turun `round.json` dosyasındaki
 `conditions.endpoints` alanına da kaydeder. Yalnızca adresin ana makinesi gösterilir; adresteki kullanıcı bilgisi, yol
 ve anahtar okunmaz ve yazılmaz. Antigravity ve Kimi Code için adres değişikliği algılanmaz.
@@ -46,8 +46,10 @@ ve anahtar okunmaz ve yazılmaz. Antigravity ve Kimi Code için adres değişikl
 - Her sağlayıcının veri saklama, eğitimde kullanma ve otomatik (başsız) kullanım koşulları farklıdır ve aboneliğinize
   göre değişir. Bunları kendiniz okuyun. Panel bu koşullar hakkında bir güvence vermez.
 - **Gönderilmemesi gereken veriler** (hasta verisi, müşteri bilgisi, gizli proje adları) için yapılandırmada
-  `data_guard.patterns` tanımlayın. Bu desenlerden biri geçen metin onayınız olmadan gönderilmez; kimlik tablosuna
-  benzeyen (çok sayıda uzun sayısal alan içeren) satırlar bulunan metin gönderilmez. Bu tarama bir yardımcıdır, tam bir veri
-  sızıntısı önleme sistemi değildir.
+  `data_guard.patterns` tanımlayın (varsayılan liste boştur). Bu desenlerden biri geçen metin onayınız olmadan
+  gönderilmez. Kimlik tablosuna benzeyen (çok sayıda uzun sayısal alan içeren, ör. müşteri numaraları) satırlar
+  bulunan metin de onayınız olmadan gönderilmez; sıradan bir sayı tablosu da bu kurala uyabilir, onaylarsanız gider.
+  Bütün roller bu bilgisayardaki yerel modeldeyse (Ollama) metin bilgisayardan çıkmadığı için bu denetim yapılmaz.
+  Bu tarama bir yardımcıdır; kişisel veri ya da parola algılama sistemi değildir.
 - Hata bildirirken ham çıktıları (raporlar, istemler, `raw/` klasörü) paylaşmayın: metninizin parçalarını içerirler.
   `theaipanel doctor --json` çıktısını paylaşmadan önce içindeki yolları gözden geçirin.

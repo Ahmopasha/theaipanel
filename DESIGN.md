@@ -116,7 +116,7 @@ metin (raporlar, taslak) 65–75 karakter satır genişliğinde okunur. Kod, mod
 
 En fazla 70rem genişlik, iki yanda en az 1.5rem boşluk. Bölümler arası boşluk (`xl`), bölüm içi gruplar arası (`lg`),
 alan ile etiketi arası (`xs`–`sm`). Başlığın üstündeki boşluk altındakinden büyüktür. Dar ekranda (telefon) her şey tek
-sütun; formlar iki sütundan teke iner. Üst menü: marka solda, sekmeler (Nasıl çalışır? · Çalışmalar · Ayarlar) yanında.
+sütun; formlar iki sütundan teke iner. Üst menü: marka solda, sekmeler (Çalışmalar · Yeni çalışma · Yerel modeller) yanında; ayarlar her çalışmanın kendi sayfasındadır.
 
 ## Elevation & Depth
 

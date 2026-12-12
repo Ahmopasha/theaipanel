@@ -33,6 +33,12 @@ class Dugum {
     };
   }
   get options() { return this.tur === "select" ? this.children : undefined; }
+  get firstElementChild() { return this.children.find((cocuk) => typeof cocuk !== "string"); }
+  get nextSibling() {
+    const kardesler = this.ebeveyn?.children ?? [];
+    const sonraki = kardesler[kardesler.indexOf(this) + 1];
+    return sonraki && typeof sonraki === "object" ? sonraki : {textContent: ""};
+  }
   get value() {
     return this.options && !this.options.some((secenek) => secenek.value === this.deger) ? "" : this.deger;
   }
@@ -559,6 +565,72 @@ class TestUiIstemci(unittest.TestCase):
           assert.equal(olustur.textContent, yazi("olustur_ve_baslat"));
           assert.equal(olustur.nitelikler.has("aria-busy"), false);
           assert.equal(location.hash, "#/calisma/ornek");
+        """)
+
+    def test_yeni_calisma_onaydan_sonra_metin_degisirse_eski_onay_gecmez(self):
+        # Gönderim onayı istendikten sonra kullanıcı geri dönüp metni değiştirirse eski kutu eski metni göndermemeli.
+        self.javascript_calistir("""
+          const gonderimler = [];
+          const bekle = () => new Promise((coz) => setTimeout(coz, 5));
+          globalThis.fetch = async (url, {method, body} = {}) => {
+            if (url === "/api/sablon/brief") return {ok: true, json: async () => ({brief: "Brief"})};
+            if (url === "/api/olcutler") return {ok: true, json: async () => ({olcutler: ["genel"]})};
+            if (url === "/api/ayarlar/yeni") return {ok: true, json: async () => ({
+              kaynak: "genel", adaptorler: [{ad: "claude", kurulu: true, modeller: []}],
+              ayarlar: {reviewers: [], max_rounds: 4, min_reviewers: 1, gate: "manual", keep_awake: true},
+            })};
+            assert.equal(url, "/api/calismalar");
+            const veri = JSON.parse(body);
+            gonderimler.push(veri);
+            if (!veri.gonderim_onayi) return {ok: false, status: 422, json: async () => ({
+              kod: "gonderim_onayi", hata: "Metin şu sağlayıcılara gider:", alicilar: [{rol: "hakem", adapter: "codex"}]})};
+            return {ok: true, json: async () => ({ad: "ornek"})};
+          };
+          const sayfa = await yeniSayfasi(new AbortController().signal);
+          const [form, ikinci] = sayfa.children.slice(1);
+          alaniBul(form, "ad").value = "ornek";
+          alaniBul(form, "metin").value = "Eski metin";
+          await form.tetikle("submit");
+          const ayarFormuDugumu = dugumBul(ikinci, (dugum) => dugum.tur === "form");
+          await ayarFormuDugumu.tetikle("submit");
+          await bekle();
+          assert.equal(gonderimler.length, 1);
+          const panel = dugumBul(ikinci, (d) => /veri-onayi/.test(d.className));
+          assert.equal(panel.hidden, false);
+          const kutu = dugumBul(panel, (d) => d.tur === "input" && d.type === "checkbox");
+
+          // Geri dön, metni değiştir, ileri git; eski kutuyu işaretle: hiçbir şey gönderilmemeli.
+          const geri = dugumBul(ikinci, (d) => d.tur === "button" && d.textContent === yazi("geri"));
+          await geri.tetikle("click");
+          assert.equal(panel.hidden, true);
+          alaniBul(form, "metin").value = "Yeni metin";
+          await form.tetikle("submit");
+          kutu.checked = true;
+          await kutu.tetikle("change");
+          await bekle();
+          assert.equal(gonderimler.length, 1);
+
+          // Ayar formunda bir değişiklik de bekleyen onayı düşürür.
+          await ayarFormuDugumu.tetikle("submit");
+          await bekle();
+          assert.equal(gonderimler.length, 2);
+          assert.equal(panel.hidden, false);
+          await ayarFormuDugumu.tetikle("change");
+          assert.equal(panel.hidden, true);
+          kutu.checked = true;
+          await kutu.tetikle("change");
+          await bekle();
+          assert.equal(gonderimler.length, 2);
+
+          // Yeniden gönderilip onaylanınca yeni metin gider.
+          await ayarFormuDugumu.tetikle("submit");
+          await bekle();
+          kutu.checked = true;
+          await kutu.tetikle("change");
+          await bekle();
+          const son = gonderimler.at(-1);
+          assert.equal(son.gonderim_onayi, true);
+          assert.equal(son.metin, "Yeni metin");
         """)
 
     def test_is_gunlugu_yeni_satiri_izler_ve_hata_rozetini_gosterir(self):

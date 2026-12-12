@@ -162,7 +162,8 @@ def _finding_index(reviews: dict[str, dict]) -> dict[str, dict]:
 
 
 def _qv(v) -> str:
-    return _(*{True: ("alıntı dogrulandi", "quote verified"), False: ("ALINTI TASLAKTA YOK", "QUOTE NOT IN DRAFT"),
+    # Panel yalnızca alıntının taslakta harfi harfine geçtiğini denetler; iddianın doğruluğunu değil.
+    return _(*{True: ("alıntı taslakta var", "quote found in draft"), False: ("ALINTI TASLAKTA YOK", "QUOTE NOT IN DRAFT"),
                None: ("alıntı yok", "no quote")}[v])
 
 
@@ -265,6 +266,10 @@ def write_editor_md(path: pathlib.Path, n: int, editor: dict, plan_ids: dict, re
     weak_note = f" — {_('olağan dışı çağrılar', 'unusual calls')}: {'; '.join(weak)}" if weak else ""
     resolved = f" · {_('çözüldü', 'resolved')}: {', '.join(editor['resolved'])}" if editor["resolved"] else ""
     round_verdict = schema_value(editor["round_verdict"])
+    # Kabul edilen bir madde de sizden bilgi isteyebilir (yalnızca yazarın bildiği sayı, ad …); sayaç bunu da söyler.
+    author_qs = [it for it in items if it["decision"] != "ret" and (it.get("plan") or {}).get("author_input_needed")]
+    author_note = (_(f" · {len(author_qs)} maddede sizden bilgi isteniyor", f" · {len(author_qs)} need your input")
+                   if author_qs else "")
 
     L = [_(f"# Tur {n} — editör raporu", f"# Round {n} — editör report"), "",
          f"**{_('Tur kararı', 'Round verdict')}:** {round_verdict}  ",
@@ -272,7 +277,7 @@ def write_editor_md(path: pathlib.Path, n: int, editor: dict, plan_ids: dict, re
          f"{_('geldi', 'received')}{missing_note}{weak_note}  ",
          _(f"**Kayıtlar:** {len(asked)} size soruluyor · {len(accepted)} kabul · {len(rejected)} ret",
            f"**Items:** {len(asked)} for your decision · {len(accepted)} accepted · {len(rejected)} rejected")
-         + resolved, "",
+         + author_note + resolved, "",
          *(stop + [""] if stop else []),
          *([f"**{_('Uzunluk', 'Length')}:** {length['words']} / {length['limit']} "
             + _("kelime ([YAZAR] hariç)", "words (excluding [YAZAR])")

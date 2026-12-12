@@ -19,6 +19,36 @@ import yaml
 
 from . import surec
 
+
+def gosterim_yolu(p) -> str:
+    """Kullanıcıya yazılan yol: çalışılan klasörün içindeyse göreli; değilse ev klasöründekiler ~/ ile; ötekiler tam.
+    Ev klasöründe çalışırken de ~/ yazılır (`.config/...` gibi göreli bir yol kafa karıştırır)."""
+    p = pathlib.Path(p)
+    try:
+        tam = p.resolve()
+    except OSError:
+        tam = p
+    ev = pathlib.Path.home()
+    try:
+        ev_tam = ev.resolve()
+    except OSError:
+        ev_tam = ev
+    try:
+        cwd = pathlib.Path.cwd().resolve()
+    except OSError:
+        cwd = None
+    if cwd is not None and cwd != ev_tam:
+        try:
+            return str(tam.relative_to(cwd))
+        except ValueError:
+            pass
+    for kok in (ev_tam, ev):
+        try:
+            return "~/" + str(tam.relative_to(kok)) if tam != kok else "~"
+        except ValueError:
+            continue
+    return str(p)
+
 PACKAGE_DIR = pathlib.Path(__file__).resolve().parent
 DATA_DIR = PACKAGE_DIR / "veri"
 PROMPTS_DIR = DATA_DIR / "istemler"          # hakem, editör, revizör istemleri

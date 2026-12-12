@@ -13,10 +13,14 @@
   saklanır. Düzenlenen metin hiçbir modele gönderilmez; düzenleme sürerken son kabul düğmeleri kapalıdır.
 - **Son metin:** biten bir çalışmanın sayfası "Son metin" sekmesiyle açılır. Metin okunur biçimde gösterilir,
   dosyanın bilgisayarınızdaki yeri yazılır ve "Kopyala" ile tamamı panoya alınır.
-- **Yeni çalışma:** metni yapıştırın ya da dosyadan yükleyin, görev tanımını doldurun, ölçütü seçin.
-- **Ayarlar:** hakemler, editör, düzeltici, bağımsız hakem; model ve çaba düzeyi; tur sayısı, karar modu. Kaydetmeden
-  önce yapılandırma `config.yaml.bak` olarak yedeklenir; diğer ayarlarınız (veri koruma desenleri, çalışma klasörü …)
-  korunur.
+- **Yeni çalışma:** metni yapıştırın ya da dosyadan yükleyin (.md, .txt, .tex), görev tanımını doldurun, ölçütü seçin.
+  İkinci adımda yalnızca bu çalışmanın ayarlarını seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara
+  gideceği gösterilir; onaydan sonra metni ya da ayarları değiştirirseniz onay yeniden sorulur.
+- **Ayarlar (çalışmanın):** bir çalışmanın sayfasındaki Ayarlar bağlantısı yalnızca o çalışmanın hakemlerini, editörünü,
+  düzelticisini, bağımsız hakemini, modellerini, çaba düzeylerini, tur sayısını ve karar modunu açar. Genel ayarlar
+  (veri koruma desenleri, `ollama.max_ctx`, zaman aşımları, kullanım sınırları, çalışmalar klasörü) web arayüzünde
+  değil, ayar dosyasında (`~/.config/theaipanel/config.yaml`) durur; yeni çalışmanın başlangıç değerleri de oradan gelir.
+- **Yerel modeller:** Ollama'yı kurma, model indirme ve silme.
 
 ## Kapanma
 

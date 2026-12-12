@@ -74,6 +74,14 @@ class GorevliAdaptor:
     def __getattr__(self, ad):
         return getattr(self._a, ad)
 
+    @staticmethod
+    def bicim_notu(_hata: str) -> str:
+        """Biçim hatasında yeniden deneme notu: bu görev JSON değil satır ister (genel not 'JSON' der, modeli
+        şaşırtır)."""
+        return ("\n\n---\nÖNCEKİ DENEME GEÇERSİZDİ: yanıtında `metindeki biçim -> doğru biçim` biçiminde, solu metinde "
+                "harfi harfine geçen bir satır bulunamadı. Aynı görevi baştan yap. Yalnızca bu satırları yaz; hata "
+                "yoksa yalnızca `HATA YOK` yaz. JSON, başlık ya da açıklama yazma.\n")
+
     def run(self, prompt_text, *a, **k):
         sonuc = self._a.run(prompt_text, *a, **k)
         if sonuc.ok:

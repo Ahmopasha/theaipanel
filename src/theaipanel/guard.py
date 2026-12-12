@@ -4,7 +4,9 @@ Desenler kullanıcı tarafından tanımlanır: config → data_guard.patterns (�
 bir müşteri kodu, "gizli"). Paket hiçbir deseni varsayılan olarak içermez.
 - Desenlerden biri geçen satırlar gösterilir ve açık onay istenir (metin
   bu adları yalnızca anıyor olabilir).
-- Çok sayıda kimlik içeren tablo/CSV benzeri satırlar varsa hiç çalıştırılmaz.
+- Çok sayıda kimlik içeren tablo/CSV benzeri satırlar varsa (ör. müşteri numaraları) bunlar da gösterilir ve
+  açık onay istenir; sıradan bir sayı tablosu da bu kurala uyabilir, karar kullanıcınındır.
+- Bütün roller bu bilgisayardaki yerel modeldeyse (Ollama) metin bilgisayardan çıkmaz; denetim yapılmaz.
 """
 from __future__ import annotations
 
@@ -25,12 +27,27 @@ class GuardReport:
     table_rows: list[tuple[int, str]]
 
     @property
-    def blocked(self) -> bool:
+    def tablo_suphesi(self) -> bool:
+        """Kimlik tablosuna benzeyen satır sayısı sınırı aştı mı (onay istenir)."""
         return len(self.table_rows) >= TABLE_ROW_LIMIT
 
     @property
     def needs_confirmation(self) -> bool:
-        return bool(self.pattern_hits)
+        return bool(self.pattern_hits) or self.tablo_suphesi
+
+
+# Metni bu bilgisayardan çıkarmayan araçlar. Sahte (demo) araç bilerek dışarıda: demoda da denetim görünsün.
+YEREL_ARACLAR = frozenset({"ollama"})
+
+
+def yalniz_yerel(cfg: dict) -> bool:
+    """Metni alacak bütün roller (açık hakemler, editör, düzeltici, açık bağımsız hakem) yerel modelde mi?"""
+    roller = [r for r in cfg.get("reviewers") or [] if isinstance(r, dict) and r.get("enabled", True)]
+    roller += [cfg.get("editor"), cfg.get("reviser")]
+    h = cfg.get("holdout")
+    if isinstance(h, dict) and h.get("enabled"):
+        roller.append(h)
+    return bool(roller) and all(isinstance(r, dict) and r.get("adapter") in YEREL_ARACLAR for r in roller)
 
 
 def scan(text: str, patterns: list[str]) -> GuardReport:
@@ -49,24 +66,24 @@ def check_inputs(texts: dict[str, str], cfg: dict, *, assume_yes: bool = False,
                  ask=input, out=print) -> bool:
     """True → devam edilebilir. texts: {etiket: metin}."""
     guard = cfg.get("data_guard") or {}
-    if not guard.get("enabled", True):
+    if not guard.get("enabled", True) or yalniz_yerel(cfg):
         return True
     ok = True
     for name, text in texts.items():
         rep = scan(text, guard.get("patterns") or [])
-        if rep.blocked:
-            out(_(f"VERI KORUMA: {name} içinde {len(rep.table_rows)} tablo/CSV benzeri kimlik satırı var; "
-                  f"çalıştırılmıyor. İlk satırlar:",
-                  f"DATA GUARD: {name} contains {len(rep.table_rows)} table/CSV-like rows with identifiers. "
-                  f"Run blocked. First rows:"))
+        if rep.tablo_suphesi:
+            out(_(f"VERİ KORUMA: {name} içinde {len(rep.table_rows)} tablo/CSV benzeri, uzun sayılı satır var "
+                  f"(müşteri ya da kişi numarası olabilir). İlk satırlar:",
+                  f"DATA GUARD: {name} contains {len(rep.table_rows)} table/CSV-like rows with long numbers "
+                  f"(possibly customer or person IDs). First rows:"))
             for no, line in rep.table_rows[:5]:
                 out(f"  {no}: {line[:120]}")
-            return False
-        if rep.needs_confirmation:
-            out(_(f"VERI KORUMA: {name} içinde korunan desenler geçiyor:",
+        if rep.pattern_hits:
+            out(_(f"VERİ KORUMA: {name} içinde korunan desenler geçiyor:",
                   f"DATA GUARD: {name} contains protected patterns:"))
             for no, line in rep.pattern_hits[:20]:
                 out(f"  {no}: {line[:160]}")
+        if rep.needs_confirmation:
             if assume_yes:
                 out(_("  (--yes verildi, devam ediliyor)", "  (--yes supplied, continuing)"))
                 continue
