@@ -214,6 +214,7 @@ const T = {
     devam_et: "Devam et",
     bitir: "Bitir",
     aciklarla_bitir: "Açık maddelerle bitir",
+    aciklarla_bitir_soru: "Bu turun planı uygulanmadan çalışma bitirilir: son metin, bu turda incelenen taslak olur ve açık maddeler açık kalır. Bitirilsin mi?",
     is_gunlugu: "İş günlüğü",
     gunluk_bos: "Henüz günlük kaydı yok.",
     is_calisiyor: "Arka planda çalışıyor...",
@@ -979,8 +980,12 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
   const kaydetTus = dugme("kaydet");
   const devamTus = dugme("kaydet_ve_devam", null, "birincil");
   kaydetTus.type = devamTus.type = "submit";
-  const bitirTus = aciklarlaBitir && dugme("aciklarla_bitir", () => {
+  // Açık maddelerle bitirme her karar adımında var. Olağan karar adımında (kapida) bu turun planı uygulanmadan
+  // bitirileceği için önce sorulur. aciklarlaBitir: durma kuralı sağlanamadı / yazar bilgisi bekleniyor (soru yok).
+  const bitirTus = dugme("aciklarla_bitir", async () => {
     durumKutusu.textContent = "";
+    if (!aciklarlaBitir && await onayPenceresi(yazi("aciklarla_bitir_soru"),
+      [["aciklarla_bitir", "birincil"], ["vazgec"]]) !== "aciklarla_bitir") return;
     return eylemCalistir(alanlar, hataKutusu, bitirTus, "bitiriliyor", () => iseBasla("bitir"));
   });
 
@@ -1071,7 +1076,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
 
   const eylemler = oge("div", null, "eylemler karar-eylemleri");
   eylemler.append(kaydetTus, devamTus);
-  if (bitirTus) eylemler.append(bitirTus);
+  eylemler.append(bitirTus);
   const taslak = taslakAdi ? taslakOku(taslakAdi) : null;
   kartlariGoster(kararlar, taslak);
   if (taslak && taslak.round === belge.round) {

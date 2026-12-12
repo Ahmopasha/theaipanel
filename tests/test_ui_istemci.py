@@ -785,6 +785,25 @@ class TestUiIstemci(unittest.TestCase):
           assert.equal(basladi, 1);
         """)
 
+    def test_olagan_karar_adiminda_acik_maddelerle_bitir_once_sorar(self):
+        self.javascript_calistir("""
+          const kararlar = {round: 2, onay_bekleyen: [], user_items: [], ask: [],
+            plan: [{id: "P-01", ledger_id: "I-003", title: "Bir", decision: "kabul", severity: "major", action: "a"}]};
+          const baslatilan = [];
+          let cevap = "vazgec";
+          const sorulan = [];
+          onayPenceresi = async (mesaj) => { sorulan.push(mesaj); return cevap; };
+          const form = kararFormu(kararlar, "", async (body) => ({kararlar: body}),
+            async (eylem) => { baslatilan.push(eylem); }, false, null);
+          const bitir = dugumBul(form, (d) => d.tur === "button" && d.textContent === yazi("aciklarla_bitir"));
+          assert.ok(bitir, "olağan karar adımında da açık maddelerle bitirilebilir");
+          await bitir.tetikle("click");
+          assert.deepEqual([sorulan.length, baslatilan], [1, []]);
+          cevap = "aciklarla_bitir";
+          await bitir.tetikle("click");
+          assert.deepEqual(baslatilan, ["bitir"]);
+        """)
+
     def test_karar_taslagi_saklanir_geri_yuklenir_ve_kayitta_silinir(self):
         self.javascript_calistir("""
           const depo = new Map();

@@ -8,6 +8,8 @@
   Editörün planındaki maddeler seçili gelmez: her birini kabul ya da ret yapın ya da "Editörün önerdiklerinin hepsini
   kabul et" düğmesine basın; seçmediğiniz madde varken "Kaydet ve devam et" çalışmaz. "Kendi maddeni ekle" ile kendi
   maddenizi yazarsınız. Arka planda `decisions.yaml` yazılır ve `theaipanel continue` ile aynı işlem çalışır.
+  "Açık maddelerle bitir" çalışmayı bu turun planını uygulamadan, son taslakla bitirir (`theaipanel finish` ile aynı);
+  olağan karar adımında önce sorar.
 - **Madde numaraları:** her kartın üstünde maddenin numarası yazar: editörün planında `P-01 · I-003` (bu turun plan
   numarası · kalıcı kayıt numarası), kararı size bırakılan maddelerde `I-081`. Ajan araçları (Claude Code, Codex,
   Antigravity, Kimi) maddeleri aynı biçimde anar; tarayıcıda aratarak (Ctrl+F / Cmd+F) kartı bulabilirsiniz.

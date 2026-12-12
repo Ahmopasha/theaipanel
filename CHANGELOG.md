@@ -23,6 +23,12 @@ Karar adımı daha sade ve daha açık: editörün önerisi artık kendiliğinde
   aynı uzun cümleyi bulur. Sahte düzeltici yalnızca kabul ettiğiniz maddeleri uygular; uzun cümleyi gerçekten ikiye
   böler, böylece `changes.diff`'te farkı görürsünüz.
 
+### Düzeltildi
+- **Web arayüzünde "Açık maddelerle bitir" olağan karar adımında yoktu:** düğme yalnızca "durma kuralı sağlanamadı" ve
+  "yazar bilgisi bekleniyor" durumlarında görünüyordu; ajan aracı ise kullanıcıya her karar adımında bu düğmeyi
+  gösterebiliyordu. Artık her karar adımında var; olağan karar adımında bu turun planının uygulanmayacağını söyleyip
+  önce sorar.
+
 ## [0.7.3] - 2026-12-12
 
 Yayın öncesi dış incelemelerde bulunan hatalar ve ilk kullanım düzeltmeleri.
