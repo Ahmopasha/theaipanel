@@ -2,7 +2,7 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
-## [0.7.0] - 2026-12-10
+## [0.7.0] - 2026-12-12
 
 ### Eklendi
 - Yerel modeller (Ollama): bilgisayarınızda çalışan Ollama'daki modeller hakem, editör, düzeltici ya da bağımsız hakem
@@ -17,6 +17,23 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
   Linux'ta terminalden resmi betik), modelleri indirir, listeler ve siler. İndirmeden önce boyut, boş disk ve bellek
   söylenir ve sorulur; disk ya da bellek yetmezse uyarılır. Ollama çalışmıyorsa panel inceleme başlarken onu yalnızca
   bu bilgisayara bağlı olarak arka planda kendisi başlatır; yalnızca kendi başlattığını durdurur.
+- Hugging Face'teki GGUF modelleri (`hf.co/<kurum>/<depo>:<nicemleme>`) de indirilebilir; boyutları indirmeden önce
+  söylenir. Sohbet şablonu olmayan ham (base) bir model indirilince panel, talimat isteyen işlerde yanıtını
+  bitirmeyebileceği konusunda uyarır.
+- `theaipanel verify --tools ollama`: gerçek yalıtım testleri Ollama rolleriyle de çalışır.
+
+### Değişti
+- README yeniden düzenlendi (içerik silinmedi): başta içindekiler ve "Bir bakışta" tabloları; adımlar tablolarda,
+  uzun bölümler tıklayınca açılır.
+- Ollama kurulu değilse Ayarlar ve `doctor` bunu "kurulu değil" diye gösterir; Ayarlar'da Yerel modeller sayfasına
+  bağlantı verilir. Turun başındaki not, yerel model için metnin bilgisayardan çıkmadığını söyler.
+
+### Düzeltildi
+- Metin kipindeki düzeltici (Codex, Antigravity, Kimi, Ollama): işaret satırlarının sonundaki boşluklar yanıtı
+  geçersiz kılmaz; taslakta olmayan satır sonu boşlukları atılır. Model listede olmayan bir dosya için blok verirse o
+  blok yazılmaz ve rapora not düşülür; yanıtın tamamı reddedilmez.
+- Ollama: yanıtını bitirmeyen model çağrıyı kilitlemez (yanıt sınırı); zaman aşımı "bağlantı hatası" değil
+  "zaman aşımı" olarak bildirilir.
 
 ## [0.6.6] - 2026-12-11
 
