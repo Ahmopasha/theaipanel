@@ -68,6 +68,8 @@ const T = {
     id: "Hakem kimliği",
     hakem_kimlik_ornegi: "ör. hakem-claude",
     enabled: "Etkin",
+    hakem_gorevi: "Görevi",
+    genel_inceleme: "Genel inceleme",
     editor: "Editör",
     reviser: "Düzeltici",
     holdout: "Bağımsız hakem",
@@ -1786,7 +1788,7 @@ function ayarBolumu(anahtar) {
 }
 
 // secenekler.tus: gönder düğmesinin yazısı; secenekler.calismaya: true ise arayüz dili gibi genel alanlar gösterilmez.
-function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji, secenekler = {}) {
+function ayarFormu({ayarlar, adaptorler, hakem_gorevleri: hakemGorevleri = []}, signal, kaydet, bildir, basariMesaji, secenekler = {}) {
   const formSecenekleri = secenekler;
   const form = oge("form");
   form.noValidate = true; // Doğrulama mesajları API'den ilgili alanla birlikte gelir.
@@ -1834,9 +1836,14 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji, 
     etkin.type = "checkbox";
     etkin.checked = hakem.enabled;
     const rol = ayarRolu(hakem, katalog, kurulu);
+    const gorevler = hakemGorevleri.length ? hakemGorevleri : [{ad: "", etiket: yazi("genel_inceleme")}];
+    const gorev = secici(gorevler.map((g) => g.ad), hakem.gorev ?? "",
+      (ad) => gorevler.find((g) => g.ad === ad)?.etiket ?? ad);
+    gorev.addEventListener("change", degisti);
     const kayit = {oku: () => ({
       id: kimlik.value, enabled: etkin.checked,
       ...(rol.oku() ?? BOS_AYAR_ROLU),
+      ...(gorev.value ? {gorev: gorev.value} : {}),
     })};
     const sil = dugme("hakem_sil", () => {
       hakemler.splice(hakemler.indexOf(kayit), 1);
@@ -1846,7 +1853,7 @@ function ayarFormu({ayarlar, adaptorler}, signal, kaydet, bildir, basariMesaji, 
     });
     const eylemler = oge("div", null, "eylemler");
     eylemler.append(ayarAlani("enabled", etkin), sil);
-    ust.append(ayarAlani("id", kimlik), eylemler);
+    ust.append(ayarAlani("id", kimlik), ayarAlani("gorev", gorev, "hakem_gorevi"), eylemler);
     kart.append(ust, rol.kutu);
     hakemListesi.append(kart);
     hakemler.push(kayit);
@@ -2301,6 +2308,18 @@ async function sayfayiAc() {
     }
   }
 }
+
+// Nabız: sayfa açık olduğu sürece sunucuya haber verir. Bütün panel sekmeleri kapanınca nabız kesilir ve terminaldeki
+// arayüz birkaç dakika sonra kendiliğinden kapanır (arka planda iş varsa o bitince).
+const NABIZ_ARALIGI = 20000;
+function nabiz() {
+  if (belirtec) istek("/api/nabiz").catch(() => {});
+}
+const nabizZamanlayici = setInterval(nabiz, NABIZ_ARALIGI);
+nabizZamanlayici?.unref?.(); // yalnızca Node (testler): zamanlayıcı süreci açık tutmasın
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") nabiz();
+});
 
 window.addEventListener("hashchange", sayfayiAc);
 sayfayiAc();

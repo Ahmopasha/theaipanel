@@ -16,6 +16,7 @@ import mimetypes
 import pathlib
 import secrets
 import socket
+import time
 import urllib.parse
 
 from ..dil import _
@@ -49,6 +50,15 @@ class Uygulama:
         from .yerel import YerelIsler
         self.yerel = YerelIsler()
         self.port = 0
+        self.son_nabiz: float | None = None     # açık bir panel sayfasının son isteği (time.monotonic)
+
+    def nabiz(self) -> None:
+        self.son_nabiz = time.monotonic()
+
+    def mesgul(self) -> bool:
+        """Arka planda süren bir iş (inceleme turu ya da yerel model indirme/kurma) var mı?"""
+        yerel = self.yerel.durum()
+        return bool(self.isler.suren()) or bool(yerel and yerel.get("durum") == "suruyor")
 
     def yapilandirmayi_yenile(self, yol) -> None:
         """Ayarlar kaydedilince yeni yapılandırma yüklenir; çalışan işler eski yapılandırmayla biter."""
@@ -181,6 +191,9 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                             f"(Origin={self.headers.get('Origin')!r}, Host={self.headers.get('Host')!r})."))
                     return self._json(403, {"hata": _("istek reddedildi (Origin)", "request refused (Origin)"),
                                             "kod": "origin"})
+                self.uyg.nabiz()                  # açık bir sayfa var: arayüz kendiliğinden kapanmaz
+                if yol.rstrip("/") == "/api/nabiz":
+                    return self._json(200, {"tamam": True})
                 kod, veri = self._api(yontem, yol[len("/api/"):].strip("/").split("/"))
                 return self._json(kod, veri)
             if yontem != "GET":
@@ -291,7 +304,19 @@ def kur(cfg: dict, port: int = 0, belirtec: str | None = None, config_yolu=None)
     return sunucu, uyg
 
 
-def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_yolu=None) -> int:
+KAPANMA_SURESI = 150.0      # sn: sayfalar bu kadar sessiz kalırsa arayüz kapanır. Tarayıcılar arka plandaki sekmenin
+                            # zamanlayıcılarını dakikada bire kadar yavaşlatabildiği için nabız aralığının çok üstünde.
+
+
+def kendiliginden_kapanmali(uyg: "Uygulama", simdi: float | None = None, sure: float = KAPANMA_SURESI) -> bool:
+    """Bir panel sayfası açılmış, sonra hepsi kapanmış ve arka planda iş yoksa True."""
+    if uyg.son_nabiz is None or uyg.mesgul():
+        return False
+    return (time.monotonic() if simdi is None else simdi) - uyg.son_nabiz > sure
+
+
+def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_yolu=None,
+             kapanma_suresi: float | None = KAPANMA_SURESI) -> int:
     import webbrowser
     try:
         sunucu, uyg = kur(cfg, port, config_yolu=config_yolu)
@@ -304,6 +329,11 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
     out(_(f"Adres: {adres}", f"Address: {adres}"))
     out(_("Bu adresi paylaşmayın: içindeki anahtar oturumunuzu açar. Durdurmak için Ctrl+C.",
           "Do not share this address: its key opens your session. Press Ctrl+C to stop."))
+    if kapanma_suresi:
+        out(_("Tarayıcıda panelin bütün sekmelerini kapattığınızda arayüz birkaç dakika içinde kendiliğinden kapanır "
+              "(arka planda süren bir iş varsa o bitince).",
+              "When you close every panel tab in the browser, the interface stops by itself within a few minutes "
+              "(after any running background job finishes)."))
     if tarayici:
         webbrowser.open(adres)
     import threading
@@ -314,6 +344,11 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
             try:
                 t.join(0.5)
                 if not t.is_alive():
+                    break
+                if kapanma_suresi and kendiliginden_kapanmali(uyg, sure=kapanma_suresi):
+                    out(_("\nTarayıcıda açık panel sayfası kalmadı; arayüz kapatıldı. Yeniden açmak için: theaipanel ui",
+                          "\nNo panel page is open in the browser any more; the interface has stopped. "
+                          "To open it again: theaipanel ui"))
                     break
             except KeyboardInterrupt:
                 suren = uyg.isler.suren()

@@ -58,6 +58,8 @@ theaipanel ui
 Komut, tarayıcınızda yerel bir arayüz açar (açılmazsa terminalde yazan adresi tarayıcınıza yapıştırın). İnternette
 bir site değildir: sunucu yalnızca bu bilgisayardan (`127.0.0.1`) erişilebilir ve her açılışta tek kullanımlık bir
 anahtar üretir. Terminal penceresi açık kaldığı sürece çalışır; işiniz bitince terminalde Ctrl+C ile kapatın.
+Tarayıcıda panelin bütün sekmelerini kapatırsanız arayüz birkaç dakika içinde kendiliğinden de kapanır; arka planda
+süren bir iş (inceleme turu, model indirme) varsa o bitene kadar bekler.
 
 ![Web arayüzünde Çalışmalar sayfası: bir çalışma, durumu ve tur sayısı](https://raw.githubusercontent.com/Ahmopasha/theaipanel/v0.6.6/docs/img/web-calismalar.png)
 
@@ -235,6 +237,9 @@ ile başka bir ayar dosyası kullanabilir.
   `THEAIPANEL_HOME` ile değiştirilebilir). Yazdığınız değerler varsayılanların üzerine geçer.
 - CLI yolları yazılmazsa PATH'te aranır. Çalışmalar `works_dir` klasöründe durur (varsayılan `~/theaipanel-calismalar`).
 - Kendi ölçütlerinizi `~/.config/theaipanel/olcutler/<ad>.md` olarak ekleyebilirsiniz.
+- **Hakem görevi:** Bir hakem genel inceleme yerine yalnızca **Türkçe yazım ve noktalama** kurallarını (TDK Yazım
+  Kılavuzu) denetleyebilir. Ayarlar'da hakemin **Görevi** alanından seçilir ya da ayar dosyasında hakeme
+  `gorev: imla` yazılır. Bu hakemin bulguları da öteki hakemlerinkiyle birlikte editöre gider.
 - **Her çalışmanın kendi ayarları vardır** (aşağıya bakın): genel yapılandırma yalnızca yeni çalışmanın başlangıç
   değeridir.
 

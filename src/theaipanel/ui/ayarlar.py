@@ -16,6 +16,7 @@ import yaml
 
 from .. import config
 from ..adapters import ADAPTERS, catalog, make_adapter
+from ..gorevler import GOREVLER, gecerli, gorev_adi
 from ..adapters.base import endpoint_host
 from ..dil import _
 from .api import ApiHatasi
@@ -166,9 +167,12 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
     for r in cfg.get("reviewers") or []:
         d = _rol_disari(r)
         if d:
-            hakemler.append({"id": r.get("id"), **d, "enabled": r.get("enabled", True) is not False})
+            hakemler.append({"id": r.get("id"), **d, "enabled": r.get("enabled", True) is not False,
+                             "gorev": r.get("gorev") or ""})
     return {"yol": str(hedef_yol(uyg)) if uyg is not None else (cfg.get("_config_path") or str(config.DEFAULT_CONFIG)),
             "adaptorler": adaptorler,
+            "hakem_gorevleri": [{"ad": "", "etiket": gorev_adi(None)},
+                                *({"ad": g, "etiket": gorev_adi(g)} for g in GOREVLER)],
             "ayarlar": {"reviewers": hakemler, "editor": _rol_disari(cfg.get("editor")),
                         "reviser": _rol_disari(cfg.get("reviser")),
                         "holdout": _rol_disari(cfg.get("holdout"), holdout=True),
@@ -236,7 +240,11 @@ def _dogrula(gelen: dict, cfg: dict) -> dict:
         if kimlik in kimlikler:
             _hata("hakem kimliği tekrarlanıyor", "duplicate reviewer id", f"{alan}.id")
         kimlikler.add(kimlik)
-        yeni_hakemler.append({"id": kimlik, **_rol(h, alan, bins), "enabled": h.get("enabled") is not False})
+        gorev = h.get("gorev") or None
+        if not gecerli(gorev):
+            _hata("bilinmeyen hakem görevi", "unknown reviewer task", f"{alan}.gorev")
+        yeni_hakemler.append({"id": kimlik, **_rol(h, alan, bins), "enabled": h.get("enabled") is not False,
+                              **({"gorev": gorev} if gorev else {})})
     etkin = sum(1 for h in yeni_hakemler if h["enabled"])
     if not etkin:
         _hata("en az bir etkin hakem gerekli", "at least one enabled reviewer is required", "reviewers")

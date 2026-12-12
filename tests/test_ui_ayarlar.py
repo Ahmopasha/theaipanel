@@ -70,6 +70,23 @@ class TestAyarlar(SunucuTabani):
         self.assertIn("max_rounds", kayit["degisen"])
         self.assertNotIn("works_dir", kayit["degisen"])
 
+    def test_reviewer_task_is_saved_and_offered(self):
+        v = self.gecerli()
+        self.assertEqual([g["ad"] for g in v["hakem_gorevleri"]], ["", "imla"])
+        self.assertIn("Türkçe yazım", v["hakem_gorevleri"][1]["etiket"])
+        a = v["ayarlar"]
+        a["reviewers"][0]["gorev"] = "imla"
+        kod, r, _ = self.istek("PUT", "/api/ayarlar", {"ayarlar": a})
+        self.assertEqual(kod, 200, r)
+        yazilan = yaml.safe_load(self.cfg_path.read_text(encoding="utf-8"))
+        self.assertEqual(yazilan["reviewers"][0]["gorev"], "imla")
+        self.assertNotIn("gorev", yazilan["reviewers"][1], "görevsiz hakeme anahtar yazılmaz")
+        self.assertEqual(r["ayarlar"]["reviewers"][0]["gorev"], "imla")
+        a["reviewers"][0]["gorev"] = "baska"
+        kod, r, _ = self.istek("PUT", "/api/ayarlar", {"ayarlar": a})
+        self.assertEqual(kod, 422)
+        self.assertEqual(r.get("alan"), "reviewers.0.gorev")
+
     def test_cli_adapters_have_no_model_list_note(self):
         kod, veri, _ = self.istek("GET", "/api/ayarlar")
         codex = {a["ad"]: a for a in veri["adaptorler"]}["codex"]

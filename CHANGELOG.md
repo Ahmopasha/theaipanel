@@ -2,6 +2,20 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.7.1] - 2026-12-12
+
+### Eklendi
+- Hakem görevi: bir hakem genel inceleme yerine yalnızca Türkçe yazım ve noktalama kurallarını (TDK Yazım Kılavuzu)
+  denetleyebilir (`gorev: imla`; Ayarlar'da hakem başına **Görevi** seçimi). Bu hakem kısa bir istem alır ve her
+  hatayı `metindeki biçim -> doğru biçim` satırı olarak yazar; panel satırları rapora çevirir, metinde birebir
+  geçmeyen ya da değişiklik önermeyen satırları atar. Böylece uzun JSON biçimini izleyemeyen yerel modeller de bu
+  görevi yapabilir. Öteki hakemlerin istemi değişmez; editör hakemleri yine yalnızca A/B/C etiketleriyle görür.
+
+### Değişti
+- `theaipanel ui`: tarayıcıda panelin bütün sekmeleri kapanınca arayüz birkaç dakika içinde kendiliğinden kapanır
+  (sayfa açıkken sunucuya düzenli haber verir). Arka planda süren bir iş (inceleme turu, model indirme ya da kurma)
+  varsa o bitene kadar bekler. Sayfa hiç açılmadıysa beklemeye devam eder; Ctrl+C eskisi gibi çalışır.
+
 ## [0.7.0] - 2026-12-12
 
 ### Eklendi

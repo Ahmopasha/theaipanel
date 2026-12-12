@@ -173,8 +173,10 @@ def run_reviews(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict:
     reviewers = [r for r in cfg["reviewers"] if r.get("enabled")]
     assigned, reuse = _assignment(rd, reviewers, hashlib.sha256(inputs["brief"].encode("utf-8")).hexdigest(), out)
     todo = {lb: e for lb, e in assigned.items() if lb not in reuse}
+    from .gorevler import hakem_istemi
+    istemler = {lb: hakem_istemi(prompt, e, inputs["document"]) for lb, e in todo.items()}   # görevli hakemin istemi farklıdır
     for label in sorted(todo):
-        (rd / "prompts" / f"{label}.md").write_text(prompt, encoding="utf-8")
+        (rd / "prompts" / f"{label}.md").write_text(istemler[label], encoding="utf-8")
 
     t0 = time.monotonic()
     if reuse:
@@ -185,7 +187,7 @@ def run_reviews(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict:
           f"Round {n}: {len(todo)} reviewers running in parallel..."))
     mapping = dict(reuse)
     if todo:
-        mapping.update(_call_reviewers(rd, todo, {lb: prompt for lb in todo}, inputs["document"], cfg, out))
+        mapping.update(_call_reviewers(rd, todo, istemler, inputs["document"], cfg, out))
     mapping = dict(sorted(mapping.items()))
     write_json(rd / "mapping.json", mapping)
     update_round_meta(rd, reviews_wall_s=round(time.monotonic() - t0, 1))
@@ -266,8 +268,15 @@ def _call_reviewers(rd: pathlib.Path, assigned: dict, prompts: dict, document: s
         fallback = ((lambda: make_adapter(dict(entry, model=entry["fallback_model"],
                                                effort=entry.get("fallback_effort")), cfg))
                     if entry.get("fallback_model") else None)
+        adaptor = make_adapter(entry, cfg)
+        if entry.get("gorev") == "imla":          # satır yanıtı panelde rapor şemasına çevrilir
+            from .gorevler import GorevliAdaptor
+            adaptor = GorevliAdaptor(adaptor, document)
+            if fallback is not None:
+                yedek = fallback
+                fallback = lambda: GorevliAdaptor(yedek(), document)    # noqa: E731
         return label, call_with_retry(
-            make_adapter(entry, cfg), prompts[label], entry.get("timeout") or cfg["timeouts"]["reviewer"],
+            adaptor, prompts[label], entry.get("timeout") or cfg["timeouts"]["reviewer"],
             schema=schema, retries=cfg.get("retries", 1), raw_dir=rd / "raw",
             label=label + (tags or {}).get(label, ""), fallback=fallback)
 

@@ -18,6 +18,15 @@
   önce yapılandırma `config.yaml.bak` olarak yedeklenir; diğer ayarlarınız (veri koruma desenleri, çalışma klasörü …)
   korunur.
 
+## Kapanma
+
+Arayüz, siz terminalde Ctrl+C'ye basana kadar çalışır. Ayrıca panelin sayfası açıkken tarayıcı sunucuya her
+20 saniyede bir haber verir; bütün panel sekmeleri kapanıp yaklaşık iki buçuk dakika haber gelmezse arayüz
+kendiliğinden kapanır ve terminale bunu yazar. Süre, tarayıcıların arka plandaki sekmeleri yavaşlatmasına karşı bilerek
+uzun tutuldu: sayfayı yenilemek ya da kısa bir bağlantı kesintisi arayüzü kapatmaz. Arka planda süren bir iş
+(inceleme turu, yerel model indirme ya da kurma) varsa arayüz o iş bitene kadar açık kalır. Sayfa hiç açılmadıysa
+(ör. `--no-browser` ile başlatıp adresi henüz yapıştırmadıysanız) arayüz beklemeye devam eder.
+
 ## Güvenlik
 
 - Sunucu yalnızca `127.0.0.1`'e bağlanır; başka bir bilgisayardan erişilemez.
