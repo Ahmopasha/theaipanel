@@ -176,7 +176,11 @@ def endpoints(cfg: dict) -> dict[str, dict]:
 def endpoint_notice(eps: dict) -> list[str]:
     notlar = []
     for cli, ep in eps.items():
-        if "." in ep["env"]:                 # yapılandırmadan gelen adres (ör. <adaptör>.base_url): adaptörün kendi yeri
+        yerel = ep["host"].split(":")[0] in ("127.0.0.1", "localhost", "[::1]", "::1")
+        if "." in ep["env"] and yerel:       # ör. Ollama: metin bu bilgisayarda kalır
+            notlar.append(_(f"Not: {cli} bu bilgisayarda çalışıyor ({ep['host']}); metin bilgisayarınızdan çıkmaz.",
+                            f"Note: {cli} runs on this computer ({ep['host']}); the text does not leave it."))
+        elif "." in ep["env"]:               # yapılandırmadan gelen adres (ör. <adaptör>.base_url): adaptörün kendi yeri
             notlar.append(_(f"Not: {cli} metni {ep['host']} adresine gönderiyor ({ep['env']}).",
                             f"Note: {cli} sends text to {ep['host']} ({ep['env']})."))
         else:

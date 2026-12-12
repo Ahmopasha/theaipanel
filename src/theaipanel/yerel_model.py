@@ -30,6 +30,7 @@ from .adapters.ollama_istek import MODEL_ADI, adres_gecerli
 from .dil import _
 
 KAYIT = "https://registry.ollama.ai"
+HF_KAYIT = "https://huggingface.co"          # hf.co/... adları (Hugging Face'in Ollama uyumlu kaydı)
 MAC_ZIP = "https://ollama.com/download/Ollama-darwin.zip"
 ONERILEN = ("qwen3:8b", "qwen3:14b", "gemma3:12b")
 _ARAMA_YOLLARI = ("/opt/homebrew/bin/ollama", "/usr/local/bin/ollama",
@@ -107,6 +108,23 @@ def surum(a: str) -> str | None:
         return None
 
 
+def sablon_uyarisi(cfg: dict, ad: str) -> str | None:
+    """Modelin sohbet şablonu yoksa (ham/base model: istem olduğu gibi verilir) kullanıcıya bir uyarı."""
+    try:
+        with _istek(adres(cfg) + "/api/show", yontem="POST", govde={"model": ad}, sure=10) as y:
+            sablon = json.loads(y.read(4 * 1024 * 1024).decode("utf-8")).get("template")
+    except (_ag_hatalari(), ValueError, YerelHata):
+        return None
+    if isinstance(sablon, str) and sablon.strip() in ("", "{{ .Prompt }}"):
+        return _("Uyarı: bu modelin sohbet şablonu yok; büyük olasılıkla sohbet ya da talimat eğitimi almamış ham "
+                 "(base) bir model. Hakemlik gibi talimat isteyen işlerde yanıtını bitirmeyebilir ya da kendini "
+                 "tekrarlayabilir. Önce kısa bir inceleme ile deneyin.",
+                 "Warning: this model has no chat template; it is most likely a raw (base) model without chat or "
+                 "instruction training. On instruction tasks such as reviewing it may not finish its answer or may "
+                 "repeat itself. Try it on a short review first.")
+    return None
+
+
 def modeller(a: str) -> list[dict]:
     """[{"ad", "boyut"}]: Ollama'da kurulu modeller."""
     try:
@@ -129,10 +147,16 @@ def model_adi_dogrula(ad) -> str:
     return ad.strip()
 
 
-def _kayit_yolu(ad: str) -> tuple[str, str] | None:
-    """Ollama kitaplığındaki (registry.ollama.ai) model için (depo, etiket); başka kayıt (ör. hf.co) için None."""
+def _kayit_yolu(ad: str) -> tuple[str, str, str] | None:
+    """Modelin kaydı, deposu ve etiketi: Ollama kitaplığı (registry.ollama.ai) ya da Hugging Face (hf.co/...).
+    Bilinmeyen kayıt için None."""
     govde, _, etiket = ad.partition(":")
     parcalar = govde.split("/")
+    if len(parcalar) == 3 and parcalar[0].lower() in ("hf.co", "huggingface.co"):
+        depo = "/".join(parcalar[1:])
+        if not re.fullmatch(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", depo):
+            return None
+        return HF_KAYIT, depo, (etiket or "latest")
     if len(parcalar) == 1:
         depo = "library/" + parcalar[0]
     elif len(parcalar) == 2 and "." not in parcalar[0]:
@@ -141,22 +165,22 @@ def _kayit_yolu(ad: str) -> tuple[str, str] | None:
         return None
     if not re.fullmatch(r"[a-z0-9._-]+/[a-z0-9._-]+", depo.lower()):
         return None
-    return depo.lower(), (etiket or "latest")
+    return KAYIT, depo.lower(), (etiket or "latest")
 
 
 def model_boyutu(ad: str) -> int | None:
-    """İndirilecek toplam bayt (Ollama kitaplığının manifest'inden); bilinmiyorsa None. Model yoksa YerelHata."""
+    """İndirilecek toplam bayt (kaydın manifest'inden); bilinmiyorsa None. Model yoksa YerelHata."""
     yol = _kayit_yolu(ad)
     if yol is None:
         return None
-    depo, etiket = yol
-    url = f"{KAYIT}/v2/{urllib.parse.quote(depo)}/manifests/{urllib.parse.quote(etiket)}"
+    kayit, depo, etiket = yol
+    url = f"{kayit}/v2/{urllib.parse.quote(depo)}/manifests/{urllib.parse.quote(etiket)}"
     try:
         with _istek(url, sure=10, yerel=False, basliklar={
                 "Accept": "application/vnd.docker.distribution.manifest.v2+json"}) as y:
             veri = json.loads(y.read(1024 * 1024).decode("utf-8"))
     except urllib.error.HTTPError as e:
-        if e.code == 404:
+        if e.code in (400, 404):            # Hugging Face olmayan etikete 400 döner
             raise YerelHata(_(f"{ad} adında bir model bulunamadı", f"no model named {ad} was found")) from None
         return None
     except _ag_hatalari():
@@ -384,6 +408,7 @@ def kur(out=print, *, etkilesimli: bool = True) -> None:
     if not plan["komut"]:
         raise YerelHata(plan["aciklama"])
     env = dict(os.environ, HOMEBREW_NO_AUTO_UPDATE="1", HOMEBREW_NO_ENV_HINTS="1")
+    sys.stdout.flush()                  # panelin iletileri kurulum programının çıktısından önce görünsün
     p = subprocess.run(plan["komut"], env=env, stdin=None if etkilesimli else subprocess.DEVNULL,
                        capture_output=not etkilesimli, text=True)
     if p.returncode != 0 or not ollama_yolu():

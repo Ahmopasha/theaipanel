@@ -381,6 +381,8 @@ def _metin_revizyonunu_uygula(text: str, files: dict[str, str], isaret: str,
     ve bu çağrının işaretini içeremez; blokların dışında bir rapor bulunmalı. Taslağın sonundaki satır sonları ve
     CRLF biçimi korunur (model metni gövde olarak verir; dosya biçimini panel belirler)."""
     satirlar = text.replace("\r\n", "\n").split("\n")
+    # İşaret satırlarının sonundaki boşluklar yok sayılır (yerel modeller satır sonuna boşluk ekleyebiliyor).
+    satirlar = [satir.rstrip(" \t") if "THEAIPANEL-DOSYA-" in satir else satir for satir in satirlar]
     bu_cagri = f"THEAIPANEL-DOSYA-BASI {isaret}", f"THEAIPANEL-DOSYA-SONU {isaret}"
     yeni, silinecek = {}, set()
     for ad, eski in files.items():
@@ -389,7 +391,11 @@ def _metin_revizyonunu_uygula(text: str, files: dict[str, str], isaret: str,
         e = [i for i, satir in enumerate(satirlar) if satir == son]
         if len(b) != 1 or len(e) != 1 or e[0] <= b[0]:
             return text, f"{METIN_ISARET_HATASI} ({ad})"
-        govde = "\n".join(satirlar[b[0] + 1:e[0]]).rstrip("\n")
+        govde_satirlari = satirlar[b[0] + 1:e[0]]
+        if not re.search(r"[ \t]$", eski.replace("\r\n", "\n"), re.M):
+            # taslakta satır sonu boşluğu yoksa modelin eklediği boşluklar (ör. Markdown satır kırma) atılır
+            govde_satirlari = [satir.rstrip(" \t") for satir in govde_satirlari]
+        govde = "\n".join(govde_satirlari).rstrip("\n")
         if not govde.strip() or any(k in govde for k in bu_cagri):
             return text, f"{METIN_ISARET_HATASI} ({ad}: boş ya da geçersiz blok)"
         govde_eski = eski.rstrip("\r\n")
@@ -398,7 +404,25 @@ def _metin_revizyonunu_uygula(text: str, files: dict[str, str], isaret: str,
             govde = govde.replace("\n", "\r\n")
         yeni[ad] = govde + son_ek
         silinecek.update(range(b[0], e[0] + 1))
+    # Listede olmayan bir dosya için verilmiş tam blok (ör. istem modeli başka bir dosyayı "yazmaya" kışkırttıysa)
+    # yazılmaz, yalnızca rapordan çıkarılır ve not edilir. Panel yalnızca kendisinin verdiği dosyaları yazar.
+    yok_sayilan = []
+    i = 0
+    while i < len(satirlar):
+        m = re.fullmatch(rf"=====THEAIPANEL-DOSYA-BASI {re.escape(isaret)} (.+?)=====", satirlar[i])
+        if i not in silinecek and m and m.group(1) not in files:
+            son = f"=====THEAIPANEL-DOSYA-SONU {isaret} {m.group(1)}====="
+            j = next((k for k in range(i + 1, len(satirlar)) if satirlar[k] == son), None)
+            ara = satirlar[i + 1:j] if j is not None else []
+            if j is not None and not any(k in satir for satir in ara for k in bu_cagri):
+                silinecek.update(range(i, j + 1))
+                yok_sayilan.append(m.group(1))
+                i = j + 1
+                continue
+        i += 1
     kalan = [satir for i, satir in enumerate(satirlar) if i not in silinecek]
+    if yok_sayilan:
+        kalan.append("\n[panel: listede olmayan dosya blokları yazılmadı: " + ", ".join(yok_sayilan)[:300] + "]")
     if any(k in satir for satir in kalan for k in bu_cagri):
         return text, f"{METIN_ISARET_HATASI} (fazladan işaret satırı)"
     rapor = "\n".join(kalan).strip()

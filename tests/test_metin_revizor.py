@@ -25,6 +25,12 @@ MODEL = textwrap.dedent(r'''
     if davranis == "isaretsiz":
         print("dosya: ...")
         raise SystemExit
+    if davranis == "sondaki-bosluk":                        # yerel modeller satır sonlarına boşluk ekleyebiliyor
+        for m in bloklar:
+            print(m.group(1) + "  ")
+            print("\n".join(satir + "  " for satir in m.group(4).replace("3000", "1200").split("\n")))
+            print(m.group(5) + " ")
+        raise SystemExit
     for k, m in enumerate(bloklar):
         icerik = m.group(4).replace("3000", "1200")
         if davranis == "bos":
@@ -35,6 +41,11 @@ MODEL = textwrap.dedent(r'''
             print(m.group(5))
         if davranis == "iki-kez":
             print(m.group(1)); print(icerik); print(m.group(5))
+    if davranis == "fazla-dosya" and bloklar:            # listede olmayan dosyayı da "yazmaya" kalkar
+        isaret = bloklar[0].group(2)
+        print(f"=====THEAIPANEL-DOSYA-BASI {isaret} ../gizli.txt=====")
+        print("uydurma")
+        print(f"=====THEAIPANEL-DOSYA-SONU {isaret} ../gizli.txt=====")
     if davranis == "crlf":
         sys.stdout.flush()
 ''')
@@ -106,6 +117,23 @@ class TestMetinRevizor(unittest.TestCase):
                 self.assertFalse(r.ok)
                 self.assertIn("işaretler", r.error)
                 self.assertFalse((pathlib.Path(r.workdir_copy) / "a.md").exists(), "hicbir dosya yazilmaz")
+
+    def test_trailing_spaces_on_marker_and_text_lines(self):
+        r = self.calistir({"taslak.md": "Hat 3000.\nIkinci satir\n"}, edit=True, davranis="sondaki-bosluk")
+        self.assertTrue(r.ok, r.error)
+        self.assertEqual(self.yeni(r), "Hat 1200.\nIkinci satir\n")
+        r = self.calistir({"taslak.md": "Hat 3000.  \nIkinci satir\n"}, edit=True, davranis="sondaki-bosluk")
+        self.assertTrue(r.ok, r.error)
+        self.assertEqual(self.yeni(r), "Hat 1200.    \nIkinci satir  \n", "taslakta boşluk varsa metne dokunulmaz")
+
+    def test_block_for_an_unlisted_file_is_not_written(self):
+        r = self.calistir({"taslak.md": "Hat 3000.\n"}, edit=True, davranis="fazla-dosya")
+        self.assertTrue(r.ok, r.error)
+        self.assertEqual(self.yeni(r), "Hat 1200.\n")
+        self.assertEqual(r.workdir_files, ["taslak.md"])
+        self.assertFalse((pathlib.Path(r.workdir_copy).parent / "gizli.txt").exists())
+        self.assertIn("listede olmayan dosya blokları yazılmadı: ../gizli.txt", r.text)
+        self.assertNotIn("uydurma", r.text)
 
     def test_draft_mentioning_marker_text_is_kept(self):
         """Başka bir çağrının (ya da taslaktaki) işaret metni bu çağrının işaretini taklit edemez."""

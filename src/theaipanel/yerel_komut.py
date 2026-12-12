@@ -103,7 +103,7 @@ def calistir(args, cfg: dict, *, girdi=input, out=print) -> int:
             def ilerleme(durum, tamam, toplam):
                 if toplam and out is print:
                     yuzde = int(tamam * 100 / toplam)
-                    if yuzde != son[0]:
+                    if yuzde > son[0]:          # birden çok katmanda yüzde geri gitmesin
                         son[0] = yuzde
                         sys.stdout.write(f"\r  %{yuzde}  {ym.gb(tamam)} / {ym.gb(toplam)}   ")
                         sys.stdout.flush()
@@ -112,6 +112,9 @@ def calistir(args, cfg: dict, *, girdi=input, out=print) -> int:
                 print()
             out(_(f"{ozet['model']} indirildi. Ayarlar ekranında bir role Ollama'yı ve bu modeli seçebilirsiniz.",
                   f"{ozet['model']} is downloaded. In Settings you can pick Ollama and this model for a role."))
+            uyari = ym.sablon_uyarisi(cfg, ozet["model"])
+            if uyari:
+                out(uyari)
             return 0
         if eylem == "rm":
             ad = ym.model_adi_dogrula(args.model)

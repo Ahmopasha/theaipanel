@@ -101,7 +101,8 @@ def api(yontem: str, p: list[str], govde, cfg: dict, isler: YerelIsler) -> tuple
 
             def indir():
                 ym.indir(cfg, ad, isler.ilerleme)
-                return _(f"{ad} indirildi.", f"{ad} is downloaded.")
+                uyari = ym.sablon_uyarisi(cfg, ad)
+                return _(f"{ad} indirildi.", f"{ad} is downloaded.") + (f" {uyari}" if uyari else "")
             return 202, isler.baslat("indir", ad, indir)
         if eylem == "sil":
             _onayli(govde)

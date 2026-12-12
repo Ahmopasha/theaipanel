@@ -166,8 +166,10 @@ class OllamaAdapter(Adapter):
         if sorunlar:
             return _(f"Model listesi Ollama'dan alınamadı: {_(*sorunlar[0])}.",
                      f"Could not get the model list from Ollama: {_(*sorunlar[0])}.")
-        return _("Ollama'da kurulu model yok. Terminalde `ollama pull <model>` ile bir model indirin.",
-                 "No model is installed in Ollama. Download one with `ollama pull <model>`.")
+        return _("Ollama'da kurulu model yok. Yerel modeller sayfasından ya da `theaipanel ollama pull <model>` ile bir model "
+                 "indirin.",
+                 "No model is installed in Ollama. Download one on the Local models page or with "
+                 "`theaipanel ollama pull <model>`.")
 
     @classmethod
     def list_models_cfg(cls, cfg: dict) -> list[tuple[str, str]] | None:
@@ -198,8 +200,11 @@ class OllamaAdapter(Adapter):
         if tahmin + en_az > azami:
             raise ValueError(f"istem yaklaşık {tahmin} token; ollama.max_ctx ({azami}) içine sığmaz. Metni bölün ya "
                              f"da belleğiniz yetiyorsa ayar dosyasında ollama.max_ctx değerini artırın")
+        # yanıt sınırı: hakemin yanıt payı (düzelticide metin kadar fazlası); bağlamda kalan yeri aşmaz
+        yanit_siniri = max(512, min(boy - tahmin, YANIT_PAYI + (tahmin if self.options.get("edit") else 0)))
         env = {"OLLAMA_ISTEK_ADRES": self.options["base_url"], "OLLAMA_ISTEK_MODEL": self.model,
-               "OLLAMA_ISTEK_SURE": str(max(1, int(timeout) - 5)), "OLLAMA_ISTEK_BAGLAM": str(boy)}
+               "OLLAMA_ISTEK_SURE": str(max(1, int(timeout) - 5)), "OLLAMA_ISTEK_BAGLAM": str(boy),
+               "OLLAMA_ISTEK_YANIT": str(yanit_siniri)}
         return Invocation([sys.executable, "-I", str(_BETIK)], stdin_text=prompt_text, env=env)
 
     def parse(self, stdout, stderr, exit_code, out_dir, label):
@@ -229,7 +234,8 @@ class OllamaAdapter(Adapter):
             hata = (f"ollama: istem bağlam penceresine ({baglam} token) sığmadı ve kesildi; inceleme geçersiz. "
                     f"ollama.max_ctx değerini artırın ya da metni bölün")
         elif zarf.get("bitis") == "length":
-            hata = "ollama: yanıt uzunluk sınırında kesildi"
+            hata = ("ollama: model yanıtını bitirmedi, yanıt sınırında kesildi. Model talimatlara uymuyor olabilir "
+                    "(ör. sohbet eğitimi almamış ham/base model)")
         return metin, model or self.model, usage, hata
 
 

@@ -62,6 +62,10 @@ class SahteOllama(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         govde = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.istekler.append(("POST", self.path, govde))
+        if self.path == "/api/show":
+            ham_model = govde.get("model") == "ham:9b"
+            self._json(200, {"template": "{{ .Prompt }}" if ham_model else "{{- range .Messages }}...{{ end }}"})
+            return
         if self.path == "/api/pull":
             satirlar = [{"status": "pulling manifest"},
                         {"status": "pulling a1", "digest": "sha256:a1", "total": 1000, "completed": 400},
@@ -157,7 +161,7 @@ class TestOllamaIstegi(OllamaTabani):
         _, yol, govde = self.postlar()[-1]
         self.assertEqual(yol, "/api/chat")
         self.assertEqual(govde, {"model": "qwen3:14b", "messages": [{"role": "user", "content": "Merhaba Ollama"}],
-                                 "stream": False, "options": {"num_ctx": 8192}})
+                                 "stream": False, "options": {"num_ctx": 8192, "num_predict": 6144}})
 
     def test_review_schema_round_trip_with_code_fence(self):
         self.sunucu.yanit = '```json\n{"verdict": "kabul", "summary": "sorun yok", "strengths": [], "findings": []}\n```'
@@ -183,6 +187,7 @@ class TestOllamaIstegi(OllamaTabani):
         res = self.calistir()
         self.assertFalse(res.ok)
         self.assertIn("kesildi", res.error)
+        self.assertIn("bitirmedi", res.error)
         self.sunucu.davranis = "kesik_istem"
         res = self.calistir()
         self.assertFalse(res.ok, "yarım metinle yapılan inceleme kabul edilmez")
@@ -222,6 +227,30 @@ class TestOllamaIstegi(OllamaTabani):
         res = self.adaptor().run("x", 2, raw_dir=self.tmp / "raw", label="yavas")
         self.assertFalse(res.ok)
         self.assertLess(res.duration_s, 4.5)
+
+    def test_slow_model_says_timeout_not_connection_error(self):
+        self.sunucu.davranis = "yavas"
+        res = self.adaptor().run("x", 8, raw_dir=self.tmp / "raw", label="yavas")
+        self.assertFalse(res.ok)
+        self.assertIn("zaman aşımı", res.error)
+        self.assertNotIn("bağlantı", res.error)
+
+    def test_answer_length_is_capped(self):
+        """Yanıtını bitirmeyen model (ör. ham/base model) bağlamın sonuna kadar yazıp çağrıyı kilitlemesin."""
+        res = self.calistir()
+        self.assertTrue(res.ok, res.error)
+        secenekler = self.postlar()[-1][2]["options"]
+        self.assertLess(secenekler["num_predict"], secenekler["num_ctx"])
+        self.assertGreaterEqual(secenekler["num_predict"], 6144 - 16)
+
+    def test_model_without_chat_template_gets_a_warning(self):
+        from theaipanel import yerel_model as ym
+        self.assertIn("ham (base)", ym.sablon_uyarisi(self.cfg, "ham:9b"))
+        self.assertIsNone(ym.sablon_uyarisi(self.cfg, "qwen3:14b"))
+
+    def test_round_notice_says_text_stays_on_this_computer(self):
+        notlar = conditions.endpoint_notice({"ollama": {"host": "127.0.0.1:11434", "env": "ollama.base_url"}})
+        self.assertIn("bilgisayarınızdan çıkmaz", notlar[0])
 
     def test_model_list_from_ollama(self):
         self.assertEqual(ADAPTERS["ollama"].list_models_cfg(self.cfg),
@@ -458,9 +487,11 @@ class TestYerelModelYonetimi(OllamaTabani):
 
     def test_size_before_download(self):
         from theaipanel import yerel_model as ym
-        self.assertEqual(ym._kayit_yolu("qwen3:14b"), ("library/qwen3", "14b"))
-        self.assertEqual(ym._kayit_yolu("kullanici/model"), ("kullanici/model", "latest"))
-        self.assertIsNone(ym._kayit_yolu("hf.co/kurum/model-GGUF:Q4_K_M"), "başka kayıtta boyut bilinmez")
+        self.assertEqual(ym._kayit_yolu("qwen3:14b"), (ym.KAYIT, "library/qwen3", "14b"))
+        self.assertEqual(ym._kayit_yolu("kullanici/model"), (ym.KAYIT, "kullanici/model", "latest"))
+        self.assertEqual(ym._kayit_yolu("hf.co/Kurum/Model-GGUF:Q4_K_M"),
+                         (ym.HF_KAYIT, "Kurum/Model-GGUF", "Q4_K_M"), "Hugging Face adlarında büyük harf korunur")
+        self.assertIsNone(ym._kayit_yolu("ornek.com/kurum/model"), "bilinmeyen kayıtta boyut bilinmez")
         with mock.patch.object(ym, "model_boyutu", return_value=400 * 10 ** 9), \
                 mock.patch.object(ym, "bos_disk", return_value=100 * 10 ** 9), \
                 mock.patch.object(ym, "bellek", return_value=48 * 10 ** 9):

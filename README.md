@@ -175,7 +175,7 @@ erişilebilir; `theaipanel ollama stop` onu durdurur (panel başka bir yoldan a�
   kadar yer kaplar. Panel yalnızca siz onayladığınızda indirir ve siler. `theaipanel uninstall` Ollama'ya ve
   modellere dokunmaz; onlar için `theaipanel ollama uninstall --models`.
 - **Hugging Face modelleri:** Ollama, Hugging Face'teki GGUF biçimli modelleri de çalıştırabilir:
-  `theaipanel ollama pull hf.co/<kurum>/<depo>:<nicemleme>`. Bu modellerin boyutu indirmeden önce bilinemez.
+  `theaipanel ollama pull hf.co/<kurum>/<depo>:<nicemleme>`. Panel bu modellerin de boyutunu indirmeden önce söyler. Bu modeller resmî Ollama kitaplığından değil, Hugging Face'te onları yükleyen kişiden gelir; kaynağına siz karar verirsiniz.
 
 </details>
 

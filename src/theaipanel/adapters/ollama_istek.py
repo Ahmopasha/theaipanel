@@ -86,11 +86,18 @@ def main():
         baglam = int(os.environ.get("OLLAMA_ISTEK_BAGLAM") or 0)
     except ValueError:
         baglam = 0
+    try:
+        yanit_siniri = int(os.environ.get("OLLAMA_ISTEK_YANIT") or 0)
+    except ValueError:
+        yanit_siniri = 0
     if not adres_gecerli(adres) or not MODEL_ADI.fullmatch(model or "") or not 512 <= baglam <= 1048576:
         _yaz({"hata": "eksik ya da geçersiz ayar (adres, model, bağlam)"}, 2)
     istem = sys.stdin.buffer.read().decode("utf-8", "replace")
+    secenekler = {"num_ctx": baglam}
+    if 0 < yanit_siniri < baglam:        # yanıtını bitirmeyen model (ör. ham/base model) sonsuza dek yazmasın
+        secenekler["num_predict"] = yanit_siniri
     govde = json.dumps({"model": model, "messages": [{"role": "user", "content": istem}], "stream": False,
-                        "options": {"num_ctx": baglam}}).encode("utf-8")
+                        "options": secenekler}).encode("utf-8")
     istek = urllib.request.Request(adres.rstrip("/") + "/api/chat", data=govde, method="POST", headers={
         "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "theaipanel"})
     acici = urllib.request.build_opener(_YonlendirmeYok, urllib.request.ProxyHandler({}))
@@ -110,7 +117,11 @@ def main():
             sys.stderr.write(f"ollama: HTTP {e.code}; {bekle} sn sonra yeniden deneniyor\n")
             sys.stderr.flush()
             time.sleep(bekle)
-        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as e:
+        except TimeoutError:
+            _yaz({"hata": "zaman aşımı", "ayrinti": f"model {sure:.0f} saniyede yanıtını bitirmedi"}, 4)
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
+            if isinstance(getattr(e, "reason", None), TimeoutError):
+                _yaz({"hata": "zaman aşımı", "ayrinti": f"model {sure:.0f} saniyede yanıtını bitirmedi"}, 4)
             _yaz({"hata": "bağlantı hatası", "ayrinti": str(getattr(e, "reason", e))[:200]}, 4)
     if len(ham) > AZAMI_YANIT:
         _yaz({"hata": "yanıt çok büyük"}, 5)
