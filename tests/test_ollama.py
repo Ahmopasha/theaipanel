@@ -393,7 +393,9 @@ class TestOllamaGorunurluk(OllamaTabani):
         import unittest as ut
         cikti = io.StringIO()
         sonuc = mock.Mock(wasSuccessful=lambda: True, skipped=[], testsRun=6)
+        kaynak = pathlib.Path(__file__).resolve().parents[1] / "src" / "theaipanel"   # paket kuruluysa da depodaki tests/
         with contextlib.redirect_stdout(cikti), mock.patch.dict(os.environ), \
+                mock.patch("theaipanel.config.PACKAGE_DIR", kaynak), \
                 mock.patch.object(ut.TextTestRunner, "run", return_value=sonuc) as kos, \
                 mock.patch("theaipanel.conditions.record_verified") as kaydet:
             kod = cli.cmd_dogrula(dict(self.cfg, editor=None, reviser=None), "ollama")
