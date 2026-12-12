@@ -88,6 +88,19 @@ class TestBeceri(unittest.TestCase):
             with self.subTest(eski=eski):                 # eski Türkçe adlar çalışır ama yardımda görünmez
                 self.assertNotIn(eski, yardim["continue"] + yardim["holdout"])
 
+    def test_skill_uses_the_english_command_names(self):
+        for eski in cli.ESKI_KOMUTLAR:
+            with self.subTest(eski=eski):
+                self.assertNotIn(f"`{eski}`", BECERI)
+
+    def test_skill_keeps_local_model_installs_with_the_user(self):
+        # Ajan yalnızca okuyan ollama komutlarını çalıştırabilir; kurma, indirme, silme kullanıcıdadır.
+        self.assertIn("`theaipanel ollama status`", BECERI)
+        for eylem in ("install", "start", "stop", "pull", "rm", "uninstall"):
+            with self.subTest(eylem=eylem):
+                self.assertIn(f"`{eylem}`", BECERI)
+                self.assertNotIn(f"`theaipanel ollama {eylem}", BECERI)
+
     def test_symlinked_target_is_refused(self):
         dis = self.tmp / "dis"
         dis.mkdir()

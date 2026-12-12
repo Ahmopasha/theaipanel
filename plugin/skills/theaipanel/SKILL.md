@@ -11,7 +11,8 @@ Your job is to run the commands, explain the results and carry the user's decisi
 gate decision yourself.
 
 Speak to the user in their language. The panel itself always speaks Turkish: its messages, reports and the dialogs
-it opens for the user are in Turkish. This skill works the same in Claude Code, Codex, Antigravity and Kimi Code.
+it opens for the user are in Turkish. This skill works the same in Claude Code, Codex, Antigravity, Kimi Code and the
+Kimi desktop app.
 
 ## Two ways to run the panel
 
@@ -23,8 +24,9 @@ it opens for the user are in Turkish. This skill works the same in Claude Code, 
   `panel_decide` takes your proposal built from the user's words; what the user picks in the dialog is what gets saved.
   At a gate, `panel_continue` runs only after the user decided in the `panel_decide` dialog of this session.
   If a tool answers that the user did not confirm, stop and ask the user what they want; do not retry on your own.
-  If the client has no dialogs at all (Kimi), the panel opens the work's page in the user's browser and says so: tell
-  the user to take that step there with the buttons. If the client turns the dialog down unseen, tell the user the
+  If the client has no dialogs at all (Kimi Code and the Kimi desktop app), the panel opens the work's page in the
+  user's browser and says so: tell the user to take that step there with the buttons. That page works while this
+  session is open; if the user closed it, they can ask for the step again. If the client turns the dialog down unseen, tell the user the
   dialog was not shown and stop. Never start `theaipanel ui` or open a browser yourself: the web interface is only for
   the user to start in their own terminal. You can still create the work, read the state and summarise.
   When the MCP tools are available, never run `review`, `continue` or `finish` yourself instead: those steps are the
@@ -43,13 +45,18 @@ it opens for the user are in Turkish. This skill works the same in Claude Code, 
   editor's choices for the items they did not mention. Final acceptance (`finish`) is also the user's.
 - **Data leaves the machine.** The draft, the brief and the rubric go to the providers of the configured roles.
   Before the first `review`, run `theaipanel doctor`, tell the user which providers will receive the text, and wait for
-  their yes. Before each `continue`, run `theaipanel doctor` again; if a provider changed, ask again.
+  their yes. Roles on a local model (Ollama) run on this computer and the text sent to them does not leave it: name
+  the outside providers and say which roles stay local. Before each `continue`, run `theaipanel doctor` again; if a provider changed, ask again.
   If the panel's data guard stops with a warning, show the whole warning to the user. `--yes` confirms every
   data-guard warning of that command; pass it only after the user has seen the warning and said yes.
-- **Commands you may run:** `doctor`, `adaptorler`, `new`, `review --gate manual`, `continue`, `status`, and
+- **Commands you may run:** `doctor`, `adapters`, `new`, `review --gate manual`, `continue`, `status`, and
   `finish` after the user's acceptance. Run `brief`, `holdout` and `preflight` only when the user asks for that
-  command; `preflight` and `holdout --now` use quota. Never run `init`, `setup` or `dogrula`, and never edit
+  command; `preflight` and `holdout --now` use quota. Never run `init`, `setup` or `verify`, and never edit
   `config.yaml`. If the panel is not set up, tell the user to run `theaipanel setup` themselves.
+- **Local models.** `theaipanel ollama status` and `theaipanel ollama models` only read; you may run them. Never run
+  the other `ollama` commands (`install`, `start`, `stop`, `pull`, `rm`, `uninstall`): they install software or
+  download and delete large model files. If the user wants one, tell them to run it in their own terminal or to use
+  the **Yerel modeller** page of `theaipanel ui`. The panel starts Ollama by itself when a review needs it.
 - **Quota.** `review` and `continue` call models. Run each once per user request; do not loop them. Never pass
   `--over-limit`, `--partial-reviewers`, `--brief-round`, `--verify-round` or
   `--retry-reviewers` unless the user asks for that option.
@@ -71,12 +78,16 @@ it opens for the user are in Turkish. This skill works the same in Claude Code, 
 5. **Round 1:** `theaipanel review <work> --rubric <rubric> --gate manual`. It stops at the decision gate.
 6. **Gate:** read `tur-NN/editor.md` (findings and the editor's plan) and `tur-NN/decisions.yaml` (the instructions are
    in its header comments). Summarise for the user, item by item: the finding, its severity, the proposed action.
-   Show the `ask` items and any `author_question` separately: those need the user's answer.
+   Show the `ask` items and any `author_question` separately: those need the user's answer. A reviewer may have the
+   `imla` task: it checks only Turkish spelling and punctuation, and its findings are corrections of the form
+   `wrong form -> right form`. Group those spelling items together so the user can decide them quickly.
    Ask what to do with each item. Then edit `decisions.yaml` exactly as the user answered (`decision: kabul` or
    `decision: ret`, edited action, severity, note, their own `user_items`). If the user left items
    unanswered, list them and ask whether to keep the editor's choices; do not run `continue` until they say so.
    The user may prefer to decide in the browser: they can run `theaipanel ui` in their own terminal (never start it
-   yourself); it opens a local page with buttons for the same gate.
+   yourself); it opens a local page with buttons for the same gate. `theaipanel ui` closes itself a few minutes after
+   all of its browser tabs are closed (it waits while a job is running); if the page stops answering, the user runs
+   the command again.
 7. **Next round:** `theaipanel continue <work>`. Repeat step 6 at each gate.
 8. **Finish:** when the panel says it is waiting for final acceptance, show the user `theaipanel status <work>` and ask.
    Run `theaipanel finish <work>` only after the user accepts. The final text is `son-metin.<ext>` in the work folder.

@@ -5,8 +5,9 @@ models read your text, an editor model merges their findings into a plan, and a 
 **you** decide at the decision gate. Rounds repeat until a stopping rule is met. The agent runs the steps and explains
 the results; it never makes a gate decision for you.
 
-This plugin works in Claude Code, Codex and Antigravity. It contains a skill and the registration of a local MCP
-server; the panel itself is a separate program.
+This plugin works in Claude Code, Codex and Antigravity. The Kimi desktop app can convert this folder into its own
+plugin format and install it from there. The plugin contains a skill and the registration of a local MCP server; the
+panel itself is a separate program.
 
 ## Requirements
 

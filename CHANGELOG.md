@@ -2,6 +2,20 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.7.2] - 2026-12-12
+
+Eklentilerdeki ve `integrate` ile kurulan beceri metni (`SKILL.md`) güncellendi. Panelin davranışı değişmedi.
+
+### Değişti
+- Beceri 0.7.x'i anlatır: yerel modeldeki (Ollama) rollere giden metin bilgisayardan çıkmaz, ajan kullanıcıya hangi
+  rollerin yerel kaldığını söyler; `imla` görevli hakemin yazım düzeltmeleri karar adımında ayrı gruplanır;
+  `theaipanel ui` bütün sekmeleri kapanınca kendiliğinden kapanır, sayfa yanıt vermezse kullanıcı komutu yeniden
+  çalıştırır.
+- Ajan `theaipanel ollama` komutlarından yalnızca okuyanları (`status`, `models`) çalıştırabilir; kurma, başlatma,
+  durdurma, indirme ve silme kullanıcıya bırakılır (kendi terminali ya da arayüzdeki **Yerel modeller** sayfası).
+- Beceri Kimi masaüstü uygulamasını da anar ve komutların İngilizce adlarını kullanır (`adapters`, `verify`).
+- Eklenti README'si Kimi masaüstü kurulumunu anar.
+
 ## [0.7.1] - 2026-12-12
 
 ### Eklendi
