@@ -22,6 +22,19 @@ theaipanel setup
 Antigravity, Kimi Code) and lets you pick which of them act as reviewers, editor and reviser. The panel uses your own
 subscriptions of those tools; it has no API keys of its own.
 
+## Install
+
+This repository is a plugin marketplace named `ahmopasha`. After `pipx install theaipanel`:
+
+| Tool | Install |
+|---|---|
+| Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, then `/plugin install theaipanel@ahmopasha` |
+| Codex | `codex plugin marketplace add Ahmopasha/theaipanel`, then `codex plugin add theaipanel@ahmopasha` |
+| Antigravity | with the Claude Code plugin installed: `agy plugin import claude` |
+
+Start a new session afterwards. If you installed the plugin earlier as `theaipanel@theaipanel`, it keeps working in
+Claude Code; in Codex, remove it and add `theaipanel@ahmopasha`.
+
 ## What the plugin runs
 
 - **A local MCP server.** The plugin starts `theaipanel mcp` over stdio through `scripts/theaipanel-mcp.sh`. The script

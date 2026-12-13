@@ -114,10 +114,21 @@ olmalı).
 
 | Araç | Eklentiyi kurmak |
 |---|---|
-| Claude Code | `/plugin install theaipanel --marketplace Ahmopasha/theaipanel` |
-| Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@theaipanel` |
+| Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaipanel@ahmopasha` |
+| Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@ahmopasha` |
 | Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude`. **Bilinen sınır:** Antigravity masaüstü bugün karar pencerelerini göstermiyor ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)); başlatma ve kararları `theaipanel ui` üzerinden verin. |
 | Kimi masaüstü | [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-önerilen) |
+
+Depo bir eklenti pazarıdır (pazar adı `ahmopasha`); ileride eklenecek başka araçlar da aynı pazardan kurulacak.
+Eklenti panelin kendisini içermez: önce `pipx install theaipanel` ile `theaipanel` komutunu kurun.
+Eklentiyi pazarın eski adıyla (`theaipanel@theaipanel`) kurduysanız Claude Code'da çalışmaya devam eder; Codex'te
+yeniden kurun: `codex plugin remove theaipanel@theaipanel`, `codex plugin marketplace upgrade`,
+`codex plugin add theaipanel@ahmopasha`.
+
+> *In English:* This repository is a plugin marketplace named `ahmopasha`. First install the panel itself with
+> `pipx install theaipanel`, then in Claude Code run `/plugin marketplace add Ahmopasha/theaipanel` and
+> `/plugin install theaipanel@ahmopasha` (Codex: `codex plugin marketplace add Ahmopasha/theaipanel`,
+> `codex plugin add theaipanel@ahmopasha`).
 
 Aynı araçta eklentiyle `integrate`'i birlikte kullanmayın. Kimi masaüstü ve kaldırma adımları:
 [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-önerilen).

@@ -190,18 +190,18 @@ def veri_ogeleri(cfg: dict) -> tuple[list[Oge], list[str]]:
 
 def eklenti_komutlari() -> list[str]:
     satirlar: list[str] = []
+    # Pazar yerinin adı kurulduğu zamana göre değişir (eski kurulumlar "theaipanel", yenileri "ahmopasha"):
+    # kurulu anahtar neyse onu yazarız. Pazar yeri aynı yerdeki başka eklentilerle paylaşılabileceği için kaldırılmaz.
     kurulu = _json_oku(ev() / ".claude" / "plugins" / "installed_plugins.json") or {}
-    if any(k.startswith(f"{SUNUCU_ADI}@") for k in (kurulu.get("plugins") or {})):
-        satirlar.append(_("Claude Code: oturumda /plugin uninstall theaipanel@theaipanel ve "
-                          "/plugin marketplace remove theaipanel",
-                          "Claude Code: in a session /plugin uninstall theaipanel@theaipanel and "
-                          "/plugin marketplace remove theaipanel"))
+    for anahtar in sorted(k for k in (kurulu.get("plugins") or {}) if k.startswith(f"{SUNUCU_ADI}@")):
+        satirlar.append(_(f"Claude Code: oturumda /plugin uninstall {anahtar}",
+                          f"Claude Code: in a session /plugin uninstall {anahtar}"))
     try:
         codex = codex_ayar_dosyasi().read_text(encoding="utf-8")
     except OSError:
         codex = ""
-    if f'[plugins."{SUNUCU_ADI}@' in codex:
-        satirlar.append("Codex: codex plugin remove theaipanel@theaipanel && codex plugin marketplace remove theaipanel")
+    for anahtar in sorted(set(re.findall(rf'^\[plugins\."({SUNUCU_ADI}@[^"]+)"\]', codex, re.MULTILINE))):
+        satirlar.append(f"Codex: codex plugin remove {anahtar}")
     def var_mi(kosul) -> bool:          # okunamayan klasör (izin) kaldırma listesini bozmasın
         try:
             return bool(kosul())

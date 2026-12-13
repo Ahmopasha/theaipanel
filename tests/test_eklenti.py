@@ -28,6 +28,8 @@ class TestClaudePlugin(unittest.TestCase):
         pazar = _json(KOK / ".claude-plugin" / "marketplace.json")
         self.assertEqual(manifest["name"], "theaipanel")
         self.assertEqual(manifest["version"], __version__)
+        # Pazar yerinin adı genel: aynı depoya ileride başka eklentiler de girecek.
+        self.assertEqual(pazar["name"], "ahmopasha")
         [kayit] = pazar["plugins"]
         self.assertEqual(kayit["name"], manifest["name"])
         self.assertEqual(kayit["version"], __version__)
@@ -64,6 +66,7 @@ class TestClaudePlugin(unittest.TestCase):
         self.assertTrue((EKLENTI / codex["interface"]["logo"]).is_file())
         self.assertTrue((EKLENTI / _json(EKLENTI / ".antigravity-plugin" / "plugin.json")["logo"]).is_file())
         pazar = _json(KOK / ".agents" / "plugins" / "marketplace.json")
+        self.assertEqual(pazar["name"], "ahmopasha")
         [kayit] = pazar["plugins"]
         self.assertEqual(kayit["name"], "theaipanel")
         self.assertEqual((KOK / kayit["source"]["path"]).resolve(), EKLENTI.resolve())

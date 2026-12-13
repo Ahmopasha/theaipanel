@@ -40,11 +40,13 @@ sayfaları yalnızca eklentileri gösterir. Kimi masaüstü uygulaması Kimi Cod
 
 | Araç | Kurulum | Kaldırma |
 |---|---|---|
-| Claude Code | oturumda `/plugin install theaipanel --marketplace Ahmopasha/theaipanel` (eski sürümlerde önce `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaipanel@theaipanel`) | `/plugin uninstall theaipanel@theaipanel` |
-| Codex | `codex plugin marketplace add Ahmopasha/theaipanel`, sonra `codex plugin add theaipanel@theaipanel` | `codex plugin remove theaipanel@theaipanel` |
+| Claude Code | oturumda `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaipanel@ahmopasha` | `/plugin uninstall theaipanel@ahmopasha` |
+| Codex | `codex plugin marketplace add Ahmopasha/theaipanel`, sonra `codex plugin add theaipanel@ahmopasha` | `codex plugin remove theaipanel@ahmopasha` |
 | Antigravity | Claude Code eklentisi kuruluysa `agy plugin import claude`; değilse depoyu indirip `agy plugin install <depo>/plugin` | `agy plugin uninstall theaipanel` |
 | Kimi masaüstü | Kimi'ye "github.com/Ahmopasha/theaipanel deposunu eklentiye çevirip kişisel pazarıma kaydet" deyin, sonra **Plugins → Personal** sekmesinde ＋ | Plugins sayfasından |
 | Kimi Code (komut satırı) | eklenti sistemi yok: `theaipanel integrate --tools kimi` | elle (`~/.kimi-code/mcp.json` girdisi) |
+
+Depo bir eklenti pazarıdır; pazarın adı `ahmopasha` (ileride başka araçlar da aynı pazara eklenecek). Pazarı eski adıyla eklediyseniz Claude Code'da `theaipanel@theaipanel` çalışmaya devam eder ve kaldırma komutunda bu adı kullanırsınız. Codex'te eski kayıt "kurulu değil" görünür: `codex plugin remove theaipanel@theaipanel`, `codex plugin marketplace upgrade`, sonra `codex plugin add theaipanel@ahmopasha`. `theaipanel uninstall` kurulu eklentinin adını kendisi bulur.
 
 Masaüstü uygulamaları kabuğun PATH'ini almadığından eklenti `theaipanel` komutunu önce `~/.local/bin` (pipx), `/opt/homebrew/bin` ve `/usr/local/bin` klasörlerinde, sonra PATH'te arar. Codex'te zaman aşımı eklentiyle de 900 saniyedir. Kimi masaüstü panelin soru penceresini (elicitation) göstermez;
 karar sayfası tarayıcıda açılır (aşağıya bakın).

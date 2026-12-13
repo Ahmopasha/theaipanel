@@ -50,6 +50,20 @@ class TestUninstall(unittest.TestCase):
         self.calismalar = self.ev / "calismalar"
         self.cfg = {"works_dir": str(self.calismalar)}
 
+    def test_plugin_hints_name_the_installed_marketplace(self):
+        # Eski kurulumlar "theaipanel", yenileri "ahmopasha" pazar yerinden: kurulu anahtar neyse o yazılır.
+        (self.ev / ".claude" / "plugins").mkdir(parents=True)
+        (self.ev / ".claude" / "plugins" / "installed_plugins.json").write_text(json.dumps(
+            {"plugins": {"theaipanel@ahmopasha": [], "baska@ahmopasha": []}}))
+        (self.ev / ".codex").mkdir()
+        (self.ev / ".codex" / "config.toml").write_text('[plugins."theaipanel@theaipanel"]\nenabled = true\n'
+                                                     '[plugins."baska@x"]\nenabled = true\n')
+        satirlar = kaldir.eklenti_komutlari()
+        self.assertIn("/plugin uninstall theaipanel@ahmopasha", "\n".join(satirlar))
+        self.assertIn("Codex: codex plugin remove theaipanel@theaipanel", satirlar)
+        self.assertNotIn("baska", "\n".join(satirlar))
+        self.assertNotIn("marketplace remove", "\n".join(satirlar))
+
     def kur(self):
         """integrate'in bıraktığı hâl: üç beceri klasörü ve dört MCP kaydı."""
         for k in (".claude/skills", ".agents/skills", ".gemini/config/skills"):

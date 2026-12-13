@@ -2,6 +2,16 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [Yayımlanmamış]
+
+### Değişti
+- **Eklenti pazarının adı `ahmopasha`.** Depo, ileride eklenecek başka araçları da taşıyacak genel bir eklenti pazarı
+  oldu: Claude Code'da `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaipanel@ahmopasha`;
+  Codex'te `codex plugin add theaipanel@ahmopasha`. Eski adla (`theaipanel@theaipanel`) kurulmuş eklenti Claude
+  Code'da çalışmaya devam eder; Codex'te yeniden kurulmalıdır. Eklenti yine `pipx install theaipanel` ister.
+- `theaipanel uninstall` eklentiyi kaldırma komutunu kurulu eklentinin adıyla yazar (eski ya da yeni pazar adı) ve
+  pazarı kaldırmayı önermez (pazar başka eklentilerle paylaşılabilir).
+
 ## [0.9.0] - 2026-12-13
 
 Kim ne yaptı: her modelin ne bulduğunu, kaç önerisinin kabul edildiğini ve ne kadar sürdüğünü gösteren rapor.

@@ -1,11 +1,12 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "theaipanel",
+  "name": "ahmopasha",
   "owner": {
-    "name": "Ahmopasha"
+    "name": "Ahmopasha",
+    "url": "https://github.com/Ahmopasha"
   },
   "metadata": {
-    "description": "The AI Panel: a multi-model reviewer panel for drafts, as a Claude Code plugin."
+    "description": "Ahmopasha's plugins for Claude Code. Today: The AI Panel, a multi-model reviewer panel for drafts."
   },
   "plugins": [
     {
