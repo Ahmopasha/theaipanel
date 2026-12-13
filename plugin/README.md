@@ -30,8 +30,8 @@ subscriptions of those tools; it has no API keys of its own.
   stdio only. In a client that cannot show the panel's dialogs, the panel opens its own web page for that step; that
   page is served on `127.0.0.1` and is reachable only from your computer.
 - **A skill** (`skills/theaipanel/SKILL.md`) that tells the agent how to use the panel's tools: `panel_status`,
-  `panel_brief_template`, `panel_new_work`, `panel_work`, `panel_start_review`, `panel_decide`, `panel_continue` and
-  `panel_finish`.
+  `panel_brief_template`, `panel_new_work`, `panel_work`, `panel_start_review`, `panel_decide`, `panel_continue`,
+  `panel_finish` and `panel_report`.
 
 There are no hooks and no background services.
 

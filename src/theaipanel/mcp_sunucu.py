@@ -501,6 +501,19 @@ class Sunucu:
         sonuc["klasor"] = str(api.calisma_yolu(sonuc["ad"]))
         return sonuc
 
+    def _a_panel_report(self, a: dict) -> dict:
+        from .ui import api
+        if a.get("all"):
+            b = api.performans_hepsi()
+        elif a.get("work"):
+            b = api.performans(a.get("work"))
+        else:
+            raise ValueError(_("work ya da all gerekli", "give work, or all=true"))
+        return {"rapor": b["rapor"], "markdown": b["markdown"],
+                "not": _("Görseli (PNG) kullanıcı web arayüzündeki Kim ne yaptı bölümünden indirir.",
+                         "The user can download the image (PNG) from the Who did what section of the web interface "
+                         "(theaipanel ui), or write an SVG with: theaipanel report <work> --svg file.svg")}
+
     def _a_panel_work(self, a: dict) -> dict:
         from .ui import api
         b = api.calisma(a.get("work"), self.isler)
@@ -778,6 +791,10 @@ _MADDE = {"type": "object", "properties": {
 ARACLAR = [
     _arac("panel_status", "Panel version, configured roles, which providers receive the text, whether the user can be "
           "asked through this client, recent works and rubrics. Uses no quota.", salt_okunur=True),
+    _arac("panel_report", "Who did what: for each role and model, findings raised, the items they fed and how the "
+          "user decided them (accepted, rejected, dropped by the editor, open), findings only that reviewer raised, "
+          "model time, calls and retries. One work, or every non-archived work with all=true. Uses no quota.",
+          {**_IS, "all": {"type": "boolean", "description": "total of every non-archived work"}}, salt_okunur=True),
     _arac("panel_brief_template", "The brief template (purpose, reader, quality bar, failure criteria, delivery, "
           "length). Fill it only with what the user said.", salt_okunur=True),
     _arac("panel_new_work", "Create a work from a draft file inside the current project folder and a brief written "

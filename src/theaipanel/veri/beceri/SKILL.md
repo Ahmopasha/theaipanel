@@ -18,7 +18,7 @@ Kimi desktop app.
 
 - **MCP tools (preferred when available):** if you have the `theaipanel` MCP server's tools (`panel_status`,
   `panel_brief_template`, `panel_new_work`, `panel_work`, `panel_start_review`, `panel_decide`, `panel_continue`,
-  `panel_finish`), use them. The panel then asks the user itself, in a dialog you cannot answer, before it sends the
+  `panel_finish`, `panel_report`), use them. The panel then asks the user itself, in a dialog you cannot answer, before it sends the
   text to the providers, at every gate and before final acceptance. `panel_status` says whether this client can show
   those dialogs (`kullaniciya_sorabilir`). Jobs run in the background: poll `panel_work` until the job ends.
   `panel_decide` takes your proposal built from the user's words; what the user picks in the dialog is what gets saved.
@@ -55,7 +55,7 @@ Kimi desktop app.
   the outside providers and say which roles stay local. Before each `continue`, run `theaipanel doctor` again; if a provider changed, ask again.
   If the panel's data guard stops with a warning, show the whole warning to the user. `--yes` confirms every
   data-guard warning of that command; pass it only after the user has seen the warning and said yes.
-- **Commands you may run:** `doctor`, `adapters`, `new`, `review --gate manual`, `continue`, `status`, and
+- **Commands you may run:** `doctor`, `adapters`, `new`, `review --gate manual`, `continue`, `status`, `report`, and
   `finish` after the user's acceptance. Run `brief`, `holdout` and `preflight` only when the user asks for that
   command; `preflight` and `holdout --now` use quota. Never run `init`, `setup` or `verify`, and never edit
   `config.yaml`. If the panel is not set up, tell the user to run `theaipanel setup` themselves.
@@ -99,6 +99,10 @@ Kimi desktop app.
 7. **Next round:** `theaipanel continue <work>`. Repeat step 6 at each gate.
 8. **Finish:** when the panel says it is waiting for final acceptance, show the user `theaipanel status <work>` and ask.
    Run `theaipanel finish <work>` only after the user accepts. The final text is `son-metin.<ext>` in the work folder.
+9. **Who did what:** if the user asks how each model did, use `panel_report` (or `theaipanel report <work>`; `--all`
+   for every work). It reads only the work's records and uses no quota. Show its table as it is; the counts are the
+   user's own decisions, so do not rank or judge the models yourself. The shareable image (PNG) is in the
+   **Kim ne yaptı** section of `theaipanel ui`; `theaipanel report <work> --svg <file>` writes it as SVG.
 
 ## If something fails
 

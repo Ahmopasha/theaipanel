@@ -285,7 +285,8 @@ class TestUiIstemci(unittest.TestCase):
         denetim.feed(self.oku("index.html"))
         denetim.close()
         self.assertEqual(denetim.menu, [("calismalar-baglanti", "#/"), ("yeni-baglanti", "#/yeni"),
-                                        ("yerel-baglanti", "#/yerel-modeller")])
+                                        ("yerel-baglanti", "#/yerel-modeller"),
+                                        ("performans-baglanti", "#/kim-ne-yapti")])
         kaynak = self.oku("app.js")
         self.assertRegex(kaynak, r'\byol === "#/nasil"\) sayfa = nasilSayfasi\(\)')
         self.assertRegex(kaynak, r'baglanti\(yazi\("nasil"\), "#/nasil"\)')

@@ -2,6 +2,26 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.9.0] - 2026-12-13
+
+Kim ne yaptı: her modelin ne bulduğunu, kaç önerisinin kabul edildiğini ve ne kadar sürdüğünü gösteren rapor.
+
+### Eklendi
+- **Kim ne yaptı raporu.** Her hakem için: bildirdiği bulgular (kritik/önemli/küçük), bulgularının bağlandığı maddeler
+  ve bu maddelerin sonucu (kabul ettiniz, reddettiniz, editör eledi, açık), yalnız o hakemin bulup kabul ettiğiniz
+  maddeler, alıntılarının metinde bulunma oranı, modelin çağrılarda geçirdiği süre, çağrı ve yeniden deneme sayısı.
+  Editör için kaç düzeltme önerdiği ve kaçını kabul ettiğiniz, kaç maddeyi size sorduğu ve kaç bulguyu elediği;
+  düzeltici ve bağımsız hakem için süre ve çağrılar. Sayılar yalnızca çalışma kayıtlarından hesaplanır; model çağrılmaz.
+- **Web arayüzü:** çalışma sayfasında "Kim ne yaptı" bölümü; üst menüde bütün çalışmaların toplamı (aynı araç ve model
+  tek satırda). Paylaşılabilir görsel "Görseli indir (PNG)" ile (2400 piksel genişlik), ayrıca SVG ve Markdown tablo.
+- **Komut satırı:** `theaipanel report <çalışma>`, `--all` (arşivde olmayan bütün çalışmalar), `--svg dosya`, `--json`.
+- **Ajan araçları:** `panel_report` MCP aracı; beceri metni bu aracı ve `report` komutunu anlatır.
+
+### Değişti
+- `summary.md` (ve `theaipanel status`) "Hakem katkısı" tablosu yerine "Kim ne yaptı" tablosunu gösterir: editörün
+  değil sizin kararlarınızı sayar ve süre ile çağrıları da içerir.
+- Web arayüzünün güvenlik politikası görseli tarayıcıda PNG'ye çevirmek için yalnızca `blob:` görsellerine izin verir.
+
 ## [0.8.0] - 2026-12-13
 
 Karar adımı daha sade ve daha açık: editörün önerisi artık kendiliğinden uygulanmaz.

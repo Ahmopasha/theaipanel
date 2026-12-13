@@ -238,6 +238,18 @@ const T = {
     veri_onay: "Onayla ve yeniden gönder",
     gonderim_soru: "Metin, görev tanımı ve ölçüt yukarıdaki sağlayıcılara gönderilsin mi? Bir tur kullanım hakkı harcar.",
     gonderim_onay: "Evet, gönder ve başlat",
+    kim_ne_yapti: "Kim ne yaptı",
+    kim_ne_yapti_aciklama: "Her hakemin kaç bulgu bildirdiği, bulgularının bağlandığı maddelerden kaçını kabul ya da ret ettiğiniz, editörün elediği ve açık kalanlar, modelin çağrılarda geçirdiği süre ve yeniden denemeler. Sayılar bu bilgisayardaki çalışma kayıtlarından hesaplanır; hiçbir model çağrılmaz.",
+    kim_ne_yapti_hepsi: "Arşivde olmayan ve en az bir turu çalışmış bütün çalışmalarınızın toplamı. Aynı araç ve model tek satırda toplanır.",
+    kim_ne_yapti_bos: "Henüz tamamlanmış bir hakem turu yok; rapor ilk turdan sonra çıkar.",
+    kim_ne_yapti_gorsel: "Paylaşılabilir görsel: kim ne yaptı",
+    png_indir: "Görseli indir (PNG)",
+    svg_indir: "SVG olarak indir",
+    tabloyu_kopyala: "Tabloyu kopyala (Markdown)",
+    tablo: "Tablo",
+    hazirlaniyor: "Hazırlanıyor...",
+    png_hatasi: "PNG hazırlanamadı; SVG olarak indirip başka bir programda çevirebilirsiniz.",
+    tum_calismalar_raporu: "Bütün çalışmaların toplamı",
   },
 };
 
@@ -245,6 +257,7 @@ const kok = document.getElementById("uygulama");
 const anaBaglanti = document.getElementById("calismalar-baglanti");
 const yeniBaglanti = document.getElementById("yeni-baglanti");
 const yerelBaglanti = document.getElementById("yerel-baglanti");
+const performansBaglanti = document.getElementById("performans-baglanti");
 const durumlar = [
   "hazirlik", "kapida", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor",
   "kisaltma", "son_kabul", "bitti", "calisiyor", "hata", "bilinmiyor",
@@ -1445,6 +1458,134 @@ const EYLEM_BEKLEME_ETIKETLERI = {
   bitir: "bitiriliyor",
 };
 
+// Kim ne yaptı: rol ve model başına rapor, paylaşılabilir görsel (PNG/SVG) ve Markdown tablo.
+function dosyaIndir(blob, dosyaAdi) {
+  const url = URL.createObjectURL(blob);
+  const a = oge("a");
+  a.href = url;
+  a.download = dosyaAdi;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function svgdenPng(svgMetni, olcek = 2) {
+  return new Promise((coz, reddet) => {
+    const url = URL.createObjectURL(new Blob([svgMetni], {type: "image/svg+xml"}));
+    const resim = new Image();
+    resim.onload = () => {
+      try {
+        const tuval = document.createElement("canvas");
+        tuval.width = resim.naturalWidth * olcek;
+        tuval.height = resim.naturalHeight * olcek;
+        const cizim = tuval.getContext("2d");
+        cizim.scale(olcek, olcek);
+        cizim.drawImage(resim, 0, 0);
+        tuval.toBlob((blob) => (blob ? coz(blob) : reddet(new Error("png"))), "image/png");
+      } catch (hata) {
+        reddet(hata);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    resim.onerror = () => { URL.revokeObjectURL(url); reddet(new Error("svg")); };
+    resim.src = url;
+  });
+}
+
+function performansIcerigi(veri, dosyaAdi) {
+  const kutu = oge("div", null, "performans-icerigi");
+  if (!veri.rapor) {
+    kutu.append(oge("p", yazi("kim_ne_yapti_bos"), "bos"));
+    return kutu;
+  }
+  const hakemVar = veri.rapor.satirlar.some((s) => s.rol === "hakem" || s.rol === "imla");
+  if (!hakemVar) {
+    kutu.append(oge("p", yazi("kim_ne_yapti_bos"), "bos"));
+    return kutu;
+  }
+  const svgBlob = new Blob([veri.svg], {type: "image/svg+xml"});
+  const gorsel = oge("img", null, "performans-gorseli");
+  gorsel.alt = yazi("kim_ne_yapti_gorsel");
+  gorsel.src = URL.createObjectURL(svgBlob);
+  gorsel.addEventListener("load", () => URL.revokeObjectURL(gorsel.src), {once: true});
+  const durum = oge("span", null, "ikincil-metin");
+  durum.setAttribute("role", "status");
+  const eylemler = oge("div", null, "performans-eylemleri");
+  const pngTus = dugme("png_indir", async () => {
+    const birak = dugmeBekliyor(pngTus, "hazirlaniyor");
+    pngTus.disabled = true;
+    try {
+      dosyaIndir(await svgdenPng(veri.svg), dosyaAdi + ".png");
+      durum.textContent = "";
+    } catch {
+      durum.textContent = yazi("png_hatasi");
+    } finally {
+      birak();
+      pngTus.disabled = false;
+    }
+  }, "birincil");
+  const svgTus = dugme("svg_indir", () => dosyaIndir(svgBlob, dosyaAdi + ".svg"));
+  const kopyaTus = dugme("tabloyu_kopyala", async () => {
+    const tamam = await panoyaKopyala(veri.markdown);
+    durum.textContent = yazi(tamam ? "kopyalandi" : "kopyalanamadi");
+    setTimeout(() => { durum.textContent = ""; }, 2500);
+  });
+  eylemler.append(pngTus, svgTus, kopyaTus, durum);
+  const tablo = oge("details", null, "performans-tablosu");
+  tablo.append(oge("summary", yazi("tablo")), markdown(veri.markdown));
+  kutu.append(gorsel, eylemler, tablo);
+  return kutu;
+}
+
+function performansKutusu(url, dosyaAdi, acik, degisti, signal) {
+  const bolum = oge("details", null, "panel performans");
+  bolum.append(oge("summary", yazi("kim_ne_yapti")));
+  const govde = oge("div");
+  govde.append(oge("p", yazi("kim_ne_yapti_aciklama"), "ikincil-metin"));
+  const hata = bildirim();
+  const yer = oge("div");
+  govde.append(hata, yer);
+  bolum.append(govde);
+  let yuklendi = false;
+  async function yukle() {
+    if (yuklendi) return;
+    yuklendi = true;
+    yer.replaceChildren(oge("p", yazi("yukleniyor"), "bos"));
+    try {
+      const veri = await istek(url, {signal});
+      if (signal.aborted) return;
+      yer.replaceChildren(performansIcerigi(veri, dosyaAdi));
+    } catch (h) {
+      if (signal.aborted) return;
+      yuklendi = false;
+      yer.replaceChildren();
+      hata.textContent = h.message;
+    }
+  }
+  bolum.addEventListener("toggle", () => {
+    degisti(bolum.open);
+    if (bolum.open) yukle();
+  });
+  if (acik) {
+    bolum.open = true;
+    yukle();
+  }
+  return bolum;
+}
+
+async function performansSayfasi(signal) {
+  const veri = await istek("/api/performans", {signal});
+  const sayfa = oge("div");
+  const bolum = oge("section", null, "panel performans");
+  bolum.append(oge("p", yazi("kim_ne_yapti_aciklama"), "ikincil-metin"),
+    oge("p", yazi("kim_ne_yapti_hepsi"), "ikincil-metin"),
+    performansIcerigi(veri, "kim-ne-yapti-tum-calismalar"));
+  sayfa.append(oge("h1", yazi("kim_ne_yapti")), bolum);
+  return sayfa;
+}
+
 async function calismaSayfasi(ad, signal) {
   const api = "/api/calisma/" + encodeURIComponent(ad);
   const bolum = oge("div");
@@ -1461,6 +1602,7 @@ async function calismaSayfasi(ad, signal) {
   bolum.append(bas, bildirimler, isKutusu, icerik);
 
   let seciliSekme = "editor_md";
+  let performansAcik = false;
   let sonDurum;
   let izlenenIs;
   let yenileZamani;
@@ -1521,6 +1663,10 @@ async function calismaSayfasi(ad, signal) {
     if (veri.durum === "bitti" && sonDurum !== "bitti" && veri.son_metin) seciliSekme = "son_metin";
     if (KARAR_DURUMLARI.includes(veri.durum) && sonDurum !== veri.durum) kararPenceresi(veri);
     sonDurum = veri.durum;
+    if (veri.tur && veri.durum !== "hazirlik") {
+      govde.append(performansKutusu(api + "/performans", "kim-ne-yapti-" + ad, performansAcik,
+        (acik) => { performansAcik = acik; }, signal));
+    }
     govde.append(sekmeler(veri, seciliSekme, (sekme) => { seciliSekme = sekme; }));
     icerik.replaceChildren(govde);
   }
@@ -2331,7 +2477,7 @@ function arayuzDiliniGoster(etkinDil, yol) {
   document.documentElement.lang = "tr";
   for (const [dugum, anahtar, hedef] of [
     [anaBaglanti, "calismalar", "#/"], [yeniBaglanti, "yeni_calisma", "#/yeni"],
-    [yerelBaglanti, "yerel_modeller", "#/yerel-modeller"],
+    [yerelBaglanti, "yerel_modeller", "#/yerel-modeller"], [performansBaglanti, "kim_ne_yapti", "#/kim-ne-yapti"],
   ]) {
     dugum.textContent = yazi(anahtar);
     if (yol === hedef) dugum.setAttribute("aria-current", "page");
@@ -2365,6 +2511,7 @@ async function sayfayiAc() {
     else if (yol === "#/arsiv") sayfa = await arsivSayfasi(signal);
     else if (yol === "#/cop") sayfa = await copSayfasi(signal);
     else if (yol === "#/yerel-modeller") sayfa = await yerelSayfasi(signal);
+    else if (yol === "#/kim-ne-yapti") sayfa = await performansSayfasi(signal);
     else if (ayarlariAcilan(yol)) sayfa = await calismaAyarSayfasi(ayarlariAcilan(yol), signal);
     else if (ad) sayfa = await calismaSayfasi(ad, signal);
     else {

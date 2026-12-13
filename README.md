@@ -91,6 +91,12 @@ Ekran görüntüleri deneme aracıyla (`theaipanel init --fake`) açılmış ör
 
 </details>
 
+**Kim ne yaptı:** her çalışmanın sayfasında, hangi modelin kaç bulgu bildirdiğini, bulgularından kaçını kabul ya da
+ret ettiğinizi, kaçını editörün elediğini, yalnız onun bulduğu kabul edilmiş maddeleri ve ne kadar sürdüğünü gösteren
+bir rapor vardır. Üst menüdeki "Kim ne yaptı" sayfası bütün çalışmalarınızı toplar. Rapor paylaşılabilir bir görsel
+(PNG ya da SVG) ve Markdown tablo olarak indirilir; komut satırında `theaipanel report <çalışma>` ya da
+`theaipanel report --all`. Sayılar çalışma kayıtlarından hesaplanır, model çağrılmaz.
+
 Çalışmaları arşivleyebilir ya da silebilirsiniz (silinen çalışma 30 gün çöp kutusunda kalır). Komut satırı aynen
 çalışır; ikisi aynı dosyaları kullanır ve aynı çalışmada aynı anda iş yapmaz (çalışma kilidi). Ayrıntı:
 [docs/web-arayuzu.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/web-arayuzu.md).
@@ -197,7 +203,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | Ne için | Komutlar |
 |---|---|
 | Kurulum ve ayarlar | `setup` · `init` · `doctor` · `adapters` · `preflight` · `verify` |
-| Bir metni inceletmek | `new` · `review` · `continue` · `brief` · `finish` · `status` · `holdout` |
+| Bir metni inceletmek | `new` · `review` · `continue` · `brief` · `finish` · `status` · `report` · `holdout` |
 | Çalışmaları düzenlemek | `archive` · `unarchive` · `delete` · `restore` · `trash` |
 | Web arayüzü ve ajan araçları | `ui` · `integrate` · `uninstall` · `skill` · `mcp` |
 | Yerel modeller | `ollama` |
@@ -217,6 +223,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel brief <çalışma> <yeni-dosya> --reason "..." [--confirm] [--yes]` | görev tanımını yeni sürümle günceller |
 | `theaipanel finish <çalışma>` | son kabulü verir ya da açık maddelerle bitirir |
 | `theaipanel status <çalışma>` | özeti basar |
+| `theaipanel report <çalışma> \| --all [--svg dosya] [--json]` | kim ne yaptı: rol ve model başına bulgu, kabul, ret, açık, süre ve çağrı sayısı; `--svg` paylaşılabilir görseli yazar |
 | `theaipanel holdout <çalışma> --on\|--off\|--now` | bağımsız hakemi açar, kapatır ya da hemen çalıştırır |
 | `theaipanel archive <çalışma>` · `unarchive <çalışma>` | çalışmayı listeden gizler / geri getirir (dosyalar yerinde kalır) |
 | `theaipanel delete <çalışma> [--yes]` · `restore <ad>` · `trash` | çöp kutusuna taşır (30 gün) / geri getirir / çöp kutusunu listeler |

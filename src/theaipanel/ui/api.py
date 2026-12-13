@@ -164,6 +164,24 @@ def calisma(ad: str, isler) -> dict:
     return bilgi
 
 
+def _performans_yaniti(r: dict) -> dict:
+    from .. import performans
+    return {"rapor": r, "markdown": "\n".join(performans.markdown(r)), "svg": performans.svg(r)}
+
+
+def performans(ad: str) -> dict:
+    """Kim ne yaptı: bir çalışmanın rol ve model başına raporu, Markdown tablosu ve paylaşılabilir görseli."""
+    from .. import performans as prf
+    return _performans_yaniti(prf.hesapla(calisma_yolu(ad)))
+
+
+def performans_hepsi() -> dict:
+    """Arşivde olmayan, en az bir turu çalışmış bütün çalışmaların birleşik raporu."""
+    from .. import performans as prf
+    raporlar = [prf.hesapla(d) for d in prf.tum_calismalar(pathlib.Path(rnd.RUNS_DIR))]
+    return _performans_yaniti(prf.birlestir(raporlar)) if raporlar else {"rapor": None, "markdown": "", "svg": ""}
+
+
 # --- veri koruma ----------------------------------------------------------------------------
 def veri_korumasi(cfg: dict, belgeler: dict[str, str], onay) -> None:
     """Komut satırındaki onay sorusunun karşılığı. Önce bütün belgelerde engelleyici tablo satırları; sonra korunan

@@ -57,35 +57,6 @@ def silent_reviewer_lines(entries: list[dict]) -> list[str]:
     return lines
 
 
-def reviewer_contributions(run_dir: pathlib.Path) -> dict[str, dict]:
-    """Hakem başına (tüm turlar): editörün kabul ettiği kayıtlara bağlanan bulgu sayısı ve
-    bunlardan yalnızca o hakemin dile getirdiği kayıtlara ait olanlar."""
-    stats: dict[str, dict] = {}
-    for _, rd in _rounds(run_dir):
-        mapping = _load(rd / "mapping.json")
-        for m in mapping.values():
-            s = stats.setdefault(m["reviewer"], {"model": m["model"], "accepted": 0, "unique": 0, "findings": 0})
-            s["model"] = m["model"] or s["model"]
-        for lb, m in mapping.items():
-            rv = _load(rd / "reviews" / f"{lb}.json")
-            if rv:
-                stats[m["reviewer"]]["findings"] += len(rv["findings"])
-        editor = _load(rd / "editor.json")
-        if not editor:
-            continue
-        for it in editor["items"]:
-            # Derece düşürme kuralı kararı kullaniciya_sor'a çevirmiş olabilir; editörün asıl kararı sayılır.
-            if it.get("editor_decision", it["decision"]) != "kabul":
-                continue
-            labels = {fid.split("-")[0] for fid in it["merged_from"]}
-            for fid in it["merged_from"]:
-                who = mapping.get(fid.split("-")[0], {}).get("reviewer")
-                if who:
-                    stats[who]["accepted"] += 1
-                    stats[who]["unique"] += len(labels) == 1
-    return stats
-
-
 def write_summary(run_dir: pathlib.Path) -> str:
     meta = _load(run_dir / "run.json")
     ledger = _load(run_dir / "ledger.json", [])
@@ -190,16 +161,8 @@ def write_summary(run_dir: pathlib.Path) -> str:
                      "items still open or pending after decisions. Words: the draft's word count in that round, "
                      "excluding [YAZAR] markers.*"), ""]
 
-    lines += [_('## Hakem katkısı (tüm turlar)', '## Reviewer contributions (all rounds)'), "",
-              _('| Hakem | Model | Toplam bulgu | Editörün kabul ettiği | Yalnızca o hakemin bulduğu |',
-                '| Reviewer | Model | Total findings | Accepted by the editor | Raised by this reviewer alone |'),
-              "|---|---|---|---|---|"]
-    for who, s in reviewer_contributions(run_dir).items():
-        lines.append(f"| {who} | {s['model'] or '?'} | {s['findings']} | {s['accepted']} | {s['unique']} |")
-    lines += ["", _("*Editörün kabul ettiği: kabul edilen kayıtlara bağlanan bulguları. Yalnızca o hakemin "
-                     "bulduğu: bunlardan, kayda başka hiçbir hakemin bulgusu bağlanmamış olanlar.*",
-                     "*Accepted by the editor: findings linked to accepted items. Raised by this reviewer alone: "
-                     "accepted findings whose items have no findings from other reviewers.*"), ""]
+    from . import performans
+    lines += performans.markdown(performans.hesapla(run_dir))
 
     lines += _call_quality(run_dir)
     open_items = [e for e in ledger if e["status"] in ("acik", "beklemede")]

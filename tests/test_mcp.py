@@ -166,6 +166,22 @@ class TestMcp(unittest.TestCase):
         self.assertTrue(s["kullaniciya_sorabilir"])
         self.assertTrue(s["saglayicilar"])
 
+    def test_report_tool(self):
+        from tests.test_performans import calisma_kur
+        i = self.istemci()
+        hata, s = i.arac("panel_report")
+        self.assertTrue(hata)
+        hata, s = i.arac("panel_report", all=True)
+        self.assertFalse(hata)
+        self.assertIsNone(s["rapor"])
+        calisma_kur(self.works)
+        hata, s = i.arac("panel_report", work="2026-12-13_deneme")
+        self.assertFalse(hata)
+        self.assertEqual(s["rapor"]["kayit"], 5)
+        self.assertIn("Who did what", s["markdown"])
+        hata, s = i.arac("panel_report", all=True)
+        self.assertEqual(s["rapor"]["calisma_sayisi"], 1)
+
     def test_draft_outside_project_is_not_read(self):
         i = self.istemci()
         (self.proje / "bag.md").symlink_to(self.tmp / "gizli.md")

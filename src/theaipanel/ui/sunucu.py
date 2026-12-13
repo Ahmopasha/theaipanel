@@ -26,7 +26,7 @@ from .isler import IsYoneticisi
 STATIK = pathlib.Path(__file__).resolve().parent / "static"
 BELIRTEC_BASLIGI = "X-Theaipanel-Belirtec"
 GUVENLIK_BASLIKLARI = {
-    "Content-Security-Policy": ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+    "Content-Security-Policy": ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
                                 "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
     "X-Content-Type-Options": "nosniff",
     # same-origin: dışarıya yönlendiren adres gitmez. no-referrer, Safari'nin aynı sayfadan gelen PUT/POST
@@ -236,6 +236,10 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                 return 200, api.calismalar(isler, arsiv=True)
             if p == ["cop"]:
                 return 200, api.cop()
+            if p == ["performans"]:
+                return 200, api.performans_hepsi()
+            if len(p) == 3 and p[0] == "calisma" and p[2] == "performans":
+                return 200, api.performans(p[1])
             if len(p) == 2 and p[0] == "calisma":
                 return 200, api.calisma(p[1], isler)
             if len(p) == 2 and p[0] == "is":

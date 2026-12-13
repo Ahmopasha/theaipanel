@@ -944,3 +944,40 @@ h2[tabindex="-1"]:focus {
 .sekme-icerigi .duz-metin {
   white-space: pre-wrap;
 }
+
+/* Kim ne yaptı */
+.performans {
+  margin-top: var(--bosluk-lg);
+}
+.performans > summary {
+  cursor: pointer;
+  font-size: var(--bolum-basligi-boyutu);
+  font-weight: var(--bolum-basligi-agirligi);
+  line-height: var(--bolum-basligi-satiri);
+}
+.performans-gorseli {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--bosluk-md);
+  border: 1px solid var(--kenar);
+  border-radius: var(--kose-md);
+  background: #fff;
+}
+.performans-eylemleri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-sm);
+  margin-top: var(--bosluk-md);
+}
+.performans-tablosu {
+  margin-top: var(--bosluk-md);
+}
+.performans-tablosu > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.performans-tablosu table {
+  font-size: 0.875rem;
+}

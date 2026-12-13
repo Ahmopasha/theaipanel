@@ -28,6 +28,13 @@
   (veri koruma desenleri, `ollama.max_ctx`, zaman aşımları, kullanım sınırları, çalışmalar klasörü) web arayüzünde
   değil, ayar dosyasında (`~/.config/theaipanel/config.yaml`) durur; yeni çalışmanın başlangıç değerleri de oradan gelir.
 - **Yerel modeller:** Ollama'yı kurma, model indirme ve silme.
+- **Kim ne yaptı:** bir çalışmanın sayfasındaki "Kim ne yaptı" bölümü her hakemin kaç bulgu bildirdiğini, bulgularının
+  bağlandığı maddelerden kaçını kabul ya da ret ettiğinizi, editörün elediğini, açık kalanı, yalnız o hakemin bulup
+  kabul ettiğiniz maddeleri, modelin çağrılarda geçirdiği süreyi ve yeniden denemeleri gösterir; editörün kaç öneri
+  getirdiği ve kaçını kabul ettiğiniz de yazar. Üst menüdeki "Kim ne yaptı" sayfası arşivde olmayan bütün
+  çalışmalarınızın toplamıdır. "Görseli indir (PNG)" paylaşılabilir bir görsel indirir; "SVG olarak indir" ve
+  "Tabloyu kopyala (Markdown)" da vardır. Sayılar bu bilgisayardaki çalışma kayıtlarından hesaplanır; hiçbir model
+  çağrılmaz. Aynısı komut satırında: `theaipanel report <çalışma>` (`--all`, `--svg dosya`, `--json`).
 
 ## Kapanma
 

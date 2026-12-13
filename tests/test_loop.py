@@ -208,9 +208,9 @@ class TestLoop(LoopBase):
         self.assertIn("durma kuralı tur 2", meta["finish_reason"])
         summary = (run_dir / "summary.md").read_text(encoding="utf-8")
         self.assertIn("| 1 | gemini: büyük düzeltme", summary)
-        # Hakem katkısı: gemini ve claude birer kabul edilmiş bulgu (ortak), openai'nin bulgusu soruldu.
-        self.assertIn("| gemini | fake-gemini | 1 | 1 | 0 |", summary)
-        self.assertIn("| openai | fake-openai | 1 | 0 | 0 |", summary)
+        # Kim ne yaptı: gemini ve claude aynı kayda bağlandı (ortak), openai'nin kaydı soruldu ve kabul edildi.
+        self.assertIn("| Gemini · fake-gemini | 1 (0/1/0) | 1 | 1 (%100) | 0 | 0 | 0 | 0 |", summary)
+        self.assertIn("| Codex · fake-openai | 1 (0/0/1) | 1 | 1 (%100) | 0 | 0 | 0 | 1 |", summary)
         self.assertEqual(self.cont(run_dir), 0, "bitmis run'da continue yalnizca ozeti basar")
 
     def test_max_rounds_finishes_after_revision(self):

@@ -60,6 +60,7 @@ komutlar:
     brief         çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)
     finish        son kabulü verir ya da çalışmayı açık maddelerle bitirir
     status        çalışmanın özetini (summary.md) gösterir
+    report        kim ne yaptı: rol ve model başına bulgu, kabul, ret, açık, süre ve çağrı sayısı
     holdout       bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır
     verify        yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri doğrulanmış
                   olarak kaydeder (kullanım hakkı harcar)
@@ -278,6 +279,22 @@ değerler:
 
 seçenekler:
   -h, --help  bu yardımı gösterir
+
+
+====================================================================================================
+theaipanel report — kim ne yaptı: rol ve model başına bulgu, kabul, ret, açık, süre ve çağrı sayısı
+====================================================================================================
+
+kullanım: theaipanel report [-h] [--all] [--svg dosya] [--json] [çalışma]
+
+değerler:
+  çalışma      çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
+
+seçenekler:
+  -h, --help   bu yardımı gösterir
+  --all        arşivde olmayan bütün çalışmaların toplamı (aynı araç ve model tek satırda)
+  --svg dosya  paylaşılabilir görseli bu SVG dosyasına yazar (PNG için web arayüzündeki Kim ne yaptı bölümü)
+  --json       raporu JSON olarak yazar
 
 
 ====================================================================================================

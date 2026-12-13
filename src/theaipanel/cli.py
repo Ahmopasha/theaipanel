@@ -252,6 +252,14 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("status", help="çalışmanın özetini (summary.md) gösterir")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
 
+    p = sub.add_parser("report", help="kim ne yaptı: rol ve model başına bulgu, kabul, ret, açık, süre ve çağrı sayısı")
+    p.add_argument("run", metavar="çalışma", nargs="?", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
+    p.add_argument("--all", dest="hepsi", action="store_true",
+                   help="arşivde olmayan bütün çalışmaların toplamı (aynı araç ve model tek satırda)")
+    p.add_argument("--svg", metavar="dosya", help="paylaşılabilir görseli bu SVG dosyasına yazar "
+                                                  "(PNG için web arayüzündeki Kim ne yaptı bölümü)")
+    p.add_argument("--json", action="store_true", help="raporu JSON olarak yazar")
+
     p = sub.add_parser("holdout", help="bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
     g = p.add_mutually_exclusive_group()
@@ -454,6 +462,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_new(args)
     if args.command in ("archive", "unarchive", "delete", "restore", "trash"):
         return cmd_arsiv(args)
+    if args.command == "report":
+        return cmd_rapor(args)
     if args.command == "ui":
         from .ui.sunucu import calistir
         return calistir(cfg, port=args.port, tarayici=not args.tarayici_yok,
@@ -745,6 +755,43 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
         return 1
     record_verified(cfg, only=secili or None)
     print(_(f"Tamam: sürümler {_rel(VERIFIED_FILE)} dosyasına yazıldı.", f"Done: versions written to {_rel(VERIFIED_FILE)}."))
+    return 0
+
+
+def cmd_rapor(args) -> int:
+    """Kim ne yaptı raporu: tek çalışma ya da --all ile bütün çalışmalar."""
+    from . import performans
+    from . import round as rnd
+    from .loop import resolve_run
+    if bool(args.run) == bool(args.hepsi):
+        print(_("Bir çalışma adı verin ya da bütün çalışmalar için --all kullanın (ör. theaipanel report yedek).",
+                "Give a work name, or use --all for every work (e.g. theaipanel report yedek)."))
+        return 2
+    if args.hepsi:
+        dizinler = performans.tum_calismalar(pathlib.Path(rnd.RUNS_DIR))
+        if not dizinler:
+            print(_("En az bir turu çalışmış bir çalışma yok.", "There is no work with at least one finished round."))
+            return 1
+        rapor = performans.birlestir([performans.hesapla(d) for d in dizinler])
+    else:
+        try:
+            rapor = performans.hesapla(resolve_run(args.run))
+        except FileNotFoundError as e:
+            print(e)
+            return 2
+    if args.json:
+        print(json.dumps(rapor, ensure_ascii=False, indent=2))
+    else:
+        print("\n".join(performans.markdown(rapor)).rstrip())
+    if args.svg:
+        hedef = pathlib.Path(args.svg).expanduser()
+        try:
+            hedef.write_text(performans.svg(rapor), encoding="utf-8")
+        except OSError as e:
+            print(_(f"Görsel yazılamadı: {e}", f"Could not write the image: {e}"))
+            return 1
+        if not args.json:
+            print(_(f"Görsel yazıldı: {config.gosterim_yolu(hedef)}", f"Image written: {config.gosterim_yolu(hedef)}"))
     return 0
 
 
