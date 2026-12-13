@@ -89,9 +89,10 @@ Kimi desktop app.
    `imla` task: it checks only Turkish spelling and punctuation, and its findings are corrections of the form
    `wrong form -> right form`. Group those spelling items together so the user can decide them quickly.
    Ask what to do with each item. Then edit `decisions.yaml` exactly as the user answered (`decision: kabul` or
-   `decision: ret`, edited action, severity, note, their own `user_items`). If the user left items
-   unanswered, list them and ask whether to keep the editor's choices; do not run `continue` until they say so.
-   If the user accepts the editor's whole plan without changes, run `theaipanel continue <work> --accept-all`.
+   `decision: ret`, edited action, severity, note, their own `user_items`). Every plan item's `decision` starts empty;
+   comments or blank lines are not decisions. If the user left items unanswered, list them and ask whether to accept
+   the editor's proposals for them; do not run `continue` until they say so. If they say yes, run
+   `theaipanel continue <work> --accept-all`: it accepts only items still without a decision and keeps rejections.
    The user may prefer to decide in the browser: they can run `theaipanel ui` in their own terminal (never start it
    yourself); it opens a local page with buttons for the same gate. `theaipanel ui` closes itself a few minutes after
    all of its browser tabs are closed (it waits while a job is running); if the page stops answering, the user runs

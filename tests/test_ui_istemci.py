@@ -64,11 +64,31 @@ class Dugum {
     return dugumBul(this, (dugum) => dugum.tur === "button" && dugum.type === "submit");
   }
   reportValidity() { return true; }
-  closest() { return null; }
-  addEventListener(ad, isleyici) { this.olaylar.set(ad, isleyici); }
+  closest(secici) {
+    if (secici !== "button" && secici !== ".madde button") return null;
+    let tus = null;
+    for (let dugum = this; dugum && !tus; dugum = dugum.ebeveyn) if (dugum.tur === "button") tus = dugum;
+    if (!tus || secici === "button") return tus;
+    for (let dugum = tus.ebeveyn; dugum; dugum = dugum.ebeveyn) if (dugum.className.split(" ").includes("madde")) return tus;
+    return null;
+  }
+  contains(hedef) {
+    for (let dugum = hedef; dugum; dugum = dugum.ebeveyn) if (dugum === this) return true;
+    return false;
+  }
+  get form() {
+    for (let dugum = this.ebeveyn; dugum; dugum = dugum.ebeveyn) if (dugum.tur === "form") return dugum;
+    return null;
+  }
+  requestSubmit(tus) { return this.tetikle("submit", {submitter: tus}); }
+  addEventListener(ad, isleyici) {
+    if (!this.olaylar.has(ad)) this.olaylar.set(ad, []);
+    this.olaylar.get(ad).push(isleyici);
+  }
   async tetikle(ad, ek = {}) {
-    await this.olaylar.get(ad)?.({preventDefault() {}, target: this, ...ek});
-    await this.ebeveyn?.tetikle(ad, ek);
+    const olay = {preventDefault() {}, target: this, ...ek};
+    for (const isleyici of this.olaylar.get(ad) ?? []) await isleyici(olay);
+    await this.ebeveyn?.tetikle(ad, {...ek, target: olay.target});
   }
   focus() {}
 }
@@ -631,8 +651,116 @@ class TestUiIstemci(unittest.TestCase):
           await kutu.tetikle("change");
           await bekle();
           const son = gonderimler.at(-1);
-          assert.equal(son.gonderim_onayi, true);
+          assert.equal(son.gonderim_onayi, true);           // sunucu iz göndermediyse eski biçim
           assert.equal(son.metin, "Yeni metin");
+        """)
+
+    def test_yeni_calisma_hakem_silinince_ve_eklenince_bekleyen_onay_kapanir(self):
+        # Dış inceleme 0.9.0: onay kutusu görünürken hakem silinirse eski liste (silinen hakem dahil) gitmemeli.
+        self.javascript_calistir("""
+          const gonderimler = [];
+          const bekle = () => new Promise((coz) => setTimeout(coz, 5));
+          const iz = (veri) => veri.ayarlar.reviewers.filter((h) => h.enabled).map((h) => h.adapter).join("+");
+          globalThis.fetch = async (url, {method, body} = {}) => {
+            if (url === "/api/sablon/brief") return {ok: true, json: async () => ({brief: "Brief"})};
+            if (url === "/api/olcutler") return {ok: true, json: async () => ({olcutler: ["genel"]})};
+            if (url === "/api/ayarlar/yeni") return {ok: true, json: async () => ({
+              kaynak: "genel", adaptorler: [{ad: "codex", kurulu: true, modeller: []},
+                {ad: "ollama", kurulu: true, modeller: []}],
+              ayarlar: {reviewers: [{id: "codex-1", adapter: "codex", enabled: true},
+                {id: "ollama-1", adapter: "ollama", enabled: true}],
+                max_rounds: 4, min_reviewers: 1, gate: "manual", keep_awake: true},
+            })};
+            assert.equal(url, "/api/calismalar");
+            const veri = JSON.parse(body);
+            gonderimler.push(veri);
+            if (veri.gonderim_onayi !== iz(veri)) return {ok: false, status: 422, json: async () => ({
+              kod: "gonderim_onayi", hata: "Metin şu rollere gider:", alicilar_izi: iz(veri),
+              alicilar: veri.ayarlar.reviewers.map((h) => ({rol: h.id, adapter: h.adapter}))})};
+            return {ok: true, json: async () => ({ad: "ornek"})};
+          };
+          const sayfa = await yeniSayfasi(new AbortController().signal);
+          const [form, ikinci] = sayfa.children.slice(1);
+          alaniBul(form, "ad").value = "ornek";
+          alaniBul(form, "metin").value = "Metin";
+          await form.tetikle("submit");
+          const ayarFormuDugumu = dugumBul(ikinci, (dugum) => dugum.tur === "form");
+          await ayarFormuDugumu.tetikle("submit");
+          await bekle();
+          assert.equal(gonderimler.length, 1);
+          const panel = dugumBul(ikinci, (d) => /veri-onayi/.test(d.className));
+          assert.equal(panel.hidden, false);
+          assert.match(dugumBul(panel, (d) => d.tur === "p").textContent, /codex/);
+          const kutu = dugumBul(panel, (d) => d.tur === "input" && d.type === "checkbox");
+
+          // Codex hakemini sil: onay kapanır, eski kutu işaretlense bile hiçbir şey gitmez.
+          const sil = dugumBul(ikinci, (d) => d.tur === "button" && d.textContent === yazi("hakem_sil"));
+          await sil.tetikle("click");
+          assert.equal(panel.hidden, true);
+          kutu.checked = true;
+          await kutu.tetikle("change");
+          await bekle();
+          assert.equal(gonderimler.length, 1);
+
+          // "Hakem ekle" de bekleyen onayı kapatır.
+          await ayarFormuDugumu.tetikle("submit");
+          await bekle();
+          assert.equal(panel.hidden, false);
+          assert.doesNotMatch(dugumBul(panel, (d) => d.tur === "p").textContent, /codex/);
+          const ekle = dugumBul(ikinci, (d) => d.tur === "button" && d.textContent === yazi("hakem_ekle"));
+          await ekle.tetikle("click");
+          assert.equal(panel.hidden, true);
+
+          // Güncel listeyle onay: istek yalnızca güncel hakemleri ve gösterilen listenin izini taşır.
+          await ayarFormuDugumu.tetikle("submit");
+          await bekle();
+          const sayi = gonderimler.length;
+          assert.equal(panel.hidden, false);
+          kutu.checked = true;
+          await kutu.tetikle("change");
+          await bekle();
+          assert.equal(gonderimler.length, sayi + 1);
+          const son = gonderimler.at(-1);
+          assert.equal(son.gonderim_onayi, iz(son));
+          assert.ok(son.ayarlar.reviewers.every((h) => h.adapter !== "codex" || h.id !== "codex-1"));
+          assert.equal(location.hash, "#/calisma/ornek");
+        """)
+
+    def test_onay_verilince_eski_govde_degil_guncel_form_gonderilir(self):
+        # Değişiklik olayı kaçsa bile onay, formu güncel hâliyle yeniden gönderir.
+        self.javascript_calistir("""
+          const gonderimler = [];
+          const bekle = () => new Promise((coz) => setTimeout(coz, 5));
+          globalThis.fetch = async (url, {method, body} = {}) => {
+            if (url === "/api/sablon/brief") return {ok: true, json: async () => ({brief: "Brief"})};
+            if (url === "/api/olcutler") return {ok: true, json: async () => ({olcutler: ["genel"]})};
+            if (url === "/api/ayarlar/yeni") return {ok: true, json: async () => ({
+              kaynak: "genel", adaptorler: [{ad: "claude", kurulu: true, modeller: []}],
+              ayarlar: {reviewers: [], max_rounds: 4, min_reviewers: 1, gate: "manual", keep_awake: true},
+            })};
+            const veri = JSON.parse(body);
+            gonderimler.push(veri);
+            if (!veri.gonderim_onayi) return {ok: false, status: 422, json: async () => ({
+              kod: "gonderim_onayi", hata: "Liste", alicilar_izi: "iz-1", alicilar: []})};
+            return {ok: true, json: async () => ({ad: "ornek"})};
+          };
+          const sayfa = await yeniSayfasi(new AbortController().signal);
+          const [form, ikinci] = sayfa.children.slice(1);
+          alaniBul(form, "ad").value = "ornek";
+          alaniBul(form, "metin").value = "Eski";
+          await form.tetikle("submit");
+          const ayarFormuDugumu = dugumBul(ikinci, (dugum) => dugum.tur === "form");
+          await ayarFormuDugumu.tetikle("submit");
+          await bekle();
+          alaniBul(form, "metin").value = "Yeni";            // olay tetiklenmeden değişti
+          const panel = dugumBul(ikinci, (d) => /veri-onayi/.test(d.className));
+          const kutu = dugumBul(panel, (d) => d.tur === "input" && d.type === "checkbox");
+          kutu.checked = true;
+          await kutu.tetikle("change");
+          await bekle();
+          const son = gonderimler.at(-1);
+          assert.equal(son.gonderim_onayi, "iz-1");
+          assert.equal(son.metin, "Yeni");
         """)
 
     def test_is_gunlugu_yeni_satiri_izler_ve_hata_rozetini_gosterir(self):
@@ -779,11 +907,28 @@ class TestUiIstemci(unittest.TestCase):
           await form.tetikle("submit", {submitter: tus("kaydet")});
           assert.equal(Object.hasOwn(giden.plan[0], "decision"), false);
           assert.equal(basladi, 0);
-          // Toplu düğme açık bir seçimdir: ikisi de kabul gider ve iş başlar.
-          await tus("hepsini_kabul").tetikle("click");
+          // Toplu düğme yalnızca seçilmemiş maddelere uygulanır: önce verilen ret korunur.
+          const kalanTus = () => dugumBul(form, (d) => d.tur === "button" && /öneriyi kabul et$/.test(d.textContent));
+          assert.equal(kalanTus().textContent, yazi("kalanlari_kabul").replace("{n}", 2));
+          const ilkRet = dugumBul(form, (d) => d.tur === "button" && d.textContent === yazi("ret"));
+          await ilkRet.tetikle("click");
+          assert.equal(kalanTus().textContent, yazi("kalanlari_kabul").replace("{n}", 1));
+          await kalanTus().tetikle("click");
+          assert.equal(kalanTus().ebeveyn.hidden, true);           // seçilmemiş madde kalmadı
           await form.tetikle("submit", {submitter: tus("kaydet_ve_devam")});
-          assert.deepEqual(giden.plan.map((m) => m.decision), ["kabul", "kabul"]);
+          assert.deepEqual(giden.plan.map((m) => m.decision), ["ret", "kabul"]);
           assert.equal(basladi, 1);
+        """)
+
+    def test_uzun_oneri_kutusu_metnin_tamamini_gosterir(self):
+        self.javascript_calistir("""
+          assert.equal(metinSatiri("kısa"), 2);
+          assert.equal(metinSatiri("a".repeat(974)), 13);
+          assert.equal(metinSatiri("a".repeat(10000)), 30);
+          const kart = kararKarti({id: "P-01", ledger_id: "I-001", title: "Uzun", action: "a".repeat(974),
+            severity: "minor", decision: null});
+          const action = alaniBul(kart, "action") ?? dugumBul(kart, (d) => d.tur === "textarea");
+          assert.equal(action.rows, 13);
         """)
 
     def test_olagan_karar_adiminda_acik_maddelerle_bitir_once_sorar(self):

@@ -188,7 +188,7 @@ class TestBirlestirVeBicim(Taban):
     def test_markdown_and_svg(self):
         r = performans.hesapla(calisma_kur(self.kok))
         md = "\n".join(performans.markdown(r))
-        self.assertIn("| Codex · gpt-x | 3 (1/1/1) | 3 | 1 (%33) | 1 | 1 | 0 | 0 | %67 | 3 dk 10 sn | 3 (1) |", md)
+        self.assertIn("| Codex · gpt-x | 3 (1/1/1) | 3 | 1 (%33) | 1 | 1 | 0 | 2 · 0 | %67 | 3 dk 10 sn | 3 (1) |", md)
         self.assertIn("| Ollama · yerel (yazım) |", md)
         self.assertIn("| Editör | Claude · fable-x | 2 turda 3 düzeltme önerdi, 2 tanesini kabul ettiniz", md)
         self.assertIn("baştan sona 1 sa 30 dk", md)
@@ -201,6 +201,49 @@ class TestBirlestirVeBicim(Taban):
         # Model adı ve çalışma adı kaçışlanır.
         r["satirlar"][0]["model"] = "<script>&"
         self.assertNotIn("<script>", performans.svg(r))
+
+    def test_model_degisince_ayri_satir_ve_kendi_suresi(self):
+        # Dış inceleme 0.9.0: aynı hakem kimliği 1. turda A modeli (10 sn), 2. turda B modeli (40 sn).
+        d = self.kok / "2026-12-13_iki-model"
+        yaz(d / "run.json", {"created": "2026-12-13T10:00:00", "rubric": "genel", "max_rounds": 3})
+        for n, model in ((1, "model-a"), (2, "model-b")):
+            yaz(d / f"tur-0{n}" / "mapping.json", {"A": {"reviewer": "r1", "adapter": "claude", "model": model,
+                                                       "ok": True, "attempts": 1}})
+            yaz(d / f"tur-0{n}" / "reviews" / "A.json", {"verdict": "x", "findings": []})
+        yaz(d / "kullanim.jsonl", "".join(json.dumps(k) + "\n" for k in [
+            {"tur": 1, "etiket": "A.try1", "adaptor": "claude", "model": "model-a", "ok": True, "sure_s": 10},
+            {"tur": 2, "etiket": "A.try1", "adaptor": "claude", "model": "model-b", "ok": True, "sure_s": 40}]))
+        for r in (performans.hesapla(d), performans.birlestir([performans.hesapla(d)])):
+            satirlar = {s["model"]: s for s in r["satirlar"] if s["rol"] == "hakem"}
+            self.assertEqual({m: (s["rapor"], s["sure_s"]) for m, s in satirlar.items()},
+                             {"model-a": (1, 10.0), "model-b": (1, 40.0)})
+
+    def test_bulgusuz_rapor_ve_rapor_alinamadi_ayrilir(self):
+        r = performans.hesapla(calisma_kur(self.kok))
+        bos = {"rol": "hakem", "id": "x", "kayit": 0, "rapor": 1, "bulgu": 0}
+        self.assertEqual(performans.rapor_durumu(bos), "inceleme tamamlandı, bulgu yok")
+        self.assertEqual(performans.rapor_durumu({**bos, "rapor": 0}), "rapor alınamadı")
+        self.assertEqual(performans.rapor_durumu({**bos, "bulgu": 3}), "bulgular bir maddeye bağlanmadı")
+        s = dict(self.satir(r, "imla"), kayit=0, rapor=1, bulgu=0, **{k: 0 for k in performans.SONUCLAR})
+        r["satirlar"] = [s]
+        metin = "".join(ET.fromstring(performans.svg(r)).itertext())
+        self.assertIn("inceleme tamamlandı, bulgu yok", metin)
+        self.assertNotIn("rapor yok", metin)
+
+    def test_kararlar_acikken_karar_bekleniyor_ve_ek_bilgi_ozeti(self):
+        d = calisma_kur(self.kok)
+        defter = json.loads((d / "ledger.json").read_text(encoding="utf-8"))
+        defter.append(kayit("I-007", "acik", [{"round": 2, "raised_by": ["A-1"], "editor_decision": "kabul",
+                                               "plan": {"action": "x", "author_input_needed": "Kaç metre?"}}]))
+        yaz(d / "ledger.json", defter)
+        r = performans.hesapla(d)
+        imla = self.satir(r, "imla")
+        self.assertEqual(performans.kabul_yaz(imla), "Karar bekleniyor")
+        editor = self.satir(r, "editor")
+        self.assertEqual((editor["karar_bekleyen"], editor["ek_bilgi"]), (2, 1))
+        self.assertIn("2 öneri kararınızı bekliyor. 1 öneri için ek bilgi gerekiyor", performans.is_ozeti(editor))
+        claude = self.satir(r, "hakem", "r-claude")
+        self.assertEqual((claude["tek_basina"], claude["tek_kabul"]), (2, 1))
 
     def test_durations(self):
         self.assertEqual(performans.sure_yaz(42), "42 sn")

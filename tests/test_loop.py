@@ -147,7 +147,11 @@ class TestLoop(LoopBase):
         rj = run_dir / "tur-01" / "round.json"
         meta = json.loads(rj.read_text(encoding="utf-8"))
         meta.pop("kararlar_sha256")
+        meta.pop("kararlar_bicimi")
         rj.write_text(json.dumps(meta), encoding="utf-8")
+        karar = run_dir / "tur-01" / "decisions.yaml"           # eski biçim: öneri `decision: kabul` yazılırdı
+        karar.write_text(karar.read_text(encoding="utf-8").replace("decision: null", "decision: kabul"),
+                         encoding="utf-8")
         self.queues["reviser"] = ['<replace>{"file": "not.md", "old": "3000", "new": "1200"}']
         class Tur2(Exception):
             pass
@@ -209,8 +213,8 @@ class TestLoop(LoopBase):
         summary = (run_dir / "summary.md").read_text(encoding="utf-8")
         self.assertIn("| 1 | gemini: büyük düzeltme", summary)
         # Kim ne yaptı: gemini ve claude aynı kayda bağlandı (ortak), openai'nin kaydı soruldu ve kabul edildi.
-        self.assertIn("| Gemini · fake-gemini | 1 (0/1/0) | 1 | 1 (%100) | 0 | 0 | 0 | 0 |", summary)
-        self.assertIn("| Codex · fake-openai | 1 (0/0/1) | 1 | 1 (%100) | 0 | 0 | 0 | 1 |", summary)
+        self.assertIn("| Gemini · fake-gemini | 1 (0/1/0) | 1 | 1 (%100) | 0 | 0 | 0 | 0 · 0 |", summary)
+        self.assertIn("| Codex · fake-openai | 1 (0/0/1) | 1 | 1 (%100) | 0 | 0 | 0 | 1 · 1 |", summary)
         self.assertEqual(self.cont(run_dir), 0, "bitmis run'da continue yalnizca ozeti basar")
 
     def test_max_rounds_finishes_after_revision(self):

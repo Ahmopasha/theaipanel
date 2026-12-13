@@ -214,6 +214,7 @@ class TestMcp(unittest.TestCase):
         self.assertTrue(hata)
         mesaj = i.sorular[-1]["params"]["message"]
         self.assertIn("OpenAI", mesaj)
+        self.assertIn("hakem-codex hakemi: ", mesaj)        # rol bazında: hangi rol nereye gönderir
         self.assertFalse((self.works / ad / "run.json").exists())
 
     def test_without_elicitation_gate_tools_refuse(self):

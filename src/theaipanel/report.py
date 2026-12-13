@@ -97,7 +97,7 @@ def write_decisions(path: pathlib.Path, n: int, editor: dict, plan_ids: dict, ru
         if it["decision"] == "kabul":
             plan.append({"id": plan_ids[it["ledger_id"]], **base,
                          "action": p["action"], "location": p["location"], **_author_fields(p),
-                         "decision": "kabul", "duplicate_of": None, "note": ""})
+                         "decision": None, "duplicate_of": None, "note": ""})
         elif it["decision"] == "kullaniciya_sor":
             extra = ({"reviewer_severity": it["reviewer_severity"], "editor_decision": it["editor_decision"]}
                      if it.get("reviewer_severity") else {})
@@ -107,14 +107,16 @@ def write_decisions(path: pathlib.Path, n: int, editor: dict, plan_ids: dict, ru
     for o in orch_items or []:
         plan.append({"id": o["plan_id"], "ledger_id": o["ledger_id"], "severity": o["severity"],
                      "title": o["title"], "source": "orkestrator", "action": o["action"],
-                     "location": o["location"], "decision": "kabul", "note": ""})
+                     "location": o["location"], "decision": None, "note": ""})
     header = _(
         f"# Tur {n} kararları. Önce editor.md'yi okuyun, sonra bu dosyayı düzenleyin ve\n"
         f"#   theaipanel continue {run_name}\n"
         f"# çalıştırın.\n"
-        f"# plan: editörün kabul ettiği maddeler. Uygulanmasını istemediğinizi `decision: ret` yapın;\n"
-        f"#       action/location'i düzeltebilirsiniz. Bu dosyaya hiç dokunmazsanız continue hiçbir şey uygulamaz;\n"
-        f"#       editörün önerdiklerinin hepsini kabul etmek için: theaipanel continue {run_name} --accept-all\n"
+        f"# plan: editörün önerdiği maddeler. Kararınız `decision` alanındadır ve boş başlar: her maddeye\n"
+        f"#       `decision: kabul` ya da `decision: ret` yazın; action/location'ı düzeltebilirsiniz. Kararı boş\n"
+        f"#       madde varsa continue hiçbir şey uygulamaz. Yorum ya da boşluk eklemek karar sayılmaz.\n"
+        f"#       Kararı boş kalan maddelerin hepsini kabul etmek için (verdiğiniz retler korunur):\n"
+        f"#         theaipanel continue {run_name} --accept-all\n"
         f"# ask:  editörün size sorduğu kayıtlar. Her birine `decision: kabul` ya da `decision: ret`\n"
         f"#       yazın. Kabul ettiğinizde `action` uygulanır: boşsa doldurun (editör plan önerdiyse\n"
         f"#       dolu gelir; gerekirse düzeltin). Boş action ile kabul edilen kayıt continue'yu durdurur.\n"
@@ -134,9 +136,11 @@ def write_decisions(path: pathlib.Path, n: int, editor: dict, plan_ids: dict, ru
         "#           location: \"Özet, 2. cumle\"\n",
         f"# Round {n} decisions. Read editor.md, edit this file, then run:\n"
         f"#   theaipanel continue {run_name}\n"
-        "# plan: items the editor accepted. To reject an item, set `decision: ret`.\n"
-        "#       You can edit action and location. If you leave this file untouched, continue applies nothing;\n"
-        f"#       to accept everything the editor proposes: theaipanel continue {run_name} --accept-all\n"
+        "# plan: items the editor proposes. Your decision goes in `decision`, which starts empty: set each item\n"
+        "#       to `decision: kabul` or `decision: ret`. You can edit action and location. If any decision is empty,\n"
+        "#       continue applies nothing. Adding comments or blank lines is not a decision.\n"
+        "#       To accept every item still without a decision (your rejections are kept):\n"
+        f"#         theaipanel continue {run_name} --accept-all\n"
         "# ask: items the editor asks you to decide. Set each `decision: kabul` or `decision: ret`.\n"
         "#       Accepted items use the `action` field. Fill it in if blank, or edit the proposed action.\n"
         "#       An accepted item with an empty action stops continue.\n"
@@ -270,7 +274,8 @@ def write_editor_md(path: pathlib.Path, n: int, editor: dict, plan_ids: dict, re
     round_verdict = schema_value(editor["round_verdict"])
     # Kabul edilen bir madde de sizden bilgi isteyebilir (yalnızca yazarın bildiği sayı, ad …); sayaç bunu da söyler.
     author_qs = [it for it in items if it["decision"] != "ret" and (it.get("plan") or {}).get("author_input_needed")]
-    author_note = (_(f" · {len(author_qs)} maddede sizden bilgi isteniyor", f" · {len(author_qs)} need your input")
+    author_note = (_(f" · {len(author_qs)} öneri için ek bilgi gerekiyor",
+                     f" · {len(author_qs)} proposals need more information from you")
                    if author_qs else "")
 
     L = [_(f"# Tur {n} — editör raporu", f"# Round {n} — editör report"), "",

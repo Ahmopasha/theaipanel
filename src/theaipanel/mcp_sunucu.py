@@ -417,8 +417,16 @@ class Sunucu:
         if kisiye:
             with dil.kisi_icin():
                 return self._veri_metni(meta, run_dir=run_dir)
-        notlar = sorted({s["veri"] for s in self._saglayicilar(meta, run_dir)})
-        return " ".join(notlar) or _("Rol tanımlı değil.", "No roles defined.")
+        # Rol bazında: "codex-1 hakemi, editör ve düzeltici: Metin OpenAI'a gönderilir. ollama-1 hakemi: …"
+        gruplar: dict[str, list[str]] = {}
+        for s in self._saglayicilar(meta, run_dir):
+            gruplar.setdefault(s["veri"], []).append(s["rol"])
+        satirlar = []
+        for veri, roller in gruplar.items():
+            ve = _(" ve ", " and ")
+            adlar = roller[0] if len(roller) == 1 else ", ".join(roller[:-1]) + ve + roller[-1]
+            satirlar.append(f"{adlar}: {veri}")
+        return " ".join(satirlar) or _("Rol tanımlı değil.", "No roles defined.")
 
     def _a_panel_status(self, a: dict) -> dict:
         from .ui import api

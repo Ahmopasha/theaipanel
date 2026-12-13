@@ -143,12 +143,13 @@ const T = {
     gelismis: "Gelişmiş: yer, önem, not, tekrar bağı",
     editor_onerisi_kabul: "Editörün önerisi: kabul. Siz seçmeden uygulanmaz.",
     editor_onerisi_ret: "Editörün önerisi: ret. Siz seçmeden uygulanmaz.",
-    hepsini_kabul: "Editörün önerdiklerinin hepsini kabul et",
-    hepsini_ret: "Hepsini reddet",
+    kalanlari_kabul: "Kalan {n} öneriyi kabul et",
+    kalanlari_ret: "Kalan {n} öneriyi reddet",
+    toplu_aciklama: "Toplu düğmeler yalnızca henüz seçmediğiniz maddelere uygulanır; verdiğiniz kararlar korunur.",
     kimlik_aciklamasi: "Her kartın üstündeki numara (plan maddesinde P-01 · I-003, soru maddesinde I-081) ajan araçlarında da aynıdır; sayfada aratarak bulabilirsiniz.",
     plan_aciklamasi: "Editör bu maddelerin uygulanmasını öneriyor. Her birini kabul ya da ret yapın; seçmediğiniz madde uygulanmaz.",
     ask_aciklamasi: "Editör bu maddelerde kararı size bıraktı.",
-    secilmemis_maddeler: "Editörün planında karar vermediğiniz {n} madde var ({liste}). Her birini Kabul ya da Ret yapın ya da \"Editörün önerdiklerinin hepsini kabul et\" düğmesine basın.",
+    secilmemis_maddeler: "Editörün planında karar vermediğiniz {n} madde var ({liste}). Her birini Kabul ya da Ret yapın ya da \"Kalan öneriyi kabul et\" düğmesine basın.",
     kaydet: "Kaydet",
     kaydet_ve_devam: "Kaydet ve devam et",
     kaydediliyor: "Kaydediliyor...",
@@ -364,6 +365,7 @@ async function istek(url, {method = "GET", body, signal} = {}) {
     const mesaj = oturumHatasi ? yazi(kod) : veri?.hata || yazi("baglanti_hatasi");
     throw Object.assign(new Error(mesaj), {
       durum: yanit.status, kod, satirlar: veri?.satirlar, alan: veri?.alan, alicilar: veri?.alicilar,
+      alicilarIzi: veri?.alicilar_izi,
     });
   }
   return veri;
@@ -875,6 +877,12 @@ function maddeKimligi(madde) {
   return [madde.id, madde.ledger_id].filter(Boolean).join(" · ");
 }
 
+// Çok satırlı alan için satır sayısı: kabaca 80 karakterlik satırlar, en az 2, en çok 30.
+function metinSatiri(metin) {
+  const satirlar = String(metin ?? "").split("\n").reduce((top, s) => top + Math.max(1, Math.ceil(s.length / 80)), 0);
+  return Math.min(30, Math.max(2, satirlar));
+}
+
 function kararKarti(madde, kaldir) {
   const kart = oge("article", null, "madde");
   const kimlik = maddeKimligi(madde);
@@ -911,8 +919,15 @@ function kararKarti(madde, kaldir) {
   }
   function metinGirisi(anahtar, cokSatirli, sinif, degisti, yer) {
     const giris = oge(cokSatirli ? "textarea" : "input");
-    if (cokSatirli) giris.rows = 2;
     giris.value = madde[anahtar] ?? "";
+    if (cokSatirli) {
+      // Uzun öneri okunurken bütünüyle görünsün: kutu metnin uzunluğuna göre büyür.
+      const boyutla = () => { giris.rows = metinSatiri(giris.value); };
+      boyutla();
+      giris.addEventListener("focus", boyutla);
+      bagla(anahtar, giris, sinif, () => { boyutla(); degisti?.(); }, yer);
+      return giris;
+    }
     return bagla(anahtar, giris, sinif, degisti, yer);
   }
   if (kaldir) metinGirisi("title", false, "tam-genislik", () => {
@@ -958,6 +973,7 @@ function kararKarti(madde, kaldir) {
       secimiGoster();
     }
     kart.kararVer = kararVer;
+    kart.madde = madde;
     secimiGoster();
     eylemler.append(kabul, ret);
   }
@@ -1002,7 +1018,9 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
     return eylemCalistir(alanlar, hataKutusu, bitirTus, "bitiriliyor", () => iseBasla("bitir"));
   });
 
+  let topluGuncelle = () => {};
   function kartlariGoster(veri, taslak) {
+    topluGuncelle = () => {};
     // Editörün önerisi kendiliğinden uygulanmaz: kullanıcının henüz seçmediği plan maddeleri seçimsiz gelir.
     const bekleyen = new Set(veri.onay_bekleyen ?? []);
     belge = {
@@ -1038,12 +1056,25 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
       bolum.append(oge("h3", yazi(grup)), oge("p", yazi(grup === "plan" ? "plan_aciklamasi" : "ask_aciklamasi"), "bolum-aciklamasi"));
       const kartListesi = belge[grup].map((madde) => kararKarti(madde));
       if (grup === "plan") {
+        // Toplu karar yalnızca seçilmemiş maddelere: daha önce verilen kabul ve retler değişmez.
         const toplu = oge("div", null, "toplu-karar");
-        const hepsi = (karar) => () => {
-          for (const kart of kartListesi) kart.kararVer(karar);
+        const secilmemis = () => kartListesi.filter((kart) => !kart.madde.decision
+          && !String(kart.madde.duplicate_of ?? "").trim());
+        const kalanlar = (karar) => () => {
+          for (const kart of secilmemis()) kart.kararVer(karar);
+          topluGuncelle();
           taslakKaydet();
         };
-        toplu.append(dugme("hepsini_kabul", hepsi("kabul")), dugme("hepsini_ret", hepsi("ret")));
+        const kabulTus = dugme("kalanlari_kabul", kalanlar("kabul"));
+        const retTus = dugme("kalanlari_ret", kalanlar("ret"));
+        topluGuncelle = () => {
+          const n = secilmemis().length;
+          kabulTus.textContent = yazi("kalanlari_kabul").replace("{n}", n);
+          retTus.textContent = yazi("kalanlari_ret").replace("{n}", n);
+          toplu.hidden = n === 0;
+        };
+        toplu.append(kabulTus, retTus, oge("p", yazi("toplu_aciklama"), "ikincil-metin"));
+        topluGuncelle();
         bolum.append(toplu);
       }
       bolum.append(...kartListesi);
@@ -1110,9 +1141,15 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
     clearTimeout(taslakZamani);
     taslakZamani = setTimeout(() => taslakYaz(taslakAdi, gidenBelge()), 300);
   }
-  alanlar.addEventListener("input", taslakKaydet);
+  alanlar.addEventListener("input", () => {
+    topluGuncelle();
+    taslakKaydet();
+  });
   alanlar.addEventListener("click", (olay) => {
-    if (olay.target.closest(".madde button")) taslakKaydet();
+    if (olay.target.closest(".madde button")) {
+      topluGuncelle();
+      taslakKaydet();
+    }
   });
   alanlar.append(kartlar, kullaniciBaslik, kullaniciKartlari, ekleTus, eylemler);
   form.append(oge("h2", yazi("karar_kapisi")), bildirimler, alanlar);
@@ -1167,7 +1204,12 @@ function onayliGonderim(form, alanlar, hataKutusu) {
   const soru = oge("p");
   panel.append(mesaj, soru, etiket);
   form.append(panel);
+  // Bekleyen onay: hangi düğmeyle gönderildi, onay verilince isteğe eklenecek alan ve (yedek olarak) eski gövde.
+  // Onay verilince eski gövde gönderilmez; form güncel hâliyle yeniden gönderilir. Böylece onaydan sonra eklenen
+  // ya da silinen hakem, değişen metin, görev tanımı, ölçüt ya da rol isteğe girer; sunucu alıcı listesi onaya
+  // sunulandan farklıysa güncel listeyi yeniden gösterir.
   let bekleyenOnay;
+  let verilenOnay = null;
 
   function onayiKaldir() {
     panel.hidden = true;
@@ -1175,18 +1217,38 @@ function onayliGonderim(form, alanlar, hataKutusu) {
     bekleyenOnay = null;
   }
 
-  async function gonder(body, tus, bekleme, eylem) {
+  function onayla() {
+    const bekleyen = bekleyenOnay;
+    onayiKaldir();
+    if (!bekleyen) return;
+    const hedef = bekleyen.tus?.form;
+    if (typeof hedef?.requestSubmit === "function") {
+      verilenOnay = bekleyen.ek;
+      try {
+        hedef.requestSubmit(bekleyen.tus);
+      } finally {
+        verilenOnay = null;                 // gönderim olmadıysa (ör. form geçersiz) onay sonraki basışa taşınmaz
+      }
+      return;
+    }
+    gonder({...bekleyen.govde, ...bekleyen.ek}, bekleyen.tus, bekleyen.bekleme, bekleyen.eylem);
+  }
+
+  async function gonder(govde, tus, bekleme, eylem) {
     if (alanlar.disabled) return;
+    const body = verilenOnay ? {...govde, ...verilenOnay} : govde;
+    verilenOnay = null;
     onayiKaldir();
     await eylemCalistir(alanlar, hataKutusu, tus, bekleme, async () => {
       try {
         await eylem(body);
       } catch (hata) {
-        if (hata.durum === 422 && hata.kod === "gonderim_onayi" && !body.gonderim_onayi) {
+        if (hata.durum === 422 && hata.kod === "gonderim_onayi") {
           // İlk gönderimden önce: metnin gideceği sağlayıcılar gösterilir, kullanıcı kutuyu işaretleyince gider.
+          // Onay gösterilen listeye bağlıdır: sunucu liste değiştiyse yine sorar.
           const alicilar = (Array.isArray(hata.alicilar) ? hata.alicilar : []).map((a) =>
             "• " + [a.rol, a.adapter, a.model].filter(Boolean).join(" / ") + (a.veri ? " — " + a.veri : ""));
-          bekleyenOnay = () => gonder({...body, gonderim_onayi: true}, tus, bekleme, eylem);
+          bekleyenOnay = {tus, bekleme, eylem, govde: body, ek: {gonderim_onayi: hata.alicilarIzi ?? true}};
           mesaj.textContent = [hata.message, ...alicilar].join("\n");
           soru.textContent = yazi("gonderim_soru");
           etiket.firstElementChild.nextSibling.textContent = yazi("gonderim_onay");
@@ -1203,7 +1265,7 @@ function onayliGonderim(form, alanlar, hataKutusu) {
         }
         const aciklama = [hata.message, ...satirlar].join("\n");
         if (!onaylanabilir || body.onay) throw new Error(aciklama);
-        bekleyenOnay = () => gonder({...body, onay: true}, tus, bekleme, eylem);
+        bekleyenOnay = {tus, bekleme, eylem, govde: body, ek: {onay: true}};
         mesaj.textContent = aciklama;
         soru.textContent = yazi("veri_onay_soru");
         etiket.firstElementChild.nextSibling.textContent = yazi("veri_onay");
@@ -1215,15 +1277,19 @@ function onayliGonderim(form, alanlar, hataKutusu) {
 
   onayiKaldir();
   // Onaydan sonra metin, görev tanımı ya da ayarlar değişirse eski onay (ve eski gövde) geçersizdir: yeniden sorulur.
+  // Hakem ekleme ve silme düğme tıklamasıdır (input olayı yoktur): formdaki her düğme de bekleyen onayı kapatır.
   const degisince = (olay) => { if (olay?.target !== onay) onayiKaldir(); };
   form.addEventListener("input", degisince);
   form.addEventListener("change", degisince);
+  form.addEventListener("click", (olay) => {
+    if (olay?.target?.closest?.("button") && !panel.contains?.(olay.target)) onayiKaldir();
+  });
   alanlar.addEventListener("input", onayiKaldir);
   alanlar.addEventListener("click", (olay) => {
     if (olay.target.closest("button")) onayiKaldir();
   });
   onay.addEventListener("change", () => {
-    if (onay.checked) bekleyenOnay?.();
+    if (onay.checked) onayla();
   });
   gonder.iptal = onayiKaldir;
   return gonder;

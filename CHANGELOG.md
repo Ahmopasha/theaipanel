@@ -2,7 +2,32 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
-## [Yayımlanmamış]
+## [0.9.1] - 2026-12-14
+
+Dış kullanıcı incelemesindeki düzeltmeler: gönderim onayı, karar dosyası, toplu kabul ve "Kim ne yaptı" raporu.
+
+### Düzeltildi
+- **Web'de gönderim onayı, onaydan sonra eklenen ya da silinen hakemi kaçırıyordu.** Onay kutusu görünürken hakem
+  eklemek ya da silmek onayı artık kapatır. Kutu işaretlenince eski istek gönderilmez: form güncel hâliyle yeniden
+  gönderilir. Sunucu, onaya sunulan alıcı listesini doğrular; liste değiştiyse güncel listeyi yeniden gösterir.
+  Böylece istekte yalnızca güncel alıcılar bulunur.
+- **`decisions.yaml`'a yalnızca yorum eklemek bütün önerileri onaylı sayabiliyordu.** Kararlar artık dosyanın
+  içeriğinden okunur; yorum, boşluk ve satır sonu değişikliği karar sayılmaz. Yeni karar dosyalarında her plan
+  maddesinin `decision` alanı boş başlar: editörün önerisi ile sizin kararınız ayrıdır. 0.8.0–0.9.0 ile açılmış
+  çalışmalarda yalnızca öneriden farklılaştırdığınız maddeler karar sayılır.
+- **`continue --accept-all` ve web'deki toplu düğme önceki retleri değiştirebiliyordu.** İkisi de artık yalnızca
+  kararı boş kalan maddelere uygulanır; düğme "Kalan N öneriyi kabul et" der.
+- **Uzun öneriler iki satırlık kutuda açılıyordu.** Kutu metnin uzunluğuna göre büyür; öneri bütünüyle okunur.
+- **Karar günlüğü** (`gunluk.jsonl`) yalnızca not kaydedildiğinde editörün önerisini kararınız gibi yazıyordu. Artık
+  açık seçimleriniz ve karar bekleyen maddeler ayrı alanlarda.
+- **Kim ne yaptı:** aynı hakem kimliği turlar arasında başka bir modelle çalıştıysa her model kendi satırında ve
+  kendi süresiyle görünür (önceden hepsi ilk modele yazılıyordu). "Yalnız o buldu" ile bunlardan kabul ettikleriniz
+  ayrı gösterilir. Kararların hepsi açıkken kabul oranı yerine "Karar bekleniyor" yazar; oran, karar verilen maddeler
+  üzerindendir. Madde yoksa nedeni yazılır: "rapor alınamadı", "inceleme tamamlandı, bulgu yok" ya da "bulgular bir
+  maddeye bağlanmadı". Editör satırı, editör raporuyla aynı özeti verir: "N öneri kararınızı bekliyor. M öneri için
+  ek bilgi gerekiyor."
+- **MCP onay penceresi** metnin nereye gittiğini rol bazında söyler (ör. "codex-1 hakemi, editör ve düzeltici: Metin
+  OpenAI'a gönderilir. ollama-1 hakemi: Metin bu bilgisayardan çıkmaz.").
 
 ### Değişti
 - **Eklenti pazarının adı `ahmopasha`.** Depo, ileride eklenecek başka araçları da taşıyacak genel bir eklenti pazarı
@@ -11,6 +36,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
   Code'da çalışmaya devam eder; Codex'te yeniden kurulmalıdır. Eklenti yine `pipx install theaipanel` ister.
 - `theaipanel uninstall` eklentiyi kaldırma komutunu kurulu eklentinin adıyla yazar (eski ya da yeni pazar adı) ve
   pazarı kaldırmayı önermez (pazar başka eklentilerle paylaşılabilir).
+- README'deki durum satırında sabit sürüm numarası yok (her sürümde eskiyordu); Glama rozeti ve `glama.json` eklendi.
 
 ## [0.9.0] - 2026-12-13
 

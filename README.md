@@ -8,7 +8,9 @@ onayladığınız düzeltmeleri bir düzeltici modele uygulatır ve metin kabul 
 > Ollama models), each reviewing it in isolation; an editor model merges their findings, you decide what to apply, and
 > a reviser applies only what you accepted. The interface, messages and reports are Turkish only for now.
 
-> Durum: erken sürüm (0.7). Panelin bütün iletileri, raporları ve web arayüzü Türkçedir; yalnızca komut ve seçenek adları İngilizcedir. macOS ve Linux; Windows deneysel.
+[![Ahmopasha/theaipanel MCP server](https://glama.ai/mcp/servers/Ahmopasha/theaipanel/badges/score.svg)](https://glama.ai/mcp/servers/Ahmopasha/theaipanel)
+
+> Durum: erken sürüm. Panelin bütün iletileri, raporları ve web arayüzü Türkçedir; yalnızca komut ve seçenek adları İngilizcedir. macOS ve Linux; Windows deneysel.
 
 **İçindekiler:** [Bir bakışta](#bir-bakışta) · [Kurulum ve ilk deneme](#kurulum-ve-ilk-deneme) ·
 [Web arayüzü](#web-arayüzü) · [Ajan araçlarından kullanmak](#ajan-araçlarından-kullanmak-beceri-skill-ve-mcp) ·
@@ -123,7 +125,8 @@ Depo bir eklenti pazarıdır (pazar adı `ahmopasha`); ileride eklenecek başka 
 Eklenti panelin kendisini içermez: önce `pipx install theaipanel` ile `theaipanel` komutunu kurun.
 Eklentiyi pazarın eski adıyla (`theaipanel@theaipanel`) kurduysanız Claude Code'da çalışmaya devam eder; Codex'te
 yeniden kurun: `codex plugin remove theaipanel@theaipanel`, `codex plugin marketplace upgrade`,
-`codex plugin add theaipanel@ahmopasha`.
+`codex plugin add theaipanel@ahmopasha`. PyPI'daki 0.9.0'ın `theaipanel uninstall` yardımı pazarın eski adını yazar;
+`pipx upgrade theaipanel` ile 0.9.1'e geçin.
 
 > *In English:* This repository is a plugin marketplace named `ahmopasha`. First install the panel itself with
 > `pipx install theaipanel`, then in Claude Code run `/plugin marketplace add Ahmopasha/theaipanel` and
@@ -230,7 +233,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel init [--fake] [--works-dir klasör] [--force]` | örnek yapılandırma yazar |
 | `theaipanel new <ad> [--text dosya \| --example \| --showcase]` | yeni çalışma klasörü açar (görev tanımı şablonuyla) |
 | `theaipanel review <çalışma> --rubric <ölçüt> [--max-rounds N] [--gate manual\|auto] [--yes]` | 1. turu çalıştırır, karar adımında durur |
-| `theaipanel continue <çalışma> [--accept-all] [--retry-reviewers] [--verify-round] [--brief-round] [--partial-reviewers] [--over-limit]` | kararlarınızı uygular, sonraki turu çalıştırır (dokunulmamış `decisions.yaml` uygulanmaz; editörün planının hepsi için `--accept-all`) |
+| `theaipanel continue <çalışma> [--accept-all] [--retry-reviewers] [--verify-round] [--brief-round] [--partial-reviewers] [--over-limit]` | kararlarınızı uygular, sonraki turu çalıştırır (kararı boş madde varken hiçbir şey uygulanmaz; kalan maddelerin hepsini kabul etmek için `--accept-all`) |
 | `theaipanel brief <çalışma> <yeni-dosya> --reason "..." [--confirm] [--yes]` | görev tanımını yeni sürümle günceller |
 | `theaipanel finish <çalışma>` | son kabulü verir ya da açık maddelerle bitirir |
 | `theaipanel status <çalışma>` | özeti basar |

@@ -235,8 +235,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--brief-round", dest="brief_turu", action="store_true",
                    help="görev tanımının henüz incelenmemiş yeni sürümü için yeni bir tur açar (tur sınırı bir artar)")
     p.add_argument("--accept-all", dest="hepsini_kabul", action="store_true",
-                   help="karar adımında editörün planındaki, karar vermediğiniz bütün maddeleri kabul eder "
-                        "(bu olmadan dokunulmamış decisions.yaml uygulanmaz)")
+                   help="karar adımında editörün planındaki, kararı boş kalan bütün maddeleri kabul eder; "
+                        "verdiğiniz retler korunur (bu olmadan kararı boş madde varken hiçbir şey uygulanmaz)")
 
     p = sub.add_parser("brief", help="çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")

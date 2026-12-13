@@ -130,13 +130,23 @@ class TestDemoSenaryosu(_GeciciEv, unittest.TestCase):
         self.assertIn("--accept-all", cikti)
         self.assertFalse((work / "tur-02").exists())
 
-        # Kullanıcı uzun cümle maddesini reddeder: düzeltici yalnızca açılış cümlesine ek yapar.
+        # Dosyaya yalnızca yorum eklemek karar sayılmaz.
         yol = rd / "decisions.yaml"
+        yol.write_text(yol.read_text(encoding="utf-8") + "# Daha sonra bakacağım\n", encoding="utf-8")
+        kod, cikti = self.calistir("continue", "cay")
+        self.assertEqual(kod, 4, cikti)
+        self.assertFalse((work / "tur-02").exists())
+
+        # Kullanıcı uzun cümle maddesini reddeder; tek madde seçmek yetmez, öteki hâlâ karar bekler.
         doc = yaml.safe_load(yol.read_text(encoding="utf-8"))
         uzun = next(m for m in doc["plan"] if "böl" in m["action"])
         uzun["decision"] = "ret"
         yol.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
         kod, cikti = self.calistir("continue", "cay")
+        self.assertEqual(kod, 4, cikti)
+        self.assertIn("1 maddeye", cikti)
+        # Kalan maddeyi --accept-all kabul eder; ret korunur: düzeltici yalnızca açılış cümlesine ek yapar.
+        kod, cikti = self.calistir("continue", "cay", "--accept-all")
         self.assertEqual(kod, 0, cikti)
         fark = (rd / "changes.diff").read_text(encoding="utf-8")
         self.assertIn("Sahte revizör ekledi", fark)

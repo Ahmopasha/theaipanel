@@ -81,25 +81,85 @@ def plan_kimlikleri(rd: pathlib.Path) -> list[str]:
     return [str(m["id"]) for m in plan or [] if isinstance(m, dict) and m.get("id")]
 
 
+KARAR_BICIMI = 2   # 0.9.1: plan maddelerinde `decision` boş başlar; editörün önerisi kullanıcı kararından ayrı
+
+
+def _plan_maddeleri(rd: pathlib.Path) -> list[dict] | None:
+    import yaml
+    try:
+        doc = yaml.safe_load(read(rd / "decisions.yaml")) or {}
+    except (OSError, yaml.YAMLError):
+        return None
+    plan = doc.get("plan") if isinstance(doc, dict) else None
+    return [m for m in plan or [] if isinstance(m, dict) and m.get("id")]
+
+
 def kararlar_yazildi(rd: pathlib.Path, onaylanan: list[str] | None = None) -> None:
     """Panelin (ya da arayüzün) yazdığı decisions.yaml'ın özetini ve kullanıcının açıkça karar verdiği plan
     maddelerini kaydeder. onaylanan None → yeni üretilen dosya: henüz hiçbir plan maddesi onaylanmadı."""
     meta = load_json(rd / "round.json", {})
     onceki = [] if onaylanan is None else list(meta.get("onaylanan_planlar") or [])
+    ek = {"kararlar_bicimi": KARAR_BICIMI} if onaylanan is None else {}
     update_round_meta(rd, kararlar_sha256=sha256(rd / "decisions.yaml"),
-                      onaylanan_planlar=sorted(set(onceki) | set(onaylanan or [])))
+                      onaylanan_planlar=sorted(set(onceki) | set(onaylanan or [])), **ek)
+
+
+def _oneriyle_ayni(m: dict, editor: dict, orch: dict) -> bool:
+    """0.8.0–0.9.0 biçimi: madde editörün dosyaya yazdığı öneriyle aynı mı (kullanıcı ona dokunmadı mı)?"""
+    lid = m.get("ledger_id")
+    it = next((x for x in editor.get("items") or [] if x.get("ledger_id") == lid), None)
+    if it is not None:
+        oneri = {"action": (it.get("plan") or {}).get("action"), "location": (it.get("plan") or {}).get("location"),
+                 "severity": it.get("severity")}
+    elif lid in orch:
+        oneri = {k: orch[lid].get(k) for k in ("action", "location", "severity")}
+    else:
+        return False
+    return (m.get("decision") == "kabul" and not m.get("duplicate_of") and not str(m.get("note") or "").strip()
+            and not str(m.get("author_input") or "").strip()
+            and all(str(m.get(k) or "") == str(v or "") for k, v in oneri.items()))
 
 
 def onay_bekleyen_planlar(rd: pathlib.Path) -> list[str]:
-    """Kullanıcının henüz açıkça karar vermediği plan maddeleri (editörün önerisi dosyada öylece duruyor).
-    Dosya komut satırında elle düzenlendiyse (özet farklı) ya da çalışma 0.8.0'dan eskiyse boş: karar verilmiş sayılır."""
+    """Kullanıcının henüz açıkça karar vermediği plan maddeleri. Karar dosyanın içeriğinden okunur: yorum, boşluk
+    ya da satır sonu değişikliği karar sayılmaz.
+    - 0.9.1 biçimi: `decision` boş olan (ve tekrar bağı olmayan) maddeler.
+    - 0.8.0–0.9.0 biçimi (editörün önerisi `decision: kabul` olarak yazılmıştı): kullanıcının seçmediği ve
+      öneriden farkı olmayan maddeler.
+    - 0.8.0'dan eski çalışmalar: boş (eski davranış)."""
     meta = load_json(rd / "round.json", {})
-    if not meta.get("kararlar_sha256") or not (rd / "decisions.yaml").exists():
+    if not (rd / "decisions.yaml").exists():
         return []
-    if sha256(rd / "decisions.yaml") != meta["kararlar_sha256"]:
+    plan = _plan_maddeleri(rd)
+    if plan is None:
+        return []
+    if meta.get("kararlar_bicimi", 0) >= KARAR_BICIMI:
+        return [str(m["id"]) for m in plan
+                if m.get("decision") not in ("kabul", "ret") and not str(m.get("duplicate_of") or "").strip()]
+    if not meta.get("kararlar_sha256"):
         return []
     onayli = set(meta.get("onaylanan_planlar") or [])
-    return [k for k in plan_kimlikleri(rd) if k not in onayli]
+    if sha256(rd / "decisions.yaml") == meta["kararlar_sha256"]:
+        return [str(m["id"]) for m in plan if str(m["id"]) not in onayli]
+    editor = load_json(rd / "editor.json", {}) or {}
+    orch = {o.get("ledger_id"): o for o in meta.get("orchestrator_items") or []}
+    return [str(m["id"]) for m in plan if str(m["id"]) not in onayli and _oneriyle_ayni(m, editor, orch)]
+
+
+def bekleyenleri_kabul_et(rd: pathlib.Path, bekleyen: list[str]) -> None:
+    """Açık toplu kabul (`continue --accept-all`): yalnızca karar bekleyen plan maddeleri kabul edilir; daha önce
+    verilmiş ret ve kabuller ile dosyanın başındaki açıklamalar korunur."""
+    import yaml
+    metin = read(rd / "decisions.yaml")
+    baslik = "".join(x for x in metin.splitlines(keepends=True) if x.startswith("#"))
+    doc = yaml.safe_load(metin) or {}
+    hedef = {str(k) for k in bekleyen}
+    for m in doc.get("plan") or []:
+        if isinstance(m, dict) and str(m.get("id")) in hedef:
+            m["decision"] = "kabul"
+    (rd / "decisions.yaml").write_text(baslik + yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100),
+                                       encoding="utf-8")
+    kararlar_yazildi(rd, list(hedef))
 
 
 def slugify(name: str) -> str:

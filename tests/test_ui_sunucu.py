@@ -220,7 +220,11 @@ class TestUctanUca(SunucuTabani):
         self.assertEqual((kod, r.get("kod")), (422, "gonderim_onayi"), r)
         self.assertTrue(r["alicilar"] and all("adapter" in a and "veri" in a for a in r["alicilar"]))
         self.assertEqual(sorted(x.name for x in self.works.iterdir()), once, "onaysiz istek klasor olusturmaz")
-        kod, r, _ = self.istek("POST", "/api/calismalar", {**govde, "gonderim_onayi": True})
+        iz = r["alicilar_izi"]
+        kod, r, _ = self.istek("POST", "/api/calismalar", {**govde, "gonderim_onayi": "eski-liste"})
+        self.assertEqual((kod, r.get("kod"), r.get("alicilar_izi")), (422, "gonderim_onayi", iz), r)
+        self.assertIn("değişti", r["hata"])                        # gösterilen liste güncel değilse yeniden sorulur
+        kod, r, _ = self.istek("POST", "/api/calismalar", {**govde, "gonderim_onayi": iz})
         self.assertEqual(kod, 201, r)
         ad = r["ad"]
         i = self.bekle(r["is"])
@@ -254,6 +258,10 @@ class TestUctanUca(SunucuTabani):
         self.assertEqual(r["kararlar"]["plan"][0]["note"], "web notu")
         self.assertEqual(len(r["kararlar"]["user_items"]), 1)
         self.assertEqual(r["kararlar"]["onay_bekleyen"], [m["id"] for m in plan], "yalniz not: karar verilmedi")
+        kayit = [json.loads(x) for x in (self.works / ad / "gunluk.jsonl").read_text(encoding="utf-8").splitlines()
+                 if '"kararlar_kaydedildi"' in x][-1]
+        self.assertIsNone(kayit.get("plan"), "editorun onerisi kullanici karari gibi yazilmaz")
+        self.assertEqual(kayit["karar_bekleyen"], [m["id"] for m in plan])
         # Karar verilmeden devam: editorun onerisi kendiliginden uygulanmaz.
         kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/devam", {})
         self.assertEqual(kod, 202, r)

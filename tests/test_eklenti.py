@@ -119,3 +119,17 @@ class TestClaudePlugin(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDepoKokuDosyalari(unittest.TestCase):
+    def test_readme_durum_satirinda_sabit_surum_numarasi_yok(self):
+        # Sabit numara (ör. "erken sürüm (0.7)") her sürümde eskiyordu; numara PyPI ve GitHub sürümlerinde.
+        import re
+        durum = next(s for s in (KOK / "README.md").read_text(encoding="utf-8").splitlines()
+                     if s.startswith("> Durum:"))
+        self.assertIsNone(re.search(r"\b0\.\d+", durum), durum)
+
+    def test_glama_sahiplik_dosyasi(self):
+        veri = _json(KOK / "glama.json")
+        self.assertEqual(veri["$schema"], "https://glama.ai/mcp/schemas/server.json")
+        self.assertEqual(veri["maintainers"], ["Ahmopasha"])

@@ -23,7 +23,7 @@ from .shorten import load_protected, present, shorten, update_protected
 from .report import assign_plan_ids
 from .round import (ROUND_GLOB, RUNS_DIR, blocking_severities, load_json, load_reviews, load_run, read,
                     recover_gate, rerun_failed_reviews, round_dir, round_no, run_editor, run_reviews, sha256,
-                    kararlar_yazildi, onay_bekleyen_planlar, update_round_meta, write_json)
+                    bekleyenleri_kabul_et, kararlar_yazildi, onay_bekleyen_planlar, update_round_meta, write_json)
 from .summary import write_summary
 
 
@@ -83,8 +83,11 @@ def write_draft(path: pathlib.Path, text: str) -> None:
 
 # --- kararlar -----------------------------------------------------------------
 def parse_decisions(rd: pathlib.Path, editor: dict, *, auto: bool = False,
-                    ledger: list[dict] | None = None) -> tuple[list[dict], list[dict], list[dict]]:
-    """(onaylı plan maddeleri, kullanıcı kararları, kullanıcının kendi maddeleri). Hatalıysa GateError."""
+                    ledger: list[dict] | None = None,
+                    bekleyen_olabilir: bool = False) -> tuple[list[dict], list[dict], list[dict]]:
+    """(onaylı plan maddeleri, kullanıcı kararları, kullanıcının kendi maddeleri). Hatalıysa GateError.
+    Plan maddesinde `decision` boşsa (kullanıcı henüz seçmedi): auto kapıda editörün önerisi (kabul) uygulanır;
+    bekleyen_olabilir (arayüzde ara kayıt) madde atlanır; aksi hâlde hata."""
     try:
         doc = yaml.safe_load(read(rd / "decisions.yaml")) or {}
     except yaml.YAMLError as e:
@@ -152,6 +155,12 @@ def parse_decisions(rd: pathlib.Path, editor: dict, *, auto: bool = False,
             if dup:
                 user.append(dup)
             continue
+        if e.get("decision") is None and (auto or bekleyen_olabilir):
+            if bekleyen_olabilir and not auto:
+                check_severity(e, where, lid)
+                user.append({"ledger_id": lid, "bekliyor": True})     # yalnızca "eksik madde" denetimi için
+                continue
+            e = {**e, "decision": "kabul"}                          # auto kapı: editörün önerisi uygulanır
         d = check_decision(e, where)
         sev = check_severity(e, where, lid)
         if d is None:
@@ -238,6 +247,7 @@ def parse_decisions(rd: pathlib.Path, editor: dict, *, auto: bool = False,
     if errors:
         raise GateError(_("decisions.yaml'da düzeltilmesi gerekenler:\n  - ", "Fix these issues in decisions.yaml:\n  - ")
                         + "\n  - ".join(errors))
+    user = [u for u in user if not u.get("bekliyor")]
     for u in user:
         match = next((a for a in approved if a["ledger_id"] == u["ledger_id"]), None)
         if match and match.get("author_input"):
@@ -1030,7 +1040,7 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
         # kullanıcı her plan maddesine karar vermiş, dosyayı düzenlemiş ya da --accept-all demiş olmalı.
         bekleyen = [] if auto else onay_bekleyen_planlar(rd)
         if bekleyen and accept_all:
-            kararlar_yazildi(rd, bekleyen)
+            bekleyenleri_kabul_et(rd, bekleyen)
             gunluk.ekle(run_dir, "hepsi_kabul", tur=n, plan=bekleyen)
         elif bekleyen:
             return onay_bekliyor_message(run_dir, n, bekleyen, out)
@@ -1179,12 +1189,16 @@ def onay_bekliyor_message(run_dir: pathlib.Path, n: int, bekleyen: list[str], ou
           f"\nDecision gate (round {n}): you have not decided on {len(bekleyen)} item(s) in the editor's plan "
           f"({', '.join(bekleyen)}). Nothing was applied."))
     out(_(f"Seçenekler:\n"
-          f"  - {rel}/decisions.yaml'da istemediğiniz maddeleri `decision: ret` yapın, sonra: theaipanel continue {run_dir.name}\n"
-          f"  - editörün önerdiklerinin hepsini kabul etmek için: theaipanel continue {run_dir.name} --accept-all\n"
+          f"  - {rel}/decisions.yaml'da her maddeye `decision: kabul` ya da `decision: ret` yazın, sonra: "
+          f"theaipanel continue {run_dir.name}\n"
+          f"  - kararı boş kalan maddelerin hepsini kabul etmek için (retleriniz korunur): "
+          f"theaipanel continue {run_dir.name} --accept-all\n"
           f"  - ya da kararları web arayüzünde verin: theaipanel ui",
           f"Options:\n"
-          f"  - set `decision: ret` for unwanted items in {rel}/decisions.yaml, then run theaipanel continue {run_dir.name}\n"
-          f"  - to accept everything the editor proposes: theaipanel continue {run_dir.name} --accept-all\n"
+          f"  - set `decision: kabul` or `decision: ret` for each item in {rel}/decisions.yaml, then run "
+          f"theaipanel continue {run_dir.name}\n"
+          f"  - to accept every item still without a decision (your rejections are kept): "
+          f"theaipanel continue {run_dir.name} --accept-all\n"
           f"  - or decide in the web interface: theaipanel ui"))
     return 4
 
@@ -1194,8 +1208,8 @@ def gate_message(run_dir: pathlib.Path, n: int, out=print) -> int:
     rel = gosterim_yolu(rd)
     out(_(f"\nKarar adımı (tur {n}): önce {rel}/editor.md'yi okuyun, gerekirse {rel}/decisions.yaml'i düzenleyin.",
           f"\nDecision gate (round {n}): read {rel}/editor.md, then edit {rel}/decisions.yaml if needed."))
-    out(_(f"Sonra: theaipanel continue {run_dir.name}   (editörün önerdiklerinin hepsini kabul etmek için: "
+    out(_(f"Sonra: theaipanel continue {run_dir.name}   (kararı boş kalan maddelerin hepsini kabul etmek için: "
           f"theaipanel continue {run_dir.name} --accept-all)",
-          f"Then: theaipanel continue {run_dir.name}   (to accept everything the editor proposes: "
+          f"Then: theaipanel continue {run_dir.name}   (to accept every item still without a decision: "
           f"theaipanel continue {run_dir.name} --accept-all)"))
     return 0

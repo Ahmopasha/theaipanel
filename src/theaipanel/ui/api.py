@@ -321,7 +321,8 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
                 if (rd / "round.json").exists():
                     shutil.copyfile(rd / "round.json", t / "round.json")
                 try:
-                    parse_decisions(t, editor, auto=meta.get("gate") == "auto", ledger=ledger)
+                    parse_decisions(t, editor, auto=meta.get("gate") == "auto", ledger=ledger,
+                                    bekleyen_olabilir=True)
                 except GateError as e:
                     raise ApiHatasi(422, str(e)) from e
             gecici = yol.with_name(f".decisions.{os.getpid()}.yaml")
@@ -331,9 +332,16 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
             secilen = [str(m.get("id")) for m in govde.get("plan") or []
                        if isinstance(m, dict) and (m.get("decision") in ("kabul", "ret") or m.get("duplicate_of"))]
             rnd.kararlar_yazildi(rd, secilen)
+            # Günlük: kullanıcının açık seçimi ile karar bekleyen maddeler ayrı alanlarda. Editörün önerisi
+            # (dosyada öylece duran plan) kullanıcı kararı gibi yazılmaz.
+            bekleyen = rnd.onay_bekleyen_planlar(rd)
+            secimler = {str(m.get("id")): (m.get("decision") or ("tekrar:" + str(m.get("duplicate_of"))
+                                                                 if m.get("duplicate_of") else None))
+                        for m in doc["plan"] if str(m.get("id")) not in bekleyen}
             with gunluk.kaynak("arayuz"):
                 gunluk.ekle(run_dir, "kararlar_kaydedildi", tur=n,
-                            plan={str(m.get("id")): m.get("decision") for m in doc["plan"]} or None,
+                            plan=secimler or None,
+                            karar_bekleyen=bekleyen or None,
                             sorular={str(m.get("ledger_id")): m.get("decision") for m in doc["ask"]} or None,
                             kendi_maddeler=len(doc.get("user_items") or []) or None,
                             decisions_sha256=hashlib.sha256(yeni.encode("utf-8")).hexdigest())
@@ -533,7 +541,8 @@ def saglayicilar(cfg: dict, meta: dict | None = None) -> list[dict]:
     listededir."""
     from ..adapters import ADAPTERS
     from ..holdout import is_enabled
-    roller = [(r, r.get("id")) for r in cfg.get("reviewers") or [] if isinstance(r, dict) and r.get("enabled", True)]
+    roller = [(r, _(f"{r.get('id') or r.get('adapter')} hakemi", f"reviewer {r.get('id') or r.get('adapter')}"))
+              for r in cfg.get("reviewers") or [] if isinstance(r, dict) and r.get("enabled", True)]
     roller += [(cfg.get("editor"), _("editör", "editor")), (cfg.get("reviser"), _("düzeltici", "reviser"))]
     h = cfg.get("holdout")
     if isinstance(h, dict) and is_enabled(meta or {}, cfg):
@@ -552,14 +561,32 @@ def saglayicilar(cfg: dict, meta: dict | None = None) -> list[dict]:
     return satirlar
 
 
+def alici_izi(alicilar: list[dict]) -> str:
+    """Onaya sunulan alıcı listesinin kısa izi: onay bu listeye bağlıdır."""
+    import hashlib
+    import json
+    return hashlib.sha256(json.dumps(alicilar, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
 def gonderim_onayi(cfg: dict, govde: dict) -> None:
     """İlk gönderimden önce açık onay: metin, brief ve ölçüt hangi sağlayıcılara gidecek, kullanıcı görüp onaylar.
-    Onay isteğin kendisinde taşınır (`gonderim_onayi: true`); yoksa alıcı listesiyle 422 döner."""
-    if (govde or {}).get("gonderim_onayi") is True:
+    Onay isteğin kendisinde taşınır: web arayüzü onaya sunulan listenin izini (`alici_izi`) gönderir; liste o
+    arada değiştiyse (hakem eklendi, silindi, rol değişti) güncel listeyle yeniden sorulur. İç çağrılar ve MCP
+    (kendi imza denetimiyle) `true` gönderir. Onay yoksa alıcı listesiyle 422 döner."""
+    verilen = (govde or {}).get("gonderim_onayi")
+    if verilen is True:
         return
-    raise ApiHatasi(422, _("Metin, görev tanımı ve ölçüt şu rollere gönderilecek:",
-                           "The text, brief and rubric will be sent to these roles:"),
-                    kod="gonderim_onayi", alicilar=saglayicilar(cfg))
+    alicilar = saglayicilar(cfg)
+    iz = alici_izi(alicilar)
+    if isinstance(verilen, str) and verilen == iz:
+        return
+    mesaj = _("Metin, görev tanımı ve ölçüt şu rollere gönderilecek:",
+              "The text, brief and rubric will be sent to these roles:")
+    if isinstance(verilen, str):
+        mesaj = _("Onayladığınız listeden sonra roller değişti. Metin, görev tanımı ve ölçüt artık şu rollere "
+                  "gönderilecek:", "The roles changed after you confirmed. The text, brief and rubric will now be "
+                  "sent to these roles:")
+    raise ApiHatasi(422, mesaj, kod="gonderim_onayi", alicilar=alicilar, alicilar_izi=iz)
 
 
 def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:

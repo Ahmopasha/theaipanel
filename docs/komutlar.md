@@ -232,8 +232,8 @@ seçenekler:
                        sürdürür
   --brief-round        görev tanımının henüz incelenmemiş yeni sürümü için yeni bir tur açar (tur sınırı bir
                        artar)
-  --accept-all         karar adımında editörün planındaki, karar vermediğiniz bütün maddeleri kabul eder (bu
-                       olmadan dokunulmamış decisions.yaml uygulanmaz)
+  --accept-all         karar adımında editörün planındaki, kararı boş kalan bütün maddeleri kabul eder;
+                       verdiğiniz retler korunur (bu olmadan kararı boş madde varken hiçbir şey uygulanmaz)
   --allow-sleep        panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
 
 

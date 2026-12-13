@@ -85,6 +85,7 @@ def _bos_satir(rol: str, kimlik: str, adaptor: str | None) -> dict:
             "bulgu": 0, **{s: 0 for s in SEVS}, "alinti_var": 0, "alinti_dogru": 0,
             "kayit": 0, **{s: 0 for s in SONUCLAR}, "tek_basina": 0, "tek_kabul": 0,
             "oneri": 0, "oneri_kabul": 0, "oneri_ret": 0, "sorulan": 0, "eledigi": 0,
+            "karar_bekleyen": 0, "ek_bilgi": 0,
             "sure_s": 0.0, "cagri": 0, "basarisiz": 0, "yeniden_deneme": 0,
             "token": 0, "token_bilinmeyen": 0, "maliyet_usd": 0.0, "calisma": 1}
 
@@ -110,23 +111,35 @@ def _etiket_tabani(etiket: str) -> str:
 
 
 def hesapla(run_dir: pathlib.Path) -> dict:
-    """Bir çalışmanın raporu: {"calisma", "turlar", "kayit", "sure_s", "satirlar": [...], ...}."""
+    """Bir çalışmanın raporu: {"calisma", "turlar", "kayit", "sure_s", "satirlar": [...], ...}.
+    Satırlar rol, kimlik, araç ve modele göre ayrılır: aynı hakem kimliği turlar arasında model değiştirdiyse
+    her model kendi satırında, kendi süresiyle görünür."""
     run_dir = pathlib.Path(run_dir)
     meta = _json(run_dir / "run.json", {}) or {}
     gorev, rol_araclari = _ayarlar(run_dir)
-    satirlar: dict[tuple[str, str], dict] = {}
-    etiketten: dict[tuple[int, str], tuple[str, str]] = {}   # (tur, etiket) → satır anahtarı
+    satirlar: dict[tuple, dict] = {}
+    etiketten: dict[tuple[int, str], tuple] = {}   # (tur, etiket) → satır anahtarı
+    editor_turu: dict[int, tuple] = {}             # tur → editör satırının anahtarı
 
-    def satir(rol: str, kimlik: str, adaptor: str | None) -> dict:
-        s = satirlar.get((rol, kimlik))
+    def satir(rol: str, kimlik: str, adaptor: str | None, model: str | None = None) -> tuple:
+        anahtar = (rol, kimlik, adaptor or None, model or None)
+        s = satirlar.get(anahtar)
         if s is None:
-            s = satirlar[(rol, kimlik)] = _bos_satir(rol, kimlik, adaptor)
-        if adaptor and not s["adaptor"]:
-            s["adaptor"], s["marka"] = adaptor, marka(adaptor)
-        return s
+            s = satirlar[anahtar] = _bos_satir(rol, kimlik, adaptor)
+            if model:
+                s["_modeller"][model] += 1
+        return anahtar
 
-    bulgu_sahibi: dict[tuple[int, str], tuple[str, str]] = {}   # (tur, "A-2") → satır anahtarı
-    yedek_sure: dict[tuple[str, str], dict] = {}
+    from . import kullanim
+    cagrilar = list(kullanim.oku(run_dir))
+    # Kayıtta model yazmıyorsa (eski çalışma) o turun kullanım kaydındaki model kullanılır.
+    kayit_modeli: dict[tuple, str] = {}
+    for k in cagrilar:
+        if k.get("model"):
+            kayit_modeli.setdefault((k.get("tur"), _etiket_tabani(k.get("etiket"))), k["model"])
+
+    bulgu_sahibi: dict[tuple[int, str], tuple] = {}   # (tur, "A-2") → satır anahtarı
+    yedek_sure: dict[tuple, dict] = {}
     turlar = _turlar(run_dir)
     tur_sayisi = 0
     for n, rd in turlar:
@@ -139,12 +152,10 @@ def hesapla(run_dir: pathlib.Path) -> dict:
                 continue
             rid = str(m.get("reviewer") or lb)
             rol = "imla" if gorev.get(rid) == "imla" else "hakem"
-            s = satir(rol, rid, m.get("adapter"))
-            anahtar = (rol, rid)
+            anahtar = satir(rol, rid, m.get("adapter"), m.get("model") or kayit_modeli.get((n, lb)))
+            s = satirlar[anahtar]
             etiketten[(n, lb)] = anahtar
             s["turlar"] += 1
-            if m.get("model"):
-                s["_modeller"][m["model"]] += 1
             yedek = yedek_sure.setdefault(anahtar, {"sure_s": 0.0, "cagri": 0, "basarisiz": 0})
             yedek["sure_s"] += float(m.get("duration_s") or 0)
             yedek["cagri"] += int(m.get("attempts") or 1)
@@ -166,12 +177,16 @@ def hesapla(run_dir: pathlib.Path) -> dict:
                     bulgu_sahibi[(n, str(f["id"]))] = anahtar
         editor = _json(rd / "editor.json")
         if isinstance(editor, dict):
-            s = satir("editor", "editor", rol_araclari.get("editor"))
-            s["turlar"] += 1
             call = _json(rd / "editor_call.json", {}) or {}
-            if call.get("model"):
-                s["_modeller"][call["model"]] += 1
-            yedek = yedek_sure.setdefault(("editor", "editor"), {"sure_s": 0.0, "cagri": 0, "basarisiz": 0})
+            model = call.get("model") or kayit_modeli.get((n, "editor"))
+            onceki = editor_turu[max(editor_turu)] if editor_turu else None
+            if not model and onceki:                      # model bilgisi yoksa önceki turun editörü sayılır
+                anahtar = onceki
+            else:
+                anahtar = satir("editor", "editor", call.get("adapter") or rol_araclari.get("editor"), model)
+            editor_turu[n] = anahtar
+            satirlar[anahtar]["turlar"] += 1
+            yedek = yedek_sure.setdefault(anahtar, {"sure_s": 0.0, "cagri": 0, "basarisiz": 0})
             yedek["sure_s"] += float(call.get("duration_s") or 0)
             yedek["cagri"] += int(call.get("attempts") or 1)
             yedek["basarisiz"] += int(call.get("attempts") or 1) - (1 if call.get("ok", True) else 0)
@@ -201,41 +216,52 @@ def hesapla(run_dir: pathlib.Path) -> dict:
             if len(katkida) == 1:
                 s["tek_basina"] += 1
                 s["tek_kabul"] += sonuc == "kabul"
-        # Editörün önerileri (kaydın her turundaki kararı) ve sizin bu öneriler üzerindeki kararınız.
-        if ("editor", "editor") in satirlar:
-            s = satirlar[("editor", "editor")]
-            for h in e.get("history") or []:
-                k = h.get("editor_decision")
-                if k == "kabul":
-                    s["oneri"] += 1
-                    if h.get("user_decision") == "kabul":
-                        s["oneri_kabul"] += 1
-                    elif h.get("user_decision") == "ret":
-                        s["oneri_ret"] += 1
-                elif k == "kullaniciya_sor":
-                    s["sorulan"] += 1
-                elif k == "ret":
-                    s["eledigi"] += 1
+        # Editörün önerileri (kaydın her turundaki kararı, o turun editör satırına) ve sizin kararınız.
+        son_oneri = None
+        for h in e.get("history") or []:
+            anahtar = editor_turu.get(h.get("round"))
+            if anahtar is None:
+                continue
+            s = satirlar[anahtar]
+            k = h.get("editor_decision")
+            if k == "kabul":
+                s["oneri"] += 1
+                if h.get("user_decision") == "kabul":
+                    s["oneri_kabul"] += 1
+                elif h.get("user_decision") == "ret":
+                    s["oneri_ret"] += 1
+            elif k == "kullaniciya_sor":
+                s["sorulan"] += 1
+            elif k == "ret":
+                s["eledigi"] += 1
+            if k in ("kabul", "kullaniciya_sor"):
+                son_oneri = (anahtar, h)
+        # Karar bekleyen öneri ve ek bilgi isteyen öneri (editör raporundaki sayaçla aynı kural).
+        if son_oneri and sonuc == "acik" and not son_oneri[1].get("user_decision"):
+            s = satirlar[son_oneri[0]]
+            s["karar_bekleyen"] += 1
+            if (son_oneri[1].get("plan") or {}).get("author_input_needed"):
+                s["ek_bilgi"] += 1
 
-    # Kullanım kaydı: süre, çağrı, yeniden deneme, token.
-    from . import kullanim
+    # Kullanım kaydı: süre, çağrı, yeniden deneme, token. Kayıt, o turdaki satıra (rol, araç, model) yazılır.
     kayitli = set()
     gorulen_cagri: dict[tuple, int] = collections.Counter()
-    for k in kullanim.oku(run_dir):
+    for k in cagrilar:
         taban = _etiket_tabani(k.get("etiket"))
         n = k.get("tur")
         if taban == "editor":
-            anahtar = ("editor", "editor")
+            anahtar = editor_turu.get(n) or satir("editor", "editor", k.get("adaptor"), k.get("model"))
         elif taban.startswith("reviser"):
-            anahtar = ("duzeltici", "duzeltici")
+            anahtar = satir("duzeltici", "duzeltici", k.get("adaptor"), k.get("model"))
         elif taban in ("H", "son-sinav"):
-            anahtar = ("bagimsiz", "bagimsiz")
+            anahtar = satir("bagimsiz", "bagimsiz", k.get("adaptor"), k.get("model"))
         else:
-            anahtar = etiketten.get((n, taban), ("diger", taban or "?"))
-        s = satir(anahtar[0], anahtar[1], k.get("adaptor"))
-        if k.get("model"):
-            if anahtar[0] in ("duzeltici", "bagimsiz", "diger") or not s["_modeller"]:
-                s["_modeller"][k["model"]] += 1
+            anahtar = etiketten.get((n, taban)) or satir("diger", taban or "?", k.get("adaptor"), k.get("model"))
+        s = satirlar[anahtar]
+        if k.get("adaptor") and not s["adaptor"]:
+            s["adaptor"], s["marka"] = k["adaptor"], marka(k["adaptor"])
+        if k.get("model") and not s["_modeller"]:
+            s["_modeller"][k["model"]] += 1
         kayitli.add(anahtar)
         s["sure_s"] += float(k.get("sure_s") or 0)
         s["cagri"] += 1
@@ -252,9 +278,8 @@ def hesapla(run_dir: pathlib.Path) -> dict:
             s = satirlar[anahtar]
             s["sure_s"], s["cagri"], s["basarisiz"] = y["sure_s"], y["cagri"], max(0, y["basarisiz"])
             s["yeniden_deneme"] = max(0, y["cagri"] - s["turlar"])
-    for anahtar in (("duzeltici", "duzeltici"), ("bagimsiz", "bagimsiz")):
-        if anahtar in satirlar:
-            s = satirlar[anahtar]
+    for anahtar, s in satirlar.items():
+        if anahtar[0] in ("duzeltici", "bagimsiz"):
             s["turlar"] = len({n for (a, n, _e) in gorulen_cagri if a == anahtar})
 
     sure = None
@@ -286,7 +311,8 @@ def _sirala(satirlar: list[dict]) -> list[dict]:
 
 
 _TOPLANAN = ("turlar", "rapor", "bulgu", *SEVS, "alinti_var", "alinti_dogru", "kayit", *SONUCLAR, "tek_basina",
-             "tek_kabul", "oneri", "oneri_kabul", "oneri_ret", "sorulan", "eledigi", "sure_s", "cagri", "basarisiz",
+             "tek_kabul", "oneri", "oneri_kabul", "oneri_ret", "sorulan", "eledigi", "karar_bekleyen", "ek_bilgi",
+             "sure_s", "cagri", "basarisiz",
              "yeniden_deneme", "token", "token_bilinmeyen", "maliyet_usd", "calisma")
 
 
@@ -379,17 +405,20 @@ def markdown(r: dict, *, baslik_satiri: bool = True) -> list[str]:
         ozet += _(f" · baştan sona {sure_yaz(r['gecen_sure_s'])}", f" · start to finish {sure_yaz(r['gecen_sure_s'])}")
     out += [ozet, ""]
     if hakemler:
-        out += [_("| Hakem | Bulgu (K/Ö/k) | Madde | Kabul | Ret | Editör eledi | Açık | Yalnız o buldu, kabul | "
+        out += [_("| Hakem | Bulgu (K/Ö/k) | Madde | Kabul | Ret | Editör eledi | Açık | Yalnız o buldu · kabul ettiğiniz | "
                   "Alıntı metinde var | Süre | Çağrı (yeniden) |",
                   "| Reviewer | Findings (C/M/m) | Items | Accepted | Rejected | Dropped by editor | Open | "
-                  "Found alone, accepted | Quote in text | Time | Calls (retries) |"),
+                  "Found alone · you accepted | Quote in text | Time | Calls (retries) |"),
                 "|---|---|---|---|---|---|---|---|---|---|---|"]
         for s in hakemler:
             rol = _(" (yazım)", " (spelling)") if s["rol"] == "imla" else ""
-            out.append(f"| {ad(s)}{rol} | {s['bulgu']} ({s['kritik']}/{s['major']}/{s['minor']}) | {s['kayit']} | "
-                       f"{s['kabul']} ({_oran(s['kabul'], s['kayit'])}) | {s['ret']} | {s['elendi']} | {s['acik']} | "
-                       f"{s['tek_kabul']} | {_oran(s['alinti_dogru'], s['alinti_var'])} | {sure_yaz(s['sure_s'])} | "
-                       f"{s['cagri']} ({s['yeniden_deneme']}) |")
+            durum = rapor_durumu(s)
+            bulgu_hucre = (f"{s['bulgu']} ({s['kritik']}/{s['major']}/{s['minor']})"
+                           + (f" — {durum}" if durum else ""))
+            out.append(f"| {ad(s)}{rol} | {bulgu_hucre} | {s['kayit']} | "
+                       f"{kabul_yaz(s)} | {s['ret']} | {s['elendi']} | {s['acik']} | "
+                       f"{s['tek_basina']} · {s['tek_kabul']} | {_oran(s['alinti_dogru'], s['alinti_var'])} | "
+                       f"{sure_yaz(s['sure_s'])} | {s['cagri']} ({s['yeniden_deneme']}) |")
         out.append("")
     if digerleri:
         out += [_("| Rol | Model | Ne yaptı | Süre | Çağrı (yeniden) |", "| Role | Model | What it did | Time | "
@@ -399,21 +428,57 @@ def markdown(r: dict, *, baslik_satiri: bool = True) -> list[str]:
                        f"{s['cagri']} ({s['yeniden_deneme']}) |")
         out.append("")
     out += [_("*Madde: hakemin bulgusunun bağlandığı kayıtlar (birkaç hakem aynı kayda bağlanabilir). Kabul: son "
-              "kararınız kabul ya da sizin kararınız olmadan çözüldü. Editör eledi: editör reddetti, siz değiştirmediniz. "
-              "Yalnız o buldu: kayda başka hakemin bulgusu bağlanmadı. Süre: modelin çağrılarda geçirdiği toplam süre.*",
+              "kararınız kabul ya da sizin kararınız olmadan çözüldü; oran, karar verilen maddeler üzerindendir. Editör "
+              "eledi: editör reddetti, siz değiştirmediniz. Yalnız o buldu: kayda başka hakemin bulgusu bağlanmadı; "
+              "yanındaki sayı bunlardan kabul ettikleriniz. Aynı hakem kimliği başka bir modelle çalıştıysa her model "
+              "ayrı satırdadır. Süre: modelin çağrılarda geçirdiği toplam süre.*",
               "*Items: ledger items the reviewer's findings were linked to (several reviewers can share one). "
-              "Accepted: your last decision was accept, or it was resolved without your decision. Dropped by editor: "
-              "the editor rejected it and you did not change that. Found alone: no other reviewer's finding was linked "
-              "to it. Time: total time spent in the model's calls.*"), ""]
+              "Accepted: your last decision was accept, or it was resolved without your decision; the rate is over "
+              "decided items. Dropped by editor: the editor rejected it and you did not change that. Found alone: no "
+              "other reviewer's finding was linked to it; the second number is how many of those you accepted. If the "
+              "same reviewer id ran with another model, each model has its own row. Time: total time spent in the "
+              "model's calls.*"), ""]
     return out
+
+
+def karar_ozeti(s: dict) -> str:
+    """Editör raporuyla aynı özet: kaç öneri kararınızı bekliyor, kaçı için ek bilgi gerekiyor."""
+    parcalar = []
+    if s.get("karar_bekleyen"):
+        parcalar.append(_(f"{s['karar_bekleyen']} öneri kararınızı bekliyor",
+                          f"{s['karar_bekleyen']} proposals await your decision"))
+    if s.get("ek_bilgi"):
+        parcalar.append(_(f"{s['ek_bilgi']} öneri için ek bilgi gerekiyor",
+                          f"{s['ek_bilgi']} proposals need more information from you"))
+    return ". ".join(parcalar)
+
+
+def rapor_durumu(s: dict) -> str:
+    """Hakem satırında madde yoksa nedenini söyler: rapor gelmedi mi, bulgu mu yok, bulgular maddeye mi bağlanmadı."""
+    if s["rol"] not in ("hakem", "imla") or s["kayit"]:
+        return ""
+    if not s["rapor"]:
+        return _("rapor alınamadı", "no report received")
+    if not s["bulgu"]:
+        return _("inceleme tamamlandı, bulgu yok", "review complete, no findings")
+    return _("bulgular bir maddeye bağlanmadı", "findings not linked to an item")
+
+
+def kabul_yaz(s: dict) -> str:
+    """Kabul hücresi: kararların hepsi açıksa oran yerine 'Karar bekleniyor'."""
+    if s["kayit"] and s["acik"] >= s["kayit"]:
+        return _("Karar bekleniyor", "Awaiting decision")
+    return f"{s['kabul']} ({_oran(s['kabul'], s['kayit'] - s['acik'])})"
 
 
 def is_ozeti(s: dict) -> str:
     if s["rol"] == "editor":
-        return _(f"{s['turlar']} turda {s['oneri']} düzeltme önerdi, {s['oneri_kabul']} tanesini kabul ettiniz; "
-                 f"{s['sorulan']} maddeyi size sordu, {s['eledigi']} bulguyu eledi",
-                 f"proposed {s['oneri']} fixes in {s['turlar']} rounds, you accepted {s['oneri_kabul']}; "
-                 f"asked you about {s['sorulan']}, dropped {s['eledigi']}")
+        metin = _(f"{s['turlar']} turda {s['oneri']} düzeltme önerdi, {s['oneri_kabul']} tanesini kabul ettiniz; "
+                  f"{s['sorulan']} maddede kararı size bıraktı, {s['eledigi']} bulguyu eledi",
+                  f"proposed {s['oneri']} fixes in {s['turlar']} rounds, you accepted {s['oneri_kabul']}; "
+                  f"left {s['sorulan']} to your decision, dropped {s['eledigi']}")
+        ozet = karar_ozeti(s)
+        return metin + (". " + ozet if ozet else "")
     if s["rol"] == "duzeltici":
         return _(f"{s['turlar']} turda kabul edilen düzeltmeleri metne uyguladı",
                  f"applied accepted fixes to the text in {s['turlar']} rounds")
@@ -489,9 +554,12 @@ def svg(r: dict, *, tarih: str | None = None) -> str:
             cx += w + 2
         if not parcalar:
             p.append(f'<text x="{cubuk_x}" y="{y}" font-size="16" fill="{IKINCIL}">'
-                     f'{e(_("rapor yok", "no report"))}</text>')
-        sayilar = [(str(s["bulgu"]), _("bulgu", "findings")), (str(s["kabul"]), _("kabul", "accepted")),
-                   (str(s["tek_kabul"]), _("tek başına", "alone")), (sure_yaz(s["sure_s"]), _("model süresi", "model time"))]
+                     f'{e(rapor_durumu(s) or _("madde yok", "no items"))}</text>')
+        bekliyor = bool(s["kayit"]) and s["acik"] >= s["kayit"]
+        kabul = ("—", _("karar bekleniyor", "awaiting decision")) if bekliyor else (str(s["kabul"]), _("kabul", "accepted"))
+        sayilar = [(str(s["bulgu"]), _("bulgu", "findings")), kabul,
+                   (f'{s["tek_basina"]}·{s["tek_kabul"]}', _("yalnız o · kabul", "alone · accepted")),
+                   (sure_yaz(s["sure_s"]), _("model süresi", "model time"))]
         for (deger, etiket), sx in zip(sayilar, (830, 915, 1000, W - sag)):
             p.append(f'<text x="{sx}" y="{y}" font-size="{22 if sx == W - sag else 24}" font-weight="700" '
                      f'fill="{YAZI}" text-anchor="end">{e(deger)}</text>')
@@ -506,6 +574,8 @@ def svg(r: dict, *, tarih: str | None = None) -> str:
         if s["rol"] == "editor":
             oneri, kabul = s["oneri"], s["oneri_kabul"]
             metin = _(f"{oneri} öneri, {kabul} kabul", f"{oneri} proposals, {kabul} accepted")
+            if s.get("karar_bekleyen"):
+                metin += _(f", {s['karar_bekleyen']} kararınızı bekliyor", f", {s['karar_bekleyen']} awaiting you")
             p.append(f'<text x="{W - sag}" y="{y}" font-size="18" fill="{IKINCIL}" text-anchor="end">'
                      f'{e(metin)}</text>')
     p.append(f'<text x="{sol}" y="{H - 40}" font-size="18" font-weight="700" fill="{YAZI}">The AI Panel'

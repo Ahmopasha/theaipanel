@@ -28,9 +28,10 @@ hakemlerin bulguları ve editörün planı oradadır. Demoda görecekleriniz:
 - Bir hakem taslakta geçmeyen bir cümleyi alıntılar. Rapor bunu **ALINTI TASLAKTA YOK** diye işaretler, editör de
   bulguyu reddeder.
 
-Kararlarınızı aynı klasördeki `decisions.yaml`'a yazarsınız. Dosyaya dokunmadan `continue` derseniz panel hiçbir şey
-uygulamaz ve karar vermenizi ister: editörün önerisi kendiliğinden uygulanmaz. Örneğin uzun cümle maddesini
-`decision: ret` yapın:
+Kararlarınızı aynı klasördeki `decisions.yaml`'a yazarsınız. Her maddenin `decision` alanı boş gelir; kararı boş
+madde varken `continue` hiçbir şey uygulamaz ve karar vermenizi ister: editörün önerisi kendiliğinden uygulanmaz.
+Dosyaya yorum ya da boş satır eklemek karar sayılmaz. Örneğin açılış maddesine `decision: kabul`, uzun cümle
+maddesine `decision: ret` yazın:
 
 ```bash
 theaipanel continue cay     # yalnızca kabul ettiğiniz madde uygulanır (tur-01/changes.diff), 2. tur çalışır
@@ -38,7 +39,8 @@ theaipanel continue cay     # 2. turda madde yok; son kabul bekleniyor
 theaipanel finish cay       # son-metin.md yazılır
 ```
 
-Editörün önerdiklerinin hepsini kabul etmek isterseniz: `theaipanel continue cay --accept-all`. Aynı adımı tarayıcıda
+Kararı boş kalan maddelerin hepsini kabul etmek isterseniz: `theaipanel continue cay --accept-all` (verdiğiniz retler
+korunur). Aynı adımı tarayıcıda
 düğmelerle yapmak için `theaipanel ui`.
 
 ## 3. Gerçek CLI'larla

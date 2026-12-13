@@ -149,7 +149,7 @@ class TestRoundPipeline(unittest.TestCase):
 
         decisions = yaml.safe_load((rd / "decisions.yaml").read_text(encoding="utf-8"))
         self.assertEqual(decisions["plan"][0]["id"], "P-01")
-        self.assertEqual(decisions["plan"][0]["decision"], "kabul")
+        self.assertIsNone(decisions["plan"][0]["decision"], "kullanıcı kararı boş başlar")
         md = (rd / "editor.md").read_text(encoding="utf-8")
         order = [md.index(h) for h in ("## 1. Size sorulanlar", "## 2. Kabuller", "## 3. Retler",
                                         "## 4. Hakem kararları")]
@@ -163,3 +163,57 @@ class TestRoundPipeline(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestKararBekleyen(unittest.TestCase):
+    """0.9.1: karar dosyanın içeriğinden okunur; yorum, boşluk ve satır sonu karar sayılmaz."""
+
+    def setUp(self):
+        self.rd = pathlib.Path(tempfile.mkdtemp()) / "tur-01"
+        self.rd.mkdir()
+        self.addCleanup(shutil.rmtree, self.rd.parent)
+        self.editor = {"items": [
+            {"ledger_id": f"I-00{i}", "decision": "kabul", "severity": "minor", "title": f"M{i}",
+             "plan": {"action": f"Eylem {i}", "location": "yer"}} for i in (1, 2, 3)]}
+        (self.rd / "editor.json").write_text(json.dumps(self.editor), encoding="utf-8")
+
+    def yaz(self, karar):
+        plan = [{"id": f"P-0{i}", "ledger_id": f"I-00{i}", "severity": "minor", "title": f"M{i}",
+                 "action": f"Eylem {i}", "location": "yer", "decision": karar, "duplicate_of": None, "note": ""}
+                for i in (1, 2, 3)]
+        (self.rd / "decisions.yaml").write_text("# baslik\n" + yaml.safe_dump(
+            {"round": 1, "plan": plan, "ask": [], "user_items": []}, allow_unicode=True, sort_keys=False),
+            encoding="utf-8")
+
+    def test_yeni_bicim_yorum_ve_bosluk_karar_sayilmaz(self):
+        self.yaz(None)
+        rnd.kararlar_yazildi(self.rd)
+        yol = self.rd / "decisions.yaml"
+        yol.write_text(yol.read_text(encoding="utf-8").replace("\n", "\r\n") + "\n# Daha sonra bakacağım\n\n",
+                       encoding="utf-8", newline="")
+        self.assertEqual(rnd.onay_bekleyen_planlar(self.rd), ["P-01", "P-02", "P-03"])
+        yol.write_text(yol.read_text(encoding="utf-8").replace("decision: null", "decision: ret", 1), encoding="utf-8")
+        self.assertEqual(rnd.onay_bekleyen_planlar(self.rd), ["P-02", "P-03"])
+
+    def test_toplu_kabul_reddi_korur(self):
+        self.yaz(None)
+        rnd.kararlar_yazildi(self.rd)
+        yol = self.rd / "decisions.yaml"
+        yol.write_text(yol.read_text(encoding="utf-8").replace("decision: null", "decision: ret", 1), encoding="utf-8")
+        rnd.bekleyenleri_kabul_et(self.rd, rnd.onay_bekleyen_planlar(self.rd))
+        doc = yaml.safe_load(yol.read_text(encoding="utf-8"))
+        self.assertEqual([m["decision"] for m in doc["plan"]], ["ret", "kabul", "kabul"])
+        self.assertTrue(yol.read_text(encoding="utf-8").startswith("# baslik\n"))
+        self.assertEqual(rnd.onay_bekleyen_planlar(self.rd), [])
+
+    def test_eski_bicim_yalniz_yorum_eklemek_karar_sayilmaz(self):
+        # 0.8.0–0.9.0: öneri `decision: kabul` olarak yazılırdı; dosya özeti değişince hepsi kabul sayılıyordu.
+        self.yaz("kabul")
+        rnd.update_round_meta(self.rd, kararlar_sha256=rnd.sha256(self.rd / "decisions.yaml"), onaylanan_planlar=[])
+        yol = self.rd / "decisions.yaml"
+        yol.write_text(yol.read_text(encoding="utf-8") + "# Daha sonra bakacağım\n", encoding="utf-8")
+        self.assertEqual(rnd.onay_bekleyen_planlar(self.rd), ["P-01", "P-02", "P-03"])
+        # Bir maddeyi reddetmek ya da eylemini değiştirmek o maddenin kararıdır; ötekiler bekler.
+        yol.write_text(yol.read_text(encoding="utf-8").replace("decision: kabul", "decision: ret", 1)
+                       .replace("Eylem 2", "Eylem iki"), encoding="utf-8")
+        self.assertEqual(rnd.onay_bekleyen_planlar(self.rd), ["P-03"])
