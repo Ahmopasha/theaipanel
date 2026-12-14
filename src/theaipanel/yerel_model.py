@@ -5,6 +5,9 @@ yapar. Ollama'nın komutunu yalnızca iki iş için çalıştırır: servisi ba�
 (Homebrew ya da winget). Hiçbir şey kullanıcının onayı olmadan kurulmaz, indirilmez ya da silinmez: komut satırı
 sorar, web arayüzü onay penceresi gösterir. İndirmeden önce modelin boyutu, boş disk ve bellek söylenir.
 
+Panel yalnızca kendi kurduğunu kaldırır: kurduğu Ollama'yı ve indirdiği modelleri `kurulum_kaydi` ile kaydeder;
+kullanıcının kendi kurduğu Ollama'yı ve başka yollarla indirdiği modelleri kaldırmaz.
+
 Servis yalnızca bu bilgisayara bağlanır (OLLAMA_HOST=127.0.0.1:<port>). Panelin başlattığı servisin süreç numarası
 önbellek klasöründe tutulur; panel yalnızca kendi başlattığını durdurur.
 """
@@ -25,6 +28,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import kurulum_kaydi as kayit
 from .adapters.ollama import VARSAYILAN_ADRES, _ayarlar
 from .adapters.ollama_istek import MODEL_ADI, adres_gecerli
 from .dil import _
@@ -309,6 +313,10 @@ def indir(cfg: dict, ad: str, ilerleme=None) -> None:
     ad = model_adi_dogrula(ad)
     baslat(cfg)
     a = adres(cfg)
+    try:
+        onceden_var = kayit.tam_ad(ad) in {m["ad"] for m in modeller(a)}
+    except YerelHata:
+        onceden_var = True          # bilinmiyorsa panelin indirdiği sayılmaz
     katmanlar: dict[str, tuple[int, int]] = {}
     try:
         with _istek(a + "/api/pull", yontem="POST", govde={"model": ad, "stream": True}, sure=600) as y:
@@ -330,6 +338,8 @@ def indir(cfg: dict, ad: str, ilerleme=None) -> None:
                     toplam = sum(t for _c, t in katmanlar.values())
                     ilerleme(str(o.get("status") or "")[:80], tamam, toplam)
                 if o.get("status") == "success":
+                    if not onceden_var:         # zaten olan model (başka yoldan indirilmiş) panelin sayılmaz
+                        kayit.model_ekle(ad)
                     return
     except urllib.error.HTTPError as e:
         raise YerelHata(_(f"İndirme başarısız (HTTP {e.code})", f"Download failed (HTTP {e.code})")) from None
@@ -338,14 +348,27 @@ def indir(cfg: dict, ad: str, ilerleme=None) -> None:
     raise YerelHata(_("İndirme tamamlanmadı", "Download did not complete"))
 
 
+def panelin_modeli_degil_hatasi(ad: str) -> YerelHata:
+    return YerelHata(_(f"{ad} modelini panel indirmedi. Panel yalnızca kendi indirdiği modelleri siler; bu modeli "
+                       f"indirdiğiniz yöntemle silin (ör. ollama rm {ad}).",
+                       f"The panel did not download {ad}. The panel only removes models it downloaded; remove this "
+                       f"one the way you got it (e.g. ollama rm {ad})."))
+
+
 def sil(cfg: dict, ad: str) -> None:
+    """Panelin indirdiği bir modeli siler (onay çağırandan önce alınmış olmalı)."""
     ad = model_adi_dogrula(ad)
+    if not kayit.panelin_modeli_mi(ad):
+        raise panelin_modeli_degil_hatasi(ad)
     baslat(cfg)
     try:
         with _istek(adres(cfg) + "/api/delete", yontem="DELETE", govde={"model": ad}, sure=60):
-            return
+            pass
+        kayit.model_cikar(ad)
+        return
     except urllib.error.HTTPError as e:
         if e.code == 404:
+            kayit.model_cikar(ad)
             raise YerelHata(_(f"{ad} kurulu değil", f"{ad} is not installed")) from None
         raise YerelHata(_(f"Silinemedi (HTTP {e.code})", f"Could not remove it (HTTP {e.code})")) from None
     except _ag_hatalari() as e:
@@ -399,7 +422,9 @@ def kur(out=print, *, etkilesimli: bool = True) -> None:
     if plan["yontem"] == "kurulu":
         return
     if plan["yontem"] == "mac-zip":
-        return _mac_zip_kur(out)
+        _mac_zip_kur(out)
+        kayit.ollama_kaydet("app", str(pathlib.Path.home() / "Applications" / "Ollama.app"))
+        return
     if plan["yontem"] == "linux" and not etkilesimli:
         raise YerelHata(_("Linux'ta kurulum yönetici parolası ister: terminalde theaipanel ollama install "
                           "çalıştırın.",
@@ -415,6 +440,7 @@ def kur(out=print, *, etkilesimli: bool = True) -> None:
         kuyruk = (p.stderr or "")[-300:] if not etkilesimli else ""
         raise YerelHata(_(f"Ollama kurulamadı (çıkış {p.returncode}). {kuyruk}",
                           f"Could not install Ollama (exit {p.returncode}). {kuyruk}").strip())
+    kayit.ollama_kaydet(plan["yontem"], ollama_yolu())
 
 
 def _mac_zip_kur(out) -> None:
@@ -450,6 +476,30 @@ def _mac_zip_kur(out) -> None:
 
 
 def kaldirma_plani() -> dict:
+    """{"yontem", "komut", "panelin", ...}. panelin: bu Ollama'yı panel mi kurdu (kayda göre)."""
+    plan = _kaldirma_yolu()
+    k = kayit.ollama_kaydi()
+    if not k or plan["yontem"] == "yok":
+        plan["panelin"] = False
+    elif plan["yontem"] == "app":
+        plan["panelin"] = k["yontem"] == "app" and os.path.realpath(k.get("yol") or "") == os.path.realpath(
+            plan["uygulama"])
+    elif plan["yontem"] == "elle":
+        plan["panelin"] = k["yontem"] == "linux"
+    else:
+        plan["panelin"] = k["yontem"] == plan["yontem"]
+    return plan
+
+
+def panelin_ollamasi_degil_hatasi(yol: str | None) -> YerelHata:
+    yer = f" ({yol})" if yol else ""
+    return YerelHata(_(f"Bu Ollama'yı panel kurmadı{yer}. Panel yalnızca kendi kurduğu Ollama'yı kaldırır; onu "
+                       "kurduğunuz yöntemle kaldırın.",
+                       f"The panel did not install this Ollama{yer}. The panel only uninstalls an Ollama it installed; "
+                       "uninstall it the way you installed it."))
+
+
+def _kaldirma_yolu() -> dict:
     yol = ollama_yolu()
     if not yol:
         return {"yontem": "yok", "komut": None}
@@ -463,12 +513,57 @@ def kaldirma_plani() -> dict:
     return {"yontem": "elle", "komut": None, "yol": yol}
 
 
-def kaldir(out=print, *, modelleri_de: bool = False) -> list[str]:
-    """Ollama'yı kaldırır (onay çağırandan önce alınmış olmalı). Modeller istenirse Çöp Sepeti'ne taşınır."""
+def panelin_modellerini_sil(cfg: dict) -> tuple[list[str], list[str]]:
+    """Panelin indirdiği (kayıttaki) modelleri siler. (yapılanlar, hatalar). Ollama kurulu olmalı."""
+    yapilan, hatalar = [], []
+    adlar = kayit.modeller()
+    if not adlar:
+        return yapilan, hatalar
+    baslat(cfg)
+    kurulu = {m["ad"] for m in modeller(adres(cfg))}
+    for ad in adlar:
+        if ad not in kurulu:
+            kayit.model_cikar(ad)       # kullanıcı başka yoldan silmiş
+            continue
+        try:
+            sil(cfg, ad)
+            yapilan.append(_(f"Model silindi: {ad}", f"Model removed: {ad}"))
+        except YerelHata as e:
+            hatalar.append(str(e))
+    return yapilan, hatalar
+
+
+def panelin_modelleri(cfg: dict) -> list[dict]:
+    """Kayıttaki ve hâlâ kurulu olan modeller: [{"ad", "boyut"}]. Ollama çalışmıyorsa başlatır."""
+    adlar = kayit.modeller()
+    if not adlar:
+        return []
+    baslat(cfg)
+    return [m for m in modeller(adres(cfg)) if m["ad"] in adlar]
+
+
+def kaldir(out=print, *, modelleri_de: bool = False, cfg: dict | None = None) -> list[str]:
+    """Panelin kurduğu Ollama'yı kaldırır (onay çağırandan önce alınmış olmalı). modelleri_de: önce panelin indirdiği
+    modeller silinir; başka yollarla indirilen modellere dokunulmaz."""
     from .kaldir import cope_tasi
     yapilan = []
-    durdur()
     plan = kaldirma_plani()
+    if plan["yontem"] == "yok":
+        kayit.ollama_kaydini_sil()
+        raise YerelHata(_("Ollama kurulu değil.", "Ollama is not installed."))
+    if not plan["panelin"]:
+        raise panelin_ollamasi_degil_hatasi(ollama_yolu())
+    if plan["yontem"] == "elle":
+        raise YerelHata(_("Ollama'yı Linux'ta panel kaldıramıyor; Ollama'nın Linux belgesindeki kaldırma adımlarını "
+                          "izleyin: https://github.com/ollama/ollama/blob/main/docs/linux.md",
+                          "The panel cannot uninstall Ollama on Linux; follow the uninstall steps in Ollama's Linux "
+                          "guide: https://github.com/ollama/ollama/blob/main/docs/linux.md"))
+    if modelleri_de:
+        silinen, hatalar = panelin_modellerini_sil(cfg or {})
+        yapilan += silinen
+        if hatalar:
+            raise YerelHata(" ".join(hatalar) + _(" Ollama kaldırılmadı.", " Ollama was not uninstalled."))
+    durdur()
     if plan["yontem"] in ("brew", "winget"):
         p = subprocess.run(plan["komut"], capture_output=True, text=True)
         if p.returncode != 0:
@@ -478,14 +573,7 @@ def kaldir(out=print, *, modelleri_de: bool = False) -> list[str]:
     elif plan["yontem"] == "app":
         yapilan.append(_("Ollama uygulaması Çöp Sepeti'ne taşındı: ", "The Ollama app was moved to the Trash: ")
                        + str(cope_tasi(pathlib.Path(plan["uygulama"]))))
-    elif plan["yontem"] == "elle":
-        raise YerelHata(_(f"Ollama'yı panel kurmadı ({plan['yol']}); kendi yönteminizle kaldırın.",
-                          f"The panel did not install Ollama ({plan['yol']}); uninstall it the way you installed it."))
-    if modelleri_de:
-        klasor = modeller_klasoru()
-        if klasor.exists():
-            yapilan.append(_("Modeller Çöp Sepeti'ne taşındı: ", "Models were moved to the Trash: ")
-                           + str(cope_tasi(klasor)))
+    kayit.ollama_kaydini_sil()
     return yapilan
 
 
@@ -515,9 +603,12 @@ def durum(cfg: dict) -> dict:
             sonuc["modeller"] = modeller(a)
         except YerelHata as e:
             sonuc["hata"] = str(e)
+        panelinkiler = kayit.modeller()
+        for m in sonuc["modeller"]:
+            m["panelin"] = m["ad"] in panelinkiler
     return sonuc
 
 
 __all__ = ["YerelHata", "durum", "baslat", "durdur", "indir", "sil", "indirme_ozeti", "kurulum_plani", "kur",
-           "kaldirma_plani", "kaldir", "modeller", "model_boyutu", "ollama_yolu", "VARSAYILAN_ADRES", "ONERILEN",
+           "kaldirma_plani", "kaldir", "panelin_modelleri", "panelin_modellerini_sil", "modeller", "model_boyutu", "ollama_yolu", "VARSAYILAN_ADRES", "ONERILEN",
            "gb"]

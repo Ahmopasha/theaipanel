@@ -126,7 +126,7 @@ Eklenti panelin kendisini içermez: önce `pipx install theaipanel` ile `theaipa
 Eklentiyi pazarın eski adıyla (`theaipanel@theaipanel`) kurduysanız Claude Code'da çalışmaya devam eder; Codex'te
 yeniden kurun: `codex plugin remove theaipanel@theaipanel`, `codex plugin marketplace upgrade`,
 `codex plugin add theaipanel@ahmopasha`. PyPI'daki 0.9.0'ın `theaipanel uninstall` yardımı pazarın eski adını yazar;
-`pipx upgrade theaipanel` ile 0.9.1'e geçin.
+`pipx upgrade theaipanel` ile güncelleyin.
 
 > *In English:* This repository is a plugin marketplace named `ahmopasha`. First install the panel itself with
 > `pipx install theaipanel`, then in Claude Code run `/plugin marketplace add Ahmopasha/theaipanel` and
@@ -147,7 +147,8 @@ theaipanel integrate --tools claude,codex   # yalnızca bu araçlara kurar (sorm
 Panel onayınız olmadan hiçbir araca kurulum yapmaz: `--tools` vermezseniz bulduğu araçları numaralı listeler,
 seçtiklerinizi bir kez daha sorar. Paneli yeni bir sürüme yükselttikten sonra beceri dosyalarını tazelemek için
 `theaipanel integrate --force` çalıştırın; araçta yeni bir oturum açın.
-Geri almak için `theaipanel uninstall` (önce `--dry-run` ile neyin kaldırılacağını görün).
+Geri almak için `theaipanel uninstall`: kurulu olanları araç araç listeler ve hangilerinden kaldırılacağını sorar (önce
+`--dry-run` ile neyin kaldırılacağını görün).
 
 Sonra aracınıza "bu metni panele inceletelim" diyebilirsiniz. Ajan çalışmayı açar, görev tanımını sizin söylediklerinizle
 doldurur ve karar adımında bulguları özetler.
@@ -180,7 +181,7 @@ modeller** sayfası ya da komut satırında `theaipanel ollama`:
 | 1. **Ollama'yı kurun** | **Ollama'yı kur** düğmesi | `theaipanel ollama install` | macOS'ta Homebrew varsa onunla, yoksa Ollama'nın resmi uygulaması indirilip imzası denetlenerek kurulur. Windows'ta winget kullanılır. Linux'ta resmi kurulum betiği çalışır ve yönetici parolası sorabilir; bu yüzden orada kurulum yalnızca terminalden yapılır. Panel önce ne yapacağını söyler ve sorar. |
 | 2. **Bir model indirin** | **İndir** düğmesi | `theaipanel ollama pull qwen3:14b` | Panel indirmeden önce modelin boyutunu, boş diskinizi ve belleğinizi söyler. Model belleğiniz için büyükse ya da diske sığmıyorsa uyarır, sonra sorar. |
 | 3. **Kullanın** | çalışmanın **Ayarlar** sayfası | | Bir role araç olarak **Ollama**'yı, model olarak da indirdiğiniz modeli seçin. Ollama çalışmıyorsa panel inceleme başlarken onu arka planda kendisi başlatır. |
-| 4. **Silin ya da kaldırın** | **Sil** · **Ollama'yı kaldır…** | `theaipanel ollama rm <model>` · `theaipanel ollama uninstall [--models]` | Modeller Çöp Sepeti'ne taşınır. |
+| 4. **Silin ya da kaldırın** | **Sil** · **Ollama'yı kaldır…** | `theaipanel ollama rm <model>` · `theaipanel ollama uninstall [--models]` | Panel yalnızca kendi indirdiği modelleri siler ve yalnızca kendi kurduğu Ollama'yı kaldırır. Ollama'yı kendiniz kurduysanız ya da bir modeli başka yoldan indirdiyseniz panel onlara dokunmaz. |
 
 `theaipanel ollama status` durumu, kurulu modelleri, boş diski ve belleği gösterir; `theaipanel doctor` rollerde
 seçilen modelin indirilip indirilmediğini söyler. Panelin başlattığı Ollama servisi yalnızca bu bilgisayardan
@@ -201,8 +202,9 @@ erişilebilir; `theaipanel ollama stop` onu durdurur (panel başka bir yoldan a�
 - **Süre:** Yerel modeller bulut modellerinden yavaştır ve aynı anda birden çok rol Ollama'yı kullanırsa istekler
   sıraya girer. Uzun metinde zaman aşımları (`timeouts`) yetmezse artırın.
 - **Disk:** İndirdiğiniz modeller Ollama'nın klasöründe (`~/.ollama/models`) durur ve birkaç GB'tan onlarca GB'a
-  kadar yer kaplar. Panel yalnızca siz onayladığınızda indirir ve siler. `theaipanel uninstall` Ollama'ya ve
-  modellere dokunmaz; onlar için `theaipanel ollama uninstall --models`.
+  kadar yer kaplar. Panel yalnızca siz onayladığınızda indirir ve siler; yalnızca kendi indirdiklerini siler
+  (kaydı `~/.config/theaipanel/kurduklarim.json`). 0.10.0'dan önce indirilen modeller kayıtta olmadığı için panel
+  onları silmez. Panelin indirdiği modeller için `theaipanel uninstall --models`.
 - **Hugging Face modelleri:** Ollama, Hugging Face'teki GGUF biçimli modelleri de çalıştırabilir:
   `theaipanel ollama pull hf.co/<kurum>/<depo>:<nicemleme>`. Panel bu modellerin de boyutunu indirmeden önce söyler. Bu modeller resmî Ollama kitaplığından değil, Hugging Face'te onları yükleyen kişiden gelir; kaynağına siz karar verirsiniz.
 
@@ -245,10 +247,10 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel adapters [--json]` | desteklenen yapay zekâ araçlarını, çaba düzeylerini ve veri notlarını listeler |
 | `theaipanel ui [--port N] [--no-browser]` | yerel web arayüzünü açar |
 | `theaipanel integrate [--tools claude,codex,agy,kimi] [--skill-only\|--mcp-only] [--dry-run] [--force]` | ajan araçlarına beceri dosyası ve MCP sunucusu ekler (seçimi size sorar) |
-| `theaipanel uninstall [--data] [--dry-run] [--yes]` | `integrate` ile kurulanları kaldırır (önce listeler ve sorar, klasörler Çöp Sepeti'ne); `--data` ile ayarlar ve bütün çalışmalar da (ayrıca sorulur); sonda panelin ve eklentilerin kaldırma komutlarını yazar |
+| `theaipanel uninstall [--tools ...] [--data] [--models] [--self] [--dry-run] [--yes]` | seçeneksiz: `integrate` ile kurulanları araç araç numaralı listeler, hangilerinden kaldırılacağını sorar (`1,3` ya da `hepsi`; `--tools claude,codex` ile sormadan seçilir; ortak beceri klasörü onu kullanan bütün araçlar seçilince kaldırılır). `--data`: yalnızca çalışmalar klasöründeki panel çalışmaları. `--models`: yalnızca panelin indirdiği modeller. `--self`: panelin kendisi (integrate kurulumu, ayarlar, önbellek, pipx ile kurulduysa program; çalışmalar kalır). Her bölüm ayrıca sorar; klasörler Çöp Sepeti'ne |
 | `theaipanel skill [--write klasör] [--force]` | beceri dosyasını (SKILL.md) basar ya da bir klasöre yazar |
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
-| `theaipanel ollama status\|install\|start\|stop\|models\|pull <model>\|rm <model>\|uninstall [--models] [--yes]` | yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler, siler (önce boyutu söyler ve sorar) |
+| `theaipanel ollama status\|install\|start\|stop\|models\|pull <model>\|rm <model>\|uninstall [--models] [--yes]` | yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler; yalnızca kendi indirdiğini siler, yalnızca kendi kurduğu Ollama'yı kaldırır (önce sorar) |
 | `theaipanel preflight [--timeout saniye]` | her rol için kısa bir deneme çağrısı yapar (kullanım hakkı harcar) |
 | `theaipanel verify [--tools araçlar]` | gerçek yalıtım testlerini çalıştırır (kullanım hakkı harcar) |
 
@@ -316,8 +318,15 @@ Windows'ta `agy` ve `kimi` istemi argümanla alır (sınır 30.000 bayt);
 
 ## Bilgisayarınızda kapladığı yer
 
-Panel yalnızca aşağıdaki yerlere yazar. Hepsini görmek ve kaldırmak için `theaipanel uninstall --data --dry-run`
-(önce gösterir), sonra `theaipanel uninstall --data` (sorar, Çöp Sepeti'ne taşır).
+Panel yalnızca aşağıdaki yerlere yazar ve yalnızca kendi kurduğunu ya da oluşturduğunu kaldırır. Önce görmek için
+`--dry-run` ekleyin; her komut sorar ve Çöp Sepeti'ne taşır:
+
+- `theaipanel uninstall --data`: çalışmalar klasöründeki panel çalışmaları (klasördeki başka dosyalara dokunmaz)
+- `theaipanel uninstall --models`: panelin indirdiği yerel modeller
+- `theaipanel uninstall --self`: panelin kendisi: `integrate` kurulumu, ayarlar, önbellek ve en sonda program
+
+Ajan araçlarının ayar dosyalarının yanındaki `*.theaipanel-<tarih>.bak` yedeklerini panel güvenlik için bırakır ve
+yerlerini yazar.
 
 <details>
 <summary>Yerler ve boyutları</summary>
@@ -327,11 +336,11 @@ Panel yalnızca aşağıdaki yerlere yazar. Hepsini görmek ve kaldırmak için 
 | `~/theaipanel-calismalar/` (`works_dir`) | Çalışmalar: taslağın her turdaki hâli, hakem ve editör raporları, modellerin ham yanıtları (denetim için saklanır), karar günlüğü | Çalışma başına genellikle 1–10 MB; tur sayısı ve metin uzunluğuyla artar |
 | `~/theaipanel-calismalar/.cop/` | Sildiğiniz çalışmalar | 30 gün sonra kendiliğinden silinir; web arayüzünden hemen de boşaltılabilir |
 | `~/theaipanel-calismalar/.mcp-gunluk.log` | Ajan araçlarıyla bağlantı kaydı (metin içermez) | En çok 512 KB |
-| `~/.config/theaipanel/` | Ayar dosyası, kendi ölçütleriniz, doğrulanmış sürümler | Birkaç KB |
+| `~/.config/theaipanel/` | Ayar dosyası, kendi ölçütleriniz, doğrulanmış sürümler, panelin kurduğu Ollama'nın ve indirdiği modellerin kaydı (`kurduklarim.json`) | Birkaç KB |
 | `~/.cache/theaipanel/` | Ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir; panelin başlattığı Ollama servisinin kaydı | Birkaç yüz KB |
 | Panelin kendisi (pipx) | Program | Yaklaşık 6 MB |
 | `integrate` ile | Ajan araçlarının klasörlerinde beceri dosyası; değiştirilen ayar dosyalarının yanında `*.theaipanel-<tarih>.bak` yedekleri (her `--force` yeni yedek ekler) | Birkaç KB |
-| Ollama ve modeller (yalnızca siz kurup indirirseniz) | Ollama programı; indirdiğiniz modeller `~/.ollama/models` altında | Model başına birkaç GB'tan onlarca GB'a; `theaipanel uninstall` bunlara dokunmaz, `theaipanel ollama uninstall --models` kaldırır |
+| Ollama ve modeller (yalnızca siz kurup indirirseniz) | Ollama programı; indirdiğiniz modeller `~/.ollama/models` altında | Model başına birkaç GB'tan onlarca GB'a; panel yalnızca kendi kurduğu Ollama'yı (`theaipanel ollama uninstall`) ve kendi indirdiği modelleri (`--models`) kaldırır |
 
 Windows'ta ayarlar `%APPDATA%\theaipanel`, önbellek `%LOCALAPPDATA%\theaipanel` altındadır. Çalışmalar
 klasörünü `theaipanel init --works-dir <klasör>` ya da ayar dosyasındaki `works_dir` ile değiştirebilirsiniz.

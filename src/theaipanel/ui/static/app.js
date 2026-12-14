@@ -38,10 +38,12 @@ const T = {
     yerel_calismiyor: "Ollama kurulu, ama şu an çalışmıyor. Panel bir yerel model kullanacağı zaman onu kendisi başlatır.",
     yerel_baslat: "Şimdi başlat",
     yerel_calisiyor: "Ollama çalışıyor (sürüm {surum}).",
+    yerel_durum: "Ollama",
     yerel_kurulu_modeller: "İndirilmiş modeller",
     yerel_model_yok: "Henüz indirilmiş model yok.",
     yerel_kullanan: "Genel ayarlarda kullanan roller: {roller}",
     yerel_sil: "Sil",
+    yerel_panelin_degil: "Panel indirmedi; panel silmez",
     yerel_sil_soru: "{ad} silinsin mi? {boyut} yer açılır. Geri almak için yeniden indirmeniz gerekir.",
     yerel_sil_kullaniliyor: " Bu model şu rollerde seçili: {roller}.",
     evet_model_sil: "Evet, sil",
@@ -56,9 +58,11 @@ const T = {
     yerel_is_indir: "{model} indiriliyor…",
     yerel_is_kaldir: "Ollama kaldırılıyor…",
     yerel_kaldir: "Ollama'yı kaldır…",
-    yerel_kaldir_soru: "Ollama bu bilgisayardan kaldırılacak. İndirdiğiniz modeller de kaldırılsın mı? Modeller Çöp Sepeti'ne taşınır.",
+    yerel_kaldir_aciklama: "Panelin kurduğu Ollama'yı bu bilgisayardan kaldırır. Önce panelin indirdiği modellerin de silinip silinmeyeceği sorulur.",
+    yerel_kaldir_soru: "Panelin kurduğu Ollama bu bilgisayardan kaldırılacak. Panelin indirdiği modeller de silinsin mi? Başka yollarla indirilen modellere dokunulmaz.",
+    yerel_kaldirilamaz: "Bu Ollama'yı panel kurmadı; panel yalnızca kendi kurduğu Ollama'yı kaldırır. Onu kurduğunuz yöntemle kaldırın.",
     kaldir_modelsiz: "Yalnızca Ollama'yı kaldır",
-    kaldir_modelli: "Ollama'yı ve modelleri kaldır",
+    kaldir_modelli: "Ollama'yı ve panelin modellerini kaldır",
     yerel_rol_notu: "Bir modeli kullanmak için çalışmanın Ayarlar sayfasında bir role araç olarak Ollama'yı, model olarak da bu modeli seçin.",
     bilinmiyor_boyut: "bilinmiyor",
     reviewers: "Hakemler",
@@ -239,11 +243,16 @@ const T = {
     veri_onay: "Onayla ve yeniden gönder",
     gonderim_soru: "Metin, görev tanımı ve ölçüt yukarıdaki sağlayıcılara gönderilsin mi? Bir tur kullanım hakkı harcar.",
     gonderim_onay: "Evet, gönder ve başlat",
+    karar_sayaci: "Editörün planı: {verilen} / {toplam} maddeye karar verildi · {kalan} madde bekliyor",
+    karar_sayaci_tamam: "Editörün planı: {toplam} maddenin hepsine karar verildi",
     kim_ne_yapti: "Kim ne yaptı",
     kim_ne_yapti_aciklama: "Her hakemin kaç bulgu bildirdiği, bulgularının bağlandığı maddelerden kaçını kabul ya da ret ettiğiniz, editörün elediği ve açık kalanlar, modelin çağrılarda geçirdiği süre ve yeniden denemeler. Sayılar bu bilgisayardaki çalışma kayıtlarından hesaplanır; hiçbir model çağrılmaz.",
     kim_ne_yapti_hepsi: "Arşivde olmayan ve en az bir turu çalışmış bütün çalışmalarınızın toplamı. Aynı araç ve model tek satırda toplanır.",
     kim_ne_yapti_bos: "Henüz tamamlanmış bir hakem turu yok; rapor ilk turdan sonra çıkar.",
     kim_ne_yapti_gorsel: "Paylaşılabilir görsel: kim ne yaptı",
+    gorsel_rengi: "Görselin rengi:",
+    gorsel_acik: "Açık",
+    gorsel_koyu: "Koyu",
     png_indir: "Görseli indir (PNG)",
     svg_indir: "SVG olarak indir",
     tabloyu_kopyala: "Tabloyu kopyala (Markdown)",
@@ -501,6 +510,13 @@ function calismaEylemleri(calisma, hataKutusu) {
   return kutu;
 }
 
+// Arşiv ve çöp kutusunun altındaki "Çalışmalar" bağlantısı: listeden ayrı bir satırda, boşlukla.
+function geriBaglantisi() {
+  const satir = oge("p", null, "alt-baglantilar");
+  satir.append(baglanti(yazi("calismalar"), "#/"));
+  return satir;
+}
+
 async function arsivSayfasi(signal) {
   const {calismalar} = await istek("/api/arsiv", {signal});
   const sayfa = oge("div");
@@ -509,7 +525,7 @@ async function arsivSayfasi(signal) {
   if (!calismalar.length) sayfa.append(oge("p", yazi("arsiv_bos"), "bos"));
   const liste = oge("ul", null, "calisma-listesi");
   for (const calisma of calismalar) {
-    const satir = oge("li", null, "calisma-satiri");
+    const satir = oge("li", null, "calisma-satiri arsiv-satiri");
     const tus = dugme("arsivden_cikar", async () => {
       tus.disabled = true;
       try {
@@ -523,7 +539,8 @@ async function arsivSayfasi(signal) {
     satir.append(baglanti(calisma.ad, calismaYolu(calisma.ad)), durumRozeti(calisma.durum), tus);
     liste.append(satir);
   }
-  sayfa.append(liste, baglanti(yazi("calismalar"), "#/"));
+  if (calismalar.length) sayfa.append(liste);
+  sayfa.append(geriBaglantisi());
   return sayfa;
 }
 
@@ -535,7 +552,7 @@ async function copSayfasi(signal) {
   if (!cop.length) sayfa.append(oge("p", yazi("cop_bos"), "bos"));
   const liste = oge("ul", null, "calisma-listesi");
   for (const oge_ of cop) {
-    const satir = oge("li", null, "calisma-satiri");
+    const satir = oge("li", null, "calisma-satiri cop-satiri");
     const api = "/api/cop/" + encodeURIComponent(oge_.cop_ad);
     async function yap(tus, eylem) {
       tus.disabled = true;
@@ -559,7 +576,8 @@ async function copSayfasi(signal) {
       "ikincil-metin"), geriTus, silTus);
     liste.append(satir);
   }
-  sayfa.append(liste, baglanti(yazi("calismalar"), "#/"));
+  if (cop.length) sayfa.append(liste);
+  sayfa.append(geriBaglantisi());
   return sayfa;
 }
 
@@ -696,6 +714,30 @@ function listeOku(satirlar, i, hedef) {
   return i;
 }
 
+function kodBlogu(satirlar) {
+  const pre = oge("pre");
+  pre.append(oge("code", satirlar.join("\n")));
+  return pre;
+}
+
+// Fark (```diff): eklenen ve silinen satırlar renkli zeminde, başında + / - işaretiyle (renk tek başına anlam
+// taşımaz). Dosya ve konum satırları soluk. Uzun satırlar kaydırma yerine alt satıra kayar.
+function farkSinifi(satir) {
+  if (satir.startsWith("+++") || satir.startsWith("---")) return "fark-dosya";
+  if (satir.startsWith("@@")) return "fark-konum";
+  if (satir.startsWith("+")) return "fark-ekle";
+  if (satir.startsWith("-")) return "fark-sil";
+  return "fark-ayni";
+}
+
+function farkGorunumu(satirlar) {
+  const pre = oge("pre", null, "fark");
+  const kod = oge("code");
+  for (const satir of satirlar) kod.append(oge("span", satir || " ", farkSinifi(satir)));
+  pre.append(kod);
+  return pre;
+}
+
 function markdown(metin) {
   if (!metin) return oge("p", yazi("belge_yok"), "bos");
   const govde = oge("div", null, "markdown");
@@ -711,9 +753,8 @@ function markdown(metin) {
       const kod = [];
       const kapanis = new RegExp("^ {0,3}" + cit[1][0] + "{" + cit[1].length + ",}\\s*$");
       while (++i < satirlar.length && !kapanis.test(satirlar[i])) kod.push(satirlar[i]);
-      const pre = oge("pre");
-      pre.append(oge("code", kod.join("\n")));
-      govde.append(pre);
+      const dil = satir.trim().slice(cit[1].length).trim().split(/\s+/)[0].toLowerCase();
+      govde.append(dil === "diff" ? farkGorunumu(kod) : kodBlogu(kod));
       i++;
     } else if (baslik) {
       const seviye = Math.min(baslik[1].length + 1, 6);
@@ -1005,7 +1046,23 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
   const hataKutusu = bildirim();
   const durumKutusu = bildirim("status");
   const bildirimler = oge("div", null, "ust-bildirimler");
-  bildirimler.append(hataKutusu, durumKutusu);
+  // Sayaç: editörün planındaki maddelerden kaçına karar verildi (Kaydet ve devam et için hepsi gerekir).
+  const sayac = oge("div", null, "karar-sayaci");
+  const sayacMetni = oge("p", null, "karar-sayaci-metni");
+  const sayacCubugu = oge("progress", null, "ilerleme");
+  sayacCubugu.setAttribute("aria-hidden", "true");
+  sayac.append(sayacMetni, sayacCubugu);
+  bildirimler.append(sayac, hataKutusu, durumKutusu);
+  function sayaciGuncelle() {
+    const plan = belge?.plan ?? [];
+    const verilen = plan.filter((madde) => madde.decision || String(madde.duplicate_of ?? "").trim()).length;
+    const kalan = plan.length - verilen;
+    sayac.hidden = !plan.length;
+    sayacMetni.textContent = metinDoldur(kalan ? "karar_sayaci" : "karar_sayaci_tamam",
+      {verilen, toplam: plan.length, kalan});
+    sayacCubugu.max = plan.length || 1;
+    sayacCubugu.value = verilen;
+  }
   const kaydetTus = dugme("kaydet");
   const devamTus = dugme("kaydet_ve_devam", null, "birincil");
   kaydetTus.type = devamTus.type = "submit";
@@ -1063,6 +1120,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
         const kalanlar = (karar) => () => {
           for (const kart of secilmemis()) kart.kararVer(karar);
           topluGuncelle();
+          sayaciGuncelle();
           taslakKaydet();
         };
         const kabulTus = dugme("kalanlari_kabul", kalanlar("kabul"));
@@ -1081,6 +1139,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
       kartlar.append(bolum);
     }
     for (const madde of belge.user_items) kartEkle(madde);
+    sayaciGuncelle();
   }
 
   const kullaniciKartlari = oge("div", null, "kullanici-kartlari");
@@ -1143,11 +1202,13 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
   }
   alanlar.addEventListener("input", () => {
     topluGuncelle();
+    sayaciGuncelle();
     taslakKaydet();
   });
   alanlar.addEventListener("click", (olay) => {
     if (olay.target.closest(".madde button")) {
       topluGuncelle();
+      sayaciGuncelle();
       taslakKaydet();
     }
   });
@@ -1571,11 +1632,29 @@ function performansIcerigi(veri, dosyaAdi) {
     kutu.append(oge("p", yazi("kim_ne_yapti_bos"), "bos"));
     return kutu;
   }
-  const svgBlob = new Blob([veri.svg], {type: "image/svg+xml"});
+  // Görselin rengi: açık ya da koyu kart. Önizleme ve indirilen dosya seçilen kartla aynıdır; ilk seçim sayfanın temasıdır.
+  const koyuVar = Boolean(veri.svg_koyu);
+  let tema = koyuVar && globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "koyu" : "acik";
+  const svgMetni = () => (tema === "koyu" ? veri.svg_koyu : veri.svg);
+  const svgBlob = () => new Blob([svgMetni()], {type: "image/svg+xml"});
+  const dosya = (uzanti) => dosyaAdi + (tema === "koyu" ? "-koyu" : "") + uzanti;
   const gorsel = oge("img", null, "performans-gorseli");
   gorsel.alt = yazi("kim_ne_yapti_gorsel");
-  gorsel.src = URL.createObjectURL(svgBlob);
-  gorsel.addEventListener("load", () => URL.revokeObjectURL(gorsel.src), {once: true});
+  gorsel.addEventListener("load", () => URL.revokeObjectURL(gorsel.src));
+  const temaSecimi = oge("div", null, "gorsel-temasi");
+  temaSecimi.setAttribute("role", "group");
+  const temaEtiketi = oge("span", yazi("gorsel_rengi"), "ikincil-metin");
+  temaEtiketi.id = "gorsel-rengi-" + dosyaAdi;
+  temaSecimi.setAttribute("aria-labelledby", temaEtiketi.id);
+  const temaTuslari = {acik: dugme("gorsel_acik", () => temaSec("acik")), koyu: dugme("gorsel_koyu", () => temaSec("koyu"))};
+  temaSecimi.append(temaEtiketi, temaTuslari.acik, temaTuslari.koyu);
+  temaSecimi.hidden = !koyuVar;
+  function temaSec(yeni) {
+    tema = yeni;
+    gorsel.src = URL.createObjectURL(svgBlob());
+    for (const [ad, tus] of Object.entries(temaTuslari)) tus.setAttribute("aria-pressed", String(ad === tema));
+  }
+  temaSec(tema);
   const durum = oge("span", null, "ikincil-metin");
   durum.setAttribute("role", "status");
   const eylemler = oge("div", null, "performans-eylemleri");
@@ -1583,7 +1662,7 @@ function performansIcerigi(veri, dosyaAdi) {
     const birak = dugmeBekliyor(pngTus, "hazirlaniyor");
     pngTus.disabled = true;
     try {
-      dosyaIndir(await svgdenPng(veri.svg), dosyaAdi + ".png");
+      dosyaIndir(await svgdenPng(svgMetni()), dosya(".png"));
       durum.textContent = "";
     } catch {
       durum.textContent = yazi("png_hatasi");
@@ -1592,7 +1671,7 @@ function performansIcerigi(veri, dosyaAdi) {
       pngTus.disabled = false;
     }
   }, "birincil");
-  const svgTus = dugme("svg_indir", () => dosyaIndir(svgBlob, dosyaAdi + ".svg"));
+  const svgTus = dugme("svg_indir", () => dosyaIndir(svgBlob(), dosya(".svg")));
   const kopyaTus = dugme("tabloyu_kopyala", async () => {
     const tamam = await panoyaKopyala(veri.markdown);
     durum.textContent = yazi(tamam ? "kopyalandi" : "kopyalanamadi");
@@ -1601,7 +1680,7 @@ function performansIcerigi(veri, dosyaAdi) {
   eylemler.append(pngTus, svgTus, kopyaTus, durum);
   const tablo = oge("details", null, "performans-tablosu");
   tablo.append(oge("summary", yazi("tablo")), markdown(veri.markdown));
-  kutu.append(gorsel, eylemler, tablo);
+  kutu.append(temaSecimi, gorsel, eylemler, tablo);
   return kutu;
 }
 
@@ -2328,7 +2407,21 @@ async function yerelSayfasi(signal) {
   const sayfa = oge("div");
   const hataKutusu = bildirim();
   const durumKutusu = bildirim("status");
-  sayfa.append(oge("h1", yazi("yerel_modeller")), oge("p", yazi("yerel_giris")), durumKutusu, hataKutusu);
+  const ustBildirimler = oge("div", null, "ust-bildirimler");
+  ustBildirimler.append(durumKutusu, hataKutusu);
+  const duzen = oge("div", null, "yerel-duzeni");
+  const giris = oge("header", null, "calisma-basligi");
+  giris.append(oge("h1", yazi("yerel_modeller")), oge("p", yazi("yerel_giris"), "ikincil-metin"));
+  sayfa.append(giris, ustBildirimler, duzen);
+
+  // Her bölüm kendi paneli; başlık panelin ilk öğesidir.
+  function bolum(baslikAnahtari, ...icerik) {
+    const kutu = oge("section", null, "panel");
+    if (baslikAnahtari) kutu.append(oge("h2", yazi(baslikAnahtari).replace("…", "")));
+    kutu.append(...icerik);
+    duzen.append(kutu);
+    return kutu;
+  }
 
   async function yap(tus, eylem) {
     hataKutusu.textContent = "";
@@ -2347,13 +2440,15 @@ async function yerelSayfasi(signal) {
   const is_ = veri.is;
   if (is_ && is_.durum === "suruyor") {
     const ad = {kur: "yerel_is_kur", indir: "yerel_is_indir", kaldir: "yerel_is_kaldir"}[is_.eylem];
-    const satir = oge("p", metinDoldur(ad, {model: is_.model}));
-    const cubuk = oge("progress");
+    const cubuk = oge("progress", null, "ilerleme");
+    cubuk.id = "yerel-ilerleme";
     cubuk.max = is_.toplam || 1;
     cubuk.value = is_.toplam ? is_.tamam : 0;
     if (!is_.toplam) cubuk.removeAttribute("value");
+    const etiket = oge("label", metinDoldur(ad, {model: is_.model}), "ilerleme-etiketi");
+    etiket.htmlFor = cubuk.id;
     const ayrinti = oge("p", is_.toplam ? `${gbYaz(is_.tamam)} / ${gbYaz(is_.toplam)}` : is_.ileti, "ikincil-metin");
-    sayfa.append(satir, cubuk, ayrinti);
+    bolum(null, etiket, cubuk, ayrinti).classList.add("is-kutusu");
     setTimeout(() => { if (!signal.aborted) sayfayiAc(); }, 1500);
     return sayfa;
   }
@@ -2361,30 +2456,35 @@ async function yerelSayfasi(signal) {
   if (is_ && is_.durum === "bitti" && is_.ileti) durumKutusu.textContent = is_.ileti;
 
   if (!veri.kurulu) {
-    sayfa.append(oge("p", yazi("yerel_kurulu_degil"), "uyari"), oge("p", veri.kurulum ?? "", "ikincil-metin"));
     const kurTus = dugme("yerel_kur", async () => {
       const secim = await onayPenceresi(metinDoldur("yerel_kur_soru", {aciklama: veri.kurulum}),
         [["evet_kur", "birincil"], ["vazgec"]]);
       if (secim === "evet_kur") await yap(kurTus, () => istek("/api/yerel/kur", {method: "POST", body: {onay: true}}));
     }, "birincil");
-    sayfa.append(kurTus);
+    const eylem = oge("div", null, "eylemler bolum-eylemi");
+    eylem.append(kurTus);
+    bolum("yerel_durum", oge("p", yazi("yerel_kurulu_degil"), "uyari"), oge("p", veri.kurulum ?? "", "ikincil-metin"),
+      eylem);
     return sayfa;
   }
+  const durumBolumu = bolum("yerel_durum");
   if (!veri.calisiyor) {
     const baslatTus = dugme("yerel_baslat", () => yap(baslatTus, () => istek("/api/yerel/baslat", {method: "POST"})));
-    sayfa.append(oge("p", yazi("yerel_calismiyor")), baslatTus);
+    const eylem = oge("div", null, "eylemler bolum-eylemi");
+    eylem.append(baslatTus);
+    durumBolumu.append(oge("p", yazi("yerel_calismiyor")), eylem);
   } else {
-    sayfa.append(oge("p", metinDoldur("yerel_calisiyor", {surum: veri.surum})));
+    durumBolumu.append(oge("p", metinDoldur("yerel_calisiyor", {surum: veri.surum})));
   }
-  sayfa.append(oge("p", metinDoldur("yerel_bilgiler", {klasor: veri.klasor, disk: gbYaz(veri.bos_disk),
+  durumBolumu.append(oge("p", metinDoldur("yerel_bilgiler", {klasor: veri.klasor, disk: gbYaz(veri.bos_disk),
     bellek: gbYaz(veri.bellek)}), "ikincil-metin"));
 
   if (veri.calisiyor) {
-    sayfa.append(oge("h2", yazi("yerel_kurulu_modeller")));
-    if (!veri.modeller.length) sayfa.append(oge("p", yazi("yerel_model_yok"), "bos"));
-    const liste = oge("ul", null, "calisma-listesi");
+    const modeller = bolum("yerel_kurulu_modeller");
+    if (!veri.modeller.length) modeller.append(oge("p", yazi("yerel_model_yok"), "bos"));
+    const liste = oge("ul", null, "panel-listesi");
     for (const m of veri.modeller) {
-      const satir = oge("li", null, "calisma-satiri");
+      const satir = oge("li", null, "model-satiri");
       const silTus = dugme("yerel_sil", async () => {
         let soru = metinDoldur("yerel_sil_soru", {ad: m.ad, boyut: gbYaz(m.boyut)});
         if (m.kullanan?.length) soru += metinDoldur("yerel_sil_kullaniliyor", {roller: m.kullanan.join(", ")});
@@ -2393,18 +2493,19 @@ async function yerelSayfasi(signal) {
           await yap(silTus, () => istek("/api/yerel/sil", {method: "POST", body: {model: m.ad, onay: true}}));
         }
       }, "tehlike-ikincil");
-      satir.append(oge("strong", m.ad), oge("span", gbYaz(m.boyut), "ikincil-metin"));
-      if (m.kullanan?.length) satir.append(oge("span", metinDoldur("yerel_kullanan", {roller: m.kullanan.join(", ")}),
-        "ikincil-metin"));
-      satir.append(silTus);
+      // Kullanan roller yoksa da hücre durur: sütunlar her satırda aynı yerde kalır.
+      const kullanan = oge("span", m.kullanan?.length ? metinDoldur("yerel_kullanan", {roller: m.kullanan.join(", ")})
+        : "", "ikincil-metin");
+      // Panel yalnızca kendi indirdiği modeli siler; başkasının yerine aynı sütunda bir not durur.
+      const silHucresi = m.panelin ? silTus : oge("span", yazi("yerel_panelin_degil"), "ikincil-metin");
+      satir.append(oge("strong", m.ad, "model-adi"), oge("span", gbYaz(m.boyut), "ikincil-metin model-boyutu"),
+        kullanan, silHucresi);
       liste.append(satir);
     }
-    sayfa.append(liste);
-    if (veri.modeller.length) sayfa.append(oge("p", yazi("yerel_rol_notu"), "ikincil-metin"));
+    if (veri.modeller.length) modeller.append(liste, oge("p", yazi("yerel_rol_notu"), "ikincil-metin bolum-notu"));
   }
 
   // İndirme: önce boyut sorulur, sonra onay penceresi.
-  sayfa.append(oge("h2", yazi("yerel_indir_baslik")), oge("p", yazi("yerel_indir_aciklama"), "ikincil-metin"));
   const girdi = oge("input");
   girdi.type = "text";
   girdi.id = "yerel-model-adi";
@@ -2418,7 +2519,7 @@ async function yerelSayfasi(signal) {
     secenek.value = ad;
     oneriler.append(secenek);
   }
-  const etiket = oge("label", yazi("yerel_model_adi"));
+  const etiket = oge("label", yazi("yerel_model_adi"), "alan-etiketi");
   etiket.htmlFor = girdi.id;
   const indirTus = dugme("yerel_indir", async () => {
     const model = girdi.value.trim() || girdi.placeholder;
@@ -2442,9 +2543,9 @@ async function yerelSayfasi(signal) {
     }
     await yap(indirTus, () => istek("/api/yerel/indir", {method: "POST", body: {model: ozet.model, onay: true}}));
   }, "birincil");
-  const satir = oge("div", null, "eylemler");
+  const satir = oge("div", null, "indirme-satiri");
   satir.append(girdi, oneriler, indirTus);
-  sayfa.append(etiket, satir);
+  bolum("yerel_indir_baslik", oge("p", yazi("yerel_indir_aciklama"), "ikincil-metin"), etiket, satir);
 
   if (veri.kaldirilabilir) {
     const kaldirTus = dugme("yerel_kaldir", async () => {
@@ -2455,7 +2556,11 @@ async function yerelSayfasi(signal) {
           body: {onay: true, modeller: secim === "kaldir_modelli"}}));
       }
     }, "tehlike-ikincil");
-    sayfa.append(oge("h2", yazi("yerel_kaldir").replace("…", "")), kaldirTus);
+    const eylem = oge("div", null, "eylemler bolum-eylemi");
+    eylem.append(kaldirTus);
+    bolum("yerel_kaldir", oge("p", yazi("yerel_kaldir_aciklama"), "ikincil-metin"), eylem);
+  } else if (veri.kurulu && veri.panelin_degil) {
+    bolum("yerel_kaldir", oge("p", yazi("yerel_kaldirilamaz"), "ikincil-metin"));
   }
   return sayfa;
 }

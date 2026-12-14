@@ -64,17 +64,19 @@ class TestUninstall(unittest.TestCase):
         self.assertNotIn("baska", "\n".join(satirlar))
         self.assertNotIn("marketplace remove", "\n".join(satirlar))
 
-    def kur(self):
-        """integrate'in bıraktığı hâl: üç beceri klasörü ve dört MCP kaydı."""
-        for k in (".claude/skills", ".agents/skills", ".gemini/config/skills"):
+    def kur(self, eski=False):
+        """integrate'in bıraktığı hâl: her araçta kendi beceri klasörü ve dört MCP kaydı. eski=True: 0.10.0
+        öncesi düzen (Codex ile Kimi'nin ortak ~/.agents/skills kopyası)."""
+        klasorler = (".claude/skills", ".agents/skills", ".gemini/config/skills") if eski else (".claude/skills", ".codex/skills", ".gemini/config/skills", ".kimi-code/skills")
+        for k in klasorler:
             (self.ev / k / "theaipanel").mkdir(parents=True)
             (self.ev / k / "theaipanel" / "SKILL.md").write_text(BECERI)
         sunucu = {"mcpServers": {"theaipanel": {"command": "theaipanel", "args": ["mcp"]}, "baska": {"command": "y"}}}
         (self.ev / ".claude.json").write_text(json.dumps(sunucu))
         (self.ev / ".gemini" / "config" / "mcp_config.json").write_text(json.dumps(sunucu))
-        (self.ev / ".kimi-code").mkdir()
+        (self.ev / ".kimi-code").mkdir(exist_ok=True)
         (self.ev / ".kimi-code" / "mcp.json").write_text(json.dumps(sunucu))
-        (self.ev / ".codex").mkdir()
+        (self.ev / ".codex").mkdir(exist_ok=True)
         (self.ev / ".codex" / "config.toml").write_text('[mcp_servers.theaipanel]\ncommand = "theaipanel"\n\n[baska]\n')
 
     def calistir(self, *yanitlar, **kw):
@@ -86,20 +88,22 @@ class TestUninstall(unittest.TestCase):
         self.kur()
         kod, cikti = self.calistir(goster=True)
         self.assertEqual(kod, 0)
-        for parca in ("Claude Code: beceri klasörü", "Codex + Kimi Code: beceri klasörü", "Antigravity: beceri klasörü",
+        for parca in ("Claude Code: beceri klasörü", "Codex: beceri klasörü", "Antigravity: beceri klasörü",
+                      "Kimi Code: beceri klasörü",
                       "Claude Code: MCP kaydı", "Codex: MCP kaydı", "Antigravity: MCP kaydı", "Kimi Code: MCP kaydı",
-                      "pipx uninstall theaipanel"):
+                      "--self (panelin kendisi"):
             self.assertIn(parca, cikti)
         self.assertTrue((self.ev / ".claude/skills/theaipanel").is_dir())
         self.assertFalse(self.gunluk.exists())
 
     def test_removes_integrate_install_after_confirmation(self):
         self.kur()
-        kod, cikti = self.calistir("e")
+        kod, cikti = self.calistir("hepsi", "e")
         self.assertEqual(kod, 0, cikti)
-        for k in (".claude/skills", ".agents/skills", ".gemini/config/skills"):
+        self.assertIn("1. Claude Code", cikti)
+        for k in (".claude/skills", ".codex/skills", ".gemini/config/skills", ".kimi-code/skills"):
             self.assertFalse((self.ev / k / "theaipanel").exists())
-        self.assertEqual(len([p for p in self.cop.iterdir() if p.name.startswith("theaipanel-")]), 3)
+        self.assertEqual(len([p for p in self.cop.iterdir() if p.name.startswith("theaipanel-")]), 4)
         for arac in entegre.ARAC_SIRASI:
             self.assertFalse(kaldir.mcp_kaydi_var(arac), arac)
         kimi = json.loads((self.ev / ".kimi-code" / "mcp.json").read_text())
@@ -111,8 +115,58 @@ class TestUninstall(unittest.TestCase):
         self.kur()
         kod, cikti = self.calistir("")
         self.assertIn("Vazgeçildi", cikti)
-        self.assertTrue((self.ev / ".agents/skills/theaipanel").is_dir())
+        self.assertTrue((self.ev / ".kimi-code/skills/theaipanel").is_dir())
         self.assertTrue(kaldir.mcp_kaydi_var("kimi"))
+        self.assertFalse(self.gunluk.exists())
+
+    def test_removes_only_from_the_chosen_tools(self):
+        self.kur()
+        istemler = []
+        girdiler = iter(("1,3", "e"))
+        satirlar = []
+        kod = kaldir.calistir(self.cfg, girdi=lambda istem: istemler.append(istem) or next(girdiler),
+                              out=satirlar.append)
+        cikti = "\n".join(satirlar)
+        self.assertEqual(kod, 0, cikti)
+        self.assertTrue(istemler[0].startswith("Hangilerinden kaldırılsın?"))
+        self.assertTrue(istemler[0].endswith("Vazgeçmek için yalnızca Enter'a basın: "))
+        for parca in ("1. Claude Code", "2. Codex", "3. Antigravity", "4. Kimi Code"):
+            self.assertIn(parca, cikti)
+        self.assertFalse((self.ev / ".claude/skills/theaipanel").exists())
+        self.assertFalse((self.ev / ".gemini/config/skills/theaipanel").exists())
+        self.assertTrue((self.ev / ".codex/skills/theaipanel").is_dir())
+        self.assertTrue((self.ev / ".kimi-code/skills/theaipanel").is_dir())
+        self.assertFalse(kaldir.mcp_kaydi_var("claude"))
+        self.assertFalse(kaldir.mcp_kaydi_var("agy"))
+        self.assertTrue(kaldir.mcp_kaydi_var("codex"))
+        self.assertTrue(kaldir.mcp_kaydi_var("kimi"))
+
+    def test_each_tool_has_its_own_skill_folder(self):
+        klasorler = [entegre.beceri_klasoru(a) for a in entegre.ARAC_SIRASI]
+        self.assertEqual(len(set(klasorler)), len(klasorler), "KURAL: araçlar beceri klasörünü paylaşmaz")
+        self.assertNotIn(entegre.eski_ortak_klasor(), klasorler, "ortak ~/.agents/skills klasörüne yazılmaz")
+        self.assertEqual(entegre.ortak_klasorler(), {})
+
+    def test_old_shared_skill_folder_stays_until_every_user_is_chosen(self):
+        self.kur(eski=True)
+        kod, cikti = self.calistir("2", "e")                               # yalnızca Codex
+        self.assertEqual(kod, 0, cikti)
+        self.assertIn("onu kullanan Kimi Code seçilmedi", cikti)
+        self.assertIn("(Kimi Code ile ortak)", cikti)
+        self.assertTrue((self.ev / ".agents/skills/theaipanel").is_dir())
+        self.assertFalse(kaldir.mcp_kaydi_var("codex"))
+        kod, cikti = self.calistir(araclar=["codex", "kimi"], evet=True)   # --tools codex,kimi --yes
+        self.assertEqual(kod, 0, cikti)
+        self.assertFalse((self.ev / ".agents/skills/theaipanel").exists())
+        self.assertFalse(kaldir.mcp_kaydi_var("kimi"))
+        self.assertTrue((self.ev / ".claude/skills/theaipanel").is_dir())
+
+    def test_invalid_choice_changes_nothing(self):
+        self.kur()
+        for yanit in ("9", "bir"):
+            kod, cikti = self.calistir(yanit)
+            self.assertIn("Geçersiz seçim", cikti)
+        self.assertTrue((self.ev / ".claude/skills/theaipanel").is_dir())
         self.assertFalse(self.gunluk.exists())
 
     def test_foreign_skill_folder_is_not_touched(self):
@@ -121,25 +175,89 @@ class TestUninstall(unittest.TestCase):
         kod, cikti = self.calistir(goster=True)
         self.assertNotIn("beceri klasörü", cikti)
 
-    def test_data_needs_its_own_confirmation_even_with_yes(self):
+    def calisma(self, ad, dosya="run.json"):
+        d = self.calismalar / ad
+        d.mkdir(parents=True)
+        (d / dosya).write_text("{}")
+        return d
+
+    def test_data_moves_only_panel_works_and_nothing_else(self):
         self.kur()
-        (self.calismalar / "2026-01-01_deneme").mkdir(parents=True)
+        self.calisma("2026-01-01_deneme")
+        self.calisma("2026-01-02_metin", "metin.md")
+        (self.calismalar / ".cop" / "eski__20260101-101010").mkdir(parents=True)
+        (self.calismalar / ".mcp-gunluk.log").write_text("baglanti")             # panelin dosyası
+        (self.calismalar / "notlarim.txt").write_text("benim")                  # kullanıcının dosyası
+        (self.calismalar / "fotograflar").mkdir()                               # kullanıcının klasörü
         config.USER_CONFIG_DIR.mkdir(parents=True)
+        kod, cikti = self.calistir("", veri=True, evet=True)       # --yes çalışmalar sorusunu geçmez
+        self.assertIn("Vazgeçildi; çalışmalara dokunulmadı", cikti)
+        self.assertTrue((self.calismalar / "2026-01-01_deneme").is_dir())
+        kod, cikti = self.calistir("evet", veri=True)
+        self.assertEqual(kod, 0, cikti)
+        self.assertIn("Panelle ilgisi olmayan 2 öğe yerinde kalır", cikti)
+        self.assertFalse((self.calismalar / "2026-01-01_deneme").exists())
+        self.assertFalse((self.calismalar / "2026-01-02_metin").exists())
+        self.assertFalse((self.calismalar / ".cop" / "eski__20260101-101010").exists())
+        self.assertFalse((self.calismalar / ".mcp-gunluk.log").exists())
+        self.assertEqual((self.calismalar / "notlarim.txt").read_text(), "benim")
+        self.assertTrue((self.calismalar / "fotograflar").is_dir())
+        # --data yalnızca çalışmalar: integrate kurulumu ve ayarlar yerinde
+        self.assertTrue((self.ev / ".claude/skills/theaipanel").is_dir())
+        self.assertTrue(kaldir.mcp_kaydi_var("claude"))
+        self.assertTrue(config.USER_CONFIG_DIR.is_dir())
+        self.assertNotIn("integrate ile kurulanlar", cikti)
+
+    def test_self_removes_integrate_settings_cache_and_last_the_program(self):
+        self.kur()
+        self.calisma("2026-01-01_deneme")
+        config.USER_CONFIG_DIR.mkdir(parents=True)
+        (config.USER_CONFIG_DIR / "config.yaml").write_text("x: 1\n")
         onbellek = self.ev / ".cache" / "theaipanel"
         (onbellek / "preflight").mkdir(parents=True)
-        kod, cikti = self.calistir("", veri=True, evet=True)       # integrate --yes ile, veri sorusuna Enter
-        self.assertFalse((self.ev / ".claude/skills/theaipanel").exists())
-        self.assertTrue(self.calismalar.is_dir())
-        self.assertTrue(config.USER_CONFIG_DIR.is_dir())
-        kod, cikti = self.calistir("evet", veri=True, evet=True)
+        komutlar = []
+        with mock.patch.object(kaldir, "pipx_ile_kurulu", return_value="/opt/pipx"):
+            kod, cikti = self.calistir("e", "e", "e", kendisi=True,
+                                       calistir_komut=lambda argv: komutlar.append(argv) or (0, ""))
         self.assertEqual(kod, 0, cikti)
-        self.assertFalse(self.calismalar.exists())
+        self.assertNotIn("Hangilerinden", cikti, "--self araç sormaz, hepsini kaldırır")
+        for k in (".claude/skills", ".codex/skills", ".gemini/config/skills", ".kimi-code/skills"):
+            self.assertFalse((self.ev / k / "theaipanel").exists())
         self.assertFalse(config.USER_CONFIG_DIR.exists())
         self.assertFalse(onbellek.exists())
-        self.assertTrue(any(p.name.startswith("calismalar-") for p in self.cop.iterdir()))
+        self.assertTrue((self.calismalar / "2026-01-01_deneme").is_dir(), "çalışmalar --self ile kalır")
+        self.assertEqual(komutlar, [["/opt/pipx", "uninstall", "theaipanel"]])
+        self.assertIn("yedekleri yerinde bırakıldı", cikti)
+
+    def test_self_does_not_uninstall_the_program_without_its_own_yes(self):
+        config.USER_CONFIG_DIR.mkdir(parents=True)
+        komutlar = []
+        with mock.patch.object(kaldir, "pipx_ile_kurulu", return_value="/opt/pipx"):
+            kod, cikti = self.calistir("e", "", kendisi=True,
+                                       calistir_komut=lambda argv: komutlar.append(argv) or (0, ""))
+        self.assertEqual(komutlar, [])
+        self.assertIn("panelin kendisi yerinde", cikti)
+
+    def test_self_with_a_shared_settings_folder_moves_only_panel_files(self):
+        ortak = self.ev / "ortak"
+        ortak.mkdir()
+        (ortak / "config.yaml").write_text("x: 1\n")
+        (ortak / "baska-programin-dosyasi.txt").write_text("dokunma")
+        with mock.patch.object(config, "USER_CONFIG_DIR", ortak), \
+                mock.patch.object(kaldir, "pipx_ile_kurulu", return_value=None):
+            kod, cikti = self.calistir("e", kendisi=True)
+        self.assertEqual(kod, 0, cikti)
+        self.assertFalse((ortak / "config.yaml").exists())
+        self.assertEqual((ortak / "baska-programin-dosyasi.txt").read_text(), "dokunma")
+        self.assertIn("pip uninstall theaipanel", cikti)
+
+    def test_models_option_lists_only_panel_models(self):
+        kod, cikti = self.calistir(modeller=True, goster=True)
+        self.assertIn("Panelin indirdiği modeller:\n  yok", cikti)
+        self.assertNotIn("integrate ile kurulanlar", cikti)
 
     def test_running_work_blocks_data_removal(self):
-        is_klasoru = self.calismalar / "2026-01-01_suren"
+        is_klasoru = self.calisma("2026-01-01_suren")
         with calisma_kilidi(is_klasoru):
             kod, cikti = self.calistir("e", veri=True)
         self.assertEqual(kod, 1)
@@ -153,6 +271,11 @@ class TestUninstall(unittest.TestCase):
             kod = cli.main(["uninstall"])
         self.assertEqual(kod, 2)
         self.assertIn("--dry-run", out.getvalue())
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch.object(sys.stdin, "isatty", return_value=False):
+            kod = cli.main(["uninstall", "--data", "--yes"])
+        self.assertEqual(kod, 2, "--data her zaman sorar; --yes onu geçmez")
+        self.assertIn("terminalde", out.getvalue())
 
 
 if __name__ == "__main__":

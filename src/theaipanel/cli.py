@@ -149,8 +149,13 @@ Bilgisayarınızda kapladığı yer:
   ~/.cache/theaipanel/          ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir
   integrate ile                 ajan araçlarının klasörlerine beceri dosyası ve ayar yedekleri (*.theaipanel-*.bak)
   Ollama ve modeller            yalnızca siz kurup indirirseniz; modeller ~/.ollama/models altında, model başına
-                                birkaç GB'tan onlarca GB'a. Kaldırmak için: theaipanel ollama uninstall --models
-Hepsini kaldırmak için: theaipanel uninstall --data (önce gösterir ve sorar; Çöp Sepeti'ne taşır).
+                                birkaç GB'tan onlarca GB'a. Panel yalnızca kendi kurduğu Ollama'yı ve indirdiği
+                                modelleri kaldırır: theaipanel ollama uninstall --models
+Kaldırmak için (her biri önce gösterir ve sorar; önce görmek için --dry-run):
+  theaipanel uninstall           integrate kurulumu (araç araç seçilir)
+  theaipanel uninstall --data    yalnızca panel çalışmaları (Çöp Sepeti'ne)
+  theaipanel uninstall --models  yalnızca panelin indirdiği modeller
+  theaipanel uninstall --self    panelin kendisi: integrate kurulumu, ayarlar, önbellek, program
 
 Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).
 """
@@ -300,13 +305,22 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dry-run", dest="goster", action="store_true", help="yapılacakları yazar, hiçbir şeyi değiştirmez")
     p.add_argument("--force", action="store_true", help="var olan kaydı ve beceri dosyasını yeniler")
 
-    p = sub.add_parser("uninstall", help="integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp "
-                                         "Sepeti'ne taşınır)")
+    p = sub.add_parser("uninstall", help="panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç "
+                                         "sorar (önce listeler; klasörler Çöp Sepeti'ne taşınır)")
+    p.add_argument("--tools", dest="araclar", metavar="araçlar",
+                   help="virgülle: claude,codex,agy,kimi. Verilmezse: kurulu olanlar araç araç listelenir ve "
+                        "hangilerinden kaldırılacağı sorulur")
     p.add_argument("--data", dest="veri", action="store_true",
-                   help="ayarları ve bütün çalışmaları da Çöp Sepeti'ne taşır (ayrıca sorulur)")
+                   help="yalnızca çalışmalar klasöründeki panel çalışmalarını Çöp Sepeti'ne taşır (ayrıca sorulur; "
+                        "klasördeki başka dosyalara dokunmaz)")
+    p.add_argument("--models", dest="modeller", action="store_true",
+                   help="yalnızca panelin indirdiği yerel modelleri siler (ayrıca sorulur)")
+    p.add_argument("--self", dest="kendisi", action="store_true",
+                   help="panelin kendisini kaldırır: integrate kurulumu, ayarlar, önbellek ve pipx ile kurulduysa "
+                        "program (her adım ayrıca sorulur; çalışmalar kalır)")
     p.add_argument("--dry-run", dest="goster", action="store_true", help="bulunanları yazar, hiçbir şeyi değiştirmez")
     p.add_argument("--yes", action="store_true",
-                   help="integrate kurulumu için sormaz (ayarlar ve çalışmalar için yine sorar)")
+                   help="integrate kurulumu için sormaz (çalışmalar, modeller, ayarlar ve program için yine sorar)")
 
     sub.add_parser("mcp", help="paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)")
 
@@ -322,12 +336,13 @@ def main(argv: list[str] | None = None) -> int:
     q = osub.add_parser("pull", help="bir modeli indirir (önce boyutunu, boş diski ve belleği söyler, sorar)")
     q.add_argument("model", help="model adı, ör. qwen3:14b")
     q.add_argument("--yes", action="store_true", help="sormaz")
-    q = osub.add_parser("rm", help="bir modeli siler (önce sorar)")
+    q = osub.add_parser("rm", help="panelin indirdiği bir modeli siler (önce sorar; başka yolla indirilene dokunmaz)")
     q.add_argument("model", help="model adı")
     q.add_argument("--yes", action="store_true", help="sormaz")
-    q = osub.add_parser("uninstall", help="Ollama'yı kaldırır (önce sorar); --models ile indirilen modelleri de "
-                                          "Çöp Sepeti'ne taşır")
-    q.add_argument("--models", action="store_true", help="indirilen modelleri de kaldırır (ayrıca sorulur)")
+    q = osub.add_parser("uninstall", help="Ollama'yı yalnızca panel kurduysa kaldırır (önce sorar); --models ile "
+                                          "panelin indirdiği modelleri de siler")
+    q.add_argument("--models", action="store_true",
+                   help="panelin indirdiği modelleri de siler (ayrıca sorulur; başka yolla indirilenlere dokunmaz)")
     q.add_argument("--yes", action="store_true", help="sormaz")
 
     p = sub.add_parser("help", help="bütün komutları ve seçeneklerini sayfa sayfa gösterir")
@@ -405,16 +420,30 @@ def main(argv: list[str] | None = None) -> int:
         return entegre_calistir(cfg, araclar, beceri=not args.yalniz_mcp, mcp=not args.yalniz_beceri,
                                 force=args.force, goster=args.goster)
     if args.command == "uninstall":
+        from .entegre import ARAC_SIRASI
         from .kaldir import calistir as kaldir_calistir
+        araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
+        if araclar and any(a not in ARAC_SIRASI for a in araclar):
+            print(_(f"Geçersiz araç; seçenekler: {', '.join(ARAC_SIRASI)}",
+                    f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
+            return 2
         try:
             cfg = load_config(args.config, allow_missing=True)
         except (OSError, UnicodeError, yaml.YAMLError):
             cfg = {"works_dir": config.expand(config.DEFAULT_WORKS_DIR)}
-        if not args.goster and not args.yes and not sys.stdin.isatty():
-            print(_("Soru sorulamıyor. Önce görmek için: theaipanel uninstall --dry-run; onaylıyorsanız --yes ekleyin.",
-                    "Cannot ask. To see first: theaipanel uninstall --dry-run; add --yes if you agree."))
+        if not args.goster and (args.veri or args.modeller or args.kendisi) and not sys.stdin.isatty():
+            print(_("--data, --models ve --self her zaman sorar; bir terminalde çalıştırın. Önce görmek için "
+                    "--dry-run ekleyin.",
+                    "--data, --models and --self always ask; run them in a terminal. Add --dry-run to see first."))
             return 2
-        return kaldir_calistir(cfg, veri=args.veri, goster=args.goster, evet=args.yes)
+        if not args.goster and not args.yes and not sys.stdin.isatty():
+            print(_("Soru sorulamıyor. Önce görmek için: theaipanel uninstall --dry-run; onaylıyorsanız --yes ekleyin "
+                    "(yalnızca bazı araçlardan kaldırmak için ör. --tools claude,codex --yes).",
+                    "Cannot ask. To see first: theaipanel uninstall --dry-run; add --yes if you agree "
+                    "(to remove from some tools only, e.g. --tools claude,codex --yes)."))
+            return 2
+        return kaldir_calistir(cfg, veri=args.veri, modeller=args.modeller, kendisi=args.kendisi, goster=args.goster,
+                               evet=args.yes, araclar=araclar)
     if args.command == "ollama":
         from .yerel_komut import calistir as yerel_calistir
         try:

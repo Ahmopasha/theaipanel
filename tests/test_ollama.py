@@ -455,13 +455,18 @@ class TestYerelModelYonetimi(OllamaTabani):
                                              "OLLAMA_MODELS": str(self.tmp / "modeller")})
         patch.start()
         self.addCleanup(patch.stop)
+        # Panelin kurduklarının kaydı (kurduklarim.json) her testte boş başlasın.
+        ayar = mock.patch.object(config, "USER_CONFIG_DIR", self.tmp / "ayar")
+        ayar.start()
+        self.addCleanup(ayar.stop)
 
     def test_status_lists_models_with_sizes(self):
         from theaipanel import yerel_model as ym
         d = ym.durum(self.cfg)
         self.assertTrue(d["calisiyor"])
         self.assertEqual(d["surum"], "0.40.21")
-        self.assertEqual(d["modeller"], [{"ad": "gemma3:12b", "boyut": None}, {"ad": "qwen3:14b", "boyut": 9276198565}])
+        self.assertEqual(d["modeller"], [{"ad": "gemma3:12b", "boyut": None, "panelin": False},
+                                         {"ad": "qwen3:14b", "boyut": 9276198565, "panelin": False}])
         self.assertEqual(d["klasor"], str(self.tmp / "modeller"))
 
     def test_pull_reports_progress_and_errors(self):
@@ -480,12 +485,74 @@ class TestYerelModelYonetimi(OllamaTabani):
 
     def test_remove(self):
         from theaipanel import yerel_model as ym
+        ym.kayit.model_ekle("qwen3:14b")
+        ym.kayit.model_ekle("gemma3:1b")
         ym.sil(self.cfg, "qwen3:14b")
+        self.assertFalse(ym.kayit.panelin_modeli_mi("qwen3:14b"), "silinen kayıttan çıkar")
         self.assertEqual(self.sunucu.istekler[-1], ("DELETE", "/api/delete", {"model": "qwen3:14b"}))
         with self.assertRaises(ym.YerelHata) as h:
             ym.sil(self.cfg, "gemma3:1b")
         self.assertIn("kurulu değil", str(h.exception))
         self.assertEqual(ym.rollerde_kullanilan(self.cfg, "qwen3:14b"), ["hakem-yerel"])
+
+    def test_panel_removes_only_models_it_downloaded(self):
+        from theaipanel import yerel_komut, yerel_model as ym
+        import argparse
+        ym.indir(self.cfg, "qwen3:8b")                       # yeni: panelin
+        ym.indir(self.cfg, "qwen3:14b")                      # zaten vardı: panelin sayılmaz
+        self.assertEqual(ym.kayit.modeller(), ["qwen3:8b"])
+        with self.assertRaises(ym.YerelHata) as h:
+            ym.sil(self.cfg, "gemma3:12b")
+        self.assertIn("panel indirmedi", str(h.exception))
+        cikti = []
+        kod = yerel_komut.calistir(argparse.Namespace(eylem="rm", model="qwen3:14b", yes=True), self.cfg,
+                                   girdi=lambda s: "e", out=cikti.append)
+        self.assertEqual(kod, 2)
+        self.assertIn("panel indirmedi", " ".join(cikti))
+        self.assertEqual([i for i in self.sunucu.istekler if i[0] == "DELETE"], [], "hiçbir model silinmedi")
+        d = ym.durum(self.cfg)
+        self.assertEqual({m["ad"]: m["panelin"] for m in d["modeller"]}, {"gemma3:12b": False, "qwen3:14b": False})
+
+    def test_panel_uninstalls_only_an_ollama_it_installed(self):
+        from theaipanel import yerel_komut, yerel_model as ym
+        import argparse
+        with mock.patch.object(ym, "ollama_yolu", return_value="/opt/homebrew/bin/ollama"), \
+                mock.patch.object(ym.os.path, "realpath", side_effect=lambda y: "/opt/homebrew/Cellar/ollama/1/bin/ollama"
+                                  if y == "/opt/homebrew/bin/ollama" else y), \
+                mock.patch.object(ym.shutil, "which", return_value="/opt/homebrew/bin/brew"), \
+                mock.patch.object(ym.subprocess, "run") as calis:
+            self.assertFalse(ym.kaldirma_plani()["panelin"], "kayıt yok: kullanıcının kendi kurduğu")
+            cikti = []
+            kod = yerel_komut.calistir(argparse.Namespace(eylem="uninstall", models=True, yes=True), self.cfg,
+                                       out=cikti.append)
+            self.assertEqual(kod, 2)
+            self.assertIn("Bu Ollama'yı panel kurmadı", " ".join(cikti))
+            with self.assertRaises(ym.YerelHata):
+                ym.kaldir(modelleri_de=True, cfg=self.cfg)
+            calis.assert_not_called()
+            # Panel kurduysa kaldırır; --models yalnızca panelin indirdiği modelleri siler.
+            ym.kayit.ollama_kaydet("brew", "/opt/homebrew/bin/ollama")
+            ym.kayit.model_ekle("qwen3:14b")
+            self.assertTrue(ym.kaldirma_plani()["panelin"])
+            calis.return_value = mock.Mock(returncode=0, stderr="")
+            cikti = []
+            kod = yerel_komut.calistir(argparse.Namespace(eylem="uninstall", models=True, yes=True), self.cfg,
+                                       out=cikti.append)
+        self.assertEqual(kod, 0, cikti)
+        self.assertEqual(calis.call_args[0][0], ["/opt/homebrew/bin/brew", "uninstall", "ollama"])
+        self.assertEqual([i[2] for i in self.sunucu.istekler if i[0] == "DELETE"], [{"model": "qwen3:14b"}],
+                         "gemma3:12b panelin değil, silinmedi")
+        self.assertIsNone(ym.kayit.ollama_kaydi())
+        self.assertEqual(ym.kayit.modeller(), [])
+
+    def test_install_by_the_panel_is_recorded(self):
+        from theaipanel import yerel_model as ym
+        plan = {"yontem": "brew", "komut": ["/opt/homebrew/bin/brew", "install", "ollama"], "aciklama": ""}
+        with mock.patch.object(ym, "kurulum_plani", return_value=plan), \
+                mock.patch.object(ym, "ollama_yolu", return_value="/opt/homebrew/bin/ollama"), \
+                mock.patch.object(ym.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")):
+            ym.kur(etkilesimli=False)
+        self.assertEqual(ym.kayit.ollama_kaydi()["yontem"], "brew")
 
     def test_size_before_download(self):
         from theaipanel import yerel_model as ym
@@ -511,6 +578,7 @@ class TestYerelModelYonetimi(OllamaTabani):
         self.assertEqual(kod, 1)
         self.assertIn("5,0 GB", cikti[0])
         self.assertFalse([i for i in self.postlar() if i[1] == "/api/pull"], "onaysız indirilmez")
+        ym.kayit.model_ekle("qwen3:14b")
         kod = yerel_komut.calistir(argparse.Namespace(eylem="rm", model="qwen3:14b", yes=False), self.cfg,
                                    girdi=lambda s: "e", out=cikti.append)
         self.assertEqual(kod, 0)
@@ -566,6 +634,10 @@ class TestYerelModelYonetimi(OllamaTabani):
         kod, bilgi = yerel.api("GET", ["yerel"], None, self.cfg, isler)
         self.assertEqual(kod, 200)
         self.assertEqual([m["kullanan"] for m in bilgi["modeller"]], [[], ["hakem-yerel"]])
+        self.assertEqual([m["panelin"] for m in bilgi["modeller"]], [False, False])
+        with self.assertRaises(ApiHatasi) as h:
+            yerel.api("POST", ["yerel", "sil"], {"model": "qwen3:14b", "onay": True}, self.cfg, isler)
+        self.assertEqual(h.exception.kod, 422, "panelin indirmediği model web'den de silinmez")
         for eylem in ("indir", "sil", "kur", "kaldir"):
             with self.subTest(eylem=eylem), self.assertRaises(ApiHatasi) as h:
                 yerel.api("POST", ["yerel", eylem], {"model": "qwen3:14b"}, self.cfg, isler)

@@ -1,9 +1,17 @@
-"""`theaipanel uninstall`: `integrate`'in kurduklarını geri alır; isterseniz ayarları ve çalışmaları da kaldırır.
+"""`theaipanel uninstall`: panelin bu bilgisayarda kurduklarını ve oluşturduklarını kaldırır. Panel yalnızca kendi
+kurduğunu ya da oluşturduğunu kaldırır; başka programların ve kullanıcının dosyalarına dokunmaz.
+
+- Seçeneksiz: `integrate` ile kurulanlar (beceri klasörü, MCP kaydı); araç araç numaralı listelenir ve hangilerinden
+  kaldırılacağı sorulur (`--tools` ile sormadan seçilir).
+- `--data`: yalnızca çalışmalar klasöründeki panel çalışmaları (ve panelin çöp kutusu `.cop`). Klasörün dışına
+  çıkılmaz; klasördeki başka dosyalar yerinde kalır. Süren bir çalışma varsa hiçbiri kaldırılmaz.
+- `--models`: yalnızca panelin indirdiği yerel modeller (`kurulum_kaydi`).
+- `--self`: panelin kendisi: `integrate` kurulumu, ayarlar, önbellek ve en sonda (pipx ile kurulduysa) program.
+  Çalışmalar kalır (onlar için `--data`).
 
 Hiçbir şey kalıcı olarak silinmez: klasörler Çöp Sepeti'ne taşınır (macOS ~/.Trash, Linux freedesktop çöp kutusu),
-değişen her yapılandırma dosyasının önce zaman damgalı bir yedeği alınır. Önce bulunanlar listelenir ve onay sorulur.
-Ayarlar ve çalışmalar yalnızca `--data` ile ve ayrı bir onayla kaldırılır; süren bir çalışma varsa kaldırılmaz.
-Eklentiler (plugin) ve panelin kendisi bu komutla kaldırılmaz: kaldırma komutları sonda yazılır.
+değişen her yapılandırma dosyasının önce zaman damgalı bir yedeği alınır; yedekler bırakılır ve yerleri yazılır.
+Modeller Ollama'nın kendi silme ucuyla silinir. Önce bulunanlar listelenir; her bölüm ayrı onay ister.
 """
 from __future__ import annotations
 
@@ -20,14 +28,15 @@ from typing import Callable
 
 from . import config
 from .dil import _
-from .entegre import (ARAC_SIRASI, MARKA, SUNUCU_ADI, _baglanti_mi, _calistir, _toml_oku, _yaz_atomik, agy_ayar_dosyasi,
-                      beceri_klasoru, bin_bul, claude_ayar_dosyasi, codex_ayar_dosyasi, ev, kimi_mcp_dosyasi, yedekle)
+from .entegre import (ARAC_SIRASI, ESKI_ORTAK_ARACLAR, MARKA, SUNUCU_ADI, eski_ortak_klasor, _baglanti_mi, _calistir, _toml_oku, _yaz_atomik, agy_ayar_dosyasi,
+                      beceri_klasoru, bin_bul, claude_ayar_dosyasi, numarayla_sec, codex_ayar_dosyasi, ev, kimi_mcp_dosyasi, yedekle)
 
 
 @dataclasses.dataclass
 class Oge:
     aciklama: str                          # kullanıcıya gösterilen satır
     kaldir: Callable[[], str]              # yapar, sonucu anlatan satırı döndürür (hata: OSError/RuntimeError)
+    araclar: tuple[str, ...] = ()          # öğenin ait olduğu araçlar (ortak beceri klasöründe birden çok)
 
 
 # --- Çöp Sepeti ---------------------------------------------------------------------------------------------------
@@ -144,46 +153,128 @@ def _mcp_kaldir(arac: str, bin_yolu: str | None) -> str:
 def entegre_ogeleri(cfg: dict) -> list[Oge]:
     ogeler: list[Oge] = []
     gorulen: set[pathlib.Path] = set()
+    tasi = lambda k: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(k))  # noqa: E731
     for arac in ARAC_SIRASI:
         klasor = beceri_klasoru(arac) / SUNUCU_ADI
+        # Kural gereği her aracın klasörü ayrıdır; yine de iki araç aynı yeri gösterirse (ör. CODEX_HOME ile
+        # KIMI_CODE_HOME aynı) öğe bir kez listelenir ve ikisine birden ait sayılır.
         if klasor not in gorulen and _bizim_beceri_mi(klasor):
             gorulen.add(klasor)
-            kullanan = " + ".join(MARKA[a] for a in ARAC_SIRASI if beceri_klasoru(a) / SUNUCU_ADI == klasor)
+            sahipler = tuple(a for a in ARAC_SIRASI if beceri_klasoru(a) / SUNUCU_ADI == klasor)
+            kullanan = " + ".join(MARKA[a] for a in sahipler)
             ogeler.append(Oge(_(f"{kullanan}: beceri klasörü {klasor}", f"{kullanan}: skill folder {klasor}"),
-                              lambda k=klasor: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(k))))
+                              lambda k=klasor: tasi(k), sahipler))
         if mcp_kaydi_var(arac):
             ogeler.append(Oge(_(f"{MARKA[arac]}: MCP kaydı ({SUNUCU_ADI})", f"{MARKA[arac]}: MCP registration ({SUNUCU_ADI})"),
-                              lambda a=arac: _mcp_kaldir(a, bin_bul(a, cfg))))
+                              lambda a=arac: _mcp_kaldir(a, bin_bul(a, cfg)), (arac,)))
+    # 0.10.0'dan önceki sürümlerin Codex ve Kimi için ortak yazdığı kopya (ikisi de okur).
+    eski = eski_ortak_klasor() / SUNUCU_ADI
+    if eski not in gorulen and _bizim_beceri_mi(eski):
+        kullanan = " + ".join(MARKA[a] for a in ESKI_ORTAK_ARACLAR)
+        ogeler.append(Oge(_(f"{kullanan}: eski ortak beceri klasörü {eski}", f"{kullanan}: old shared skill folder {eski}"),
+                          lambda k=eski: tasi(k), ESKI_ORTAK_ARACLAR))
     return ogeler
 
 
-# --- ayarlar ve çalışmalar ------------------------------------------------------------------------------------------
+# --- çalışmalar (--data) --------------------------------------------------------------------------------------------
 
-def veri_ogeleri(cfg: dict) -> tuple[list[Oge], list[str]]:
-    """(öğeler, engeller). Engel varsa (süren çalışma) hiçbir veri kaldırılmaz."""
+def _panel_calismasi_mi(d: pathlib.Path) -> bool:
+    """Panelin oluşturduğu bir çalışma klasörü: sembolik bağ değil, içinde run.json ya da metin.* var."""
+    if d.is_symlink() or not d.is_dir() or d.name.startswith("."):
+        return False
+    try:
+        return (d / "run.json").is_file() or (d / ".kilit").is_file() or any(d.glob("metin.*"))
+    except OSError:
+        return False
+
+
+def calisma_ogeleri(cfg: dict) -> tuple[list[Oge], list[str], list[str]]:
+    """(öğeler, engeller, bırakılanlar). Yalnızca works_dir'in doğrudan altındaki panel çalışmaları ve panelin çöp
+    kutusundaki çalışmalar; works_dir'in dışına çıkılmaz. Engel varsa (süren çalışma) hiçbiri kaldırılmaz."""
+    from .arsiv import _COP_AD, COP_ADI
     from .kilit import kilitli_mi
     ogeler: list[Oge] = []
     engeller: list[str] = []
-    calisma = pathlib.Path(cfg.get("works_dir") or config.expand(config.DEFAULT_WORKS_DIR))
-    if calisma.is_dir() and not calisma.is_symlink():
-        suren = [d.name for d in sorted(calisma.iterdir()) if d.is_dir() and kilitli_mi(d)]
-        if suren:
-            engeller.append(_(f"Süren çalışma var: {', '.join(suren)}. Bitmesini bekleyin.",
-                              f"A work is running: {', '.join(suren)}. Wait for it to finish."))
-        adet = sum(1 for d in calisma.iterdir() if d.is_dir() and not d.name.startswith("."))
-        ogeler.append(Oge(_(f"Çalışmalar: {calisma} ({adet} çalışma)", f"Works: {calisma} ({adet} works)"),
-                          lambda: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(calisma))))
-    ayar = config.USER_CONFIG_DIR
+    birakilan: list[str] = []
+    kok = pathlib.Path(cfg.get("works_dir") or config.expand(config.DEFAULT_WORKS_DIR))
+    if not kok.is_dir() or kok.is_symlink():
+        return ogeler, engeller, birakilan
+    tasi = lambda y: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(y))  # noqa: E731
+    suren: list[str] = []
+    for d in sorted(kok.iterdir()):
+        if d.name == COP_ADI and d.is_dir() and not d.is_symlink():
+            for c in sorted(d.iterdir()):
+                if _COP_AD.fullmatch(c.name) and c.is_dir() and not c.is_symlink():
+                    ogeler.append(Oge(_(f"Çöp kutusundaki çalışma: {c.name}", f"Work in the bin: {c.name}"),
+                                      lambda y=c: tasi(y)))
+                else:
+                    birakilan.append(str(c))
+        elif d.name.startswith(".mcp-gunluk.log") and d.is_file() and not d.is_symlink():
+            ogeler.append(Oge(_(f"Ajan araçlarıyla bağlantı kaydı: {d.name}", f"Agent tools connection log: {d.name}"),
+                              lambda y=d: tasi(y)))
+        elif _panel_calismasi_mi(d):
+            if kilitli_mi(d):
+                suren.append(d.name)
+            ogeler.append(Oge(_(f"Çalışma: {d.name}", f"Work: {d.name}"), lambda y=d: tasi(y)))
+        else:
+            birakilan.append(str(d))
+    if suren:
+        engeller.append(_(f"Süren çalışma var: {', '.join(suren)}. Bitmesini bekleyin.",
+                          f"A work is running: {', '.join(suren)}. Wait for it to finish."))
+    return ogeler, engeller, birakilan
+
+
+# --- panelin kendisi (--self) ----------------------------------------------------------------------------------------
+
+# Ayarlar klasörü panelin değilse (THEAIPANEL_HOME başka bir klasörü gösteriyorsa) yalnızca bunlar taşınır.
+_AYAR_OGELERI = ("config.yaml", "config.yaml.bak", "olcutler", "dogrulanmis-surumler.json", "kurduklarim.json",
+                 "ayar-gunlugu.jsonl")
+
+
+def kendisi_ogeleri() -> list[Oge]:
+    """Ayarlar ve önbellek (integrate kurulumu ayrıca eklenir)."""
+    ogeler: list[Oge] = []
+    tasi = lambda y: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(y))  # noqa: E731
+    ayar = pathlib.Path(config.USER_CONFIG_DIR)
     if ayar.is_dir() and not ayar.is_symlink():
-        ogeler.append(Oge(_(f"Ayarlar: {ayar} (ayar dosyası, kendi ölçütleriniz, doğrulama kayıtları)",
-                            f"Settings: {ayar} (config file, your rubrics, verification records)"),
-                          lambda: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(ayar))))
-    onbellek = pathlib.Path(config.expand(config.default_isolation_root())).parent
-    if onbellek.is_dir() and not onbellek.is_symlink() and onbellek.name == "theaipanel":
-        ogeler.append(Oge(_(f"Önbellek: {onbellek} (ön denetim sonuçları, geçici çağrı klasörleri)",
-                            f"Cache: {onbellek} (preflight results, temporary call folders)"),
-                          lambda: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(onbellek))))
-    return ogeler, engeller
+        if ayar.name == "theaipanel":
+            ogeler.append(Oge(_(f"Ayarlar: {ayar} (ayar dosyası, kendi ölçütleriniz, doğrulama kayıtları)",
+                                f"Settings: {ayar} (config file, your rubrics, verification records)"),
+                              lambda: tasi(ayar)))
+        else:                               # başka bir klasör: yalnızca panelin dosyaları
+            for ad in _AYAR_OGELERI:
+                y = ayar / ad
+                if (y.exists() or y.is_symlink()) and not y.is_symlink():
+                    ogeler.append(Oge(_(f"Ayar: {y}", f"Setting: {y}"), lambda y=y: tasi(y)))
+    # Geçici çağrı klasörleri her zaman ~/.cache altında; Ollama'nın süreç kaydı XDG_CACHE_HOME'a uyar. İkisi de.
+    from .yerel_model import onbellek as ollama_onbellegi
+    yerler = [pathlib.Path(config.expand(config.default_isolation_root())).parent, ollama_onbellegi()]
+    for onbellek in dict.fromkeys(y.resolve() if y.exists() else y for y in yerler):
+        if onbellek.is_dir() and not onbellek.is_symlink() and onbellek.name == "theaipanel":
+            ogeler.append(Oge(_(f"Önbellek: {onbellek} (ön denetim sonuçları, geçici çağrı klasörleri)",
+                                f"Cache: {onbellek} (preflight results, temporary call folders)"),
+                              lambda y=onbellek: tasi(y)))
+    return ogeler
+
+
+def pipx_ile_kurulu() -> str | None:
+    """Panel pipx ile kurulduysa pipx'in yolu; değilse None."""
+    parcalar = pathlib.Path(sys.prefix).parts
+    if "pipx" in parcalar and "venvs" in parcalar and "theaipanel" in parcalar:
+        return shutil.which("pipx")
+    return None
+
+
+def yedekler() -> list[pathlib.Path]:
+    """integrate'in ortak ayar dosyalarının yanına bıraktığı yedekler (silinmez, yalnızca yazılır)."""
+    yerler = {claude_ayar_dosyasi(), codex_ayar_dosyasi(), agy_ayar_dosyasi(), kimi_mcp_dosyasi()}
+    bulunan: list[pathlib.Path] = []
+    for y in sorted(yerler):
+        try:
+            bulunan += sorted(y.parent.glob(f"{y.name}.theaipanel-*.bak"))
+        except OSError:
+            pass
+    return bulunan
 
 
 # --- eklentiler (yalnızca bildirilir) -------------------------------------------------------------------------------
@@ -237,53 +328,208 @@ def _uygula(ogeler: list[Oge], out) -> bool:
     return hata
 
 
-def calistir(cfg: dict, *, veri: bool = False, goster: bool = False, evet: bool = False,
-             girdi=input, out=print) -> int:
-    entegre = entegre_ogeleri(cfg)
-    veriler, engeller = veri_ogeleri(cfg) if veri else ([], [])
-    out(_("integrate ile kurulanlar:", "Installed by integrate:"))
-    for o in entegre:
-        out(f"  - {o.aciklama}")
-    if not entegre:
-        out("  " + _("yok", "none"))
-    if veri:
-        out(_("Ayarlar ve çalışmalar:", "Settings and works:"))
-        for o in veriler:
-            out(f"  - {o.aciklama}")
-        if not veriler:
-            out("  " + _("yok", "none"))
-        for e in engeller:
-            out("  " + e)
+def _araclara_gore(ogeler: list[Oge], secilen: list[str], out) -> list[Oge]:
+    """Seçilen araçların öğeleri. Ortak beceri klasörü yalnızca onu kullanan bütün araçlar seçildiyse kaldırılır."""
+    sonuc: list[Oge] = []
+    for o in ogeler:
+        if not set(o.araclar) & set(secilen):
+            continue
+        if not set(o.araclar) <= set(secilen):
+            kalan = ", ".join(MARKA[a] for a in o.araclar if a not in secilen)
+            out(_(f"  Bırakıldı (ortak klasör; onu kullanan {kalan} seçilmedi): {o.aciklama}",
+                  f"  Kept (shared folder; {kalan}, which also uses it, was not chosen): {o.aciklama}"))
+            continue
+        sonuc.append(o)
+    return sonuc
 
+
+def _liste(baslik: str, ogeler: list[Oge], out) -> None:
+    out(baslik)
+    for o in ogeler:
+        out(f"  - {o.aciklama}")
+    if not ogeler:
+        out("  " + _("yok", "none"))
+
+
+def _entegre_bolumu(cfg: dict, *, goster: bool, evet: bool, araclar: list[str] | None, hepsi: bool,
+                    girdi, out) -> bool:
+    """integrate kurulumu. hepsi: araç sorulmaz, hepsi listelenir (--self). Dönüş: hata oldu mu."""
+    entegre = entegre_ogeleri(cfg)
+    if araclar:
+        entegre = _araclara_gore(entegre, araclar, out)
+    # Araç seçimi yalnızca soru sorulabiliyorsa ve araçlar --tools ile verilmediyse sorulur.
+    sor = bool(entegre) and not goster and not evet and not araclar and not hepsi
+    listede = [a for a in ARAC_SIRASI if any(a in o.araclar for o in entegre)]
+    if sor:
+        out(_("integrate ile kurulanlar, araç araç:", "Installed by integrate, tool by tool:"))
+        for i, a in enumerate(listede, 1):
+            out(f"  {i}. {MARKA[a]}")
+            for o in entegre:
+                if a in o.araclar:
+                    # Araç adı başlıkta yazılı; satırda yalnızca öğe ve (varsa) ortak kullanan araçlar kalır.
+                    satir = o.aciklama.split(": ", 1)[-1]
+                    ortak = [MARKA[b] for b in o.araclar if b != a]
+                    if ortak:
+                        satir += _(f" ({', '.join(ortak)} ile ortak)", f" (shared with {', '.join(ortak)})")
+                    out(f"       - {satir}")
+    else:
+        _liste(_("integrate ile kurulanlar:", "Installed by integrate:"), entegre, out)
+    if goster or not entegre:
+        return False
+    if sor:
+        secilen = numarayla_sec(listede, _("Hangilerinden kaldırılsın?", "Remove from which?"), girdi, out)
+        entegre = _araclara_gore(entegre, secilen, out) if secilen else []
+        if not entegre:
+            return False
+        _liste(_("Kaldırılacaklar:", "To be removed:"), entegre, out)
+    if evet or _onay(_("Bunlar kaldırılsın mı? Klasörler Çöp Sepeti'ne taşınır, ayar dosyalarının yedeği alınır. "
+                       "[e/H]: ",
+                       "Remove these? Folders go to the Trash; config files are backed up first. [y/N]: "), girdi):
+        return _uygula(entegre, out)
+    out(_("Vazgeçildi; integrate kurulumuna dokunulmadı.", "Cancelled; the integrate install was left alone."))
+    return False
+
+
+def _modeller_bolumu(cfg: dict, *, goster: bool, girdi, out) -> bool:
+    from . import kurulum_kaydi
+    from . import yerel_model as ym
+    from .yerel_komut import model_listesi
+    out(_("Panelin indirdiği modeller:", "Models the panel downloaded:"))
+    adlar = kurulum_kaydi.modeller()
+    if not adlar:
+        out("  " + _("yok", "none"))
+        return False
+    try:
+        liste = ym.panelin_modelleri(cfg)
+    except ym.YerelHata as e:
+        out("  " + _(f"Okunamadı: {e}", f"Could not read them: {e}"))
+        return True
+    if not liste:
+        out("  " + _("yok (kayıttakiler artık kurulu değil)", "none (the recorded ones are no longer installed)"))
+        return False
+    out("  " + model_listesi(liste))
+    if goster:
+        return False
+    if not _onay(_("Bu modeller silinsin mi? Geri almak için yeniden indirmeniz gerekir. [e/H]: ",
+                   "Remove these models? To undo you must download them again. [y/N]: "), girdi):
+        out(_("Vazgeçildi; modellere dokunulmadı.", "Cancelled; the models were left alone."))
+        return False
+    try:
+        yapilan, hatalar = ym.panelin_modellerini_sil(cfg)
+    except ym.YerelHata as e:
+        yapilan, hatalar = [], [str(e)]
+    for satir in yapilan:
+        out("  " + satir)
+    for satir in hatalar:
+        out("  " + _(f"YAPILAMADI: {satir}", f"FAILED: {satir}"))
+    return bool(hatalar)
+
+
+def _calismalar_bolumu(cfg: dict, *, goster: bool, girdi, out) -> bool:
+    ogeler, engeller, birakilan = calisma_ogeleri(cfg)
+    kok = cfg.get("works_dir") or config.expand(config.DEFAULT_WORKS_DIR)
+    _liste(_(f"Panel çalışmaları ({kok}):", f"Panel works ({kok}):"), ogeler, out)
+    if birakilan:
+        out("  " + _(f"Panelle ilgisi olmayan {len(birakilan)} öğe yerinde kalır.",
+                     f"{len(birakilan)} items not made by the panel stay in place."))
+    for e in engeller:
+        out("  " + e)
+    if goster or not ogeler:
+        return False
+    if engeller:
+        out(_("Çalışmalar kaldırılmadı.", "The works were not removed."))
+        return True
+    # Ayrı onay: --yes bunu geçmez, çalışmalarınız yalnızca açıkça "evet" derseniz taşınır.
+    if _onay(_(f"Bu {len(ogeler)} çalışma Çöp Sepeti'ne taşınsın mı? [e/H]: ",
+               f"Move these {len(ogeler)} works to the Trash? [y/N]: "), girdi):
+        return _uygula(ogeler, out)
+    out(_("Vazgeçildi; çalışmalara dokunulmadı.", "Cancelled; the works were left alone."))
+    return False
+
+
+def _kendisi_bolumu(cfg: dict, *, goster: bool, evet: bool, girdi, out, calistir_komut) -> bool:
+    from . import kurulum_kaydi
+    hata = _entegre_bolumu(cfg, goster=goster, evet=evet, araclar=None, hepsi=True, girdi=girdi, out=out)
+    ogeler = kendisi_ogeleri()
+    _liste(_("Ayarlar ve önbellek:", "Settings and cache:"), ogeler, out)
+    kayit = kurulum_kaydi.oku()
+    if kayit.get("modeller") or kayit.get("ollama"):
+        out("  " + _("Uyarı: panelin indirdiği modeller ve kurduğu Ollama bununla kaldırılmaz; kayıtları ayarlarla "
+                     "gideceği için sonra panel onları tanımaz. Önce: theaipanel uninstall --models ve "
+                     "theaipanel ollama uninstall",
+                     "Warning: the models the panel downloaded and the Ollama it installed are not removed by this; "
+                     "their record goes with the settings, so the panel will not know them afterwards. First: "
+                     "theaipanel uninstall --models and theaipanel ollama uninstall"))
+    pipx = pipx_ile_kurulu()
+    out(_("Program:", "Program:"))
+    out("  - " + (_("theaipanel (pipx ile kurulu; en sonda pipx uninstall theaipanel çalıştırılır)",
+                    "theaipanel (installed with pipx; pipx uninstall theaipanel runs last)") if pipx else
+                  _("theaipanel pipx ile kurulmamış; kendisini kaldırmak için kurduğunuz yöntemi kullanın "
+                    "(ör. pip uninstall theaipanel)",
+                    "theaipanel was not installed with pipx; uninstall it the way you installed it "
+                    "(e.g. pip uninstall theaipanel)")))
+    if goster:
+        return hata
+    if ogeler:
+        if _onay(_("Ayarlar ve önbellek Çöp Sepeti'ne taşınsın mı? [e/H]: ",
+                   "Move the settings and cache to the Trash? [y/N]: "), girdi):
+            hata |= _uygula(ogeler, out)
+        else:
+            out(_("Vazgeçildi; ayarlara ve önbelleğe dokunulmadı.", "Cancelled; settings and cache were left alone."))
+    if pipx and not hata:
+        if _onay(_("Son olarak panelin kendisi kaldırılsın mı (pipx uninstall theaipanel)? [e/H]: ",
+                   "Finally, uninstall the panel itself (pipx uninstall theaipanel)? [y/N]: "), girdi):
+            kod, cikti = calistir_komut([pipx, "uninstall", "theaipanel"])
+            if kod == 0:
+                out("  " + _("Panel kaldırıldı.", "The panel was uninstalled."))
+            else:
+                hata = True
+                out("  " + _(f"YAPILAMADI: pipx uninstall theaipanel: {cikti[-300:]}",
+                             f"FAILED: pipx uninstall theaipanel: {cikti[-300:]}"))
+        else:
+            out(_("Vazgeçildi; panelin kendisi yerinde.", "Cancelled; the panel itself stays."))
+    elif pipx and hata:
+        out(_("Bir adım yapılamadığı için panelin kendisi kaldırılmadı.",
+              "The panel itself was not uninstalled because a step failed."))
+    return hata
+
+
+def calistir(cfg: dict, *, veri: bool = False, modeller: bool = False, kendisi: bool = False, goster: bool = False,
+             evet: bool = False, araclar: list[str] | None = None, girdi=input, out=print,
+             calistir_komut=_calistir) -> int:
+    """Seçeneksiz: integrate kurulumu (araç seçimiyle). --models, --data, --self: yalnızca seçilen bölümler, bu
+    sırayla (modeller Ollama'yı ve kaydı gerektirdiği için önce, program en son)."""
     hata = False
+    yalniz_entegre = not (veri or modeller or kendisi)
+    if yalniz_entegre:
+        hata |= _entegre_bolumu(cfg, goster=goster, evet=evet, araclar=araclar, hepsi=False, girdi=girdi, out=out)
+    if modeller:
+        hata |= _modeller_bolumu(cfg, goster=goster, girdi=girdi, out=out)
+    if veri:
+        hata |= _calismalar_bolumu(cfg, goster=goster, girdi=girdi, out=out)
+    if kendisi:
+        hata |= _kendisi_bolumu(cfg, goster=goster, evet=evet, girdi=girdi, out=out, calistir_komut=calistir_komut)
     if goster:
         out(_("(--dry-run: hiçbir şey değiştirilmedi)", "(--dry-run: nothing was changed)"))
-    else:
-        if entegre:
-            if evet or _onay(_("Bunlar kaldırılsın mı? Klasörler Çöp Sepeti'ne taşınır, ayar dosyalarının yedeği "
-                               "alınır. [e/H]: ",
-                               "Remove these? Folders go to the Trash; config files are backed up first. [y/N]: "), girdi):
-                hata |= _uygula(entegre, out)
-            else:
-                out(_("Vazgeçildi; integrate kurulumuna dokunulmadı.", "Cancelled; the integrate install was left alone."))
-        if veriler and engeller:
-            out(_("Ayarlar ve çalışmalar kaldırılmadı.", "Settings and works were not removed."))
-            hata = True
-        elif veriler:
-            # Ayrı onay: --yes bunu geçmez, çalışmalarınız yalnızca açıkça "evet" derseniz taşınır.
-            if _onay(_("Ayarlarınız ve BÜTÜN çalışmalarınız Çöp Sepeti'ne taşınsın mı? [e/H]: ",
-                       "Move your settings and ALL your works to the Trash? [y/N]: "), girdi):
-                hata |= _uygula(veriler, out)
-            else:
-                out(_("Vazgeçildi; ayarlara ve çalışmalara dokunulmadı.", "Cancelled; settings and works were left alone."))
 
+    if yalniz_entegre or kendisi:
+        bak = yedekler()
+        if bak:
+            out("\n" + _("Ajan araçlarının ayar dosyalarının yedekleri yerinde bırakıldı (güvenlik için; "
+                         "isterseniz kendiniz silin):",
+                         "Backups of the agent tools' config files were left in place (for safety; delete them "
+                         "yourself if you like):"))
+            for y in bak:
+                out(f"  {y}")
     eklentiler = eklenti_komutlari()
-    out("\n" + _("Panelin kendisini ve eklentilerini kaldırmak için (bu komut bunları yapmaz):",
-                 "To remove the panel itself and its plugins (this command does not do that):"))
-    for satir in eklentiler:
-        out(f"  {satir}")
-    if not veri:
-        out("  " + _("Ayarlar ve çalışmalar için: theaipanel uninstall --data",
-                     "For settings and works: theaipanel uninstall --data"))
-    out("  " + _("En son panelin kendisi: pipx uninstall theaipanel", "Last, the panel itself: pipx uninstall theaipanel"))
+    if eklentiler:
+        out("\n" + _("Eklentileri kaldırmak için (bu komut bunları yapmaz):",
+                     "To remove the plugins (this command does not do that):"))
+        for satir in eklentiler:
+            out(f"  {satir}")
+    if yalniz_entegre:
+        out("\n" + _("Diğer seçenekler: --data (panel çalışmaları), --models (panelin indirdiği modeller), "
+                     "--self (panelin kendisi: ayarlar, önbellek, program)",
+                     "Other options: --data (panel works), --models (models the panel downloaded), "
+                     "--self (the panel itself: settings, cache, program)"))
     return 1 if hata else 0

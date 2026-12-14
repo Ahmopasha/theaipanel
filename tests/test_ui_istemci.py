@@ -224,6 +224,37 @@ class TestUiIstemci(unittest.TestCase):
         self.assertRegex(kaynak, r'\.madde\[data-karar="kabul"\]\s*\{[^}]*border-color:\s*var\(--vurgu\)')
         self.assertRegex(kaynak, r'\.madde\[data-karar="ret"\]\s*\{[^}]*color:\s*var\(--soluk\)')
 
+    def test_css_pencere_derinligi_ve_kim_ne_yapti_gorseli(self):
+        # DESIGN.md: kenar ve geniş gölge birlikte kullanılmaz. Açık temada gölge, koyu temada yalnızca kenar.
+        kaynak = self.css_kaynagi()
+        pencere = re.search(r"\.pencere\s*\{([^}]*)\}", kaynak)[1]
+        self.assertRegex(pencere, r"border:\s*1px solid var\(--pencere-kenari\)")
+        self.assertRegex(pencere, r"box-shadow:\s*var\(--pencere-golgesi\)")
+        kok = re.search(r"^\s*:root\s*\{([^}]*)\}", kaynak)[1]
+        self.assertRegex(kok, r"--pencere-kenari:\s*transparent")
+        koyu = re.search(r"prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}", kaynak)[1]
+        self.assertRegex(koyu, r"--pencere-golgesi:\s*none")
+        self.assertRegex(koyu, r"--pencere-kenari:\s*var\(--kenar\)")
+        gorsel = re.search(r"\.performans-gorseli\s*\{([^}]*)\}", kaynak)[1]
+        self.assertNotIn("background", gorsel)                  # koyu temada beyaz kutu kalmasın
+
+    def test_arsiv_cop_ve_yerel_sayfalari_kendi_satirlarini_kullanir(self):
+        kaynak = self.oku("app.js")
+        css = self.css_kaynagi()
+        for sinif, sutun in ((".arsiv-satiri", "minmax(0, 1fr) auto auto"),
+                             (".cop-satiri", "minmax(0, 1fr) auto auto auto")):
+            with self.subTest(sinif=sinif):
+                self.assertRegex(css, rf"{re.escape(sinif)}\s*\{{\s*grid-template-columns:\s*{re.escape(sutun)};")
+        self.assertIn('if (calismalar.length) sayfa.append(liste);', kaynak)
+        self.assertIn('if (cop.length) sayfa.append(liste);', kaynak)
+        yerel = kaynak[kaynak.index("async function yerelSayfasi"):kaynak.index("async function calismaAyarSayfasi")]
+        self.assertNotIn("calisma-satiri", yerel)
+        self.assertIn('"ust-bildirimler"', yerel)
+        self.assertIn('oge("section", null, "panel")', yerel)
+        self.assertIn('"indirme-satiri"', yerel)
+        self.assertRegex(css, r"\.ilerleme::-webkit-progress-value\s*\{[^}]*background:\s*var\(--vurgu\)")
+        self.assertRegex(css, r"\.indirme-satiri\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto")
+
     def test_css_etkin_birincil_hover_ve_dar_ekran_hedefleri(self):
         kaynak = self.css_kaynagi()
         seciciler = [
@@ -310,6 +341,63 @@ class TestUiIstemci(unittest.TestCase):
         kaynak = self.oku("app.js")
         self.assertRegex(kaynak, r'\byol === "#/nasil"\) sayfa = nasilSayfasi\(\)')
         self.assertRegex(kaynak, r'baglanti\(yazi\("nasil"\), "#/nasil"\)')
+
+    def test_marka_simgesi_ve_sekme_simgesi(self):
+        html = self.oku("index.html")
+        self.assertIn('<link rel="icon" href="simge.svg" type="image/svg+xml">', html)
+        self.assertRegex(html, r'<a class="marka" href="#/"><img src="simge.svg" alt=""')
+        simge = self.oku("simge.svg")
+        # Yalnızca şekil: betik, bağlantı ya da dış kaynak yok (tek URL, SVG'nin ad alanı).
+        self.assertNotRegex(simge, r"(?i)<script|href|foreignObject|\bon\w+=")
+        self.assertEqual(re.findall(r"https?://[^\s\"']+", simge), ["http://www.w3.org/2000/svg"])
+        from theaipanel.ui import sunucu
+        self.assertEqual(sunucu._STATIK_TURLER[".svg"], "image/svg+xml")
+        css = self.css_kaynagi()
+        self.assertRegex(css, r"nav a\[aria-current\]\s*\{[^}]*background:\s*var\(--vurgu-zemin\)")
+        self.assertRegex(css, r"nav a\s*\{[^}]*text-decoration:\s*none")
+
+    def test_fark_gorunumu_satirlari_isaretler(self):
+        self.javascript_calistir("""
+          const govde = markdown("Önce\\n\\n```diff\\n--- a/m.md\\n+++ b/m.md\\n@@ -1 +1 @@\\n aynı\\n-eski <b>\\n+yeni\\n```\\n\\n```\\n+düz\\n```");
+          const fark = dugumBul(govde, (d) => d.tur === "pre" && d.className === "fark");
+          assert.ok(fark, "diff bloğu fark görünümüyle");
+          const satirlar = fark.children[0].children.map((d) => [d.className, d.textContent]);
+          assert.deepEqual(satirlar, [["fark-dosya", "--- a/m.md"], ["fark-dosya", "+++ b/m.md"],
+            ["fark-konum", "@@ -1 +1 @@"], ["fark-ayni", " aynı"], ["fark-sil", "-eski <b>"], ["fark-ekle", "+yeni"]]);
+          // Dili yazılmayan kod bloğu düz kalır.
+          const duz = dugumBul(govde, (d) => d.tur === "pre" && d.className !== "fark");
+          assert.equal(duz.children[0].textContent, "+düz");
+        """)
+        css = self.css_kaynagi()
+        self.assertRegex(css, r"\.fark-ekle\s*\{[^}]*background:\s*var\(--vurgu-zemin\)")
+        self.assertRegex(css, r"\.fark-sil\s*\{[^}]*background:\s*var\(--hata-zemin\)")
+        self.assertRegex(css, r"\.markdown pre\.fark\s*\{[^}]*white-space:\s*pre-wrap")
+
+    def test_dar_ekranda_tablo_kelimeleri_bolmez_yana_kayar(self):
+        css = self.css_kaynagi()
+        self.assertRegex(css, r"\.tablo-kutusu\s*\{[^}]*overflow-x:\s*auto")
+        self.assertRegex(css, r"\.tablo-kutusu :is\(th, td\)\s*\{[^}]*overflow-wrap:\s*normal")
+        self.assertRegex(css, r"\.tablo-kutusu th\s*\{[^}]*white-space:\s*nowrap")
+
+    def test_karar_sayaci_verilen_ve_bekleyen_kararlari_sayar(self):
+        self.javascript_calistir("""
+          const kararlar = {round: 1, onay_bekleyen: ["P-01", "P-02", "P-03"], user_items: [], ask: [],
+            plan: ["P-01", "P-02", "P-03"].map((id, i) => ({id, ledger_id: "I-00" + i, title: id, decision: "kabul",
+              severity: "minor", action: "a"}))};
+          const form = kararFormu(kararlar, "", async (body) => ({kararlar: body}), async () => {}, false, null);
+          const metin = () => dugumBul(form, (d) => d.className === "karar-sayaci-metni").textContent;
+          assert.equal(metin(), "Editörün planı: 0 / 3 maddeye karar verildi · 3 madde bekliyor");
+          const ilkKabul = dugumBul(form, (d) => d.tur === "button" && d.textContent === yazi("kabul"));
+          await ilkKabul.tetikle("click");
+          assert.equal(metin(), "Editörün planı: 1 / 3 maddeye karar verildi · 2 madde bekliyor");
+          const kalan = dugumBul(form, (d) => d.tur === "button" && /öneriyi reddet$/.test(d.textContent));
+          await kalan.tetikle("click");
+          assert.equal(metin(), "Editörün planı: 3 maddenin hepsine karar verildi");
+          const sayac = dugumBul(form, (d) => d.className === "karar-sayaci");
+          assert.equal(sayac.hidden, false);
+          const bos = kararFormu({round: 1, plan: [], ask: [], user_items: []}, "", async () => ({}), async () => {}, false, null);
+          assert.equal(dugumBul(bos, (d) => d.className === "karar-sayaci").hidden, true);
+        """)
 
     def test_belirtec_akisi_kaynakta_var(self):
         kaynak = self.oku("app.js")

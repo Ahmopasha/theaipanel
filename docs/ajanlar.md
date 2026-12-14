@@ -19,9 +19,22 @@ Her araç için iki parça kurulur:
 | Araç | Beceri dosyası | MCP kaydı | Kullanıcıya soru (elicitation) |
 |---|---|---|---|
 | Claude Code | `~/.claude/skills/theaipanel/SKILL.md` | `claude mcp add --scope user` | var |
-| Codex | `~/.agents/skills/theaipanel/SKILL.md` | `codex mcp add` + `tool_timeout_sec = 900` | var |
+| Codex | `~/.codex/skills/theaipanel/SKILL.md` (`$CODEX_HOME/skills`) | `codex mcp add` + `tool_timeout_sec = 900` | var |
 | Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | komut satırı bildiriyor; masaüstü uygulaması pencereyi göstermeden geri çeviriyor (Antigravity hatası #2191); tarayıcı açılmaz |
-| Kimi Code | `~/.agents/skills/theaipanel/SKILL.md` | `~/.kimi-code/mcp.json` | yok (Kimi masaüstü de): karar sayfası tarayıcıda açılır |
+| Kimi Code | `~/.kimi-code/skills/theaipanel/SKILL.md` (`$KIMI_CODE_HOME/skills`) | `~/.kimi-code/mcp.json` | yok (Kimi masaüstü de): karar sayfası tarayıcıda açılır |
+
+Beceri dosyası, ajan aracına paneli nasıl çalıştıracağını anlatan bir kullanım kılavuzudur; paneldeki hakem modeller
+onu okumaz (onlar talimatlarını panelden, model ve düşünme düzeylerini ayarlardan alır). Dört araçta içerik aynıdır ve
+tek kaynaktan gelir (paketteki `veri/beceri/SKILL.md`); `integrate` onu değiştirmeden her aracın okuduğu klasöre
+kopyalar, araçlar yalnızca okur. Kopyalamanın nedeni araçların becerileri yalnızca kendi klasörlerinde aramasıdır;
+bir oturum açılırken dosyanın adını ve açıklamasını, panel gerektiğinde de tamamını okurlar.
+
+**Kural: her araç kendi klasörünü kullanır, hiçbir klasör iki araç arasında ortak değildir.** Birçok aracın birlikte
+okuduğu `~/.agents/skills` klasörüne panel yazmaz; oradaki bir kopya o klasörü okuyan her araçta (kendi kopyası da
+varsa iki kez) görünürdü. İki araç aynı klasörü gösterirse (ör. `CODEX_HOME` ile `KIMI_CODE_HOME` aynıysa) `integrate`
+onlara beceri yazmaz ve nedenini söyler. 0.10.0'dan önceki sürümler Codex ve Kimi Code için `~/.agents/skills`
+klasörüne ortak bir kopya yazıyordu; `integrate` bu kopyayı bulursa onu kullanan araçların kendi klasörlerine taşır ve
+eskisini Çöp Sepeti'ne atar, `uninstall` de onu tanır.
 
 Denenen sürümler (2026-12-09, `theaipanel verify`): Claude Code 2.1.339, Codex 0.174.0, Antigravity 1.5.26, Kimi Code 2.9.0. Konumlar araçların kendi
 belgelerinden alındı; bir araç konumunu değiştirirse `--dry-run` çıktısıyla karşılaştırın.
@@ -36,7 +49,7 @@ bir tanım dosyası (`.claude-plugin/`, `.codex-plugin/`, `.antigravity-plugin/`
 
 Bazı uygulamalar elle kurulmuş becerileri hiç listelemez: Claude Code ve Kimi masaüstü uygulamalarının Plugins
 sayfaları yalnızca eklentileri gösterir. Kimi masaüstü uygulaması Kimi Code komut satırı aracından ayrı bir programdır;
-`~/.agents/skills` ve `~/.kimi-code/mcp.json` dosyalarını okumaz.
+`~/.kimi-code/skills` ve `~/.kimi-code/mcp.json` dosyalarını okumaz.
 
 | Araç | Kurulum | Kaldırma |
 |---|---|---|
@@ -57,22 +70,27 @@ görünür. Eklentiye geçerken `integrate` kopyasını kaldırın:
 | Araç | `integrate` kopyası |
 |---|---|
 | Claude Code | `claude mcp remove --scope user theaipanel` ve `~/.claude/skills/theaipanel` klasörü |
-| Codex | `codex mcp remove theaipanel` ve `~/.agents/skills/theaipanel` klasörü (Kimi Code da bu klasörü okur) |
+| Codex | `codex mcp remove theaipanel` ve `~/.codex/skills/theaipanel` klasörü (eski sürümlerden kalan `~/.agents/skills/theaipanel` de) |
 | Antigravity | `agy mcp remove theaipanel` ve `~/.gemini/config/skills/theaipanel` klasörü |
 
 Bunu tek komutla `theaipanel uninstall` yapar: `integrate`'in kurduğu beceri klasörlerini ve MCP kayıtlarını bulur,
-listeler, onayınızı sorar; klasörleri Çöp Sepeti'ne taşır, kayıtları aracın kendi komutuyla siler (Kimi Code'da
+araç araç listeler, hangilerinden kaldırılacağını ve onayınızı sorar (eski sürümlerden kalan Codex ile Kimi Code'un
+ortak klasörü ikisi de seçilince kaldırılır); klasörleri Çöp Sepeti'ne taşır, kayıtları aracın kendi komutuyla siler (Kimi Code'da
 `mcp.json` girdisini), değiştirdiği ayar dosyalarının önce yedeğini alır. Eklentilere dokunmaz.
 
 ```bash
 theaipanel uninstall --dry-run      # neyin kaldırılacağını gösterir, hiçbir şeyi değiştirmez
-theaipanel uninstall                # integrate kurulumunu kaldırır (sorar)
-theaipanel uninstall --data         # ayrıca ayarları ve bütün çalışmaları Çöp Sepeti'ne taşır (ayrıca sorar)
+theaipanel uninstall                # integrate kurulumu: araç araç listeler, hangilerinden kaldırılacağını sorar
+theaipanel uninstall --tools codex  # yalnızca Codex'ten (sormadan seçer; onay yine sorulur, --yes ile sorulmaz)
+theaipanel uninstall --data         # yalnızca çalışmalar klasöründeki panel çalışmaları (ayrıca sorar)
+theaipanel uninstall --models       # yalnızca panelin indirdiği yerel modeller (ayrıca sorar)
+theaipanel uninstall --self         # panelin kendisi: integrate kurulumu, ayarlar, önbellek, program (adım adım sorar)
 ```
 
-Ayarlar ve çalışmalar yalnızca `--data` ile ve ayrı bir soruyla taşınır; `--yes` bu soruyu atlatmaz. Süren bir
-çalışma varsa hiçbiri taşınmaz. Komut sonda eklentileri ve panelin kendisini (`pipx uninstall
-theaipanel`) kaldırma komutlarını yazar; bunları kendisi çalıştırmaz.
+`--data`, `--models` ve `--self` her zaman ayrıca sorar; `--yes` bu soruları atlatmaz. Süren bir çalışma varsa
+hiçbir çalışma taşınmaz. Panel yalnızca kendi kurduğunu ya da oluşturduğunu kaldırır: çalışmalar klasöründeki başka
+dosyalara, kendiniz kurduğunuz Ollama'ya ve başka yoldan indirdiğiniz modellere dokunmaz. `--self` programı yalnızca
+pipx ile kurulduysa ve en son adımda kaldırır; eklentileri kaldırmaz, onların komutlarını sonda yazar.
 
 ## Karar neden sizde kalır?
 

@@ -4,8 +4,15 @@ Her araç için iki parça: beceri dosyası (SKILL.md, aracın beceri klasörün
 MCP kaydı mümkünse aracın kendi komutuyla yapılır (`claude mcp add`, `codex mcp add`, `agy mcp add`); komutu
 olmayan Kimi Code'da `~/.kimi-code/mcp.json` dosyasına eklenir. Değişen her yapılandırma dosyasının önce zaman
 damgalı bir yedeği alınır; `--force` ile silinip yeniden eklenen kayıt başarısız olursa yedek geri yüklenir. Sembolik
-bağlantı olan yapılandırma dosyalarına dokunulmaz. Hiçbir anahtar ya da kimlik bilgisi yazılmaz. Belgeler (2026-12): Claude Code ~/.claude/skills; Codex ve Kimi ~/.agents/skills; Antigravity
-~/.gemini/config/skills; Kimi MCP ~/.kimi-code/mcp.json ($KIMI_CODE_HOME).
+bağlantı olan yapılandırma dosyalarına dokunulmaz. Hiçbir anahtar ya da kimlik bilgisi yazılmaz.
+
+KURAL: her araç kendi beceri klasörünü kullanır; iki araç aynı klasörü paylaşmaz (paylaşan klasöre yazılmaz, testler
+de denetler). Ortak `~/.agents/skills` klasörüne yazılmaz: Codex ve Kimi onu kendi klasörlerinin yanında okur,
+oradaki bir kopya iki araçta birden (Codex'te kendi kopyasıyla iki kez) görünürdü. Eski sürümlerin oraya yazdığı
+kopya bulunursa Codex'in ve Kimi'nin kendi klasörlerine taşınır.
+Konumlar (2026-12): Claude Code ~/.claude/skills ($CLAUDE_CONFIG_DIR değil, ev); Codex $CODEX_HOME/skills
+(~/.codex/skills; Codex 0.177 ikili dosyasında "codex-home-skills" kökü); Antigravity ~/.gemini/config/skills;
+Kimi $KIMI_CODE_HOME/skills (~/.kimi-code/skills; Kimi belgesi). Kimi MCP ~/.kimi-code/mcp.json.
 """
 from __future__ import annotations
 
@@ -32,14 +39,44 @@ def ev() -> pathlib.Path:
     return pathlib.Path(os.path.expanduser("~"))
 
 
+def kimi_kok() -> pathlib.Path:
+    kok = os.environ.get("KIMI_CODE_HOME")
+    return pathlib.Path(kok).expanduser() if kok else ev() / ".kimi-code"
+
+
+def codex_kok() -> pathlib.Path:
+    kok = os.environ.get("CODEX_HOME")
+    return pathlib.Path(kok).expanduser() if kok else ev() / ".codex"
+
+
 def beceri_klasoru(arac: str) -> pathlib.Path:
-    return {"claude": ev() / ".claude" / "skills", "codex": ev() / ".agents" / "skills",
-            "agy": ev() / ".gemini" / "config" / "skills", "kimi": ev() / ".agents" / "skills"}[arac]
+    """Aracın kendine ait beceri klasörü (KURAL: araçlar arasında ortak değil)."""
+    return {"claude": ev() / ".claude" / "skills", "codex": codex_kok() / "skills",
+            "agy": ev() / ".gemini" / "config" / "skills", "kimi": kimi_kok() / "skills"}[arac]
+
+
+def eski_ortak_klasor() -> pathlib.Path:
+    """0.10.0'dan önce Codex ve Kimi için yazılan ortak klasör (artık yazılmaz; bulunursa taşınır)."""
+    return ev() / ".agents" / "skills"
+
+
+ESKI_ORTAK_ARACLAR = ("codex", "kimi")
+
+
+def ortak_klasorler(araclar=ARAC_SIRASI) -> dict[pathlib.Path, list[str]]:
+    """Aynı beceri klasörünü gösteren araçlar (ör. CODEX_HOME ile KIMI_CODE_HOME aynıysa). Boşsa kural tutuyor."""
+    gruplar: dict[pathlib.Path, list[str]] = {}
+    for a in araclar:
+        y = beceri_klasoru(a)
+        gruplar.setdefault(pathlib.Path(os.path.realpath(y)), []).append(a)
+    ortak = {y: g for y, g in gruplar.items() if len(g) > 1}
+    if any(beceri_klasoru(a).resolve() == eski_ortak_klasor().resolve() for a in araclar):
+        ortak[eski_ortak_klasor()] = [a for a in araclar if beceri_klasoru(a).resolve() == eski_ortak_klasor().resolve()]
+    return ortak
 
 
 def kimi_mcp_dosyasi() -> pathlib.Path:
-    kok = os.environ.get("KIMI_CODE_HOME")
-    return (pathlib.Path(kok).expanduser() if kok else ev() / ".kimi-code") / "mcp.json"
+    return kimi_kok() / "mcp.json"
 
 
 def claude_ayar_dosyasi() -> pathlib.Path:
@@ -52,8 +89,7 @@ def agy_ayar_dosyasi() -> pathlib.Path:
 
 
 def codex_ayar_dosyasi() -> pathlib.Path:
-    kok = os.environ.get("CODEX_HOME")
-    return (pathlib.Path(kok).expanduser() if kok else ev() / ".codex") / "config.toml"
+    return codex_kok() / "config.toml"
 
 
 def beceri_metni() -> str:
@@ -298,6 +334,32 @@ def bin_bul(arac: str, cfg: dict) -> str | None:
     return shutil.which(arac)
 
 
+def numarayla_sec(liste: list[str], soru: str, girdi=input, out=print) -> list[str] | None:
+    """Numaralı listeden seçim ister ("1,3" ya da "hepsi"). Dönüş: seçilenler (liste sırasıyla) ya da None
+    (Enter ile vazgeçildi ya da geçersiz yanıt; ikisinde de nedeni yazılır)."""
+    try:
+        yanit = girdi(soru + _(' Numaraları virgülle yazın (ör. 1,3) ya da hepsi için "hepsi" yazın. '
+                               "Vazgeçmek için yalnızca Enter'a basın: ",
+                               ' Type the numbers separated by commas (e.g. 1,3), or "all" for all of them. '
+                               "To cancel, just press Enter: ")).strip().lower()
+    except EOFError:
+        yanit = ""
+    if not yanit:
+        out(_("Vazgeçildi; hiçbir şey değiştirilmedi.", "Cancelled; nothing was changed."))
+        return None
+    if yanit in ("hepsi", "all"):
+        return list(liste)
+    numaralar: set[int] = set()
+    for parca in yanit.replace(" ", ",").split(","):
+        if not parca:
+            continue
+        if not parca.isdigit() or not 1 <= int(parca) <= len(liste):
+            out(_(f"Geçersiz seçim: {parca}. Hiçbir şey değiştirilmedi.", f"Invalid choice: {parca}. Nothing was changed."))
+            return None
+        numaralar.add(int(parca))
+    return [a for i, a in enumerate(liste, 1) if i in numaralar] or None
+
+
 def secimi_sor(cfg: dict, girdi=input, out=print) -> list[str] | None:
     """Bulunan ajan araçlarını listeler ve hangilerine kurulacağını sorar; onay olmadan hiçbir şey seçilmez.
     Dönüş: seçilen araçlar ya da None (vazgeçildi, geçersiz yanıt ya da araç yok)."""
@@ -315,28 +377,9 @@ def secimi_sor(cfg: dict, girdi=input, out=print) -> list[str] | None:
         out(_(f"Kurulu değil, listede yok: {', '.join(eksik)}", f"Not installed, not listed: {', '.join(eksik)}"))
     out(_("Seçtiğiniz her araca bir beceri dosyası (SKILL.md) ve panelin MCP kaydı eklenir.",
           "Each tool you choose gets a skill file (SKILL.md) and the panel's MCP registration."))
-    try:
-        yanit = girdi(_("Hangilerine kurulsun? Numaraları virgülle yazın (ör. 1,3); hepsi için \"hepsi\"; "
-                        "vazgeçmek için Enter: ",
-                        "Install to which? Type the numbers separated by commas (e.g. 1,3), \"all\" for all, "
-                        "or Enter to cancel: ")).strip().lower()
-    except EOFError:
-        yanit = ""
-    if not yanit:
-        out(_("Vazgeçildi; hiçbir şey yazılmadı.", "Cancelled; nothing was written."))
+    secilen = numarayla_sec(bulunan, _("Hangilerine kurulsun?", "Install to which?"), girdi, out)
+    if not secilen:
         return None
-    if yanit in ("hepsi", "all"):
-        secilen = list(bulunan)
-    else:
-        secilen = []
-        for parca in yanit.replace(" ", ",").split(","):
-            if not parca:
-                continue
-            if not parca.isdigit() or not 1 <= int(parca) <= len(bulunan):
-                out(_(f"Geçersiz seçim: {parca}. Hiçbir şey yazılmadı.", f"Invalid choice: {parca}. Nothing was written."))
-                return None
-            if bulunan[int(parca) - 1] not in secilen:
-                secilen.append(bulunan[int(parca) - 1])
     try:
         onay = girdi(_(f"{', '.join(MARKA[a] for a in secilen)} için kurulsun mu? [e/H]: ",
                        f"Install for {', '.join(MARKA[a] for a in secilen)}? [y/N]: ")).strip().lower()
@@ -346,6 +389,39 @@ def secimi_sor(cfg: dict, girdi=input, out=print) -> list[str] | None:
         out(_("Vazgeçildi; hiçbir şey yazılmadı.", "Cancelled; nothing was written."))
         return None
     return secilen
+
+
+def eski_ortak_kopyayi_tasi(cfg: dict, secilen: list[str], binler: dict, *, force: bool, goster: bool,
+                            out=print) -> bool:
+    """Eski sürümlerin ~/.agents/skills/theaipanel kopyasını Codex'in ve Kimi'nin kendi klasörlerine taşır: bu kopyayı
+    kullanan (seçilen, kurulu ya da MCP kaydı olan) araçlara kendi kopyası yazılır, eskisi Çöp Sepeti'ne gider.
+    Dönüş: hata oldu mu."""
+    from .kaldir import _bizim_beceri_mi, cope_tasi, mcp_kaydi_var
+    eski = eski_ortak_klasor() / SUNUCU_ADI
+    if not _bizim_beceri_mi(eski):
+        return False
+    kullanan = [a for a in ESKI_ORTAK_ARACLAR if a in secilen or binler.get(a) or mcp_kaydi_var(a)]
+    out(_(f"Eski ortak beceri kopyası bulundu: {eski}. Kural gereği her araç kendi klasörünü kullanır. Kopya şu "
+          f"araçların kendi klasörlerine taşınır: {', '.join(MARKA[a] for a in kullanan) or 'yok'}. Eskisi Çöp "
+          "Sepeti'ne gider.",
+          f"An old shared skill copy was found: {eski}. By rule each tool uses its own folder; the copy moves to "
+          f"the own folder of {', '.join(MARKA[a] for a in kullanan) or 'no tool'} and the old one goes to the Trash."))
+    if goster:
+        return False
+    hata = False
+    for a in kullanan:                  # seçilenlere yukarıda yazıldı: "zaten güncel" döner
+        durum, mesaj = beceri_yaz(beceri_klasoru(a), force)
+        hata |= durum == "hata"
+        out(f"  {MARKA[a]} {_('beceri', 'skill')}: {mesaj}")
+    if hata:
+        out("  " + _("Eski kopya yerinde bırakıldı.", "The old copy was left in place."))
+        return True
+    try:
+        out("  " + _("Eski kopya Çöp Sepeti'ne taşındı: ", "The old copy was moved to the Trash: ") + str(cope_tasi(eski)))
+    except OSError as e:
+        out("  " + _(f"Eski kopya taşınamadı: {e}", f"Could not move the old copy: {e}"))
+        return True
+    return False
 
 
 def calistir(cfg: dict, araclar: list[str] | None, *, beceri: bool = True, mcp: bool = True, force: bool = False,
@@ -364,18 +440,26 @@ def calistir(cfg: dict, araclar: list[str] | None, *, beceri: bool = True, mcp: 
     if goster:
         out(_("Yapılacaklar (hiçbir şey yazılmadı):", "Planned (nothing was written):"))
     hata = False
-    yazilan_beceri: set[pathlib.Path] = set()
+    ortak = {a for g in ortak_klasorler().values() for a in g} if beceri else set()
+    if ortak:
+        out(_("Kural: her ajan aracının beceri klasörü ayrı olmalı. Şu araçlar aynı klasörü gösteriyor, onlara beceri "
+              f"yazılmayacak: {', '.join(MARKA[a] for a in ARAC_SIRASI if a in ortak)} (CODEX_HOME ve KIMI_CODE_HOME "
+              "ayarlarına bakın).",
+              "Rule: each agent tool needs its own skill folder. These tools point to the same folder, so no skill is "
+              f"written for them: {', '.join(MARKA[a] for a in ARAC_SIRASI if a in ortak)} (check CODEX_HOME and "
+              "KIMI_CODE_HOME)."))
     for arac in secilen:
         out(f"\n{MARKA[arac]}" + ("" if binler[arac] else _(" (kurulu değil)", " (not installed)")))
         if beceri:
             klasor = beceri_klasoru(arac)
-            if goster:
+            if arac in ortak:
+                hata = True
+                out(f"  {_('beceri', 'skill')}: " + _("yazılmadı (klasör başka bir araçla ortak)",
+                                                      "not written (the folder is shared with another tool)"))
+            elif goster:
                 out(f"  {_('beceri', 'skill')}: {klasor / SUNUCU_ADI / 'SKILL.md'}")
-            elif klasor in yazilan_beceri:
-                out(f"  {_('beceri', 'skill')}: {_('aynı klasör, yukarıda yazıldı', 'same folder, written above')}")
             else:
                 durum, mesaj = beceri_yaz(klasor, force)
-                yazilan_beceri.add(klasor)
                 hata |= durum == "hata"
                 out(f"  {_('beceri', 'skill')}: {mesaj}")
         if mcp:
@@ -388,6 +472,9 @@ def calistir(cfg: dict, araclar: list[str] | None, *, beceri: bool = True, mcp: 
                              "başlatma, karar adımı kararları ve son kabul için `theaipanel ui` ya da komut satırını kullanın.",
                              "Note: Kimi Code cannot ask you questions over MCP (no elicitation). Use `theaipanel ui` "
                              "or the command line to start a review, decide at the gate and give final acceptance."))
+    if beceri and not set(secilen) & ortak:
+        out("")
+        hata |= eski_ortak_kopyayi_tasi(cfg, secilen, binler, force=False, goster=goster, out=out)
     if not goster:
         out("\n" + _("Yeni bir oturum açın; araçlar becerileri ve MCP sunucularını oturum başında yükler.",
                      "Open a new session; the tools load skills and MCP servers when a session starts."))

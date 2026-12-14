@@ -30,8 +30,13 @@ Bilgisayarınızda kapladığı yer:
   ~/.cache/theaipanel/          ön denetim sonuçları; model çağrılarının geçici klasörleri çağrı bitince silinir
   integrate ile                 ajan araçlarının klasörlerine beceri dosyası ve ayar yedekleri (*.theaipanel-*.bak)
   Ollama ve modeller            yalnızca siz kurup indirirseniz; modeller ~/.ollama/models altında, model başına
-                                birkaç GB'tan onlarca GB'a. Kaldırmak için: theaipanel ollama uninstall --models
-Hepsini kaldırmak için: theaipanel uninstall --data (önce gösterir ve sorar; Çöp Sepeti'ne taşır).
+                                birkaç GB'tan onlarca GB'a. Panel yalnızca kendi kurduğu Ollama'yı ve indirdiği
+                                modelleri kaldırır: theaipanel ollama uninstall --models
+Kaldırmak için (her biri önce gösterir ve sorar; önce görmek için --dry-run):
+  theaipanel uninstall           integrate kurulumu (araç araç seçilir)
+  theaipanel uninstall --data    yalnızca panel çalışmaları (Çöp Sepeti'ne)
+  theaipanel uninstall --models  yalnızca panelin indirdiği modeller
+  theaipanel uninstall --self    panelin kendisi: integrate kurulumu, ayarlar, önbellek, program
 
 Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).
 
@@ -70,8 +75,8 @@ komutlar:
     skill         ajan araçları için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
     integrate     paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex,
                   Antigravity, Kimi Code)
-    uninstall     integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp Sepeti'ne
-                  taşınır)
+    uninstall     panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç sorar (önce
+                  listeler; klasörler Çöp Sepeti'ne taşınır)
     mcp           paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)
     ollama        yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler, siler (önce boyutu
                   söyler ve sorar)
@@ -390,16 +395,22 @@ seçenekler:
 
 
 ====================================================================================================
-theaipanel uninstall — integrate ile kurulanları kaldırır (önce listeler ve sorar; klasörler Çöp Sepeti'ne taşınır)
+theaipanel uninstall — panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç sorar (önce listeler; klasörler Çöp Sepeti'ne taşınır)
 ====================================================================================================
 
-kullanım: theaipanel uninstall [-h] [--data] [--dry-run] [--yes]
+kullanım: theaipanel uninstall [-h] [--tools araçlar] [--data] [--models] [--self] [--dry-run] [--yes]
 
 seçenekler:
-  -h, --help  bu yardımı gösterir
-  --data      ayarları ve bütün çalışmaları da Çöp Sepeti'ne taşır (ayrıca sorulur)
-  --dry-run   bulunanları yazar, hiçbir şeyi değiştirmez
-  --yes       integrate kurulumu için sormaz (ayarlar ve çalışmalar için yine sorar)
+  -h, --help       bu yardımı gösterir
+  --tools araçlar  virgülle: claude,codex,agy,kimi. Verilmezse: kurulu olanlar araç araç listelenir ve
+                   hangilerinden kaldırılacağı sorulur
+  --data           yalnızca çalışmalar klasöründeki panel çalışmalarını Çöp Sepeti'ne taşır (ayrıca sorulur;
+                   klasördeki başka dosyalara dokunmaz)
+  --models         yalnızca panelin indirdiği yerel modelleri siler (ayrıca sorulur)
+  --self           panelin kendisini kaldırır: integrate kurulumu, ayarlar, önbellek ve pipx ile kurulduysa
+                   program (her adım ayrıca sorulur; çalışmalar kalır)
+  --dry-run        bulunanları yazar, hiçbir şeyi değiştirmez
+  --yes            integrate kurulumu için sormaz (çalışmalar, modeller, ayarlar ve program için yine sorar)
 
 
 ====================================================================================================
@@ -427,8 +438,9 @@ değerler:
     stop       panelin başlattığı Ollama'yı durdurur
     models     kurulu modelleri ve boyutlarını listeler
     pull       bir modeli indirir (önce boyutunu, boş diski ve belleği söyler, sorar)
-    rm         bir modeli siler (önce sorar)
-    uninstall  Ollama'yı kaldırır (önce sorar); --models ile indirilen modelleri de Çöp Sepeti'ne taşır
+    rm         panelin indirdiği bir modeli siler (önce sorar; başka yolla indirilene dokunmaz)
+    uninstall  Ollama'yı yalnızca panel kurduysa kaldırır (önce sorar); --models ile panelin indirdiği
+               modelleri de siler
 
 seçenekler:
   -h, --help   bu yardımı gösterir

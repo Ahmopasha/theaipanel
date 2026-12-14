@@ -2,6 +2,64 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [0.10.0] - 2026-12-14
+
+Tasarım düzeltmeleri (web arayüzü): 0.2.1 tasarım turundan sonra eklenen sayfalar `DESIGN.md` kurallarına çekildi.
+Kaldırma güvenli hâle getirildi: panel artık yalnızca kendi kurduğunu ya da oluşturduğunu kaldırıyor.
+
+### Değişti
+- **`theaipanel uninstall` bölümlere ayrıldı.** Seçeneksiz hâli yalnızca `integrate` kurulumunu kaldırır ve araç
+  seçtirir: kurulu olanlar araç araç numaralı listelenir, hangilerinden kaldırılacağı sorulur (`1,3` ya da `hepsi`;
+  vazgeçmek için Enter; sormadan seçmek için `--tools claude,codex`). Eski sürümlerden kalan Codex ile Kimi Code'un
+  ortak beceri klasörü ikisi de seçilince kaldırılır; biri seçilmezse yerinde bırakılır ve bu söylenir.
+  - `--data` artık **yalnızca çalışmalar klasöründeki panel çalışmalarını** (ve panelin çöp kutusundakileri) Çöp
+    Sepeti'ne taşır. Önceden bütün klasörü ve ayarları taşıyordu; `works_dir` ortak bir klasörse (ör. Belgeler)
+    panelle ilgisi olmayan dosyalar da gidiyordu. Klasördeki başka dosyalar artık yerinde kalır ve sayısı söylenir.
+  - Yeni `--models`: yalnızca panelin indirdiği yerel modelleri siler.
+  - Yeni `--self`: panelin kendisi; `integrate` kurulumu, ayarlar, önbellek ve en sonda, pipx ile kurulduysa
+    program (`pipx uninstall theaipanel`). Her adım ayrıca sorar; çalışmalar kalır. Ayarlar klasörü panelin değilse
+    (`THEAIPANEL_HOME` ortak bir klasörü gösteriyorsa) yalnızca panelin dosyaları taşınır.
+  - Ajan araçlarının ayar dosyalarının yanındaki `.bak` yedekleri güvenlik için bırakılır, yerleri yazılır.
+- **Panel yalnızca kendi kurduğu Ollama'yı ve indirdiği modelleri kaldırır.** Kurduğu Ollama'yı ve indirdiği
+  modelleri ayarlar klasöründeki `kurduklarim.json` dosyasına kaydeder. `theaipanel ollama uninstall` Ollama'yı
+  panel kurmadıysa çalışmaz; `--models` önceden bütün `~/.ollama/models` klasörünü taşıyordu, artık yalnızca
+  panelin indirdiği modelleri siler. `theaipanel ollama rm` ve web'deki **Sil** düğmesi de yalnızca panelin
+  indirdiği modellerde çalışır; öteki modellerin yanında "Panel indirmedi; panel silmez" yazar. Bu sürümden önce
+  kurulan Ollama ve indirilen modeller kayıtta olmadığı için panel onları kaldırmaz.
+- **Her ajan aracının kendi beceri klasörü var (kural).** Codex'in becerisi artık `~/.codex/skills`
+  (`$CODEX_HOME/skills`), Kimi Code'unki `~/.kimi-code/skills` (`$KIMI_CODE_HOME/skills`) altına yazılır. Önceden
+  ikisi `~/.agents/skills` klasöründeki tek kopyayı paylaşıyordu; birçok aracın birlikte okuduğu bu klasöre panel
+  artık yazmaz. İki araç aynı klasörü gösterirse `integrate` onlara beceri yazmaz ve nedenini söyler; kural testle de
+  denetlenir. `integrate` eski ortak kopyayı bulursa onu kullanan araçların kendi klasörlerine taşır, eskisini Çöp
+  Sepeti'ne atar.
+- **`theaipanel integrate` sorusu netleşti:** artık "Numaraları virgülle yazın (ör. 1,3) ya da hepsi için "hepsi"
+  yazın. Vazgeçmek için yalnızca Enter'a basın:" diye bitiyor.
+- `docs/ajanlar.md` beceri dosyasının ne işe yaradığını, neden kopyalandığını ve klasör kuralını anlatıyor.
+
+- **Kim ne yaptı görseli** artık arayüzün renklerini kullanıyor (deniz yeşili, koyu kırmızı, amber, gri) ve sağ üstte
+  marka simgesini taşıyor. Görselin açık ve koyu hâli var: web'de "Görselin rengi: Açık · Koyu" ile seçilir, indirilen
+  PNG/SVG seçilenle aynıdır. Koyu temada görselin etrafındaki beyaz kutu kalktı. Sayı etiketleri artık üst üste binmiyor.
+- **Yerel modeller sayfası** bölümlere ayrıldı (Ollama, İndirilmiş modeller, Model indir, Ollama'yı kaldır); indirme
+  çubuğu renklendi, model adı kutusu ile İndir düğmesi aynı satırda.
+- **Arşiv ve Çöp kutusu** satırları kendi sütunlarını kullanıyor; boş listede boş çerçeve çizilmiyor.
+- **Açılır pencere:** açık temada gölgeli, koyu temada kenarlı; metin ile düğmeler arasında boşluk var; arka perde koyu
+  temada da koyu.
+- **Marka simgesi** üst menüde ve tarayıcı sekmesinde. Üst menü sekmeleri alt çizgili bağlantı yerine hap biçiminde;
+  açık olan sekme belirgin.
+- **Karar adımında sayaç:** "Editörün planı: 3 / 7 maddeye karar verildi · 4 madde bekliyor", yanında ilerleme çubuğu.
+  Sayfayı kaydırınca da görünür.
+- **Renkli fark:** son kabuldeki değişiklikler eklenen satır yeşil, silinen satır kırmızı zeminde gösterilir; uzun
+  satırlar sağa taşmaz, alt satıra kayar.
+- **Telefonda tablolar** (ör. editör raporundaki hakem tablosu) artık harf harf ezilmiyor: kelimeler bölünmez, tablo
+  sığmazsa kendi kutusunda yana kaydırılır.
+- Geliştiriciler için `scripts/ekran_goruntusu.py`: deneme çalışmalarıyla arayüzün ekran görüntülerini (masaüstü ve
+  telefon, açık ve koyu tema) alır; gerçek çalışmalara dokunmaz.
+- `DESIGN.md` sürüm 2: dört sekmeli menü, açılır pencere, tehlike düğmeleri, Yerel modeller, son taslak düzenleyici,
+  Gelişmiş bölümü ve Kim ne yaptı kartının kuralları.
+
+### Düzeltildi
+- `XDG_CACHE_HOME` tanımlıysa `uninstall --self` panelin Ollama süreç kaydını da bulur.
+
 ## [0.9.1] - 2026-12-14
 
 Dış kullanıcı incelemesindeki düzeltmeler: gönderim onayı, karar dosyası, toplu kabul ve "Kim ne yaptı" raporu.

@@ -70,7 +70,9 @@ def bilgi(cfg: dict, isler: YerelIsler) -> dict:
         m["kullanan"] = ym.rollerde_kullanilan(cfg, m["ad"])
     d["is"] = isler.durum()
     d["onerilen"] = list(ym.ONERILEN)
-    d["kaldirilabilir"] = ym.kaldirma_plani()["yontem"] in ("brew", "winget", "app")
+    plan = ym.kaldirma_plani()
+    d["kaldirilabilir"] = plan["yontem"] in ("brew", "winget", "app") and plan["panelin"]
+    d["panelin_degil"] = plan["yontem"] != "yok" and not plan["panelin"]
     return d
 
 
@@ -114,7 +116,7 @@ def api(yontem: str, p: list[str], govde, cfg: dict, isler: YerelIsler) -> tuple
             modelleri_de = (govde or {}).get("modeller") is True
 
             def kaldir():
-                return " ".join(ym.kaldir(lambda *_a, **_k: None, modelleri_de=modelleri_de)) or \
+                return " ".join(ym.kaldir(lambda *_a, **_k: None, modelleri_de=modelleri_de, cfg=cfg)) or \
                     _("Ollama kaldırıldı.", "Ollama was uninstalled.")
             return 202, isler.baslat("kaldir", None, kaldir)
     except ym.YerelHata as e:

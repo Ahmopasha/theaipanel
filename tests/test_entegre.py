@@ -71,8 +71,14 @@ class TestEntegre(unittest.TestCase):
         for yanitlar in (("",), ("1", ""), ("1", "h"), ("9",), ("bir",)):
             secilen, metin = self.sor(*yanitlar)
             self.assertIsNone(secilen, yanitlar)
-            self.assertIn("yazılmadı", metin)
+            self.assertRegex(metin, "yazılmadı|değiştirilmedi")
         self.assertFalse(self.gunluk.exists(), "hiçbir araç çağrılmadı")
+
+    def test_integrate_question_says_how_to_cancel(self):
+        istemler = []
+        entegre.secimi_sor({}, girdi=lambda istem: istemler.append(istem) or "", out=lambda *_: None)
+        self.assertTrue(istemler[0].startswith("Hangilerine kurulsun? Numaraları virgülle yazın (ör. 1,3)"), istemler)
+        self.assertTrue(istemler[0].endswith("Vazgeçmek için yalnızca Enter'a basın: "), istemler)
         self.assertFalse((self.ev / ".claude" / "skills").exists())
 
     def test_cli_integrate_without_tools_refuses_when_it_cannot_ask(self):
@@ -102,7 +108,7 @@ class TestEntegre(unittest.TestCase):
         kod, cikti = self.calistir()
         self.assertEqual(kod, 0, cikti)
         beceri = (entegre.config.DATA_DIR / "beceri" / "SKILL.md").read_text(encoding="utf-8")
-        for yol in (".claude/skills", ".agents/skills", ".gemini/config/skills"):
+        for yol in (".claude/skills", ".codex/skills", ".gemini/config/skills", ".kimi-code/skills"):
             self.assertEqual((self.ev / yol / "theaipanel" / "SKILL.md").read_text(encoding="utf-8"), beceri)
         cagrilar = self.gunluk.read_text()
         panel = str((self.bin / "theaipanel").resolve())
@@ -115,6 +121,28 @@ class TestEntegre(unittest.TestCase):
         self.assertIn("[mcp_servers.theaipanel]\ntool_timeout_sec = 900\n", codex)
         self.assertIn("[baska]\na = 1", codex, "oteki tablolar korunur")
         self.assertIn("Kimi Code cannot ask", cikti.replace("Kimi Code kullanıcıya", "Kimi Code cannot ask"))
+
+    def test_old_shared_copy_moves_to_each_tools_own_folder(self):
+        beceri = (entegre.config.DATA_DIR / "beceri" / "SKILL.md").read_text(encoding="utf-8")
+        eski = self.ev / ".agents" / "skills" / "theaipanel"
+        eski.mkdir(parents=True)
+        (eski / "SKILL.md").write_text(beceri)
+        (self.ev / ".agents" / "skills" / "baska-beceri").mkdir()           # başkasınınkine dokunulmaz
+        kod, cikti = self.calistir(["codex"])
+        self.assertEqual(kod, 0, cikti)
+        self.assertIn("Eski ortak beceri kopyası bulundu", cikti)
+        self.assertFalse(eski.exists(), "eski ortak kopya Çöp Sepeti'ne taşındı")
+        self.assertTrue((self.ev / ".agents" / "skills" / "baska-beceri").is_dir())
+        self.assertEqual((self.ev / ".codex/skills/theaipanel/SKILL.md").read_text(encoding="utf-8"), beceri)
+        # Kimi kurulu (kimi komutu var): beceriyi eski kopyadan görüyordu, kendi kopyası yazıldı.
+        self.assertEqual((self.ev / ".kimi-code/skills/theaipanel/SKILL.md").read_text(encoding="utf-8"), beceri)
+
+    def test_two_tools_pointing_to_one_folder_get_no_skill(self):
+        with mock.patch.dict(os.environ, {"KIMI_CODE_HOME": str(self.ev / ".codex")}):
+            kod, cikti = self.calistir(["codex", "kimi"], mcp=False)
+        self.assertEqual(kod, 1)
+        self.assertIn("Kural: her ajan aracının beceri klasörü ayrı olmalı", cikti)
+        self.assertFalse((self.ev / ".codex/skills/theaipanel").exists())
 
     def test_second_run_keeps_existing_and_kimi_file_is_merged(self):
         (self.ev / ".kimi-code").mkdir()

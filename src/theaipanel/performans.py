@@ -489,8 +489,18 @@ def is_ozeti(s: dict) -> str:
 
 # ---------------------------------------------------------------- paylaşılabilir görsel (SVG)
 
-RENK = {"kabul": "#0aac23", "ret": "#dc3c3d", "elendi": "#c2c2c2", "acik": "#fbb315"}
-YAZI, IKINCIL, CIZGI, YUZEY = "#191919", "#666666", "#e7e7e7", "#ffffff"
+# Renkler DESIGN.md paletinden (açık ve koyu tema ayrı seçilmiş; renk körlüğü ve kontrast denetlendi). Görsel paylaşıldığı
+# yerde CSS değişkeni okuyamaz, bu yüzden değerler burada sabittir. "cubuk_yazi": çubuk üstündeki sayının rengi.
+TEMALAR = {
+    "acik": {"yuzey": "#ffffff", "yazi": "#182c34", "ikincil": "#4c626b", "cizgi": "#d1dade",
+             "renk": {"kabul": "#106662", "ret": "#8e3036", "elendi": "#93a5ad", "acik": "#d6962a"},
+             "cubuk_yazi": {"kabul": "#ffffff", "ret": "#ffffff", "elendi": "#182c34", "acik": "#182c34"}},
+    "koyu": {"yuzey": "#1b292f", "yazi": "#e4eef0", "ikincil": "#afc1c8", "cizgi": "#42565f",
+             "renk": {"kabul": "#4fb3a7", "ret": "#d9616c", "elendi": "#8a9ea6", "acik": "#e3a540"},
+             "cubuk_yazi": {"kabul": "#132828", "ret": "#132828", "elendi": "#132828", "acik": "#132828"}},
+}
+# Marka simgesi (plugin/assets/icon.png ile aynı geometri): üç hakem ve editör çubuğu.
+SIMGE_ZEMIN, SIMGE_ON, SIMGE_VURGU = "#164e63", "#f4f7f6", "#f6bd60"
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 
 
@@ -503,8 +513,21 @@ def _kisalt(metin: str, n: int) -> str:
     return metin if len(metin) <= n else metin[: n - 1] + "…"
 
 
-def svg(r: dict, *, tarih: str | None = None) -> str:
-    """LinkedIn gibi yerlerde paylaşılabilecek açık renkli kart (1200 piksel genişlik)."""
+def _simge(x: float, y: float, boy: float) -> str:
+    """Marka simgesi; (x, y) sol üst köşe, boy kenar uzunluğu (512 birimlik çizimden ölçeklenir)."""
+    k = boy / 512
+    parcalar = [f'<rect x="{x}" y="{y}" width="{boy}" height="{boy}" rx="{96 * k:.1f}" fill="{SIMGE_ZEMIN}"/>']
+    for cx in (136, 256, 376):
+        parcalar.append(f'<circle cx="{x + cx * k:.1f}" cy="{y + 190 * k:.1f}" r="{46 * k:.1f}" fill="{SIMGE_ON}"/>')
+    parcalar.append(f'<rect x="{x + 96 * k:.1f}" y="{y + 300 * k:.1f}" width="{320 * k:.1f}" height="{72 * k:.1f}" '
+                    f'rx="{36 * k:.1f}" fill="{SIMGE_VURGU}"/>')
+    return '<g aria-hidden="true">' + "".join(parcalar) + "</g>"
+
+
+def svg(r: dict, *, tarih: str | None = None, tema: str = "acik") -> str:
+    """LinkedIn gibi yerlerde paylaşılabilecek kart (1200 piksel genişlik); tema: "acik" ya da "koyu"."""
+    t = TEMALAR.get(tema, TEMALAR["acik"])
+    YAZI, IKINCIL, CIZGI, YUZEY, RENK = t["yazi"], t["ikincil"], t["cizgi"], t["yuzey"], t["renk"]
     hakemler = [s for s in r["satirlar"] if s["rol"] in ("hakem", "imla")]
     digerleri = [s for s in r["satirlar"] if s["rol"] in ("editor", "duzeltici", "bagimsiz")]
     W, sol, sag = 1200, 64, 64
@@ -516,6 +539,7 @@ def svg(r: dict, *, tarih: str | None = None) -> str:
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
          f'font-family="{e(FONT)}" role="img" aria-label="{e(_("Kim ne yaptı", "Who did what"))}">',
          f'<rect width="{W}" height="{H}" fill="{YUZEY}"/>',
+         _simge(W - sag - 64, 48, 64),
          f'<text x="{sol}" y="92" font-size="44" font-weight="700" fill="{YAZI}">'
          f'{e(_("Kim ne yaptı?", "Who did what?"))}</text>']
     alt = _(f"{baslik(r)} · {r['turlar']} tur · {r['kayit']} madde", f"{baslik(r)} · {r['turlar']} rounds · "
@@ -532,7 +556,7 @@ def svg(r: dict, *, tarih: str | None = None) -> str:
         x += 24 + len(etiket) * 9 + 28
     p.append(f'<line x1="{sol}" y1="206" x2="{W - sag}" y2="206" stroke="{CIZGI}" stroke-width="1"/>')
     en_cok = max([s["kayit"] for s in hakemler] + [1])
-    cubuk_x, cubuk_w = 360, 370
+    cubuk_x, cubuk_w = 360, 280
     for i, s in enumerate(hakemler):
         y = ust + i * satir_h
         p.append(f'<text x="{sol}" y="{y}" font-size="26" font-weight="700" fill="{YAZI}">{e(s["marka"] or s["id"])}'
@@ -548,7 +572,7 @@ def svg(r: dict, *, tarih: str | None = None) -> str:
             p.append(f'<rect x="{cx:.1f}" y="{y - 20}" width="{w:.1f}" height="28" rx="4" fill="{RENK[snc]}">'
                      f'<title>{e(sonuc_adi(snc))}: {adet}</title></rect>')
             if w >= 30:
-                renk = "#0b0b0b" if snc in ("acik", "elendi") else "#ffffff"
+                renk = t["cubuk_yazi"][snc]
                 p.append(f'<text x="{cx + w / 2:.1f}" y="{y}" font-size="16" font-weight="600" fill="{renk}" '
                          f'text-anchor="middle">{adet}</text>')
             cx += w + 2
@@ -560,7 +584,7 @@ def svg(r: dict, *, tarih: str | None = None) -> str:
         sayilar = [(str(s["bulgu"]), _("bulgu", "findings")), kabul,
                    (f'{s["tek_basina"]}·{s["tek_kabul"]}', _("yalnız o · kabul", "alone · accepted")),
                    (sure_yaz(s["sure_s"]), _("model süresi", "model time"))]
-        for (deger, etiket), sx in zip(sayilar, (830, 915, 1000, W - sag)):
+        for (deger, etiket), sx in zip(sayilar, (740, 870, 1000, W - sag)):
             p.append(f'<text x="{sx}" y="{y}" font-size="{22 if sx == W - sag else 24}" font-weight="700" '
                      f'fill="{YAZI}" text-anchor="end">{e(deger)}</text>')
             p.append(f'<text x="{sx}" y="{y + 26}" font-size="14" fill="{IKINCIL}" text-anchor="end">'

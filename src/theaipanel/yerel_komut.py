@@ -44,6 +44,13 @@ def _modelleri_yaz(modeller: list[dict], out) -> None:
         out(f"  {m['ad']}  ({ym.gb(m['boyut'])})")
 
 
+def model_listesi(liste: list[dict]) -> str:
+    """"qwen3:8b (5.2 GB), gemma3:12b (8.1 GB); toplam 13.3 GB" """
+    toplam = sum(m["boyut"] or 0 for m in liste)
+    return ", ".join(f"{m['ad']} ({ym.gb(m['boyut'])})" for m in liste) + _(f"; toplam {ym.gb(toplam)}",
+                                                                               f"; total {ym.gb(toplam)}")
+
+
 def calistir(args, cfg: dict, *, girdi=input, out=print) -> int:
     eylem = args.eylem
     evet = bool(getattr(args, "yes", False))
@@ -118,6 +125,8 @@ def calistir(args, cfg: dict, *, girdi=input, out=print) -> int:
             return 0
         if eylem == "rm":
             ad = ym.model_adi_dogrula(args.model)
+            if not ym.kayit.panelin_modeli_mi(ad):
+                raise ym.panelin_modeli_degil_hatasi(ad)
             ym.baslat(cfg)
             boyut = next((m["boyut"] for m in ym.modeller(ym.adres(cfg)) if m["ad"] in (ad, ad + ":latest")), None)
             kullanan = ym.rollerde_kullanilan(cfg, ad)
@@ -132,29 +141,29 @@ def calistir(args, cfg: dict, *, girdi=input, out=print) -> int:
             return 0
         if eylem == "uninstall":
             plan = ym.kaldirma_plani()
-            klasor = ym.modeller_klasoru()
-            boyut = ym.klasor_boyutu(klasor) if klasor.exists() else 0
             if plan["yontem"] == "yok":
                 out(_("Ollama kurulu değil.", "Ollama is not installed."))
-                if getattr(args, "models", False) and klasor.exists() and sor(
-                        f"İndirilen modeller ({klasor}, {ym.gb(boyut)}) Çöp Sepeti'ne taşınsın mı?",
-                        f"Move the downloaded models ({klasor}, {ym.gb(boyut)}) to the Trash?"):
-                    from .kaldir import cope_tasi
-                    out(_("Modeller Çöp Sepeti'ne taşındı: ", "Models were moved to the Trash: ")
-                        + str(cope_tasi(klasor)))
                 return 0
-            if not sor("Ollama kaldırılsın mı?", "Uninstall Ollama?"):
+            if not plan["panelin"]:
+                raise ym.panelin_ollamasi_degil_hatasi(ym.ollama_yolu())
+            if not sor("Panelin kurduğu Ollama kaldırılsın mı?", "Uninstall the Ollama the panel installed?"):
                 return 1
-            modelleri_de = bool(getattr(args, "models", False)) and klasor.exists() and sor(
-                f"İndirilen modeller de ({klasor}, {ym.gb(boyut)}) Çöp Sepeti'ne taşınsın mı?",
-                f"Also move the downloaded models ({klasor}, {ym.gb(boyut)}) to the Trash?")
-            for satir in ym.kaldir(out, modelleri_de=modelleri_de):
+            modelleri_de = False
+            if getattr(args, "models", False):
+                panelinkiler = ym.panelin_modelleri(cfg)
+                if panelinkiler:
+                    liste = model_listesi(panelinkiler)
+                    modelleri_de = sor(f"Panelin indirdiği modeller de silinsin mi? {liste}",
+                                       f"Also remove the models the panel downloaded? {liste}")
+                else:
+                    out(_("Panelin indirdiği bir model yok.", "There is no model the panel downloaded."))
+            for satir in ym.kaldir(out, modelleri_de=modelleri_de, cfg=cfg):
                 out(satir)
-            if klasor.exists() and not modelleri_de:
-                out(_(f"Modeller yerinde kaldı: {klasor} ({ym.gb(boyut)}). Onları da kaldırmak için: "
-                      f"theaipanel ollama uninstall --models",
-                      f"The models stay in {klasor} ({ym.gb(boyut)}). To remove them too: "
-                      f"theaipanel ollama uninstall --models"))
+            klasor = ym.modeller_klasoru()
+            if klasor.exists():
+                out(_(f"Modellerin klasörü yerinde kaldı: {klasor}. Panel, kendi indirmediği modellere dokunmaz.",
+                      f"The models folder stays in place: {klasor}. The panel does not touch models it did not "
+                      f"download."))
             return 0
     except ym.YerelHata as e:
         out(str(e))

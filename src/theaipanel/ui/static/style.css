@@ -19,6 +19,9 @@
   --koyu-kenar: #42565f;
   --koyu-vurgu: #8de0d5;
   --golge: 0 1px 2px #14283212;
+  --pencere-golgesi: 0 12px 32px #14283229;
+  --pencere-kenari: transparent;
+  --perde: color-mix(in srgb, #0a1418 45%, transparent);
   --kontrol-kenari: color-mix(in srgb, var(--soluk) 65%, var(--kenar));
 
   --kose-sm: 6px;
@@ -69,6 +72,9 @@
     --hata: #ffb6bb;
     --hata-zemin: #442a2e;
     --golge: none;
+    --pencere-golgesi: none;
+    --pencere-kenari: var(--kenar);
+    --perde: color-mix(in srgb, #05090b 70%, transparent);
   }
 }
 
@@ -121,25 +127,51 @@ a:hover {
 }
 
 .marka {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--metin);
   font-size: 1.125rem;
   font-weight: var(--sayfa-basligi-agirligi);
   text-decoration: none;
 }
 
+.marka img {
+  display: block;
+  border-radius: var(--kose-sm);
+}
+
 .marka:hover {
   text-decoration-line: underline;
 }
 
+/* Üst menü: sekmeler hap biçiminde; etkin sekme vurgu zemininde (yalnızca renk değil, kalınlık da değişir). */
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--bosluk-sm) var(--bosluk-md);
+  gap: var(--bosluk-xs);
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 12px;
+  border-radius: var(--kose-hap);
+  color: var(--soluk);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+nav a:hover {
+  background: var(--zemin);
+  color: var(--metin);
 }
 
 nav a[aria-current] {
+  background: var(--vurgu-zemin);
+  color: var(--vurgu);
   font-weight: var(--etiket-agirligi);
-  text-decoration-thickness: 2px;
 }
 
 main {
@@ -361,7 +393,7 @@ a.birincil:hover, button.birincil:enabled:hover {
   margin-top: var(--bosluk-sm);
 }
 
-.calisma-icerigi, .rehber-icerigi, .ayar-duzeni {
+.calisma-icerigi, .rehber-icerigi, .ayar-duzeni, .yerel-duzeni {
   display: grid;
   gap: var(--bosluk-xl);
 }
@@ -768,6 +800,17 @@ th, td {
   text-align: start;
 }
 
+/* Tablo hücrelerinde kelimeler bölünmez (sayfanın genelindeki "her yerden kır" kuralı burada geçmez). Dar ekranda
+   tablo sığmazsa sütunlar harf harf ezilmez, tablo kendi kutusunda yana kaydırılır. */
+.tablo-kutusu :is(th, td) {
+  overflow-wrap: normal;
+  min-width: 4ch;
+}
+
+.tablo-kutusu th {
+  white-space: nowrap;
+}
+
 th {
   background: var(--zemin);
 }
@@ -803,6 +846,15 @@ th {
 /* Çalışma listesinde satır eylemleri, arşiv/çöp kutusu bağlantıları */
 .calisma-satiri {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, .65fr) minmax(0, 1.3fr) auto;
+}
+
+/* Arşiv ve çöp kutusu satırları: kendi sütunları (çalışma listesinin beş sütununu paylaşmaz). */
+.arsiv-satiri {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.cop-satiri {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
 }
 
 .satir-eylemleri {
@@ -846,16 +898,20 @@ button.tehlike:enabled:hover {
   display: grid;
   place-items: center;
   padding: var(--bosluk-md);
-  background: color-mix(in srgb, var(--metin) 45%, transparent);
+  background: var(--perde);
 }
 
 .pencere {
   width: min(32rem, 100%);
   padding: var(--bosluk-lg);
-  border: 1px solid var(--kenar);
+  border: 1px solid var(--pencere-kenari);
   border-radius: var(--kose-lg);
   background: var(--yuzey);
-  box-shadow: 0 12px 32px #0003;
+  box-shadow: var(--pencere-golgesi);
+}
+
+.pencere .eylemler {
+  margin-top: var(--bosluk-lg);
 }
 
 .pencere h2 {
@@ -962,7 +1018,26 @@ h2[tabindex="-1"]:focus {
   margin-top: var(--bosluk-md);
   border: 1px solid var(--kenar);
   border-radius: var(--kose-md);
-  background: #fff;
+}
+/* Görselin rengi: açık / koyu kart seçimi (iki durumlu düğme çifti) */
+.gorsel-temasi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-sm);
+  margin-top: var(--bosluk-md);
+}
+.gorsel-temasi[hidden] {
+  display: none;
+}
+.gorsel-temasi button {
+  min-height: 2rem;
+  padding: 2px 12px;
+}
+.gorsel-temasi button[aria-pressed="true"] {
+  border-color: var(--vurgu);
+  background: var(--vurgu-zemin);
+  color: var(--vurgu);
 }
 .performans-eylemleri {
   display: flex;
@@ -980,4 +1055,169 @@ h2[tabindex="-1"]:focus {
 }
 .performans-tablosu table {
   font-size: 0.875rem;
+}
+
+/* Yerel modeller */
+.yerel-duzeni > .panel > p + p {
+  margin-top: var(--bosluk-sm);
+}
+
+.bolum-eylemi, .bolum-notu {
+  margin-top: var(--bosluk-md);
+}
+
+.panel-listesi {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.model-satiri {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 6rem minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: var(--bosluk-sm) var(--bosluk-md);
+  padding-block: var(--bosluk-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.model-satiri + .model-satiri {
+  border-top: 1px solid var(--kenar);
+}
+
+.model-adi {
+  font-family: var(--mono-ailesi);
+  font-size: var(--mono-boyutu);
+  overflow-wrap: anywhere;
+}
+
+.model-boyutu {
+  text-align: end;
+}
+
+.model-satiri > button {
+  padding: 4px 12px;
+}
+
+.alan-etiketi {
+  display: block;
+  margin-top: var(--bosluk-md);
+  margin-bottom: var(--bosluk-xs);
+  font-size: var(--etiket-boyutu);
+  font-weight: var(--etiket-agirligi);
+  line-height: var(--etiket-satiri);
+}
+
+.indirme-satiri {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--bosluk-sm);
+  max-width: 36rem;
+}
+
+.ilerleme-etiketi {
+  display: block;
+  margin-bottom: var(--bosluk-sm);
+  font-weight: var(--etiket-agirligi);
+}
+
+.ilerleme {
+  display: block;
+  width: 100%;
+  height: .625rem;
+  margin-bottom: var(--bosluk-sm);
+  border: 0;
+  border-radius: var(--kose-hap);
+  overflow: hidden;
+  appearance: none;
+  background: var(--kenar);
+  color: var(--vurgu);
+}
+
+.ilerleme::-webkit-progress-bar {
+  border-radius: var(--kose-hap);
+  background: var(--kenar);
+}
+
+.ilerleme::-webkit-progress-value {
+  border-radius: var(--kose-hap);
+  background: var(--vurgu);
+}
+
+.ilerleme::-moz-progress-bar {
+  border-radius: var(--kose-hap);
+  background: var(--vurgu);
+}
+
+@media (max-width: 40rem) {
+  .model-satiri, .indirme-satiri {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .model-boyutu {
+    text-align: start;
+  }
+
+  .model-satiri > button {
+    justify-self: start;
+  }
+}
+
+/* Fark görünümü (changes.diff): eklenen ve silinen satırlar renkli zeminde; işaretler (+ / -) yerinde kalır. */
+.markdown pre.fark {
+  padding: var(--bosluk-sm) 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fark span {
+  display: block;
+  padding-inline: var(--bosluk-md);
+}
+
+.fark-ekle {
+  background: var(--vurgu-zemin);
+}
+
+.fark-sil {
+  background: var(--hata-zemin);
+}
+
+.fark-dosya, .fark-konum {
+  color: var(--soluk);
+}
+
+/* Karar adımı: kaç maddeye karar verildiği (yapışkan bildirim alanının başında, kaydırınca da görünür). */
+.kararlar .ust-bildirimler {
+  top: 0;
+  margin-inline: calc(-1 * var(--bosluk-sm));
+  padding: var(--bosluk-sm);
+  background: var(--yuzey);
+}
+
+.karar-sayaci {
+  display: grid;
+  grid-template-columns: auto 12rem;
+  justify-content: start;
+  align-items: center;
+  gap: var(--bosluk-xs) var(--bosluk-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.karar-sayaci[hidden] {
+  display: none;
+}
+
+.karar-sayaci .ilerleme {
+  margin: 0;
+}
+
+.karar-sayaci-metni strong {
+  font-weight: var(--etiket-agirligi);
+}
+
+@media (max-width: 40rem) {
+  .karar-sayaci {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

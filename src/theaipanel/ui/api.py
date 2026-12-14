@@ -166,7 +166,8 @@ def calisma(ad: str, isler) -> dict:
 
 def _performans_yaniti(r: dict) -> dict:
     from .. import performans
-    return {"rapor": r, "markdown": "\n".join(performans.markdown(r)), "svg": performans.svg(r)}
+    return {"rapor": r, "markdown": "\n".join(performans.markdown(r)), "svg": performans.svg(r),
+            "svg_koyu": performans.svg(r, tema="koyu")}
 
 
 def performans(ad: str) -> dict:
@@ -179,7 +180,9 @@ def performans_hepsi() -> dict:
     """Arşivde olmayan, en az bir turu çalışmış bütün çalışmaların birleşik raporu."""
     from .. import performans as prf
     raporlar = [prf.hesapla(d) for d in prf.tum_calismalar(pathlib.Path(rnd.RUNS_DIR))]
-    return _performans_yaniti(prf.birlestir(raporlar)) if raporlar else {"rapor": None, "markdown": "", "svg": ""}
+    if not raporlar:
+        return {"rapor": None, "markdown": "", "svg": "", "svg_koyu": ""}
+    return _performans_yaniti(prf.birlestir(raporlar))
 
 
 # --- veri koruma ----------------------------------------------------------------------------

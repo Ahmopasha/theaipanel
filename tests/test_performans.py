@@ -202,6 +202,24 @@ class TestBirlestirVeBicim(Taban):
         r["satirlar"][0]["model"] = "<script>&"
         self.assertNotIn("<script>", performans.svg(r))
 
+    def test_svg_paleti_ve_koyu_tema(self):
+        # Paylaşılabilir kart DESIGN.md paletini kullanır; koyu temanın zemini koyu, çubuk renkleri ayrı seçilmiştir.
+        r = performans.hesapla(calisma_kur(self.kok))
+        acik, koyu = performans.svg(r, tarih="2026-12-13"), performans.svg(r, tarih="2026-12-13", tema="koyu")
+        for metin, tema in ((acik, "acik"), (koyu, "koyu")):
+            with self.subTest(tema=tema):
+                ET.fromstring(metin)
+                t = performans.TEMALAR[tema]
+                self.assertIn(f'<rect width="1200" height=', metin)
+                self.assertIn(f'fill="{t["yuzey"]}"', metin)
+                self.assertIn(performans.SIMGE_ZEMIN, metin)          # marka simgesi
+                for eski in ("#0aac23", "#dc3c3d", "#fbb315", "#191919"):
+                    self.assertNotIn(eski, metin)
+        self.assertEqual(performans.TEMALAR["acik"]["renk"]["kabul"], "#106662")
+        self.assertIn('fill="#1b292f"', koyu)
+        self.assertNotIn('fill="#ffffff"/>', koyu.split("\n")[1])
+        self.assertEqual(performans.svg(r, tarih="2026-12-13", tema="bilinmiyor"), acik)
+
     def test_model_degisince_ayri_satir_ve_kendi_suresi(self):
         # Dış inceleme 0.9.0: aynı hakem kimliği 1. turda A modeli (10 sn), 2. turda B modeli (40 sn).
         d = self.kok / "2026-12-13_iki-model"
@@ -299,6 +317,7 @@ class TestKomutVeArayuz(Taban):
         v = api.performans("2026-12-12_bir")
         self.assertEqual(v["rapor"]["kayit"], 5)
         self.assertTrue(v["svg"].startswith("<svg"))
+        self.assertTrue(v["svg_koyu"].startswith("<svg"))
         self.assertIn("## Kim ne yaptı", v["markdown"])
         self.assertEqual(api.performans_hepsi()["rapor"]["calisma_sayisi"], 2)
         from theaipanel import arsiv
