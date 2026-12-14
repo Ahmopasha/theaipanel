@@ -9,6 +9,7 @@ onayladığınız düzeltmeleri bir düzeltici modele uygulatır ve metin kabul 
 > a reviser applies only what you accepted. The interface, messages and reports are Turkish only for now.
 
 [![Ahmopasha/theaipanel MCP server](https://glama.ai/mcp/servers/Ahmopasha/theaipanel/badges/score.svg)](https://glama.ai/mcp/servers/Ahmopasha/theaipanel)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/ahmopasha/theaipanel)
 
 > Durum: erken sürüm. Panelin bütün iletileri, raporları ve web arayüzü Türkçedir; yalnızca komut ve seçenek adları İngilizcedir. macOS ve Linux; Windows deneysel.
 

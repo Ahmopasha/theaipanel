@@ -2,6 +2,11 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
+## [Yayımlanmadı]
+
+### Değişti
+- README'de Glama rozetinin yanında "Listed on mcpservers.org" rozeti (panel mcpservers.org listesinde).
+
 ## [0.10.0] - 2026-12-14
 
 Tasarım düzeltmeleri (web arayüzü): 0.2.1 tasarım turundan sonra eklenen sayfalar `DESIGN.md` kurallarına çekildi.
