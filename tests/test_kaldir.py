@@ -64,6 +64,25 @@ class TestUninstall(unittest.TestCase):
         self.assertNotIn("baska", "\n".join(satirlar))
         self.assertNotIn("marketplace remove", "\n".join(satirlar))
 
+    def test_old_marketplace_install_is_named_as_such(self):
+        # Eski pazar adıyla kurulmuş eklenti yalnızca o adla kaldırılır; satır bunu ve yeni adı söyler.
+        (self.ev / ".claude" / "plugins").mkdir(parents=True)
+        (self.ev / ".claude" / "plugins" / "installed_plugins.json").write_text(json.dumps(
+            {"plugins": {"theaipanel@theaipanel": []}}))
+        satir = next(s for s in kaldir.eklenti_komutlari() if s.startswith("Claude Code"))
+        self.assertIn("/plugin uninstall theaipanel@theaipanel", satir)
+        self.assertIn("theaipanel@ahmopasha", satir)
+
+    def test_backups_are_summarised_not_listed_one_by_one(self):
+        ayar = self.ev / ".codex" / "config.toml"
+        ayar.parent.mkdir(parents=True)
+        for i in range(12):
+            (ayar.parent / f"config.toml.theaipanel-2026120{i % 9}-12000{i}.bak").write_text("x")
+        ozet = kaldir.yedek_ozeti(kaldir.yedekler())
+        self.assertEqual(len(ozet.splitlines()), 2, ozet)
+        self.assertIn("12 yedek dosya", ozet)
+        self.assertIn("config.toml.theaipanel-*.bak  (12)", ozet)
+
     def kur(self, eski=False):
         """integrate'in bıraktığı hâl: her araçta kendi beceri klasörü ve dört MCP kaydı. eski=True: 0.10.0
         öncesi düzen (Codex ile Kimi'nin ortak ~/.agents/skills kopyası)."""
@@ -118,6 +137,31 @@ class TestUninstall(unittest.TestCase):
         self.assertTrue((self.ev / ".kimi-code/skills/theaipanel").is_dir())
         self.assertTrue(kaldir.mcp_kaydi_var("kimi"))
         self.assertFalse(self.gunluk.exists())
+
+    def test_unreadable_tool_folder_does_not_crash(self):
+        # Seçilmeyen bir aracın klasörü okunamıyorsa (izin) --dry-run --tools agy çökmeden çalışır.
+        self.kur()
+        gercek = pathlib.Path.is_file
+        def is_file(yol):
+            if ".claude" in yol.parts:
+                raise PermissionError(13, "izin yok", str(yol))
+            return gercek(yol)
+        with mock.patch.object(pathlib.Path, "is_file", is_file):
+            kod, cikti = self.calistir(goster=True, araclar=["agy"])
+        self.assertEqual(kod, 0, cikti)
+        self.assertIn("Antigravity: beceri klasörü", cikti)
+
+    def test_what_stays_is_said_before_the_question(self):
+        # Ayar dosyaları ve yedekleri silinmez: bu, onay sorulmadan önce söylenir (iş bittikten sonra değil).
+        self.kur()
+        olaylar = []
+        kaldir.calistir(self.cfg, girdi=lambda istem: olaylar.append(("soru", istem)) or "", out=lambda m: olaylar.append(("satir", m)))
+        kalan = next(i for i, (tur, m) in enumerate(olaylar) if tur == "satir" and m.startswith("Geride kalanlar"))
+        soru = next(i for i, (tur, _m) in enumerate(olaylar) if tur == "soru")
+        self.assertLess(kalan, soru)
+        self.assertIn("--self", olaylar[kalan][1])
+        _kod, kuru = self.calistir(goster=True)
+        self.assertIn("Geride kalanlar", kuru)
 
     def test_removes_only_from_the_chosen_tools(self):
         self.kur()
@@ -251,7 +295,7 @@ class TestUninstall(unittest.TestCase):
         self.assertFalse(onbellek.exists())
         self.assertTrue((self.calismalar / "2026-01-01_deneme").is_dir(), "çalışmalar --self ile kalır")
         self.assertEqual(komutlar, [["/opt/pipx", "uninstall", "theaipanel"]])
-        self.assertIn("yedekleri yerinde bırakıldı", cikti)
+        self.assertIn("yedek dosya yerinde bırakıldı", cikti)
 
     def test_self_does_not_uninstall_the_program_without_its_own_yes(self):
         config.USER_CONFIG_DIR.mkdir(parents=True)

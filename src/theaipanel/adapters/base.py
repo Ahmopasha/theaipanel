@@ -589,7 +589,9 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
         elif not result.ok:
             outcome = classify_failure(result.error, result.failure)
             if outcome == FORMAT:            # metin revizörü: yeni denemede yeni işaretler gelir, not onları söyler
-                note = retry_note(result.error + " (bu denemedeki yeni işaret satırlarını kullan)")
+                from ..dil import istem
+                note = retry_note(result.error + istem(" (bu denemedeki yeni işaret satırlarını kullan)",
+                                                       " (use the new marker lines from this attempt)"))
         log.append(_log_entry(result, result.duration_s, outcome))
         kullanim.kaydet(current.name, f"{label}.try{attempt}", raw_dir, result, ok=outcome == OK)
         if outcome in (OK, QUOTA, AUTH) or retries < 1:

@@ -18,7 +18,8 @@
 - **Son kabul:** kabul etmeden önce son taslağı tarayıcıda düzenleyebilirsiniz ("Son taslağı düzenle"); örneğin
   `[YAZAR: ...]` notlarını doldurur ya da silersiniz. "Sonraki [YAZAR] notuna git" düğmesi notları sırayla seçer.
   Kaydedince son kabul raporu yeni metne göre yenilenir. Panelin ürettiği ilk hâl yanında `draft.panel.md` olarak
-  saklanır. Düzenlenen metin hiçbir modele gönderilmez; düzenleme sürerken son kabul düğmeleri kapalıdır.
+  saklanır. Kaydetmek metni yalnız bu bilgisayarda günceller. Doğrulama turu açarsanız güncel metin seçilen
+  modellere gönderilir. Düzenleme sürerken son kabul düğmeleri kapalıdır.
 - **Son metin:** biten bir çalışmanın sayfası "Son metin" sekmesiyle açılır. Metin okunur biçimde gösterilir,
   dosyanın bilgisayarınızdaki yeri yazılır ve "Kopyala" ile tamamı panoya alınır.
 - **Yeni çalışma:** metni yapıştırın ya da dosyadan yükleyin (.md, .txt, .tex), görev tanımını doldurun, ölçütü seçin.

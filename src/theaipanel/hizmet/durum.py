@@ -34,6 +34,16 @@ def _oku(p: pathlib.Path, kok: pathlib.Path | None = None) -> str | None:
         return None
 
 
+def _oku_bayt(p: pathlib.Path, kok: pathlib.Path) -> bytes | None:
+    """_oku gibi, ama baytları döndürür (içerik ve özeti aynı okumadan)."""
+    try:
+        if kok.resolve() not in p.resolve().parents:
+            return None
+        return p.read_bytes()
+    except (OSError, RuntimeError):
+        return None
+
+
 def son_tur(run_dir: pathlib.Path) -> int:
     turlar = []
     for d in run_dir.glob("tur-*"):
@@ -190,18 +200,19 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
     kararlar = None
     kt = karar_turu(run_dir, d) if d in KARAR_DURUMLARI else None
     if kt:
-        ham = _oku(run_dir / f"tur-{kt:02d}" / "decisions.yaml", run_dir)
+        # İçerik ve sürüm özeti aynı baytlardan (tek okuma): iki okuma arasına giren bir kayıt, eski içeriği yeni
+        # özetle gösterip sonraki kaydın onu ezmesine yol açmasın.
+        bayt = _oku_bayt(run_dir / f"tur-{kt:02d}" / "decisions.yaml", run_dir)
         try:
-            kararlar = yaml.safe_load(ham or "") or None
-        except yaml.YAMLError:
+            kararlar = (yaml.safe_load(bayt.decode("utf-8")) or None) if bayt is not None else None
+        except (yaml.YAMLError, UnicodeDecodeError):
             kararlar = None
         if isinstance(kararlar, dict):
             import hashlib
             from ..round import onay_bekleyen_planlar
             kararlar["round"] = kt
             # Sayfanın gördüğü sürüm: kaydederken karşılaştırılır (eski sekme yenisinin kaydını ezemez).
-            kararlar["sha256"] = hashlib.sha256(
-                (run_dir / f"tur-{kt:02d}" / "decisions.yaml").read_bytes()).hexdigest()
+            kararlar["sha256"] = hashlib.sha256(bayt).hexdigest()
             # Editörün önerisi dosyada öylece duran (kullanıcının henüz seçmediği) plan maddeleri.
             kararlar["onay_bekleyen"] = onay_bekleyen_planlar(run_dir / f"tur-{kt:02d}")
         else:

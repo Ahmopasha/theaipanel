@@ -519,8 +519,38 @@ class TestUctanUca(SunucuTabani):
         d.mkdir(parents=True)
         eski = (datetime.datetime.now() - datetime.timedelta(days=31)).isoformat(timespec="seconds")
         (d / arsiv.COP_BILGISI).write_text(js.dumps({"ad": "eski", "silinme": eski}))
+        from theaipanel import sahiplik
+        sahiplik.isaretle(d)                     # panelin taşıdığı öğe: kalıcı silinir
         self.assertEqual(arsiv.temizle(), ["eski__20260101-000000"])
         self.assertFalse(d.exists())
+
+    def test_trash_cleanup_skips_items_it_cannot_prove_are_panel_works(self):
+        # Kendiliğinden kalıcı silme yalnızca panelin taşıdığı (silinme kaydı ve panel kaydı olan) öğelere yapılır.
+        import datetime
+        import json as js
+        from theaipanel import arsiv
+        eski = (datetime.datetime.now() - datetime.timedelta(days=31)).isoformat(timespec="seconds")
+        kayitsiz = self.works / ".cop" / "kayitsiz__20260101-000000"     # silinme kaydı yok
+        kayitsiz.mkdir(parents=True)
+        (kayitsiz / "notlar.txt").write_text("kullanıcı dosyası", encoding="utf-8")
+        yabanci = self.works / ".cop" / "yabanci__20260101-000000"       # kayıt var, panel kaydı yok
+        yabanci.mkdir()
+        (yabanci / arsiv.COP_BILGISI).write_text(js.dumps({"ad": "yabanci", "silinme": eski}))
+        (yabanci / "veri.csv").write_text("1,2\n", encoding="utf-8")
+        atlanan = []
+        self.assertEqual(arsiv.temizle(atlanan=atlanan), [])
+        self.assertTrue(kayitsiz.is_dir() and yabanci.is_dir())
+        self.assertEqual(sorted(atlanan), ["kayitsiz__20260101-000000", "yabanci__20260101-000000"])
+
+    def test_trash_rejects_names_it_could_not_list_again(self):
+        from theaipanel import arsiv
+        tuhaf = self.works / "boşluklu ad"
+        tuhaf.mkdir()
+        (tuhaf / "brief.md").write_text("b", encoding="utf-8")
+        (tuhaf / "metin.md").write_text("m", encoding="utf-8")
+        with self.assertRaises(arsiv.ArsivHatasi):
+            arsiv.sil(tuhaf)
+        self.assertTrue(tuhaf.is_dir())
 
     def test_cli_respects_ui_lock(self):
         from theaipanel import cli

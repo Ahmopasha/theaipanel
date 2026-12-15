@@ -1,0 +1,63 @@
+# TheAIWorkers
+
+Bir kod görevini bölümlere ayırıp her bölümü yalıtılmış bir işçi modele yaptırır; isteğe bağlı bir danışman model
+birleşik yamayı risk açısından okur. The AI Panel'in kardeş ürünüdür ve panelin çekirdeğini (adaptörler, yalıtım,
+veri koruma, kullanım kaydı, MCP sunucusu) kullanır.
+
+- **Kod çalıştırmaz.** İşçiler araç kullanamaz; dosyaların içeriği istemde gider, yanıt olarak dosyaların tam yeni
+  hâli gelir. Panel test çalıştırmaz, commit ve push yapmaz. Testleri siz ya da masaüstü programınız kendi kum
+  havuzunda çalıştırır.
+- **İki onay kapısı.** Kapı 1: ekip planı (bölümler, roller, modeller, görev tanımları, riskler, tahmini çağrı
+  sayısı). Kapı 2: yama ve risk notları; uygulayın, bir bölümü notla düzelttirin ya da reddedin.
+- **Onay gösterilene bağlıdır.** Onaydan sonra plan, dosyalar ya da yama değiştiyse işlem yapılmaz.
+- **Depoya yalnız uygulamada yazılır.** Plan onaylandıktan sonra çalışma ağacında değişen bir dosya varsa hiçbir
+  dosya yazılmaz.
+
+## Kurulum
+
+```bash
+pipx install theaiworkers
+```
+
+theaipanel 0.11.1 ya da daha yenisi (0.12'den eski) gerekir; birlikte kurulur.
+
+## Kullanım
+
+```bash
+theaiworkers new giris-duzelt --repo . --title "Giriş hatası" --file src/giris.py --file tests/test_giris.py
+theaiworkers split 2026-12-15_giris-duzelt --tool claude      # isteğe bağlı: yönetici bölümlere ayırır
+theaiworkers plan 2026-12-15_giris-duzelt ekip.yaml          # planı denetler, uyarıları gösterir
+theaiworkers approve 2026-12-15_giris-duzelt                 # Kapı 1
+theaiworkers run 2026-12-15_giris-duzelt
+theaiworkers show 2026-12-15_giris-duzelt                    # yama ve risk notları
+theaiworkers apply 2026-12-15_giris-duzelt                   # Kapı 2 (ya da revise / reject)
+```
+
+Ekip planı örneği (`ekip.yaml`):
+
+```yaml
+yol: a                      # a: ekibi siz verdiniz · b: birlikte kurduk · c: masaüstü programı tasarladı
+bolumler:
+  - id: B1
+    baslik: Giriş denetimi
+    aciklama: Boş parolada açık bir hata ver.
+    dosyalar: [src/giris.py]
+    riskler: [Eski istemciler boş parolayı "misafir" sayıyor olabilir]
+  - id: B2
+    baslik: Test
+    aciklama: Boş parola için test yaz.
+    dosyalar: [tests/test_giris.py]
+ekip:
+  isciler:
+    - {arac: codex, gorev: Python geliştiricisi, bolumler: [B1, B2]}
+  danisman: {arac: claude, gorev: Güvenlik açısından oku}
+test_onerisi: python -m unittest tests.test_giris
+```
+
+Masaüstü programlarında (Claude Code, Codex, Antigravity, Kimi) eklenti klasörü `plugin-workers/` MCP araçlarını
+(`workers_*`) ve beceriyi verir. Onaylar sunucunun kendi penceresinden gelir; pencere gösteremeyen Kimi'de onay
+sayfası açılır, Antigravity pencereyi göstermezse `theaiworkers ui` komutunu kendi terminalinizde çalıştırın.
+
+Görevler `~/theaiworkers-gorevler` klasöründe tutulur (`THEAIWORKERS_DIR` ya da
+panelin yapılandırmasında `workers.dir` ile değiştirilebilir). Her görev klasöründe plan, onaylar, taban ve aday
+dosyalar, `sonuc.patch`, karma zincirli günlük ve kullanım kaydı bulunur.

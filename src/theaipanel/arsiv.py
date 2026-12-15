@@ -21,6 +21,7 @@ COP_ADI = ".cop"
 COP_BILGISI = ".silinme.json"
 COP_GUN = 30
 _COP_AD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}__\d{8}-\d{6}(?:-\d+)?$")
+_AD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")      # çalışma adı (hizmet katmanıyla aynı kural)
 
 
 class ArsivHatasi(Exception):
@@ -71,6 +72,10 @@ def arsivden_cikar(run_dir: pathlib.Path) -> None:
 def sil(run_dir: pathlib.Path) -> str:
     """Çalışmayı çöp kutusuna taşır; çöp kutusundaki adı döndürür."""
     run_dir = pathlib.Path(run_dir)
+    # Çöp kutusundaki ad bu kurala uymazsa öğe listelenmez, geri alınamaz ve temizlenmez: taşımadan önce reddedilir.
+    if not _AD.fullmatch(run_dir.name) or ".." in run_dir.name:
+        raise ArsivHatasi(_("bu adla çalışma çöp kutusuna taşınamaz; dokunulmadı",
+                            "a work with this name cannot be moved to the trash; left alone"))
     _bos_mu(run_dir)
     cop = cop_klasoru()
     cop.mkdir(parents=True, exist_ok=True)
@@ -93,6 +98,18 @@ def _cop_ogesi(ad: str) -> pathlib.Path:
     if yol.is_symlink() or not yol.is_dir():
         raise ArsivHatasi(_("çöp kutusunda böyle bir çalışma yok", "no such work in the trash"))
     return yol
+
+
+def _silinme_kaydi(yol: pathlib.Path) -> tuple[str, datetime.datetime] | None:
+    """Çöp öğesinin silinme kaydı (.silinme.json): (ad, silinme); yoksa ya da bozuksa None."""
+    kayit = yol / COP_BILGISI
+    if kayit.is_symlink() or not kayit.is_file():
+        return None
+    try:
+        veri = json.loads(kayit.read_text(encoding="utf-8"))
+        return str(veri["ad"]), datetime.datetime.fromisoformat(veri["silinme"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def _bilgi(yol: pathlib.Path) -> dict:
@@ -132,8 +149,12 @@ def kalici_sil(cop_ad: str) -> None:
     shutil.rmtree(_cop_ogesi(cop_ad))
 
 
-def temizle(gun: int = COP_GUN) -> list[str]:
-    """Süresi dolan çöp kutusu öğelerini kalıcı siler; silinenlerin adlarını döndürür."""
+def temizle(gun: int = COP_GUN, atlanan: list | None = None) -> list[str]:
+    """Süresi dolan çöp kutusu öğelerini kalıcı siler; silinenlerin adlarını döndürür. Kendiliğinden kalıcı silme
+    yalnızca panelin taşıdığı öğelere yapılır: geçerli bir silinme kaydı (.silinme.json) olmalı ve klasör panelin
+    çalışması olmalı (sahiplik kuralı). Emin olunamayan öğe yerinde kalır; adı `atlanan` listesine eklenir (kullanıcı
+    çöp kutusundan kendisi silebilir)."""
+    from .sahiplik import neden_degil
     cop = cop_klasoru()
     if not cop.is_dir():
         return []
@@ -141,7 +162,12 @@ def temizle(gun: int = COP_GUN) -> list[str]:
     for d in cop.iterdir():
         if not _COP_AD.fullmatch(d.name) or d.is_symlink() or not d.is_dir():
             continue
-        silinme = datetime.datetime.fromisoformat(_bilgi(d)["silinme"])
+        kayit = _silinme_kaydi(d)
+        if kayit is None or neden_degil(d):
+            if atlanan is not None:
+                atlanan.append(d.name)
+            continue
+        silinme = kayit[1]
         if (datetime.datetime.now() - silinme).days >= gun:
             shutil.rmtree(d, ignore_errors=True)
             silinen.append(d.name)

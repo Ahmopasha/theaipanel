@@ -1,0 +1,20 @@
+{
+  "name": "theaiworkers",
+  "description": "Split a code task into sections for isolated worker models and get a patch with risk notes from an advisor model. Two approval gates stay with you; it runs no code or tests. Needs the theaiworkers command.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ahmopasha"
+  },
+  "homepage": "https://github.com/Ahmopasha/theaipanel",
+  "repository": "https://github.com/Ahmopasha/theaipanel",
+  "license": "MIT",
+  "keywords": [
+    "code",
+    "multi-model",
+    "team",
+    "patch",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

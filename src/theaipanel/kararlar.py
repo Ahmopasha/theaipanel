@@ -28,11 +28,40 @@ def _hata(satirlar: list[str]) -> GateError:
                      + "\n  - ".join(satirlar))
 
 
+class _TekAnahtarliYukleyici(yaml.SafeLoader):
+    """Aynı eşlemede iki kez yazılmış anahtarı reddeder (ör. bir maddede iki `decision`): YAML'ın olağan davranışı
+    sonuncuyu sessizce kabul etmektir; kararda bu, kullanıcının gördüğünden başka bir kararın uygulanması demektir."""
+
+
+def _tek_anahtarli_esleme(loader, node, deep=False):
+    gorulen = set()
+    for anahtar_dugumu, _deger in node.value:
+        anahtar = loader.construct_object(anahtar_dugumu, deep=deep)
+        try:
+            tekrar = anahtar in gorulen
+        except TypeError:
+            continue
+        if tekrar:
+            raise yaml.constructor.ConstructorError(
+                None, None, _(f"'{anahtar}' anahtarı aynı yerde iki kez yazılmış", f"key '{anahtar}' appears twice"),
+                anahtar_dugumu.start_mark)
+        gorulen.add(anahtar)
+    return loader.construct_mapping(node, deep=deep)
+
+
+_TekAnahtarliYukleyici.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _tek_anahtarli_esleme)
+
+
 def metinden(metin: str, yol: pathlib.Path | None = None) -> dict:
-    """decisions.yaml metninden belge; YAML bozuksa ya da biçim yanlışsa GateError."""
+    """decisions.yaml metninden belge; YAML bozuksa, bir anahtar iki kez yazılmışsa ya da biçim yanlışsa GateError."""
     ad = gosterim_yolu(yol) if yol is not None else "decisions.yaml"
     try:
-        doc = yaml.safe_load(metin) or {}
+        doc = yaml.load(metin, Loader=_TekAnahtarliYukleyici) or {}
+    except yaml.constructor.ConstructorError as e:
+        yer = getattr(e, "problem_mark", None)
+        satir = _(f" (satır {yer.line + 1})", f" (line {yer.line + 1})") if yer is not None else ""
+        raise GateError(_(f"{ad}: {e.problem}{satir}. Her maddeye tek karar yazın.",
+                          f"{ad}: {e.problem}{satir}. Give each item one decision.")) from None
     except yaml.YAMLError as e:
         yer = getattr(e, "problem_mark", None)
         satir = _(f" (satır {yer.line + 1})", f" (line {yer.line + 1})") if yer is not None else ""
@@ -49,6 +78,17 @@ def metinden(metin: str, yol: pathlib.Path | None = None) -> dict:
 def oku(rd: pathlib.Path) -> dict:
     yol = rd / "decisions.yaml"
     return metinden(yol.read_text(encoding="utf-8"), yol)
+
+
+def serbest_metin(doc: dict) -> str:
+    """Karar belgesinde kullanıcının yazabildiği ve düzelticiye (sağlayıcıya) giden serbest metinler: veri koruması
+    bütün girişlerde (web, MCP, komut satırı) bunu tarar."""
+    parcalar = []
+    for bolum in ("plan", "ask", "user_items"):
+        for m in doc.get(bolum) or []:
+            if isinstance(m, dict):
+                parcalar += [str(m.get(k) or "") for k in ("action", "note", "author_input", "title", "location")]
+    return "\n".join(parcalar)
 
 
 def baslik(metin: str) -> str:

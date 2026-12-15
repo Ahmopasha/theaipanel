@@ -75,7 +75,7 @@ async function istek(url, {method = "GET", body, signal} = {}) {
     const mesaj = oturumHatasi ? yazi(kod) : veri?.hata || yazi("baglanti_hatasi");
     throw Object.assign(new Error(mesaj), {
       durum: yanit.status, kod, satirlar: veri?.satirlar, alan: veri?.alan, alicilar: veri?.alicilar,
-      alicilarIzi: veri?.alicilar_izi,
+      alicilarIzi: veri?.alicilar_izi, imza: veri?.imza, degisen: veri?.degisen,
     });
   }
   return veri;
@@ -828,6 +828,10 @@ function onayliGonderim(form, alanlar, hataKutusu) {
   // sunulandan farklıysa güncel listeyi yeniden gösterir.
   let bekleyenOnay;
   let verilenOnay = null;
+  // Aynı işlem için verilen onaylar birikir (ör. önce alıcılar, sonra veri koruma): ikinci soru onaylanınca
+  // birincisi de istekte kalır. Kullanıcı formda bir şey değiştirirse ya da sunucu durumun değiştiğini söylerse
+  // (409) birikenler silinir ve hepsi yeniden sorulur. Onaylar sunucunun verdiği içerik imzasına bağlıdır.
+  let biriken = {};
 
   function onayiKaldir() {
     panel.hidden = true;
@@ -835,13 +839,19 @@ function onayliGonderim(form, alanlar, hataKutusu) {
     bekleyenOnay = null;
   }
 
+  function onaylariSil() {
+    onayiKaldir();
+    biriken = {};
+  }
+
   function onayla() {
     const bekleyen = bekleyenOnay;
     onayiKaldir();
     if (!bekleyen) return;
+    biriken = {...biriken, ...bekleyen.ek};
     const hedef = bekleyen.tus?.form;
     if (typeof hedef?.requestSubmit === "function") {
-      verilenOnay = bekleyen.ek;
+      verilenOnay = biriken;
       try {
         hedef.requestSubmit(bekleyen.tus);
       } finally {
@@ -849,7 +859,11 @@ function onayliGonderim(form, alanlar, hataKutusu) {
       }
       return;
     }
-    gonder({...bekleyen.govde, ...bekleyen.ek}, bekleyen.tus, bekleyen.bekleme, bekleyen.eylem);
+    gonder({...bekleyen.govde, ...biriken}, bekleyen.tus, bekleyen.bekleme, bekleyen.eylem);
+  }
+
+  function imzali(hata, ek) {
+    return hata.imza ? {...ek, imza: hata.imza} : ek;
   }
 
   async function gonder(govde, tus, bekleme, eylem) {
@@ -860,13 +874,16 @@ function onayliGonderim(form, alanlar, hataKutusu) {
     await eylemCalistir(alanlar, hataKutusu, tus, bekleme, async () => {
       try {
         await eylem(body);
+        biriken = {};
       } catch (hata) {
+        if (hata.durum === 409) biriken = {};
         if (hata.durum === 422 && hata.kod === "gonderim_onayi") {
           // İlk gönderimden önce: metnin gideceği sağlayıcılar gösterilir, kullanıcı kutuyu işaretleyince gider.
           // Onay gösterilen listeye bağlıdır: sunucu liste değiştiyse yine sorar.
           const alicilar = (Array.isArray(hata.alicilar) ? hata.alicilar : []).map((a) =>
             "• " + [a.rol, a.adapter, a.model].filter(Boolean).join(" / ") + (a.veri ? " — " + a.veri : ""));
-          bekleyenOnay = {tus, bekleme, eylem, govde: body, ek: {gonderim_onayi: hata.alicilarIzi ?? true}};
+          bekleyenOnay = {tus, bekleme, eylem, govde: body,
+            ek: imzali(hata, {gonderim_onayi: hata.alicilarIzi ?? true})};
           mesaj.textContent = [hata.message, ...alicilar].join("\n");
           soru.textContent = yazi("gonderim_soru");
           etiket.firstElementChild.nextSibling.textContent = yazi("gonderim_onay");
@@ -883,7 +900,7 @@ function onayliGonderim(form, alanlar, hataKutusu) {
         }
         const aciklama = [hata.message, ...satirlar].join("\n");
         if (!onaylanabilir || body.onay) throw new Error(aciklama);
-        bekleyenOnay = {tus, bekleme, eylem, govde: body, ek: {onay: true}};
+        bekleyenOnay = {tus, bekleme, eylem, govde: body, ek: imzali(hata, {onay: true})};
         mesaj.textContent = aciklama;
         soru.textContent = yazi("veri_onay_soru");
         etiket.firstElementChild.nextSibling.textContent = yazi("veri_onay");
@@ -896,20 +913,20 @@ function onayliGonderim(form, alanlar, hataKutusu) {
   onayiKaldir();
   // Onaydan sonra metin, görev tanımı ya da ayarlar değişirse eski onay (ve eski gövde) geçersizdir: yeniden sorulur.
   // Hakem ekleme ve silme düğme tıklamasıdır (input olayı yoktur): formdaki her düğme de bekleyen onayı kapatır.
-  const degisince = (olay) => { if (olay?.target !== onay) onayiKaldir(); };
+  const degisince = (olay) => { if (olay?.target !== onay) onaylariSil(); };
   form.addEventListener("input", degisince);
   form.addEventListener("change", degisince);
   form.addEventListener("click", (olay) => {
-    if (olay?.target?.closest?.("button") && !panel.contains?.(olay.target)) onayiKaldir();
+    if (olay?.target?.closest?.("button") && !panel.contains?.(olay.target)) onaylariSil();
   });
-  alanlar.addEventListener("input", onayiKaldir);
+  alanlar.addEventListener("input", onaylariSil);
   alanlar.addEventListener("click", (olay) => {
-    if (olay.target.closest("button")) onayiKaldir();
+    if (olay.target.closest("button")) onaylariSil();
   });
   onay.addEventListener("change", () => {
     if (onay.checked) onayla();
   });
-  gonder.iptal = onayiKaldir;
+  gonder.iptal = onaylariSil;
   return gonder;
 }
 
@@ -1321,6 +1338,13 @@ async function calismaSayfasi(ad, signal) {
     bas.replaceChildren(oge("h1", veri.ad), meta, oge("p", veri.mesaj));
 
     async function iseBasla(eylem, body) {
+      // Sayfanın gördüğü işlem izi gönderilir: aşama, tur, kararlar, son taslak, alıcılar ya da karar modu bu
+      // arada başka bir yerde değiştiyse sunucu işlemi yapmaz. Az önce kaydedilen kararların özeti sayfadakinden
+      // yenidir (beklenen_kararlar_sha256), o alan izden çıkarılır. Bitirmede niyet ayrıca söylenir.
+      const iz = veri.islem_izi ? {...veri.islem_izi} : null;
+      if (iz && body && Object.hasOwn(body, "beklenen_kararlar_sha256")) delete iz.kararlar_sha256;
+      body = {...(body ?? {}), ...(iz ? {beklenen_iz: iz} : {})};
+      if (eylem === "bitir") body.niyet = veri.durum === "son_kabul" ? "son_kabul" : "acik_maddelerle";
       const yanit = await istek(api + "/" + eylem, {method: "POST", body});
       if (signal.aborted) return;
       goster({...veri, durum: "calisiyor", kararlar: null, mesaj: yazi("is_calisiyor")});
@@ -2153,21 +2177,29 @@ async function calismaAyarSayfasi(ad, signal) {
 
   function goster(guncel, basariMesaji) {
     const form = ayarFormu(guncel, signal, async (ayarlar) => {
-      const yanit = await istek(api, {method: "PUT", body: {ayarlar}, signal});
+      // Sayfanın gördüğü ayar sürümü gönderilir: başka bir yerde değiştiyse sunucu kaydetmez.
+      const yanit = await istek(api, {method: "PUT", body: {ayarlar, surum: guncel.surum}, signal});
       if (signal.aborted) return;
       const mesaj = yazi("ayarlar_kaydedildi") + (yanit.yol ? " — " + yanit.yol : ".");
       const yeniForm = goster(yanit, mesaj);
       bildir(mesaj);
       yeniForm.querySelector("button[type=submit]").focus();
     }, bildir, basariMesaji, {calismaya: true});
+    const ustte = [];
     if (guncel.kilitli) {
       form.querySelector("fieldset").disabled = true;
       const uyari = oge("p", yazi("ayarlar_kilitli"), "uyari");
       uyari.setAttribute("role", "status");
-      icerik.replaceChildren(uyari, form);
-    } else {
-      icerik.replaceChildren(form);
+      ustte.push(uyari);
     }
+    // Başlamış çalışmada karar modu ve tur sınırının geçerli değeri çalışma kaydındadır; dosya farklıysa söylenir.
+    if (Array.isArray(guncel.celiski) && guncel.celiski.length) {
+      const satirlar = guncel.celiski.map((c) => metinDoldur("ayar_celiskisi_satiri",
+        {alan: yazi(c.alan === "gate" ? "gate" : "max_rounds"), dosya: String(c.ayar_dosyasi),
+         kayit: String(c.calisma_kaydi)}));
+      ustte.push(oge("p", [yazi("ayar_celiskisi"), ...satirlar].join("\n"), "uyari"));
+    }
+    icerik.replaceChildren(...ustte, form);
     return form;
   }
 

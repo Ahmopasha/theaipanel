@@ -1,0 +1,48 @@
+---
+name: theaiworkers
+description: "Plan and run a code task with TheAIWorkers: the work is split into sections, each done by an isolated worker model, and an advisor model reads the patch for risks. Use when the user asks for a team of models, several models, or TheAIWorkers on a code change. The user approves the team plan and the patch; nothing runs code or tests."
+---
+
+# A code task with TheAIWorkers
+
+TheAIWorkers (`theaiworkers`) gives each section of a code task to one isolated worker model. Workers receive only
+their section's files in the prompt and answer with full new file contents; they cannot run commands or touch the
+disk. An optional advisor model then reads the combined patch and lists risks. **No code and no tests are run**:
+tell the user so, and suggest the test they (or you, in your own sandbox) should run before applying.
+
+Speak to the user in their language. TheAIWorkers' own screens and dialogs are in Turkish.
+
+## Steps
+
+1. **Ask first.** Use your own question cards to learn the goal, the repository folder and the files involved.
+   Never invent the goal. Then `workers_new` (or `theaiworkers new`).
+2. **Sections.** The user gives the sections. If they ask you to split the work, either propose sections yourself
+   with their risks and pitfalls, or run `workers_split` (the manager model splits it; the server asks the user to
+   confirm sending the files). Show the proposal and let the user change it.
+3. **Team, three paths** (field `yol` in the plan):
+   - **a**: the user gives the team ready-made. Save it with `workers_plan` and go through every warning with the
+     user: risky, unnecessary or costly points. If the plan has a manager, `workers_review` lets it review the plan.
+   - **b**: decide the team together in conversation, raising risks as you go.
+   - **c**: you design the team yourself without hiding any risk, then ask the user for the final word.
+   All three end with `workers_plan`, which returns errors (must be fixed), warnings and the estimated number of
+   model calls. Show that screen to the user.
+4. **Gate 1.** `workers_approve`: the server itself shows the team plan in its own dialog. Do not approve for the
+   user and do not call it before the user has seen and discussed the plan.
+5. **Run.** `workers_run` starts in the background; poll `workers_status`. If it stops (a model failed), running it
+   again resumes; finished sections are not redone.
+6. **Gate 2.** `workers_result` gives the patch, the advisor's risk notes and the workers' reports. Summarise them,
+   say that no tests were run, then the user chooses: `workers_apply` (the server asks in its own dialog, then writes
+   the files to the working tree; no commit), `workers_revise` with the user's own note for one section, or
+   `workers_reject` (the repository is untouched).
+
+## Rules
+
+- If a tool answers that the user did not confirm, stop and ask the user; never retry on your own.
+- If the client cannot show dialogs (Kimi), the server opens its approval page in the user's browser and says so:
+  tell the user to approve there. If the dialog was turned down unseen (Antigravity), tell the user and stop; they
+  can run `theaiworkers ui` or the matching command in their own terminal. Never start `theaiworkers ui` or open a
+  browser yourself.
+- Never commit, push or run the tests for the user unless they ask you to, and then only in your own sandbox.
+- Without MCP tools, use the `theaiworkers` commands (`new`, `split`, `plan`, `review`, `approve`, `run`, `show`,
+  `revise`, `apply`, `reject`, `status`); the approval prompts then appear in the user's terminal, so let the user
+  run `approve` and `apply` themselves.

@@ -216,8 +216,13 @@ def create_run(draft: pathlib.Path, brief: pathlib.Path, rubric: str, cfg: dict,
     write_json(run_dir / "ledger.json", [])
     # Girdiler denetlendi, ilk çağrı henüz yapılmadı: etkin ayarlar şimdi bu çalışmaya kaydedilir (daha önce
     # kaydedilmişse o geçerli). Sonraki genel ayar değişiklikleri bu çalışmayı etkilemez.
-    from .config import calisma_ayarlarini_sabitle
+    from .config import calisma_ayarlari, calisma_ayarlarini_sabitle, calisma_ayarlarini_yaz
     calisma_ayarlarini_sabitle(cfg, run_dir)
+    # Başlangıçta etkin değerler bir kez belirlenir ve iki kayda da yazılır: komut satırındaki --gate ve
+    # --max-rounds ayar dosyasında da görünür (web'in gösterdiği, motorun kullandığı ve onayda yer alan aynı olur).
+    kendi = calisma_ayarlari(run_dir)
+    if kendi is not None and (kendi.get("gate") != gate or kendi.get("max_rounds") != max_rounds):
+        calisma_ayarlarini_yaz(run_dir, {**kendi, "gate": gate, "max_rounds": max_rounds})
     from .sahiplik import isaretle
     isaretle(run_dir)
     gunluk.ekle(run_dir, "calisma_basladi", olcut=rubric, kapi=gate, max_rounds=max_rounds)
@@ -263,10 +268,16 @@ def run_reviews(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict:
         gunluk.ekle(run_dir, "tur_basladi", tur=n, adresler=cond["endpoints"] or None,
                     yarim_kalan=True if (rd / "assignment.json").exists() else None)
 
+    from .config import rol_hatalari
+    if rol_hatalari(cfg):                       # girişler bunu önce kendi iletisiyle bildirir; burası son güvence
+        raise ValueError("; ".join(rol_hatalari(cfg)))
     reviewers = [r for r in cfg["reviewers"] if r.get("enabled")]
-    assigned, reuse = _assignment(rd, reviewers, hashlib.sha256(inputs["brief"].encode("utf-8")).hexdigest(), out)
-    todo = {lb: e for lb, e in assigned.items() if lb not in reuse}
     from .gorevler import hakem_istemi
+    # Tamamlanmış rapor yalnızca aynı gerçek girdiyle (hakemin istemi: taslak, görev tanımı, ölçüt, çalışma
+    # kuralları) ve aynı rol ayarıyla yeniden kullanılır; kesintiden sonra taslak değiştiyse hakem yeniden çağrılır.
+    assigned, reuse = _assignment(rd, reviewers, hashlib.sha256(inputs["brief"].encode("utf-8")).hexdigest(), out,
+                                  istem_ozeti=lambda e: istem_ozeti(hakem_istemi(prompt, e, inputs["document"])))
+    todo = {lb: e for lb, e in assigned.items() if lb not in reuse}
     istemler = {lb: hakem_istemi(prompt, e, inputs["document"]) for lb, e in todo.items()}   # görevli hakemin istemi farklıdır
     for label in sorted(todo):
         (rd / "prompts" / f"{label}.md").write_text(istemler[label], encoding="utf-8")
@@ -288,7 +299,19 @@ def run_reviews(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict:
     return mapping
 
 
-def _assignment(rd: pathlib.Path, reviewers: list[dict], brief_sha: str, out=print) -> tuple[dict, dict]:
+def istem_ozeti(istem: str) -> str:
+    return hashlib.sha256(istem.encode("utf-8")).hexdigest()
+
+
+def rol_izi(e: dict) -> str:
+    """Hakemin rol ayarı (araç, model, çaba, yedek model, görev): yeniden kullanım buna da bağlıdır."""
+    alanlar = {k: e.get(k) for k in ("id", "adapter", "model", "effort", "reasoning_effort", "fallback_model",
+                                     "fallback_effort", "gorev")}
+    return hashlib.sha256(json.dumps(alanlar, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def _assignment(rd: pathlib.Path, reviewers: list[dict], brief_sha: str, out=print,
+                istem_ozeti=None) -> tuple[dict, dict]:
     """Etiket → hakem eşlemesi çağrılardan ÖNCE assignment.json'a yazılır; tur yarıda kesilip yeniden
     başlarsa aynı eşleme kullanılır ve başarılı çağrı kaydı (calls/<etiket>.json) ile raporu olan
     etiketler yeniden çağrılmaz. (atanan, yeniden kullanılan etiket → mapping kaydı) döndürür.
@@ -309,6 +332,10 @@ def _assignment(rd: pathlib.Path, reviewers: list[dict], brief_sha: str, out=pri
     for lb, rid in saved.items():
         call = load_json(rd / "calls" / f"{lb}.json")
         if call and call.get("reviewer") == rid and call.get("ok") and (rd / "reviews" / f"{lb}.json").exists():
+            # Eski kayıtta (istem özeti yok) ya da girdi/rol değiştiyse rapor yeniden kullanılmaz.
+            if istem_ozeti is not None and (call.get("istem_sha256") != istem_ozeti(assigned[lb])
+                                            or call.get("rol_izi") != rol_izi(assigned[lb])):
+                continue
             reuse[lb] = call
     stale = [p for p in sorted((rd / "reviews").glob("*.json")) if p.stem not in reuse]
     if stale:
@@ -386,6 +413,7 @@ def _call_reviewers(rd: pathlib.Path, assigned: dict, prompts: dict, document: s
                 "duration_s": res.duration_s, "attempt_durations": res.attempt_durations,
                 "attempt_log": res.attempt_log, "usage": res.usage,
                 **({"fallback_used": True} if res.fallback_used else {}),
+                "istem_sha256": istem_ozeti(prompts[label]), "rol_izi": rol_izi(entry),
             }
             if res.ok:
                 review = annotate_review(label, res.data, document)

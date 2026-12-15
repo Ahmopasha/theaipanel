@@ -221,7 +221,7 @@ theaipanel continue — karar adımındaki kararlarınızı uygular ve sonraki t
 ====================================================================================================
 
 kullanım: theaipanel continue [-h] [--retry-reviewers] [--verify-round] [--over-limit] [--partial-reviewers]
-                              [--brief-round] [--accept-all] [--allow-sleep]
+                              [--brief-round] [--accept-all] [--yes] [--allow-sleep]
                               çalışma
 
 değerler:
@@ -239,6 +239,7 @@ seçenekler:
                        artar)
   --accept-all         karar adımında editörün planındaki, kararı boş kalan bütün maddeleri kabul eder;
                        verdiğiniz retler korunur (bu olmadan kararı boş madde varken hiçbir şey uygulanmaz)
+  --yes                doğrulama turunda son taslağın veri koruması uyarısını onaylanmış sayar
   --allow-sleep        panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
 
 
@@ -306,7 +307,7 @@ seçenekler:
 theaipanel holdout — bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır
 ====================================================================================================
 
-kullanım: theaipanel holdout [-h] [--on | --off | --now] [--allow-sleep] çalışma
+kullanım: theaipanel holdout [-h] [--on | --off | --now] [--yes] [--allow-sleep] çalışma
 
 değerler:
   çalışma        çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
@@ -316,6 +317,7 @@ seçenekler:
   --on           bu çalışmada açar: panelin sonunda, son kabulden önce bir kez çalışır
   --off          bu çalışmada kapatır
   --now          son (ya da güncel) metin üzerinde hemen bir kez çalışır
+  --yes          veri koruması uyarısını onaylanmış sayar (--now ile)
   --allow-sleep  panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
 
 

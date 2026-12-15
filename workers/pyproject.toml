@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "theaiworkers"
+dynamic = ["version"]
+description = "Kod görevini yalıtılmış işçi modellere bölümler hâlinde yaptıran, iki onay kapılı ekip akışı (The AI Panel'in kardeşi)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["theaipanel>=0.11.1,<0.12", "PyYAML>=6"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Environment :: Console",
+]
+
+[project.urls]
+Homepage = "https://github.com/Ahmopasha/theaipanel"
+Repository = "https://github.com/Ahmopasha/theaipanel"
+Issues = "https://github.com/Ahmopasha/theaipanel/issues"
+
+[project.scripts]
+theaiworkers = "theaiworkers.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "theaiworkers.__version__"}

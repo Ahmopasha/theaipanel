@@ -376,13 +376,45 @@ def yeni_calisma_ayarlari(cfg: dict) -> dict:
     return {**ayarlar_bilgisi(birlesik), **kaynak}
 
 
+_KAYIT_ALANLARI = ("gate", "max_rounds")     # başlamış çalışmada geçerli değerleri run.json'da
+
+
+def _calisma_kaydi(run_dir: pathlib.Path) -> dict:
+    from .. import round as rnd
+    try:
+        return rnd.load_run(run_dir) if (run_dir / "run.json").is_file() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _ayar_surumu(run_dir: pathlib.Path) -> str:
+    """Sayfanın gördüğü ayarların sürümü: ayarlar.yaml ve çalışma kaydındaki karar modu ile tur sınırı."""
+    import hashlib
+    import json
+    yol = run_dir / config.CALISMA_AYARI
+    ham = yol.read_bytes() if yol.is_file() and not yol.is_symlink() else b""
+    meta = _calisma_kaydi(run_dir)
+    kayit = json.dumps({k: meta.get(k) for k in _KAYIT_ALANLARI}, sort_keys=True).encode()
+    return hashlib.sha256(ham + b"\0" + kayit).hexdigest()
+
+
 def calisma_ayarlari_bilgisi(ad: str, cfg: dict, isler) -> dict:
+    """Çalışmanın ayarları. Başlamış çalışmada karar modu ve tur sınırının geçerli değeri çalışma kaydındadır
+    (run.json): sayfa onu gösterir; ayarlar.yaml farklıysa "celiski" alanı farkı söyler."""
     from .calismalar import calisma_yolu, kilitli_mi
     run_dir = calisma_yolu(ad)
     birlesik = config.work_config(cfg, run_dir)
+    meta = _calisma_kaydi(run_dir)
+    celiski = []
+    if meta:
+        for k in _KAYIT_ALANLARI:
+            if k in meta and birlesik.get(k) != meta.get(k):
+                celiski.append({"alan": k, "ayar_dosyasi": birlesik.get(k), "calisma_kaydi": meta.get(k)})
+        birlesik = {**birlesik, **{k: meta[k] for k in _KAYIT_ALANLARI if k in meta}}
     kilitli = isler.calisiyor_mu(ad) or kilitli_mi(run_dir)
     return {**ayarlar_bilgisi(birlesik), "yol": str(run_dir / config.CALISMA_AYARI),
-            "kendi_ayari": config.calisma_ayarlari(run_dir) is not None, "kilitli": kilitli}
+            "kendi_ayari": config.calisma_ayarlari(run_dir) is not None, "kilitli": kilitli,
+            "celiski": celiski, "surum": _ayar_surumu(run_dir)}
 
 
 def calisma_ayarlarini_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
@@ -396,8 +428,16 @@ def calisma_ayarlarini_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
         raise HizmetHatasi(HataTuru.CAKISMA, _("çalışma şu an çalışıyor; ayarlar iş bitince değiştirilebilir",
                                "the work is running; you can change its settings when it stops"), kod="calisiyor")
     yeni = calisma_ayarlarini_dogrula((govde or {}).get("ayarlar"), cfg)
+    beklenen = (govde or {}).get("surum")
+    eski_sayfa = _("Bu çalışmanın ayarları siz bu sayfadayken değişti; kaydedilmedi. Sayfayı yenileyip yeniden deneyin.",
+                   "This work's settings changed while you were on this page; not saved. Reload the page and try "
+                   "again.")
+    if isinstance(beklenen, str) and beklenen != _ayar_surumu(run_dir):
+        raise HizmetHatasi(HataTuru.CAKISMA, eski_sayfa, kod="degisti")
     try:
         with calisma_kilidi(run_dir):
+            if isinstance(beklenen, str) and beklenen != _ayar_surumu(run_dir):
+                raise HizmetHatasi(HataTuru.CAKISMA, eski_sayfa, kod="degisti")
             eski = config.calisma_ayarlari(run_dir) or {k: cfg.get(k) for k in config.CALISMA_ANAHTARLARI}
             config.calisma_ayarlarini_yaz(run_dir, yeni)
             meta_yolu = run_dir / "run.json"

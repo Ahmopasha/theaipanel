@@ -397,6 +397,7 @@ class TestOllamaGorunurluk(OllamaTabani):
         import unittest as ut
         cikti = io.StringIO()
         sonuc = mock.Mock(wasSuccessful=lambda: True, skipped=[], testsRun=6)
+        once = os.environ.get("PANEL_REAL")      # gerçek testler PANEL_REAL=1 ile çalışırken de doğru kalsın
         kaynak = pathlib.Path(__file__).resolve().parents[1] / "src" / "theaipanel"   # paket kuruluysa da depodaki tests/
         with contextlib.redirect_stdout(cikti), mock.patch.dict(os.environ), \
                 mock.patch("theaipanel.config.PACKAGE_DIR", kaynak), \
@@ -409,7 +410,7 @@ class TestOllamaGorunurluk(OllamaTabani):
         self.assertIn("ollama 0.40.21", cikti.getvalue())
         kaydet.assert_called_once()
         self.assertEqual(kaydet.call_args.kwargs["only"], {"ollama"})
-        self.assertIsNone(sonra, "doğrulamadan sonra ortam eski hâline döner")
+        self.assertEqual(sonra, once, "doğrulamadan sonra ortam eski hâline döner")
 
     def test_round_conditions_say_the_text_stays_here(self):
         eps = conditions.endpoints(self.cfg)

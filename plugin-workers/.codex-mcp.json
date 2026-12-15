@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "theaiworkers": {
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "for d in \"$HOME/.local/bin\" /opt/homebrew/bin /usr/local/bin; do [ -x \"$d/theaiworkers\" ] && exec \"$d/theaiworkers\" mcp; done; command -v theaiworkers >/dev/null 2>&1 && exec theaiworkers mcp; echo \"theaiworkers bulunamadi: pipx install theaiworkers\" >&2; exit 127"
+      ],
+      "tool_timeout_sec": 900
+    }
+  }
+}

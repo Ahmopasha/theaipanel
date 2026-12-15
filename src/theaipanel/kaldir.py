@@ -77,9 +77,10 @@ def cope_tasi(yol: pathlib.Path) -> pathlib.Path:
 
 def _bizim_beceri_mi(klasor: pathlib.Path) -> bool:
     beceri = klasor / "SKILL.md"
-    if klasor.is_symlink() or not beceri.is_file():
-        return False
+    # Okunamayan klasör (izin) "bizim değil" sayılır: başka bir aracın klasörü yüzünden kaldırma çökmemeli.
     try:
+        if klasor.is_symlink() or not beceri.is_file():
+            return False
         bas = beceri.read_text(encoding="utf-8")[:400]
     except (OSError, UnicodeError):
         return False
@@ -206,13 +207,42 @@ def calisma_ogeleri(cfg: dict) -> tuple[list[Oge], list[str], list[str]]:
         elif (neden := neden_degil(d)) is None:
             if kilitli_mi(d):
                 suren.append(d.name)
-            ogeler.append(Oge(_(f"Çalışma: {d.name}", f"Work: {d.name}"), lambda y=d: tasi(y)))
+            ogeler.append(Oge(_(f"Çalışma: {d.name}", f"Work: {d.name}"), lambda y=d, k=_kimlik(d): _calisma_tasi(y, k)))
         else:
             birakilan.append(f"{d.name} ({neden})")
     if suren:
         engeller.append(_(f"Süren çalışma var: {', '.join(suren)}. Bitmesini bekleyin.",
                           f"A work is running: {', '.join(suren)}. Wait for it to finish."))
     return ogeler, engeller, birakilan
+
+
+def _kimlik(d: pathlib.Path) -> tuple[int, int] | None:
+    try:
+        st = d.stat()
+    except OSError:
+        return None
+    return st.st_dev, st.st_ino
+
+
+def _calisma_tasi(d: pathlib.Path, kimlik: tuple[int, int] | None) -> str:
+    """Listeden sonra onay sorulurken çalışma başlamış, değişmiş ya da yerine başka bir klasör konmuş olabilir:
+    çalışma kilidi alınır, klasör yeniden denetlenir (aynı klasör mü, hâlâ panelin çalışması mı) ve ancak öyleyse
+    taşınır. Kilitliyse (süren iş) dokunulmaz."""
+    from .kilit import Kilitli, calisma_kilidi
+    from .sahiplik import neden_degil
+    if d.is_symlink() or not d.is_dir() or _kimlik(d) != kimlik:
+        raise RuntimeError(_("onaydan sonra değişti; dokunulmadı", "changed after confirmation; left alone"))
+    try:
+        with calisma_kilidi(d):
+            neden = neden_degil(d)
+            if neden or _kimlik(d) != kimlik:
+                raise RuntimeError(_(f"onaydan sonra değişti ({neden or 'başka klasör'}); dokunulmadı",
+                                     f"changed after confirmation ({neden or 'another folder'}); left alone"))
+            if os.name != "nt":           # Windows'ta açık kilit dosyasıyla klasör taşınamaz: kilit bırakılınca
+                return _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(d))
+    except Kilitli:
+        raise RuntimeError(_("çalışma şu an çalışıyor; dokunulmadı", "the work is running; left alone")) from None
+    return _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(d))
 
 
 # --- panelin kendisi (--self) ----------------------------------------------------------------------------------------
@@ -237,8 +267,11 @@ def kendisi_ogeleri(cfg: dict | None = None) -> list[Oge]:
     tasi = lambda y: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(y))  # noqa: E731
     ayar = pathlib.Path(config.USER_CONFIG_DIR)
     calismalar = pathlib.Path((cfg or {}).get("works_dir") or config.expand(config.DEFAULT_WORKS_DIR))
+    # Yapılandırma okunamadıysa çalışmaların nerede olduğu bilinmez: hiçbir klasör bütün olarak taşınmaz, ayarlar
+    # klasöründen yalnız panelin dosyaları taşınır ve önbellek klasörü atlanır (çalışmalar orada olabilir).
+    belirsiz = bool((cfg or {}).get("_calisma_yeri_belirsiz"))
     if ayar.is_dir() and not ayar.is_symlink():
-        if ayar.name == "theaipanel" and not _icinde(calismalar, ayar):
+        if ayar.name == "theaipanel" and not belirsiz and not _icinde(calismalar, ayar):
             ogeler.append(Oge(_(f"Ayarlar: {ayar} (ayar dosyası, kendi ölçütleriniz, doğrulama kayıtları)",
                                 f"Settings: {ayar} (config file, your rubrics, verification records)"),
                               lambda: tasi(ayar)))
@@ -251,6 +284,8 @@ def kendisi_ogeleri(cfg: dict | None = None) -> list[Oge]:
     from .yerel_model import onbellek as ollama_onbellegi
     yerler = [pathlib.Path(config.expand(config.default_isolation_root())).parent, ollama_onbellegi()]
     for onbellek in dict.fromkeys(y.resolve() if y.exists() else y for y in yerler):
+        if belirsiz or _icinde(calismalar, onbellek):
+            continue                        # çalışmalar bu klasörün içinde (ya da bilinmiyor): taşınmaz
         if onbellek.is_dir() and not onbellek.is_symlink() and onbellek.name == "theaipanel":
             ogeler.append(Oge(_(f"Önbellek: {onbellek} (ön denetim sonuçları, geçici çağrı klasörleri)",
                                 f"Cache: {onbellek} (preflight results, temporary call folders)"),
@@ -278,6 +313,22 @@ def yedekler() -> list[pathlib.Path]:
     return bulunan
 
 
+def yedek_ozeti(bak: list[pathlib.Path]) -> str:
+    """Yedekler tek tek değil, ayar dosyası başına sayı ve desenle özetlenir (yirmiyi aşan satır okunmuyordu)."""
+    gruplar: dict[str, int] = {}
+    for y in bak:
+        taban = y.name.split(".theaipanel-", 1)[0]
+        desen = str(y.parent / f"{taban}.theaipanel-*.bak")
+        ev_yolu = str(ev())
+        if desen.startswith(ev_yolu + os.sep):
+            desen = "~" + desen[len(ev_yolu):]
+        gruplar[desen] = gruplar.get(desen, 0) + 1
+    satirlar = [_(f"{len(bak)} yedek dosya yerinde bırakıldı (güvenlik için; isterseniz kendiniz silin):",
+                  f"{len(bak)} backup files were left in place (for safety; delete them yourself if you like):")]
+    satirlar += [f"  {desen}  ({n})" for desen, n in gruplar.items()]
+    return "\n".join(satirlar)
+
+
 # --- eklentiler (yalnızca bildirilir) -------------------------------------------------------------------------------
 
 def eklenti_komutlari() -> list[str]:
@@ -286,8 +337,12 @@ def eklenti_komutlari() -> list[str]:
     # kurulu anahtar neyse onu yazarız. Pazar yeri aynı yerdeki başka eklentilerle paylaşılabileceği için kaldırılmaz.
     kurulu = _json_oku(ev() / ".claude" / "plugins" / "installed_plugins.json") or {}
     for anahtar in sorted(k for k in (kurulu.get("plugins") or {}) if k.startswith(f"{SUNUCU_ADI}@")):
-        satirlar.append(_(f"Claude Code: oturumda /plugin uninstall {anahtar}",
-                          f"Claude Code: in a session /plugin uninstall {anahtar}"))
+        # Kurulu anahtar neyse o yazılır: eski pazar adıyla kurulmuş eklenti yalnız o adla kaldırılır.
+        eski = "" if anahtar.endswith("@ahmopasha") else _(
+            " (pazarın eski adıyla kurulmuş; yeni kurulumlarda theaipanel@ahmopasha)",
+            " (installed under the marketplace's old name; new installs use theaipanel@ahmopasha)")
+        satirlar.append(_(f"Claude Code: oturumda /plugin uninstall {anahtar}{eski}",
+                          f"Claude Code: in a session /plugin uninstall {anahtar}{eski}"))
     try:
         codex = codex_ayar_dosyasi().read_text(encoding="utf-8")
     except OSError:
@@ -352,6 +407,21 @@ def _liste(baslik: str, ogeler: list[Oge], out) -> None:
         out("  " + _("yok", "none"))
 
 
+# Onaydan ÖNCE söylenir: bu adımın neye dokunmadığı (yalnız iş bittikten sonra söylemek geç kalır).
+def _kalanlar(self_ile: bool) -> str:
+    if self_ile:
+        return _("Geride kalanlar: ajan araçlarının ayar dosyaları yerinde kalır (yalnız panelin kaydı çıkarılır) ve "
+                 "değiştirilmeden önceki yedekleri silinmez. Çalışmalarınız için --data, indirdiği modeller için "
+                 "--models.",
+                 "What stays: the agent tools' config files stay in place (only the panel's entry is removed) and "
+                 "their backups are not deleted. For your works use --data, for downloaded models --models.")
+    return _("Geride kalanlar: ajan araçlarının ayar dosyaları yerinde kalır (yalnız panelin kaydı çıkarılır) ve "
+              "değiştirilmeden önceki yedekleri silinmez. Panelin kendi ayarları ve önbelleği için --self, "
+              "çalışmalarınız için --data, indirdiği modeller için --models.",
+              "What stays: the agent tools' config files stay in place (only the panel's entry is removed) and "
+              "their backups are not deleted. For the panel's own settings and cache use --self, for your works "
+              "--data, for downloaded models --models.")
+
 def _entegre_bolumu(cfg: dict, *, goster: bool, evet: bool, araclar: list[str] | None, hepsi: bool,
                     girdi, out) -> bool:
     """integrate kurulumu. hepsi: araç sorulmaz, hepsi listelenir (--self). Dönüş: hata oldu mu."""
@@ -375,6 +445,8 @@ def _entegre_bolumu(cfg: dict, *, goster: bool, evet: bool, araclar: list[str] |
                     out(f"       - {satir}")
     else:
         _liste(_("integrate ile kurulanlar:", "Installed by integrate:"), entegre, out)
+    if entegre:
+        out(_kalanlar(hepsi))
     if goster or not entegre:
         return False
     if sor:
@@ -528,12 +600,7 @@ def calistir(cfg: dict, *, veri: bool = False, modeller: bool = False, kendisi: 
     if yalniz_entegre or kendisi:
         bak = yedekler()
         if bak:
-            out("\n" + _("Ajan araçlarının ayar dosyalarının yedekleri yerinde bırakıldı (güvenlik için; "
-                         "isterseniz kendiniz silin):",
-                         "Backups of the agent tools' config files were left in place (for safety; delete them "
-                         "yourself if you like):"))
-            for y in bak:
-                out(f"  {y}")
+            out("\n" + yedek_ozeti(bak))
     eklentiler = eklenti_komutlari()
     if eklentiler:
         out("\n" + _("Eklentileri kaldırmak için (bu komut bunları yapmaz):",

@@ -3,6 +3,13 @@ import pathlib
 
 TEST_CONFIG = pathlib.Path(__file__).resolve().parent / "config-test.yaml"
 
+# TheAIWorkers aynı depoda (workers/src); kurulu olmasa da testleri bulunsun.
+import sys  # noqa: E402
+
+_WORKERS = pathlib.Path(__file__).resolve().parent.parent / "workers" / "src"
+if _WORKERS.is_dir() and str(_WORKERS) not in sys.path:
+    sys.path.insert(0, str(_WORKERS))
+
 # Testlerdeki beklenen metinler Turkce; cagiranin ortami ne olursa olsun Turkce calis.
 os.environ["THEAIPANEL_LANG"] = "tr"
 # Testler gerçek uyku engeli (caffeinate, systemd-inhibit) koymasın (test_uyanik açar, sahte engelleyiciyle).

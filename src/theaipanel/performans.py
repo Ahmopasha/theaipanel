@@ -253,7 +253,8 @@ def hesapla(run_dir: pathlib.Path) -> dict:
             anahtar = editor_turu.get(n) or satir("editor", "editor", k.get("adaptor"), k.get("model"))
         elif taban.startswith("reviser"):
             anahtar = satir("duzeltici", "duzeltici", k.get("adaptor"), k.get("model"))
-        elif taban in ("H", "son-sinav"):
+        elif k.get("rol") == "bagimsiz" or ("rol" not in k and n is None and taban in ("H", "son-sinav")):
+            # Eski kayıtlarda rol yok: tura bağlı olmayan "H" bağımsız hakemdir; turdaki "H" kimlikli bir hakemdir.
             anahtar = satir("bagimsiz", "bagimsiz", k.get("adaptor"), k.get("model"))
         else:
             anahtar = etiketten.get((n, taban)) or satir("diger", taban or "?", k.get("adaptor"), k.get("model"))

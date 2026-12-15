@@ -301,6 +301,7 @@ def _ayristirici() -> argparse.ArgumentParser:
                    help="bu çalışmada açar: panelin sonunda, son kabulden önce bir kez çalışır")
     g.add_argument("--off", dest="kapat", action="store_true", help="bu çalışmada kapatır")
     g.add_argument("--now", dest="simdi", action="store_true", help="son (ya da güncel) metin üzerinde hemen bir kez çalışır")
+    p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar (--now ile)")
 
     p = sub.add_parser("verify", help="yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri "
                                       "doğrulanmış olarak kaydeder (kullanım hakkı harcar)")
@@ -462,7 +463,13 @@ def _cmd_kaldir(args, _parser) -> int:
     try:
         cfg = load_config(args.config, allow_missing=True)
     except (OSError, UnicodeError, yaml.YAMLError):
-        cfg = {"works_dir": config.expand(config.DEFAULT_WORKS_DIR)}
+        # Yapılandırma okunamadı: çalışmalar başka bir klasörde olabilir. Varsayılan klasör yalnızca çalışma
+        # listesi için kullanılır; --self hiçbir klasörü bütün olarak taşımaz (kaldir.kendisi_ogeleri).
+        print(_("Uyarı: yapılandırma okunamadı; çalışmaların yeri bilinmiyor. Ayarlar klasöründen yalnızca panelin "
+                "dosyaları taşınır, önbellek klasörüne dokunulmaz.",
+                "Warning: the configuration could not be read; the works' location is unknown. Only the panel's "
+                "own files are moved from the settings folder; the cache folder is left alone."))
+        cfg = {"works_dir": config.expand(config.DEFAULT_WORKS_DIR), "_calisma_yeri_belirsiz": True}
     if not args.goster and (args.veri or args.modeller or args.kendisi) and not sys.stdin.isatty():
         print(_("--data, --models ve --self her zaman sorar; bir terminalde çalıştırın. Önce görmek için "
                 "--dry-run ekleyin.",
@@ -544,11 +551,23 @@ def _yapilandirmali(args, cfg) -> int:
     return _komut(args, cfg)
 
 
+def _olcut_hatasi(ad) -> str | None:
+    """Ölçüt yoksa kullanıcıya gösterilecek ileti. Klasör ya da kilit açılmadan önce denetlenir."""
+    from .config import find_rubric, rubric_names
+    if find_rubric(ad) is not None:
+        return None
+    available = ", ".join(rubric_names()) or _("yok", "none")
+    return _(f"ölçüt yok: {ad} (mevcut: {available})", f"Rubric not found: {ad} (available: {available})")
+
+
 def _kilitle(args, cfg) -> int:
     """Aynı çalışmada web arayüzüyle ya da başka bir komutla çakışmamak için çalışma kilidi."""
     from .kilit import Kilitli, calisma_kilidi
     from .loop import kisa_ad_coz, resolve_run
     from . import round as rnd
+    if args.command == "review" and (hata := _olcut_hatasi(args.rubric)):
+        print(hata)                       # kilit dosyası ya da yeni klasör bırakmadan
+        return 2
     hedef = getattr(args, "run", None) or getattr(args, "hedef", None)
     if not hedef:
         return _komut(args, cfg)
@@ -600,6 +619,15 @@ def _komut(args, cfg) -> int:
                 f"No roles defined ({where}): at least one enabled reviewer, an editor and a reviser are needed.\n"
                 f"Guided setup: theaipanel setup   (to try without a subscription: theaipanel init --fake)"))
         return 2
+    if args.command in ("review", "continue", "preflight", "dogrula", "holdout"):
+        from .config import rol_hatalari
+        hatalar = rol_hatalari(cfg)
+        if hatalar:
+            where = cfg.get("_calisma_ayari") or cfg.get("_config_path") or _rel(DEFAULT_CONFIG)
+            print(_(f"Ayarlarda düzeltilmesi gerekenler ({where}):", f"Fix these in the settings ({where}):"))
+            for h in hatalar:
+                print(f"  - {h}")
+            return 2
 
     if args.command == "preflight":
         from .preflight import run_preflight
@@ -621,7 +649,11 @@ def _komut(args, cfg) -> int:
             return 2
         if args.command == "continue":
             if args.dogrulama_turu and not _son_taslak_gonderilebilir(run_dir, cfg, args.yes):
-                return 2
+                print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
+                return 3                  # review, brief ve holdout ile aynı: veri koruma reddi kod 3
+            if not _kararlar_gonderilebilir(run_dir, cfg, args.yes):
+                print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
+                return 3
             # --sinir-asimi: sınır yüzünden çağrılmamış hakemler de yeniden çağrılır.
             return continue_run(run_dir, cfg, retry_reviewers=args.retry_reviewers or args.sinir_asimi,
                                 brief_round=args.brief_turu, verify_round=args.dogrulama_turu,
@@ -653,6 +685,34 @@ def _son_taslak_gonderilebilir(run_dir: pathlib.Path, cfg: dict, evet: bool) -> 
     if not yol.is_file():
         return True
     return check_inputs({yol.name: yol.read_text(encoding="utf-8")}, work_config(cfg, run_dir), assume_yes=evet,
+                        ask=lambda soru: input(soru))
+
+
+def _kararlar_gonderilebilir(run_dir: pathlib.Path, cfg: dict, evet: bool) -> bool:
+    """Karar dosyasındaki serbest metin (eylem, not, yazar bilgisi, kendi maddeleri) devam edince modellere gider; dosya
+    elle düzenlenmiş olabilir: gönderilmeden önce veri korumasından geçer. Aynı içerik web arayüzünde ya da MCP'de
+    onaylandıysa (round.json → veri_onayi) yeniden sorulmaz."""
+    import hashlib
+    from . import kararlar
+    from .config import work_config
+    from .guard import check_inputs
+    from .hizmet.calismalar import karar_dosyasi
+    from .round import load_json
+    yol = karar_dosyasi(run_dir)
+    if yol is None:
+        return True
+    ham = yol.read_bytes()
+    onayli = (load_json(yol.parent / "round.json", {}) or {}).get("veri_onayi") or {}
+    if onayli.get("decisions_sha256") == hashlib.sha256(ham).hexdigest():
+        return True
+    try:
+        doc = kararlar.metinden(ham.decode("utf-8"), yol)
+    except (kararlar.GateError, UnicodeDecodeError):
+        return True                       # bozuk dosya: continue kendi iletisiyle durur, hiçbir şey gönderilmez
+    metin = kararlar.serbest_metin(doc)
+    if not metin.strip():
+        return True
+    return check_inputs({f"{yol.parent.name}/{yol.name}": metin}, work_config(cfg, run_dir), assume_yes=evet,
                         ask=lambda soru: input(soru))
 
 
@@ -916,7 +976,14 @@ def cmd_holdout(args, cfg) -> int:
             print(_("Panelin kendi bitişinde (son kabulden önce) bir kez çalışacak.", "It will run once when the panel finishes (before final acceptance)."))
         return 0
     if args.simdi:
+        from .config import work_config
+        from .guard import check_inputs
         final_draft = ho.current_final_draft(run_dir)
+        # Son taslak bağımsız hakeme gider; son kabulde elle düzenlenmiş olabilir: önce veri korumasından geçer.
+        if not check_inputs({final_draft.name: final_draft.read_text(encoding="utf-8")}, work_config(cfg, run_dir),
+                            assume_yes=getattr(args, "yes", False), ask=lambda soru: input(soru)):
+            print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
+            return 3
         rec = ho.run_holdout(run_dir, final_draft, cfg)
         if rec is None:          # kullanım sınırı yüzünden çağrı yapılmadı
             return 1
@@ -1030,6 +1097,9 @@ def cmd_review(args, cfg) -> int:
     from .guard import check_inputs
 
     from .loop import kisa_ad_coz
+    if hata := _olcut_hatasi(args.rubric):
+        print(hata)
+        return 2
     try:
         hedef = kisa_ad_coz(args.hedef)
     except FileNotFoundError as e:
@@ -1056,6 +1126,11 @@ def cmd_review(args, cfg) -> int:
                     f"(metin.md, metin.tex or metin.txt); found: {found}"))
             return 2
         draft, brief, work = drafts[0], target / "brief.md", target
+        if config.bos_rol_ayari(target):
+            print(_("Not: bu çalışmanın ayar dosyasında roller boş (kurulumdan önce yazılmış); roller genel "
+                    "yapılandırmadan alınıp çalışmaya yeniden yazılacak.",
+                    "Note: this work's settings file has empty roles (written before setup); the roles are taken "
+                    "from the general configuration and written to the work again."))
     elif target.is_file():                    # eski yol: dosya + --brief → yeni çalışma klasörü
         if not args.brief:
             print(_("Dosya verdiyseniz --brief gerekli. Daha kolayı: theaipanel new <ad> ile bir çalışma klasörü açın.", "With a file, --brief is required. Easier: create a work folder with theaipanel new <name>."))
@@ -1068,11 +1143,11 @@ def cmd_review(args, cfg) -> int:
         print(_(f"görev tanımı yok: {brief}", f"no brief: {brief}"))
         return 2
 
-    texts = {draft.name: draft.read_text(encoding="utf-8"), brief.name: brief.read_text(encoding="utf-8")}
-    for etiket, icerik in user_rubric_text(args.rubric).items():
-        while etiket in texts:                  # aynı adlı taslak ölçütü ezmesin, ölçüt taslağı ezmesin
-            etiket += "'"
-        texts[etiket] = icerik
+    # Girdiler dosya adına göre değil görevine göre ayrılır: taslak ile görev tanımı aynı adı taşısa da
+    # (ör. taslak/not.md ve gorev/not.md) biri ötekini ezip taramadan kaçamaz.
+    texts = {_(f"metin ({draft.name})", f"text ({draft.name})"): draft.read_text(encoding="utf-8"),
+             _(f"görev tanımı ({brief.name})", f"brief ({brief.name})"): brief.read_text(encoding="utf-8"),
+             **user_rubric_text(args.rubric)}
     if not check_inputs(texts, cfg, assume_yes=args.yes):
         print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
         return 3

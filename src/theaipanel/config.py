@@ -189,11 +189,11 @@ def load_config(path: str | os.PathLike | None = None, *, allow_missing: bool = 
     return _rolleri_hazirla(cfg)
 
 
-def _rolleri_hazirla(cfg: dict) -> dict:
-    """Kullanılan adaptörlerin CLI yolları."""
+def _rolleri_hazirla(cfg: dict, ek_turler=()) -> dict:
+    """Kullanılan adaptörlerin CLI yolları. ek_turler: panel rolleri dışında kullanılacak adaptörler (TheAIWorkers)."""
     bins = dict(cfg.get("bins") or {})
     names = _bin_names()
-    for kind in _used_adapters(cfg):
+    for kind in _used_adapters(cfg) | set(ek_turler):
         if kind in _yerlesik():
             bins[kind] = sys.executable               # CLI değil: panelin kendi Python'u (bins'te verilse de)
         elif kind == "sahte":
@@ -202,6 +202,11 @@ def _rolleri_hazirla(cfg: dict) -> dict:
             bins[kind] = shutil.which(names[kind])
     cfg["bins"] = bins
     return cfg
+
+
+def arac_yollarini_hazirla(cfg: dict, turler) -> dict:
+    """Verilen adaptörlerin CLI yollarını bulur (PATH ya da bins); kardeş ürünler kendi rolleri için çağırır."""
+    return _rolleri_hazirla(cfg, turler)
 
 
 # --- çalışmaya özel ayarlar ------------------------------------------------------------------------
@@ -242,9 +247,26 @@ def calisma_ayarlari(run_dir) -> dict | None:
     return {k: veri[k] for k in CALISMA_ANAHTARLARI if k in veri}
 
 
+ROL_AYARLARI = ("reviewers", "editor", "reviser", "holdout")
+
+
+def bos_rol_ayari(run_dir) -> bool:
+    """Başlamamış çalışmanın ayar dosyasında roller boş mu (kurulumdan önceki bir denemede yazılmış olabilir)?
+    Öyleyse roller dosyadan değil genel yapılandırmadan alınır; çalışma başlarken yeniden sabitlenir."""
+    if (pathlib.Path(run_dir) / "run.json").exists():
+        return False
+    try:
+        kendi = calisma_ayarlari(run_dir)
+    except CalismaAyariBozuk:
+        return False
+    return bool(kendi) and any(k in kendi for k in ROL_AYARLARI) and not has_roles(kendi)
+
+
 def work_config(cfg: dict, run_dir) -> dict:
     """Genel yapılandırma + çalışmanın kendi ayarları (varsa). Komut satırı, arayüz ve MCP aynı yolu kullanır."""
     kendi = calisma_ayarlari(run_dir)
+    if kendi and bos_rol_ayari(run_dir):
+        kendi = {k: v for k, v in kendi.items() if k not in ROL_AYARLARI}
     if not kendi:
         return cfg
     birlesik = {**cfg, **kendi}
@@ -278,6 +300,22 @@ def calisma_ayarlarini_sabitle(cfg: dict, run_dir) -> bool:
         return False
     calisma_ayarlarini_yaz(run_dir, {k: cfg.get(k) for k in CALISMA_ANAHTARLARI if k in cfg})
     return True
+
+
+def rol_hatalari(cfg: dict) -> list[str]:
+    """Elle yazılmış ayarda da web'deki kurallar: hakem kimlikleri benzersiz ve dolu olmalı. Aynı kimlikli iki hakem
+    tek hakem gibi eşlenir (biri iki kez çağrılır, öteki hiç); bu yüzden hiçbir girişte çalışma başlamaz."""
+    hatalar, gorulen = [], set()
+    for i, r in enumerate(cfg.get("reviewers") or [], 1):
+        kimlik = r.get("id") if isinstance(r, dict) else None
+        if not isinstance(kimlik, str) or not kimlik.strip():
+            hatalar.append(_(f"{i}. hakemin kimliği (id) yok", f"reviewer #{i} has no id"))
+        elif kimlik in gorulen:
+            hatalar.append(_(f"hakem kimliği tekrarlanıyor: {kimlik} (her hakemin id'si farklı olmalı)",
+                             f"duplicate reviewer id: {kimlik} (each reviewer needs its own id)"))
+        else:
+            gorulen.add(kimlik)
+    return hatalar
 
 
 def has_roles(cfg: dict) -> bool:

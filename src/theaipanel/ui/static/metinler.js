@@ -191,6 +191,8 @@ export const T = {
     calisma_ayarlari: "Çalışmanın ayarları",
     calisma_ayarlari_notu: "Bu ayarlar yalnızca bu çalışmayı etkiler.",
     ayarlar_kilitli: "Çalışma şu an çalışıyor; ayarlar iş bitince değiştirilebilir.",
+    ayar_celiskisi: "Bu çalışmanın ayar dosyası ile çalışma kaydı farklı. Çalışma kaydındaki değer geçerlidir ve aşağıda o gösteriliyor; kaydederseniz ikisi eşitlenir:",
+    ayar_celiskisi_satiri: "• {alan}: ayar dosyasında {dosya}, çalışma kaydında {kayit}",
     calismaya_don: "Çalışmaya dön",
     olustur_ve_baslat: "Çalışmayı oluştur",
     sira_sizde: "Sıra sizde",

@@ -1,0 +1,62 @@
+"""Ortak çekirdek: kardeş ürünlerin (TheAIWorkers) panelden kullandığı tek giriş.
+
+Kardeş ürün panelin başka bir modülünü doğrudan içe aktarmaz; yalnızca buradakileri kullanır. Böylece bir CLI bayrağı
+ya da yalıtım kuralı değişince yalnız panel güncellenir, adaptörler hiçbir zaman kopyalanmaz. Buradaki adlardan biri
+değişir ya da kalkarsa CEKIRDEK_SURUMU artırılır; kardeş ürün açılışta sürümü denetler.
+
+Panelin kendi davranışını değiştirmez: bu modül yalnızca var olanları bir araya toplar.
+"""
+from __future__ import annotations
+
+from . import __version__ as PANEL_SURUMU
+from . import gunluk, kullanim
+from .adapters import ADAPTERS, catalog, make_adapter
+from .adapters.base import CallResult, FailureKind, call_with_retry
+from .config import arac_yollarini_hazirla, expand, load_config, user_config_dir
+from .dil import _, ajan_icin, istem, kisi, kisi_icin, set_language
+from .fs import atomik_yaz, atomik_yaz_json, atomik_yaz_metin
+from .guard import maskele, scan
+from .hizmet.hatalar import HataTuru, HizmetHatasi
+from .hizmet.isler import IsYoneticisi
+from .jsonx import parse_and_validate
+from .kilit import Kilitli, calisma_kilidi, kilitli_mi
+from .mcp_sunucu import Onaysiz, Sunucu as McpSunucu
+from .mcp_sunucu import _arac as mcp_araci
+
+CEKIRDEK_SURUMU = 1
+
+__all__ = [
+    "CEKIRDEK_SURUMU", "PANEL_SURUMU",
+    "ADAPTERS", "catalog", "make_adapter", "CallResult", "FailureKind", "call_with_retry",
+    "arac_yollarini_hazirla", "expand", "load_config", "user_config_dir",
+    "_", "ajan_icin", "istem", "kisi", "kisi_icin", "set_language",
+    "atomik_yaz", "atomik_yaz_json", "atomik_yaz_metin",
+    "maskele", "scan", "veri_taramasi",
+    "HataTuru", "HizmetHatasi", "IsYoneticisi",
+    "parse_and_validate",
+    "Kilitli", "calisma_kilidi", "kilitli_mi",
+    "Onaysiz", "McpSunucu", "mcp_araci",
+    "gunluk", "kullanim",
+]
+
+
+def veri_taramasi(metinler: dict[str, str], cfg: dict) -> list[dict]:
+    """Veri koruması: her metin için onay gerektiren bulgular (korunan desen ya da kimlik tablosu).
+
+    Panelin `check_inputs` ile aynı kurallar; ama soru sormaz, bulguyu döndürür: onayı çağıran kendi kapısında
+    (pencere, terminal, onay sayfası) ister. Satırlar maskelenmiş olarak döner."""
+    koruma = (cfg or {}).get("data_guard") or {}
+    if not koruma.get("enabled", True):
+        return []
+    desenler = koruma.get("patterns") or []
+    bulgular = []
+    for ad, metin in metinler.items():
+        rapor = scan(metin, desenler)
+        if not rapor.needs_confirmation:
+            continue
+        bulgular.append({
+            "ad": ad,
+            "desen": [(no, maskele(satir, desenler)) for no, satir in rapor.pattern_hits[:10]],
+            "tablo": [(no, maskele(satir, desenler, 120)) for no, satir in rapor.table_rows[:5]]
+            if rapor.tablo_suphesi else []})
+    return bulgular

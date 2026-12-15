@@ -4,6 +4,76 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 
 ## [Yayımlanmadı]
 
+## [0.11.1] - 2026-12-15
+
+0.11.0'ın iki dış incelemesinin bulguları. Her bulgu için `tests/test_inceleme_011.py` içinde bir gerileme testi
+var. Çalışma klasörlerinin biçimi değişmedi; eski çalışmalar olduğu gibi açılır.
+
+### Düzeltildi
+- **Onaylanan işlem, çalıştırılan işlemle aynı.** Web ve MCP'de devam ve bitirme isteği, onaya sunulan işlem izini
+  taşır: aşama, tur, kararların ve son taslağın özeti, metnin gideceği roller, karar modu ve tur sınırı. Bunlardan
+  biri onaydan sonra değiştiyse (ör. soru açıkken hakem eklendi ya da karar modu değişti) işlem yapılmaz ve neyin
+  değiştiği söylenir. Denetim iş kilidi alındıktan sonra yeniden yapılır.
+- **"Açık maddelerle bitir" ile "Son taslağı kabul et" ayrı niyetler.** Karar ekranında kalmış bir sekmenin bitirme
+  isteği, çalışma son kabule ulaştıysa son taslağı kabul etmez.
+- **İlk gönderim onayı ölçüte de bağlı.** Onay imzası metin, görev tanımı ve ölçütten birlikte üretilir; onaydan
+  sonra biri değişirse inceleme başlamaz. Web'deki alıcı onayı da bu imzaya bağlıdır.
+- **Karar içeriği ve özeti aynı okumadan.** Web sayfasına giden kararlar ile sürüm özeti tek okumadan üretilir.
+- **Veri koruma her yolda aynı.** Komut satırında görev tanımı ile taslak aynı adı taşısa da ikisi ayrı taranır.
+  `continue` ve web'den devam, karar dosyasındaki serbest metni (eylem, not, yazar bilgisi, kendi maddeleriniz)
+  gönderilmeden önce tarar; aynı içerik web'de onaylandıysa yeniden sorulmaz. `holdout --now` son taslağı tarar
+  (`--yes` ile sormaz). Web'de veri koruma ve alıcı onayı birlikte gerekince iki onay da istekte kalır; formda bir
+  şey değişirse ikisi de yeniden sorulur.
+- **Çalışmanın ayarları korunur.** Başlangıçtaki karar modu ve tur sınırı çalışmanın ayar dosyasına da yazılır.
+  Ayarlar sayfası çalışma kaydındaki geçerli değerleri gösterir, iki kayıt çelişirse bunu söyler; yalnız uyku ayarını
+  değiştirmek karar modunu değiştirmez. Sayfa açıkken ayarlar başka yerde değiştiyse kayıt reddedilir. Eski
+  kayıtlarda çelişki varsa otomatik karar adımı geçilmez.
+- **Kabul, uygulama ve doğrulama ayrı kayıtlar.** Düzeltici bir maddeyi "uygulanamadı" diye bildirirse ya da taslak
+  hiç değişmezse madde uygulanmış sayılmaz; sonucu bildirilmeyen madde "doğrulanamadı" olarak gösterilir.
+- **Kesintiden dönüş.** Turun sonraki aşaması, yeni taslak yazılmadan önce tur kaydına yazılır; kesintiden sonra
+  aynı geçiş sürdürülür, hakem turu yeniden açılmaz. Tamamlanmış hakem raporları yalnızca aynı istem ve aynı rol
+  ayarıyla yeniden kullanılır.
+- **Yinelenen kararlar ve kimlikler reddedilir.** Karar dosyasında bir maddeye iki `decision` yazılmışsa ya da web
+  isteğinde aynı madde iki kez geldiyse kayıt yapılmaz. Elle yazılmış ayarda aynı kimlikli iki hakem varsa hiçbir
+  girişte tur başlamaz.
+- Tekrar bağı ve yazar sorusu aynı turdaysa yazar bilgisi doldurulup devam edilebilir; yazar beklenirken değiştirilen
+  eylem deftere de yazılır.
+- Kim ne yaptı raporunda "H" kimlikli bir hakem artık bağımsız hakem sayılmaz (kullanım kaydında rol ayrıca tutulur).
+- Kurulumdan önce boş rollerle kalmış, henüz başlamamış bir çalışma genel ayarlardaki rollerle başlatılabilir.
+- **Kalıcı silme ve taşıma.** Çöp kutusunun süre dolunca temizlenmesi yalnızca silinme kaydı ve panel kaydı olan
+  öğeleri siler. `uninstall --data` her çalışmayı taşımadan önce kilidini alır ve aynı klasör olduğunu yeniden
+  denetler. `uninstall --self`, çalışmalar önbellek klasörünün içindeyse ya da yapılandırma okunamadıysa üst
+  klasörleri toplu taşımaz. Çöp kutusuna, sonra listelenemeyecek adlı bir klasör taşınmaz; silme olayı ancak taşıma
+  başarılıysa yazılır.
+- Web arayüzünden kaydedilen ayarlar, çalışan sunucunun uygulama bağlamına da yansır.
+- Düzeltici yeniden denendiğinde eklenen not, istemin diliyle yazılır.
+- `uninstall`, ajan araçlarının ayar yedeklerini tek tek değil, dosya başına sayıyla özetler. Eklenti pazarın eski
+  adıyla kurulmuşsa kaldırma ipucu bunu ve yeni adı (`theaipanel@ahmopasha`) belirtir.
+- `uninstall`, onay sorusundan önce neyin geride kalacağını söyler: ajan araçlarının ayar dosyaları ve
+  yedekleri silinmez; panelin kendi ayarları, çalışmalar ve modeller için hangi seçeneğin gerektiği yazılır.
+- `uninstall`, okuma izni olmayan bir araç klasörüne rastlayınca hata vererek durmaz; o klasörü panelin saymaz.
+
+### Değişti
+- Paket, web arayüzünün bütün dosyalarını (alt klasörler dahil) içerir; yayın denetimi bunu sınar. Testler
+  arayüzün JavaScript dosyalarını `node --check` ile de denetler.
+- `docs/komutlar.md` yenilendi (`continue --yes`); web arayüzü belgesinde son taslağın ne zaman gönderildiği
+  netleştirildi.
+
+### Eklendi
+- **Ortak çekirdek (`theaipanel.cekirdek`).** Kardeş ürünlerin kullandığı tek giriş noktası: adaptörler ve
+  yalıtılmış çağrı, veri koruma taraması, atomik yazma, kilit, hash zincirli günlük, kullanım kaydı, iş yöneticisi
+  ve MCP sunucu tabanı. Çekirdek sürümü (`CEKIRDEK_SURUMU`) uyumsuz kurulumu baştan durdurur. MCP sunucusu alt
+  sınıfla genişletilebilir (araç öneki, ad, yönergeler); panelin davranışı değişmedi.
+- **TheAIWorkers 0.1.0 (`workers/`, eklentisi `plugin-workers/`).** Kod görevini bölümlere ayırıp her bölümü
+  yalıtılmış bir işçi modele yaptırır; isteğe bağlı danışman model yamayı risk açısından okur. Bölümleri kullanıcı
+  verir ya da yönetici model böler; ekip üç yoldan kurulur (hazır verilen, birlikte konuşulan, masaüstü programının
+  tasarladığı) ve hepsi aynı ekip planı ekranında kural tabanlı denetimden geçer (hatalar, riskli/gereksiz/pahalı
+  noktalar, tahmini çağrı sayısı). İki onay kapısı: ekip planı ve yama. Onaylar gösterilen ekranın izine bağlıdır;
+  onaydan sonra plan, dosyalar ya da yama değiştiyse işlem yapılmaz. Kod ve test çalıştırılmaz, commit ve push
+  yapılmaz; depoya yalnız uygulamada ve yalnız dosyalar onaydaki hâlindeyse yazılır. Komut satırı
+  (`theaiworkers`), `workers_*` MCP araçları ve pencere gösteremeyen istemciler için onay sayfası. Ayrı paket
+  olarak yayımlanır (`pipx install theaiworkers`); pazar yerine paket PyPI'da olduktan sonra eklenecek.
+
 ## [0.11.0] - 2026-12-15
 
 İki dış kod incelemesinin bulguları: güvenlik ve doğruluk düzeltmeleri, sonra komut satırı, web ve MCP'nin ortak

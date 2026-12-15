@@ -102,6 +102,12 @@ def madde_kimligi(m: dict) -> str:
 
 
 class Sunucu:
+    """Panelin MCP sunucusu. Kardeş ürünler (TheAIWorkers) aynı iletimi, soru penceresini ve pencere gösterilemeyince
+    izlenen yolu bu sınıftan türeterek kullanır: ONEK, AD, araclar(), yonergeler(), komut_adi(), iz_yolu() ve
+    _karar_sayfasi() alt sınıfta değiştirilir. Yalnız ONEK ile başlayan araçlar çağrılabilir."""
+    ONEK = "panel_"
+    AD = "theaipanel"
+
     def __init__(self, cfg: dict, giris, cikis, kok: pathlib.Path):
         from .hizmet.isler import IsYoneticisi
         self.cfg = cfg
@@ -185,11 +191,11 @@ class Sunucu:
                     f"istemci soruyu {gecen} sn içinde geri çevirdi; pencere büyük olasılıkla hiç gösterilmedi (bu araç "
                     f"ya da kipi kullanıcıya soru gösteremiyor olabilir). Kullanıcıya bunu söyleyin; kendiniz yeniden "
                     f"denemeyin, web arayüzünü ya da tarayıcıyı açmayın. Kullanıcı isterse bu adımı kendi terminalinde "
-                    f"`{_komut()} ui` ya da ilgili `theaipanel` komutuyla yapabilir.",
+                    f"`{self.komut_adi()} ui` ya da ilgili `{self.AD}` komutuyla yapabilir.",
                     f"the client turned the question down within {gecen} s; the dialog was most likely never shown "
                     f"(this tool or mode may be unable to show questions). Tell the user so; do not retry on your own and "
                     f"do not start the web interface or open a browser. If the user wants, they can take this step in "
-                    f"their own terminal with `{_komut()} ui` or the matching `theaipanel` command."))
+                    f"their own terminal with `{self.komut_adi()} ui` or the matching `{self.AD}` command."))
             raise Onaysiz(_("kullanıcı onaylamadı", "the user did not confirm"))
         return sonuc.get("content") or {}
 
@@ -250,9 +256,8 @@ class Sunucu:
     def iz(self, olay: str, **alan) -> None:
         """Tanı günlüğü: works_dir/.mcp-gunluk.log (istemci, yetenekler, soruların sonucu). Metin ve anahtar yazılmaz."""
         try:
-            from . import round as rnd
-            yol = pathlib.Path(rnd.runs_dir()) / GUNLUK_ADI
-            if yol.is_symlink() or not yol.parent.is_dir():
+            yol = self.iz_yolu()
+            if yol is None or yol.is_symlink() or not yol.parent.is_dir():
                 return
             if yol.exists() and yol.stat().st_size > MAX_GUNLUK:
                 os.replace(yol, yol.with_name(GUNLUK_ADI + ".1"))
@@ -262,6 +267,32 @@ class Sunucu:
                 f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
         except OSError:
             pass
+
+    # --- alt sınıfın değiştirdikleri ----------------------------------------------------------
+    def komut_adi(self) -> str:
+        return _komut()
+
+    def iz_yolu(self) -> pathlib.Path | None:
+        from . import round as rnd
+        return pathlib.Path(rnd.runs_dir()) / GUNLUK_ADI
+
+    def araclar(self) -> list[dict]:
+        return ARACLAR
+
+    def sunucu_bilgisi(self) -> dict:
+        return {"name": "theaipanel", "version": __version__}
+
+    def yonergeler(self) -> str:
+        return _(
+            "The AI Panel: metni yalıtılmış hakem modellerine inceletir. Kararlar kullanıcınındır: "
+            "kullanıcının yerine karar verme; araçlar kullanıcıya kendileri sorar. Kullanıcıya bir karar maddesinden "
+            "söz ederken onu web sayfasındaki gibi yazın: plan maddesi 'P-01 · I-003' (plan no · kayıt no), "
+            "kararı kullanıcıya bırakılan madde 'I-081'; ardından maddenin başlığı.",
+            "The AI Panel reviews a text with isolated reviewer models. Gate decisions belong to the "
+            "user: never decide for them; the tools ask the user themselves. When you mention a gate "
+            "item to the user, cite it exactly as the web page shows it: plan items as 'P-01 · I-003' "
+            "(plan id · record id), items awaiting the user's decision as 'I-081', followed by the "
+            "item's title.")
 
     def onayla(self, mesaj: str, etiket: str) -> None:
         icerik = self.sor(mesaj, {"onay": {"type": "boolean", "title": etiket, "default": False}}, ["onay"])
@@ -322,8 +353,8 @@ class Sunucu:
         bildirildi = False
         while self.isler.suren():
             if not bildirildi:
-                print(_(f"theaipanel mcp: süren işler bitince kapanacak: {', '.join(self.isler.suren())}",
-                        f"theaipanel mcp: exits after the running jobs finish: {', '.join(self.isler.suren())}"),
+                print(_(f"{self.AD} mcp: süren işler bitince kapanacak: {', '.join(self.isler.suren())}",
+                        f"{self.AD} mcp: exits after the running jobs finish: {', '.join(self.isler.suren())}"),
                       file=sys.stderr, flush=True)
                 bildirildi = True
             time.sleep(1)
@@ -348,21 +379,12 @@ class Sunucu:
                           file=sys.stderr, flush=True)
                 sonuc = {"protocolVersion": istenen if istenen in PROTOKOLLER else PROTOKOLLER[0],
                          "capabilities": {"tools": {}},
-                         "serverInfo": {"name": "theaipanel", "version": __version__},
-                         "instructions": _(
-                             "The AI Panel: metni yalıtılmış hakem modellerine inceletir. Kararlar kullanıcınındır: "
-                             "kullanıcının yerine karar verme; araçlar kullanıcıya kendileri sorar. Kullanıcıya bir karar maddesinden "
-                             "söz ederken onu web sayfasındaki gibi yazın: plan maddesi 'P-01 · I-003' (plan no · kayıt no), "
-                             "kararı kullanıcıya bırakılan madde 'I-081'; ardından maddenin başlığı.",
-                             "The AI Panel reviews a text with isolated reviewer models. Gate decisions belong to the "
-                             "user: never decide for them; the tools ask the user themselves. When you mention a gate "
-                             "item to the user, cite it exactly as the web page shows it: plan items as 'P-01 · I-003' "
-                             "(plan id · record id), items awaiting the user's decision as 'I-081', followed by the "
-                             "item's title.")}
+                         "serverInfo": self.sunucu_bilgisi(),
+                         "instructions": self.yonergeler()}
             elif yontem == "ping":
                 sonuc = {}
             elif yontem == "tools/list":
-                sonuc = {"tools": ARACLAR}
+                sonuc = {"tools": self.araclar()}
             elif yontem == "tools/call":
                 sonuc = self.arac(p.get("name"), p.get("arguments") or {})
             else:
@@ -380,7 +402,7 @@ class Sunucu:
 
     # --- araçlar -----------------------------------------------------------------------------
     def arac(self, ad: str, a: dict) -> dict:
-        islev = getattr(self, f"_a_{ad}", None) if isinstance(ad, str) and ad.startswith("panel_") else None
+        islev = getattr(self, f"_a_{ad}", None) if isinstance(ad, str) and ad.startswith(self.ONEK) else None
         if islev is None:
             return {"content": [{"type": "text", "text": f"unknown tool: {ad}"}], "isError": True}
         with dil.ajan_icin():                   # ajana dönen yanıtlar İngilizce; pencereler kisi() ile Türkçe
@@ -540,7 +562,7 @@ class Sunucu:
             raise ValueError(_("geçersiz ölçüt", "invalid rubric"))
         cfg = {**self.cfg, "gate": "manual", "_kapi_elle": True}   # MCP'den başlayan çalışmada kapı hep elle
         with self.kapi(ad):
-            taslak, metin, brief, imza = hz._ozet(run_dir)  # onay bu içeriğe bağlı
+            taslak, metin, brief, imza = hz._ozet(run_dir, olcut)  # onay bu içeriğe bağlı (ölçüt dahil)
             iz = hz.alici_izi(self._saglayicilar(run_dir=run_dir))   # ve bu alıcılara
             self.onayla(kisi(f"'{ad}' çalışması '{olcut}' ölçütüyle incelemeye gönderilecek.\n"
                           f"Metin: {taslak.name}, {len(metin.split())} sözcük; görev tanımı {len(brief.split())} sözcük "
@@ -728,6 +750,7 @@ class Sunucu:
                                 "this work was started with an automatic gate; it is not continued from here. The "
                                 "user continues it in `theaipanel ui` or the terminal."))
             once = self._kapi_durumu(ad)
+            iz = hz.islem_izi(run_dir, self.cfg)     # onay bu aşamaya, kararlara, alıcılara ve karar moduna bağlı
             d, n, ozet = once
             if meta.get("awaiting_shortening") or meta.get("awaiting_final_length"):
                 d = "kisaltma"
@@ -765,11 +788,19 @@ class Sunucu:
                         kisi("Evet, devam", "Yes, continue"))
             degisti = _("çalışma ya da kararlar onaydan sonra değişti; devam edilmedi",
                         "the work or its decisions changed after confirmation; not continued")
-            if self._kapi_durumu(ad) != once:
+            if self._kapi_durumu(ad) != once or hz.iz_farki(iz, hz.islem_izi(run_dir, self.cfg)):
                 raise Onaysiz(degisti)
             # İş kilidi alındıktan sonra bir kez daha: araya giren arayüz ya da komut satırı değişikliği uygulanmaz.
-            return hz.devam(ad, {"retry_reviewers": tekrar}, self.cfg, self.isler,
-                             on_kosul=lambda: None if self._kapi_durumu(ad) == once else degisti)
+            govde = {"retry_reviewers": tekrar, "beklenen_iz": iz}
+            try:
+                return hz.devam(ad, govde, self.cfg, self.isler,
+                                on_kosul=lambda: None if self._kapi_durumu(ad) == once else degisti)
+            except hz.HizmetHatasi as e:
+                if e.ek.get("kod") != "veri_koruma_onay":
+                    raise
+                self._koruma_onayi(e, kisi("kararlar", "the decisions"))
+                return hz.devam(ad, {**govde, "onay": True}, self.cfg, self.isler,
+                                on_kosul=lambda: None if self._kapi_durumu(ad) == once else degisti)
 
     def _a_panel_finish(self, a: dict) -> dict:
         from .holdout import current_final_draft
@@ -783,6 +814,8 @@ class Sunucu:
             b = hz.calisma(ad, self.isler)
             taslak = current_final_draft(run_dir)
             ozet = sha256(taslak)
+            iz = hz.islem_izi(run_dir, self.cfg)
+            niyet = "son_kabul" if iz["durum"] == "son_kabul" else "acik_maddelerle"
             self.onayla(kisi(f"'{ad}': {self._kisi_mesaji(ad)}\nSon metin olarak kabul edilecek taslak: "
                           f"{taslak.relative_to(run_dir)} (özet {ozet[:12]}). Son kabul verilsin mi? (Açık madde varsa "
                           f"çalışma onlarla birlikte biter.)",
@@ -793,9 +826,10 @@ class Sunucu:
 
             def ayni() -> bool:
                 return current_final_draft(run_dir) == taslak and sha256(taslak) == ozet
-            if not ayni():
+            if not ayni() or hz.iz_farki(iz, hz.islem_izi(run_dir, self.cfg)):
                 raise Onaysiz(degisti)
-            return hz.bitir(ad, self.cfg, self.isler, on_kosul=lambda: None if ayni() else degisti)
+            return hz.bitir(ad, self.cfg, self.isler, on_kosul=lambda: None if ayni() else degisti,
+                            govde={"niyet": niyet, "beklenen_iz": iz})
 
 
 def _arac(ad: str, aciklama: str, ozellikler: dict | None = None, zorunlu: list[str] | None = None,

@@ -118,8 +118,11 @@ def sil(ad: str, govde: dict, isler) -> dict:
     if (govde or {}).get("onay") is not True:
         raise HizmetHatasi(HataTuru.ISLENEMEZ, _("silmek için onay gerekli", "deleting needs confirmation"), kod="onay")
     run_dir = _bos_olmali(ad, isler)
-    gunluk.ekle(run_dir, "cop_kutusuna_tasindi")
-    return {"cop_ad": _arsiv_islemi(arsiv.sil, run_dir), "gun": arsiv.COP_GUN}
+    cop_ad = _arsiv_islemi(arsiv.sil, run_dir)
+    # Olay ancak taşıma başarılıysa yazılır (günlük çalışmayla birlikte çöp kutusundadır).
+    with contextlib.suppress(OSError):
+        gunluk.ekle(arsiv.cop_klasoru() / cop_ad, "cop_kutusuna_tasindi")
+    return {"cop_ad": cop_ad, "gun": arsiv.COP_GUN}
 
 
 def cop() -> dict:
@@ -140,10 +143,17 @@ def cop_kalici_sil(cop_ad: str, govde: dict) -> dict:
     return {"silindi": cop_ad}
 
 
-def calisma(ad: str, isler) -> dict:
+def calisma(ad: str, isler, cfg: dict | None = None) -> dict:
+    """Çalışmanın ayrıntısı. cfg verilirse sayfanın gördüğü işlem izi de eklenir (islem_izi): sayfadaki düğmeler
+    onu geri gönderir, işlem o andaki durumla karşılaştırılarak yapılır."""
     run_dir = calisma_yolu(ad)
     i = isler.calisma_isi(ad)
     bilgi = drm.ayrinti(run_dir, i.sozluk() if i else None)
+    if cfg is not None and (run_dir / "run.json").is_file() and bilgi["durum"] != "calisiyor":
+        try:
+            bilgi["islem_izi"] = islem_izi(run_dir, cfg)
+        except (OSError, ValueError):
+            bilgi["islem_izi"] = None
     kayitlar = gunluk.oku(run_dir, 50)
     bilgi["gunluk"] = {"kayitlar": [{"at": k.get("at"), "olay": k.get("olay"), "kaynak": k.get("kaynak"),
                                      "tur": k.get("tur"), "ozet": gunluk.satir(k)} for k in reversed(kayitlar)],
@@ -180,13 +190,14 @@ def performans_hepsi() -> dict:
 
 
 # --- veri koruma ----------------------------------------------------------------------------
-def veri_korumasi(cfg: dict, belgeler: dict[str, str], onay) -> None:
+def veri_korumasi(cfg: dict, belgeler: dict[str, str], onay, **ek) -> bool:
     """Komut satırındaki onay sorusunun karşılığı. Önce bütün belgelerde engelleyici tablo satırları; sonra korunan
-    desenler bütün belgeler için birlikte raporlanır (onay hepsini kapsar). Eşleşen metin yanıtta tekrarlanmaz."""
+    desenler bütün belgeler için birlikte raporlanır (onay hepsini kapsar). Eşleşen metin yanıtta tekrarlanmaz.
+    ek: hata yanıtına eklenecek alanlar (ör. onayın bağlı olduğu içerik özeti). Onay gerektiyse (ve verildiyse) True."""
     from ..guard import scan, yalniz_yerel
     koruma = cfg.get("data_guard") or {}
     if not koruma.get("enabled", True) or yalniz_yerel(cfg):     # bütün roller yerel: metin bilgisayardan çıkmaz
-        return
+        return False
     raporlar = {ad: scan(icerik or "", koruma.get("patterns") or []) for ad, icerik in belgeler.items()}
     # Korunan desenler ve kimlik tablosuna benzeyen satırlar (ör. müşteri numaraları) birlikte gösterilir; ikisi de
     # açık onayla gönderilebilir (sıradan bir sayı tablosu da bu kurala uyabilir).
@@ -200,7 +211,8 @@ def veri_korumasi(cfg: dict, belgeler: dict[str, str], onay) -> None:
                                "veri koruma: korunan desenler var; göndermek için onaylayın",
                                "data guard: protected patterns or identifier-table-like lines found; confirm to send"
                                if tablo else "data guard: protected patterns found; confirm to send"),
-                        kod="veri_koruma_onay", satirlar=isaret)
+                        kod="veri_koruma_onay", satirlar=isaret, **ek)
+    return bool(isaret)          # True: onay gerekti ve verildi
 
 
 def _liste(deger, ad: str) -> list:
@@ -217,6 +229,10 @@ def _birlestir(mevcut: list[dict], gelen: list, anahtar: str) -> list[dict]:
     for g in _liste(gelen, anahtar):
         if not isinstance(g, dict) or g.get(anahtar) is None:
             raise HizmetHatasi(HataTuru.GECERSIZ_ISTEK, _(f"her öğede '{anahtar}' olmalı", f"each item needs '{anahtar}'"))
+        if str(g[anahtar]) in gelen_idx:     # aynı madde için iki karar (ör. ret ve kabul): sonuncusu kazanmaz
+            raise HizmetHatasi(HataTuru.GECERSIZ_ISTEK, _(f"'{g[anahtar]}' istekte birden çok kez var; her maddeye tek "
+                                                          f"karar gönderin", f"'{g[anahtar]}' appears more than once "
+                                                          f"in the request; send one decision per item"))
         gelen_idx[str(g[anahtar])] = g
     sonuc = []
     for m in mevcut or []:
@@ -310,10 +326,7 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
             if "user_items" in govde:
                 doc["user_items"] = _kullanici_maddeleri(govde.get("user_items"))
             # Sağlayıcılara gidecek serbest metinler (notlar, yazar bilgisi, kendi maddeleri) de taranır.
-            serbest = []
-            for m in [*doc["plan"], *doc["ask"], *(doc.get("user_items") or [])]:
-                serbest += [str(m.get(k) or "") for k in ("action", "note", "author_input", "title", "location")]
-            veri_korumasi(cfg, {"kararlar": "\n".join(serbest)}, govde.get("onay"))
+            onay_gerekti = veri_korumasi(cfg, {"kararlar": kararlar.serbest_metin(doc)}, govde.get("onay"))
             yeni = kararlar.yaz_metni(baslik, doc)
 
             # Yazmadan önce belgenin tamamı doğrulanır (saf işlev; dosya yazılmaz).
@@ -326,6 +339,8 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
             except kararlar.GateError as e:
                 raise HizmetHatasi(HataTuru.ISLENEMEZ, str(e)) from e
             kararlar.atomik_yaz(rd, yeni)                    # atomik: okuyucu yarım dosya görmez
+            if onay_gerekti:     # kullanıcı bu içeriğin gönderilmesini onayladı: devamda yeniden sorulmaz
+                rnd.update_round_meta(rd, veri_onayi={"decisions_sha256": hashlib.sha256(yeni.encode("utf-8")).hexdigest()})
             # Kullanıcının bu kayıtta açıkça seçtiği plan maddeleri (kabul/ret ya da tekrar bağı) onaylı sayılır.
             secilen = [str(m.get("id")) for m in govde.get("plan") or []
                        if isinstance(m, dict) and (m.get("decision") in ("kabul", "ret") or m.get("duplicate_of"))]
@@ -490,6 +505,11 @@ def _is_baslat(run_dir, tur, fonksiyon, isler, cfg: dict) -> dict:
         raise HizmetHatasi(HataTuru.CAKISMA, _("çalışma şu an başka bir iste", "the work is busy with another job")) from None
 
 
+def _karar_dosyasi_ozeti(run_dir: pathlib.Path) -> str | None:
+    yol = karar_dosyasi(run_dir)
+    return hashlib.sha256(yol.read_bytes()).hexdigest() if yol is not None else None
+
+
 def _kararlar_ozeti(run_dir: pathlib.Path) -> str | None:
     """Açık karar adımının decisions.yaml özeti (karar adımı yoksa None)."""
     d = drm.durum(run_dir)
@@ -526,6 +546,89 @@ def _kosullari_birlestir(*kosullar):
     return birlesik
 
 
+# --- işlem izi -------------------------------------------------------------------------------
+# Kullanıcıya gösterilen işlem ile çalıştırılan işlem aynı kalsın: onaya sunulan değerler birlikte tutulur ve onay
+# geldikten sonra (iş kilidi altında) güncel değerlerle karşılaştırılır. Biri farklıysa işlem yapılmaz.
+IZ_ALANLARI = {
+    "durum": ("aşama", "stage"),
+    "tur": ("tur", "round"),
+    "kararlar_sha256": ("kararlar", "decisions"),
+    "son_taslak_sha256": ("son taslak", "final draft"),
+    "alicilar": ("metnin gideceği roller", "recipients"),
+    "gate": ("karar adımı modu", "gate mode"),
+    "max_rounds": ("tur sınırı", "round limit"),
+}
+
+
+def islem_izi(run_dir: pathlib.Path, genel_cfg: dict) -> dict:
+    """Bir işlemin anlamını belirleyen değerler: aşama, tur, ilgili içeriklerin özetleri, alıcılar ve karar modu."""
+    meta = rnd.load_run(run_dir) if (run_dir / "run.json").is_file() else {}
+    cfg = calisma_cfg(genel_cfg, run_dir)
+    return {"durum": drm.durum(run_dir), "tur": drm.son_tur(run_dir), "kararlar_sha256": _kararlar_ozeti(run_dir),
+            "son_taslak_sha256": _son_taslak_ozeti(run_dir), "alicilar": alici_izi(saglayicilar(cfg, meta)),
+            "gate": meta.get("gate"), "max_rounds": meta.get("max_rounds")}
+
+
+def iz_farki(beklenen: dict, simdiki: dict) -> list[str]:
+    """Beklenen izde bulunup şimdi farklı olan alanlar (beklenende olmayan alan karşılaştırılmaz)."""
+    return [k for k in IZ_ALANLARI if k in beklenen and beklenen[k] != simdiki.get(k)]
+
+
+def iz_mesaji(fark: list[str]) -> str:
+    adlar = ", ".join(_(*IZ_ALANLARI[k]) for k in fark)
+    return _(f"Onaydan sonra değişti: {adlar}. İşlem yapılmadı; güncel durumu görüp yeniden onaylayın.",
+             f"Changed after confirmation: {adlar}. Nothing was done; review the current state and confirm again.")
+
+
+def _iz_kosulu(run_dir: pathlib.Path, genel_cfg: dict, beklenen):
+    """Sayfanın (ya da onay penceresinin) gördüğü iz: hemen ve iş kilidi altında yeniden karşılaştırılır."""
+    if beklenen is None:
+        return None
+    if not isinstance(beklenen, dict):
+        raise HizmetHatasi(HataTuru.GECERSIZ_ISTEK, _("geçersiz işlem izi", "invalid operation fingerprint"))
+    fark = iz_farki(beklenen, islem_izi(run_dir, genel_cfg))
+    if fark:
+        raise HizmetHatasi(HataTuru.CAKISMA, iz_mesaji(fark), kod="degisti", degisen=fark)
+
+    def kosul():
+        fark = iz_farki(beklenen, islem_izi(run_dir, genel_cfg))
+        return iz_mesaji(fark) if fark else None
+    return kosul
+
+
+def karar_dosyasi(run_dir: pathlib.Path) -> pathlib.Path | None:
+    """Devam edince uygulanacak karar dosyası (karar adımı, karar bekleme, yazar bilgisi, kısaltma kararı)."""
+    d = drm.durum(run_dir)
+    n = drm.karar_turu(run_dir, d) if d in drm.KARAR_DURUMLARI else None
+    if d == "kisaltma":
+        from ..asama import Asama, oku
+        a, bilgi = oku(rnd.load_run(run_dir))
+        n = (bilgi or {}).get("round") if a == Asama.KISALTMA else None
+    yol = run_dir / f"tur-{n:02d}" / "decisions.yaml" if n else None
+    return yol if yol is not None and yol.is_file() and not yol.is_symlink() else None
+
+
+def karar_veri_korumasi(run_dir: pathlib.Path, cfg: dict, onay) -> str | None:
+    """Devam etmeden önce karar dosyasındaki serbest metinler (eylem, not, yazar bilgisi, kendi maddeleri) taranır:
+    dosya terminalde ya da başka bir yerde düzenlenmiş olabilir. Bu içerik daha önce onaylandıysa (aynı özet)
+    yeniden sorulmaz. Taranan içeriğin özetini döndürür (iş kilidi altında yeniden karşılaştırılır)."""
+    yol = karar_dosyasi(run_dir)
+    if yol is None:
+        return None
+    ham = yol.read_bytes()
+    ozet = hashlib.sha256(ham).hexdigest()
+    onayli = (rnd.load_json(yol.parent / "round.json", {}) or {}).get("veri_onayi") or {}
+    if onayli.get("decisions_sha256") == ozet:
+        return ozet
+    try:
+        doc = kararlar.metinden(ham.decode("utf-8"), yol)
+    except (kararlar.GateError, UnicodeDecodeError):
+        return ozet                       # bozuk dosya: continue kendi iletisiyle durur, hiçbir şey gönderilmez
+    if veri_korumasi(cfg, {"kararlar": kararlar.serbest_metin(doc)}, onay, kararlar_sha256=ozet):
+        rnd.update_round_meta(yol.parent, veri_onayi={"decisions_sha256": ozet})
+    return ozet
+
+
 def devam(ad: str, govde: dict, cfg: dict, isler, on_kosul=None) -> dict:
     """govde: retry_reviewers, verify_round, brief_round, partial_reviewers (True/False); sayfanın gördüğü sürümler
     (beklenen_kararlar_sha256: karar adımındaki kararlar, beklenen_sha256: son taslak) ve onay (veri koruma).
@@ -539,7 +642,17 @@ def devam(ad: str, govde: dict, cfg: dict, isler, on_kosul=None) -> dict:
     genel, cfg = cfg, calisma_cfg(cfg, run_dir)       # ön denetimler için; iş kendi kopyasını kilit altında okur
     secenek = {k: govde.get(k) is True for k in ("retry_reviewers", "verify_round", "brief_round",
                                                  "partial_reviewers")}
-    kosullar = [on_kosul]
+    from ..config import rol_hatalari
+    if rol_hatalari(cfg):
+        raise HizmetHatasi(HataTuru.ISLENEMEZ, "; ".join(rol_hatalari(cfg)), kod="ayar_hatasi")
+    kosullar = [on_kosul, _iz_kosulu(run_dir, genel, govde.get("beklenen_iz"))]
+    # Karar dosyasındaki serbest metin de gönderilmeden önce taranır (dosya terminalde düzenlenmiş olabilir);
+    # iş kilidi altında taranan içerikle aynı olmalı.
+    taranan_k = karar_veri_korumasi(run_dir, cfg, govde.get("onay"))
+    if taranan_k is not None:
+        kosullar.append(lambda: None if _karar_dosyasi_ozeti(run_dir) == taranan_k else _(
+            "Kararlar tarandıktan sonra değişti; devam edilmedi. Tekrar deneyin.",
+            "The decisions changed after they were scanned; not continued. Try again."))
     beklenen_k = govde.get("beklenen_kararlar_sha256")
     if isinstance(beklenen_k, str):
         if _kararlar_ozeti(run_dir) != beklenen_k:
@@ -565,15 +678,41 @@ def devam(ad: str, govde: dict, cfg: dict, isler, on_kosul=None) -> dict:
                                   _kosullari_birlestir(*kosullar)), isler, genel)
 
 
+NIYETLER = ("son_kabul", "acik_maddelerle")
+
+
+def _niyet_kosulu(run_dir: pathlib.Path, niyet):
+    """"Son taslağı kabul et" ile "açık maddelerle bitir" ayrı niyetlerdir: biri ötekinin aşamasında uygulanmaz
+    (ör. karar ekranında kalmış bir sekmenin bitirme isteği, çalışma son kabule ulaştıysa son taslağı kabul etmez)."""
+    if niyet is None:
+        return None
+    if niyet not in NIYETLER:
+        raise HizmetHatasi(HataTuru.GECERSIZ_ISTEK, _("geçersiz bitirme isteği", "invalid finish request"))
+
+    def kosul():
+        son_kabul = drm.durum(run_dir) == "son_kabul"
+        if (niyet == "son_kabul") != son_kabul:
+            return _("Çalışmanın aşaması siz bu sayfadayken değişti; bitirilmedi. Sayfayı yenileyip güncel durumu görün.",
+                     "The work's stage changed while you were on this page; it was not finished. Reload the page to "
+                     "see the current state.")
+        return None
+    engel = kosul()
+    if engel:
+        raise HizmetHatasi(HataTuru.CAKISMA, engel, kod="degisti", degisen=["durum"])
+    return kosul
+
+
 def bitir(ad: str, cfg: dict, isler, on_kosul=None, govde: dict | None = None) -> dict:
-    """Son kabul ya da açık maddelerle bitirme. govde.beklenen_sha256: sayfanın gördüğü son taslak; iş kilidi
-    alındıktan sonra da aynı olmalı (başka bir sekmede düzenlenen taslak görülmeden kabul edilmez)."""
+    """Son kabul ya da açık maddelerle bitirme. govde.niyet: "son_kabul" | "acik_maddelerle" (iki ayrı niyet);
+    govde.beklenen_iz: sayfanın gördüğü işlem izi; govde.beklenen_sha256: sayfanın gördüğü son taslak. Hepsi iş
+    kilidi alındıktan sonra yeniden karşılaştırılır (başka bir sekmede değişen durum görülmeden işlem yapılmaz)."""
     from ..loop import finish_run
     run_dir = calisma_yolu(ad)
     if not (run_dir / "run.json").exists():
         raise HizmetHatasi(HataTuru.CAKISMA, _("çalışma henüz başlatılmadı", "the work has not started"))
-    kosullar = [on_kosul]
-    beklenen = (govde or {}).get("beklenen_sha256") if isinstance(govde, dict) else None
+    govde = govde if isinstance(govde, dict) else {}
+    kosullar = [on_kosul, _niyet_kosulu(run_dir, govde.get("niyet")), _iz_kosulu(run_dir, cfg, govde.get("beklenen_iz"))]
+    beklenen = govde.get("beklenen_sha256")
     if isinstance(beklenen, str):
         if _son_taslak_ozeti(run_dir) != beklenen:
             raise HizmetHatasi(HataTuru.CAKISMA, _(*_DEGISTI), kod="degisti")
@@ -582,22 +721,33 @@ def bitir(ad: str, cfg: dict, isler, on_kosul=None, govde: dict | None = None) -
                                                      _kosullari_birlestir(*kosullar)), isler, cfg)
 
 
-def _ozet(run_dir: pathlib.Path) -> tuple[pathlib.Path, str, str, str]:
+def _olcut_metni(olcut: str | None) -> str:
+    from ..config import find_rubric
+    yol = find_rubric(olcut) if olcut else None
+    try:
+        return yol.read_text(encoding="utf-8") if yol is not None else ""
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _ozet(run_dir: pathlib.Path, olcut: str | None = None) -> tuple[pathlib.Path, str, str, str]:
+    """(taslak, metin, görev tanımı, imza). İmza gönderilecek bütün içeriğe bağlıdır: metin, görev tanımı ve (verilirse)
+    ölçüt. Onay bu imzaya bağlanır; onaydan sonra biri değişirse gönderilmez."""
     taslaklar = sorted(p for p in run_dir.glob("metin.*") if p.is_file() and not p.is_symlink())
     brief = run_dir / "brief.md"
     if len(taslaklar) != 1 or not brief.is_file() or brief.is_symlink():
         raise HizmetHatasi(HataTuru.CAKISMA, _("çalışma klasöründe tek bir metin.* ve brief.md olmalı",
                                "the work folder needs exactly one metin.* and a brief.md"))
     metin, b = taslaklar[0].read_text(encoding="utf-8"), brief.read_text(encoding="utf-8")
-    imza = hashlib.sha256((metin + "\0" + b).encode("utf-8")).hexdigest()
+    imza = hashlib.sha256((metin + "\0" + b + "\0" + _olcut_metni(olcut)).encode("utf-8")).hexdigest()
     return taslaklar[0], metin, b, imza
 
 
 def _ilk_tur(run_dir: pathlib.Path, olcut: str, imza: str, cfg: dict, out) -> int:
-    taslak, _m, _b, simdiki = _ozet(run_dir)        # kilit altında: taranan içerik değişmiş olmamalı
+    taslak, _m, _b, simdiki = _ozet(run_dir, olcut)  # kilit altında: taranan ve onaylanan içerik değişmiş olmamalı
     if simdiki != imza:
-        out(_("Metin ya da görev tanımı veri koruma taramasından sonra değişti; başlatılmadı. Tekrar deneyin.",
-              "The text or brief changed after the data guard scan; not started. Try again."))
+        out(_("Metin, görev tanımı ya da ölçüt onaydan sonra değişti; başlatılmadı. Tekrar deneyin.",
+              "The text, brief or rubric changed after confirmation; not started. Try again."))
         return 3
     return ilk_turu_baslat(run_dir, taslak, run_dir / "brief.md", olcut, cfg, out)
 
@@ -687,15 +837,28 @@ def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
         raise HizmetHatasi(HataTuru.ISLENEMEZ, _("geçersiz ölçüt", "invalid rubric"))
     if not has_roles(cfg):
         raise HizmetHatasi(HataTuru.CAKISMA, _("roller tanımlı değil: önce theaipanel setup", "no roles defined: run theaipanel setup"))
-    _t, metin, brief, imza = _ozet(run_dir)
-    beklenen = (govde or {}).get("imza")
-    if beklenen is not None and beklenen != imza:     # onay, gösterilen içeriğe bağlı (MCP)
-        raise HizmetHatasi(HataTuru.CAKISMA, _("metin ya da görev tanımı onaydan sonra değişti; başlatılmadı",
-                               "the text or brief changed after it was confirmed; not started"), kod="degisti")
-    veri_korumasi(cfg, {"metin": metin, "brief": brief, **user_rubric_text(olcut)}, (govde or {}).get("onay"))
-    gonderim_onayi(cfg, govde)
+    from ..config import rol_hatalari
+    if rol_hatalari(cfg):
+        raise HizmetHatasi(HataTuru.ISLENEMEZ, "; ".join(rol_hatalari(cfg)), kod="ayar_hatasi")
+    govde = govde if isinstance(govde, dict) else {}
+    _t, metin, brief, imza = _ozet(run_dir, olcut)
+    beklenen = govde.get("imza")
+    if beklenen is not None and beklenen != imza:     # onay, gösterilen içeriğe bağlı (web ve MCP)
+        raise HizmetHatasi(HataTuru.CAKISMA, _("metin, görev tanımı ya da ölçüt onaydan sonra değişti; başlatılmadı. "
+                                               "Onaylar geçersiz; yeniden başlatın.",
+                                               "the text, brief or rubric changed after it was confirmed; not started. "
+                                               "The confirmations are void; start again."), kod="degisti")
+    # Web'de onaylar (veri koruma, alıcılar) bir imzaya bağlı gelmeli: imzasız onay bu içerik için verilmiş sayılmaz.
+    if beklenen is None and isinstance(govde.get("gonderim_onayi"), str):
+        govde = {k: v for k, v in govde.items() if k not in ("onay", "gonderim_onayi")}
+    veri_korumasi(cfg, {"metin": metin, "brief": brief, **user_rubric_text(olcut)}, govde.get("onay"), imza=imza)
+    try:
+        gonderim_onayi(cfg, govde)
+    except HizmetHatasi as e:
+        e.ek["imza"] = imza
+        raise
     on_kosul = None
-    iz = (govde or {}).get("gonderim_onayi")
+    iz = govde.get("gonderim_onayi")
     if isinstance(iz, str):
         def on_kosul():   # iş kilidi altında: onaydan sonra hakem eklenip çıkarıldıysa gönderilmez
             try:
@@ -764,7 +927,13 @@ def yeni_calisma(govde: dict, cfg: dict, isler) -> tuple[int, dict]:
         calisma_ayarlarini_sabitle(cfg, work)
     sonuc = {"ad": work.name, "is": None}
     if baslat_mi:
-        sonuc["is"] = baslat(work.name, {"olcut": olcut, "onay": True, "gonderim_onayi": True}, cfg, isler)["is"]
+        # Onay bu istekte taranan içeriğe bağlı: klasöre yazılan metin, görev tanımı ve ölçüt aynı kalmalı.
+        imza = _ozet(work, olcut)[3]
+        if imza != hashlib.sha256((metin + "\0" + brief + "\0" + _olcut_metni(olcut)).encode("utf-8")).hexdigest():
+            raise HizmetHatasi(HataTuru.CAKISMA, _("ölçüt onaydan sonra değişti; başlatılmadı",
+                                                   "the rubric changed after confirmation; not started"), kod="degisti")
+        sonuc["is"] = baslat(work.name, {"olcut": olcut, "onay": True, "gonderim_onayi": True, "imza": imza},
+                             cfg, isler)["is"]
     return 201, sonuc
 
 

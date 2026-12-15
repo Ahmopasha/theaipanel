@@ -70,6 +70,8 @@ class Uygulama:
         if uyku_izni:                                       # komut satırındaki --allow-sleep sürer
             self.cfg["keep_awake"], self.cfg["_uyku_izni"] = False, True
         self.config_yolu = yol
+        from .. import uygulama                             # works_dir ve git_commit değişmiş olabilir
+        uygulama.kur(self.cfg)
 
     def izinli_hostlar(self) -> set[str]:
         return {f"127.0.0.1:{self.port}", f"localhost:{self.port}"}
@@ -245,7 +247,7 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
             if len(p) == 3 and p[0] == "calisma" and p[2] == "performans":
                 return 200, api.performans(p[1])
             if len(p) == 2 and p[0] == "calisma":
-                return 200, api.calisma(p[1], isler)
+                return 200, api.calisma(p[1], isler, cfg)
             if len(p) == 2 and p[0] == "is":
                 i = isler.al(p[1])
                 if i is None:

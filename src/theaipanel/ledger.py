@@ -86,12 +86,25 @@ def apply_user(ledger: list[dict], n: int, decisions: list[dict]) -> list[dict]:
     return ledger
 
 
+UYGULAMA_DURUMLARI = ("uygulandi", "uygulanamadi", "dogrulanamadi")
+
+
 def mark_applied(ledger: list[dict], n: int, ledger_ids) -> list[dict]:
-    """Düzeltici bu maddeleri içeren planla başarıyla çalıştıktan sonra: tur n'deki kayıtları uygulandı say."""
-    hedef = set(ledger_ids)
+    """Uygulandığı doğrulanan maddeler (ör. kısaltma: panel metni kendisi denetler)."""
+    return uygulama_isle(ledger, n, {lid: "uygulandi" for lid in ledger_ids})
+
+
+def uygulama_isle(ledger: list[dict], n: int, durumlar: dict[str, str]) -> list[dict]:
+    """Düzelticinin her madde için sonucu (madde_durumlari): kullanıcının kabulü, düzelticinin uygulaması ve
+    hakemlerin doğrulaması ayrı kayıtlardır. `applied` yalnızca uygulandığı gösterilen maddede True olur;
+    "uygulanamadi" madde açık kalır, "dogrulanamadi" maddenin değişikliği bir maddeye bağlanamadı (yine açık).
+    Tekrar çalıştırılabilir (kesintiden sonra aynı sonuç yeniden yazılır)."""
     for e in ledger:
-        if e["id"] in hedef:
-            _history(e, n)["applied"] = True
+        durum = durumlar.get(e["id"])
+        if durum in UYGULAMA_DURUMLARI:
+            h = _history(e, n)
+            h["uygulama"] = durum
+            h["applied"] = durum == "uygulandi"
     return ledger
 
 

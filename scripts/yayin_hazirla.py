@@ -142,7 +142,10 @@ def disa_aktar(kaynak: pathlib.Path, hedef: pathlib.Path) -> list[str]:
 
 def wheel_denetle(kok: pathlib.Path) -> list[str]:
     """Wheel derlenir; eksik veri dosyalarının listesini döndürür (boşsa tamam)."""
-    gerekli = ["theaipanel/veri/varsayilanlar.yaml", "theaipanel/veri/istemler/reviewer.md",
+    # Web arayüzünün dosyaları kaynak ağacından okunur: alt klasörler (ör. ui/static/sayfalar/) de wheel'e girmeli.
+    statik = sorted(p.relative_to(kok / "src").as_posix()
+                    for p in (kok / "src" / "theaipanel" / "ui" / "static").rglob("*") if p.is_file())
+    gerekli = [*statik, "theaipanel/veri/varsayilanlar.yaml", "theaipanel/veri/istemler/reviewer.md",
                "theaipanel/veri/semalar/review.json", "theaipanel/veri/olcutler/genel.md",
                "theaipanel/veri/sablonlar/brief.md", "theaipanel/veri/ornekler/vitrin/metin.md",
                "theaipanel/veri/ornekler/config-sahte.yaml", "theaipanel/veri/dogrulanmis-surumler.json",

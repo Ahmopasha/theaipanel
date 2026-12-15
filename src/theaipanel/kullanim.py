@@ -125,7 +125,9 @@ def kaydet(adaptor: str, etiket: str, raw_dir, sonuc, *, ok: bool | None = None)
              "etiket": etiket, "adaptor": adaptor, "model": getattr(sonuc, "model", None),
              "ok": bool(sonuc is not None and (sonuc.ok if ok is None else ok)),
              "sure_s": getattr(sonuc, "duration_s", None), **normallestir(getattr(sonuc, "usage", None)),
-             **({"adres": adres["host"]} if adres else {})}
+             **({"adres": adres["host"]} if adres else {}),
+             # Bağımsız hakemin çağrıları holdout/ altında: rol ayrıca yazılır (etiketi bir hakem kimliğiyle çakışabilir).
+             **({"rol": "bagimsiz"} if raw_dir and "holdout" in pathlib.Path(raw_dir).parts else {})}
     with b.kilit:   # yazma ve ayrılan yeri bırakma birlikte: paralel bir ayir() çağrıyı iki kez saymasın
         yazildi = gunluk.guvenli_ekle(b.run_dir / DOSYA, lambda _onceki: kayit)
         b.ucusta = max(0, b.ucusta - 1)
