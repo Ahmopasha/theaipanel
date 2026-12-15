@@ -131,6 +131,10 @@ class OllamaTabani(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(prefix="panel-ollama-")
         self.addCleanup(tmp.cleanup)
         self.tmp = pathlib.Path(tmp.name)
+        # Kullanıcının ev klasörüne ve önbelleğine dokunulmaz (Ollama kaydı, kurulum izleri).
+        ev = mock.patch.dict(os.environ, {"HOME": str(self.tmp / "ev"), "XDG_CACHE_HOME": str(self.tmp / "onbellek")})
+        ev.start()
+        self.addCleanup(ev.stop)
         self.sunucu = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SahteOllama)
         self.sunucu.istekler, self.sunucu.davranis, self.sunucu.yanit, self.sunucu.dolu = [], None, None, 0
         self.sunucu.kanarya = self.tmp / "kanarya"
@@ -399,10 +403,13 @@ class TestOllamaGorunurluk(OllamaTabani):
                 mock.patch.object(ut.TextTestRunner, "run", return_value=sonuc) as kos, \
                 mock.patch("theaipanel.conditions.record_verified") as kaydet:
             kod = cli.cmd_dogrula(dict(self.cfg, editor=None, reviser=None), "ollama")
+            sonra = os.environ.get("PANEL_REAL")
         self.assertEqual(kod, 0, cikti.getvalue())
         kos.assert_called_once()
         self.assertIn("ollama 0.40.21", cikti.getvalue())
         kaydet.assert_called_once()
+        self.assertEqual(kaydet.call_args.kwargs["only"], {"ollama"})
+        self.assertIsNone(sonra, "doğrulamadan sonra ortam eski hâline döner")
 
     def test_round_conditions_say_the_text_stays_here(self):
         eps = conditions.endpoints(self.cfg)
@@ -451,8 +458,7 @@ class TestYerelModelYonetimi(OllamaTabani):
 
     def setUp(self):
         super().setUp()
-        patch = mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(self.tmp / "onbellek"),
-                                             "OLLAMA_MODELS": str(self.tmp / "modeller")})
+        patch = mock.patch.dict(os.environ, {"OLLAMA_MODELS": str(self.tmp / "modeller")})
         patch.start()
         self.addCleanup(patch.stop)
         # Panelin kurduklarının kaydı (kurduklarim.json) her testte boş başlasın.

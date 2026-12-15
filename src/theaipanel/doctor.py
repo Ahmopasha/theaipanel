@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess  # Doctor testleri zaman aşımı istisnasına buradan erişir.
 
 from . import conditions
 from .adapters import ADAPTERS, AdapterInfo, catalog
@@ -95,8 +94,33 @@ def _print_report(report: dict) -> None:
     print(f"{_('Etkin hakem', 'Enabled reviewers')} {config['enabled_reviewers']} | editör {editor} "
           f"| {_('düzeltici', 'reviser')} {reviser} "
           f"| min_reviewers {config['min_reviewers']} | works_dir {config['works_dir']}")
-    for warning in report["warnings"]:
-        print(f"{_('UYARI', 'WARNING')} | {warning}")
+    if report["engeller"]:
+        print("\n" + _("Engeller (bunlar giderilmeden inceleme başlamaz):",
+                       "Blockers (a review cannot start until these are fixed):"))
+        for satir in report["engeller"]:
+            print(f"  - {satir}")
+    if report["uyarilar"]:
+        print("\n" + _("Uyarılar (inceleme başlar ama bilmeniz gerekir):",
+                       "Warnings (a review can start, but you should know):"))
+        for satir in report["uyarilar"]:
+            print(f"  - {satir}")
+    if not report["engeller"] and not report["uyarilar"]:
+        print("\n" + _("Engel ya da uyarı yok.", "No blockers or warnings."))
+    print("\n" + _("Sonraki adım: ", "Next step: ") + report["sonraki"])
+
+
+def _sonraki(cfg: dict, entries: list, engeller: list[str], translate) -> str:
+    """Kullanıcının şimdi çalıştıracağı tek komut."""
+    if not cfg.get("_config_path") and not entries:
+        return translate("theaipanel setup (kurulu araçlarınızla rolleri kurar; denemek için: theaipanel init --fake)",
+                         "theaipanel setup (sets up roles with your installed tools; to try it: theaipanel init --fake)")
+    if not entries:
+        return translate("theaipanel setup (rolleri kurar)", "theaipanel setup (sets up the roles)")
+    if engeller:
+        return translate("yukarıdaki engelleri giderin, sonra yeniden: theaipanel doctor",
+                         "fix the blockers above, then run again: theaipanel doctor")
+    return translate("theaipanel preflight (her role kısa bir deneme isteği gönderir), sonra theaipanel ui",
+                     "theaipanel preflight (sends each role a short test request), then theaipanel ui")
 
 
 def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
@@ -128,12 +152,23 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
     finally:
         _auth_timeout_override.reset(timeout_token)
     unknown = roles.keys() - ADAPTERS.keys()
-    warnings = [translate(f"bilinmeyen araç {adapter or 'yok'} | roller {', '.join(names)}",
+    # Engeller: inceleme başlayamaz (rolün aracı yok, kurulu değil, giriş yok).
+    # Uyarılar: inceleme başlar; kullanıcı bilmeli (adres, sürüm, genel talimat dosyası, eski ayar).
+    engeller = [translate(f"bilinmeyen araç {adapter or 'yok'} | roller {', '.join(names)}",
                           f"unknown adapter {adapter or 'none'} | roles {', '.join(names)}")
                 for adapter, names in roles.items() if adapter in unknown]
+    warnings = []
     for cli, row in clis.items():
-        if row["roles"]:
-            warnings += [f"{cli}: {p} | {translate('roller', 'roles')} {', '.join(row['roles'])}" for p in row["problems"]]
+        if not row["roles"]:
+            continue
+        rol_eki = f" | {translate('roller', 'roles')} {', '.join(row['roles'])}"
+        engeller += [f"{cli}: {p}{rol_eki}" for p in row["problems"]]
+        if not row["installed"] and not row["problems"]:
+            engeller.append(translate(f"{cli} kurulu değil", f"{cli} is not installed")
+                            + (f" ({row['install_url']})" if row["install_url"] else "") + rol_eki)
+        elif row["installed"] and row["logged_in"] is False and not row["problems"]:
+            engeller.append(translate(f"{cli}: giriş yapılmamış ({cli} komutunu bir kez açıp giriş yapın)",
+                                      f"{cli}: signed out (open {cli} once and sign in)") + rol_eki)
         ep = row["endpoint"]
         if ep and row["roles"] and "." not in ep["env"]:
             warnings.append(translate(
@@ -167,7 +202,7 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
         minimum = 1
         warnings.append(translate(f"min_reviewers sayi değil: {raw_minimum}",
                                   f"min_reviewers is not a number: {raw_minimum}"))
-    if minimum > len(reviewers):
+    if minimum > len(reviewers):   # inceleme başlar; her turda eksik hakemle sürdürmek için onay istenir
         warnings.append(translate(f"min_reviewers ({minimum}) etkin hakem sayısından ({len(reviewers)}) büyük.",
                                   f"min_reviewers ({minimum}) exceeds the enabled reviewer count ({len(reviewers)})."))
     eski = [k for k in ("ui_language", "report_language") if k in cfg]
@@ -190,7 +225,11 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
         "sahte": {"roles": roles["sahte"],
                   "status": translate("sahte (demo), kurulum gerekmez", "fake (demo), no installation required")}
         if "sahte" in roles else None,
-        "warnings": warnings,
+        # warnings: eski alan (bütün satırlar, engeller önce); engeller/uyarilar/sonraki ayrık.
+        "warnings": engeller + warnings,
+        "engeller": engeller,
+        "uyarilar": warnings,
+        "sonraki": _sonraki(cfg, entries, engeller, translate),
     }
     if as_json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
@@ -199,6 +238,6 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
 
     if not entries:
         return 2
-    if unknown or any(row["roles"] and (not row["installed"] or row["logged_in"] is False) for row in clis.values()):
+    if engeller or any(row["roles"] and (not row["installed"] or row["logged_in"] is False) for row in clis.values()):
         return 1
     return 0

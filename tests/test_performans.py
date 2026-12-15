@@ -9,8 +9,8 @@ import xml.etree.ElementTree as ET
 from contextlib import redirect_stdout
 from unittest import mock
 
-from theaipanel import cli, dil, loop, performans
-from theaipanel import round as rnd
+from theaipanel import uygulama
+from theaipanel import cli, dil, performans
 from theaipanel.ui import api
 
 
@@ -32,6 +32,9 @@ def kayit(lid, durum, gecmis):
 def calisma_kur(kok: pathlib.Path, ad="2026-12-13_deneme") -> pathlib.Path:
     """İki tur, üç hakem (biri yazım denetçisi), editör ve düzeltici. Sayılar elle hesaplanabilir."""
     d = kok / ad
+    d.mkdir(parents=True, exist_ok=True)
+    from theaipanel.sahiplik import isaretle
+    isaretle(d)                                     # panelin çalışması (arşivleme yalnızca bunlara)
     yaz(d / "run.json", {"created": "2026-12-13T10:00:00", "finished": "2026-12-13T11:30:00", "rubric": "genel",
                          "max_rounds": 3, "gate": "manual", "draft_suffix": ".md"})
     yaz(d / "ayarlar.yaml", "reviewers:\n- id: r-claude\n  adapter: claude\n- id: r-codex\n  adapter: codex\n"
@@ -210,7 +213,7 @@ class TestBirlestirVeBicim(Taban):
             with self.subTest(tema=tema):
                 ET.fromstring(metin)
                 t = performans.TEMALAR[tema]
-                self.assertIn(f'<rect width="1200" height=', metin)
+                self.assertIn('<rect width="1200" height=', metin)
                 self.assertIn(f'fill="{t["yuzey"]}"', metin)
                 self.assertIn(performans.SIMGE_ZEMIN, metin)          # marka simgesi
                 for eski in ("#0aac23", "#dc3c3d", "#fbb315", "#191919"):
@@ -274,7 +277,7 @@ class TestBirlestirVeBicim(Taban):
 class TestKomutVeArayuz(Taban):
     def setUp(self):
         super().setUp()
-        self.patches = [mock.patch.object(rnd, "RUNS_DIR", self.kok), mock.patch.object(loop, "RUNS_DIR", self.kok)]
+        self.patches = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.kok))]
         for p in self.patches:
             p.start()
             self.addCleanup(p.stop)

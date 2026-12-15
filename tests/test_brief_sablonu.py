@@ -1,6 +1,7 @@
 """Y7: brief şablonunda "Kalite çıtası" ve "Teslim" başlıkları; istemler bunları kullanır."""
 import unittest
 
+from theaipanel import uygulama
 from theaipanel.config import PROMPTS_DIR, TEMPLATES_DIR
 from theaipanel.length import parse_word_limit
 
@@ -55,17 +56,16 @@ class TestWebOlcutTaramasi(unittest.TestCase):
         import pathlib, tempfile
         from unittest import mock
         from theaipanel import config
-        from theaipanel import round as rnd
-        from theaipanel.ui import api
+        from theaipanel.hizmet import calismalar as api
         with tempfile.TemporaryDirectory() as d:
             kok = pathlib.Path(d)
             (kok / "olcutler").mkdir()
             (kok / "olcutler" / "kurum.md").write_text("Kod adi GIZLIPROJE\n", encoding="utf-8")
             cfg = {"data_guard": {"patterns": ["GIZLIPROJE"]}}
             with mock.patch.object(config, "USER_RUBRICS_DIR", kok / "olcutler"), \
-                    mock.patch.object(rnd, "RUNS_DIR", kok / "works"), \
+                    mock.patch.object(uygulama, "_aktif", uygulama.AppContext(kok / "works")), \
                     mock.patch.object(api, "has_roles", lambda _c: True):
-                with self.assertRaises(api.ApiHatasi) as hata:
+                with self.assertRaises(api.HizmetHatasi) as hata:
                     api.yeni_calisma({"ad": "x", "metin": "metin", "brief": "b", "baslat": True, "olcut": "kurum"},
                                      cfg, None)
                 self.assertIn("veri koruma", hata.exception.mesaj.lower().replace("data guard", "veri koruma"))

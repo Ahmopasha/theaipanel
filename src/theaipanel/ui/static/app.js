@@ -1,267 +1,8 @@
-"use strict";
+// Tarayıcının kendi ES modülleri; derleme adımı yok. Test için birleştirme: tests/test_ui_istemci.py.
+import { T } from "./metinler.js";
+import { baglanti, bildirim, dil, dugme, dugmeBekliyor, oge, yazi } from "./dom.js";
+import { BASLIK, markdown } from "./markdown.js";
 
-const T = {
-  tr: {
-    nasil: "Nasıl çalışır?",
-    rehber_giris: "The AI Panel, metninizi kurulu yapay zekâ CLI'larınızla birden çok modele inceletir ve onayladığınız düzeltmeleri uygulatır.",
-    rehber_roller: "Roller",
-    rehber_hakem: "Taslağı görev tanımı ve ölçüte göre inceler, bulgularını bildirir.",
-    rehber_editor: "Hakem raporlarını birleştirip bir düzeltme planı önerir.",
-    rehber_revizor: "Onaylanan planı taslağa uygular.",
-    rehber_son_sinav: "Etkinse son taslağı önceki raporları görmeden bağımsız olarak inceler.",
-    rehber_tur: "Bir tur nasıl ilerler?",
-    rehber_tur_hakem: "Hakemler birbirlerinin istem ve raporlarını görmeden taslağı inceler.",
-    rehber_tur_editor: "Editör bulguları birleştirir ve karar adımına bir plan getirir.",
-    rehber_tur_kapi: "Karar adımı modu \"Siz karar verirsiniz\" ise karar adımında maddeleri kabul eder, reddeder veya düzenlersiniz. Kendi maddenizi de ekleyebilirsiniz.",
-    rehber_tur_revizor: "Düzeltici kabul edilen değişiklikleri uygular.",
-    rehber_tur_durma: "Açık veya yeni kritik ya da önemli bulgu ve kararsız kalan çelişkili madde kalmadığında durma kuralı sağlanır. Azami tur sayısı da turları sınırlar.",
-    rehber_tur_son: "Son taslağı ve varsa bağımsız hakem raporunu inceleyin. Bu modda son kabulü de siz verirsiniz.",
-    rehber_ilk_adimlar: "İlk adımlar",
-    rehber_ilk_ayarlar: "İkinci adımda bu çalışmanın rollerini ve modellerini seçin. Bu ayarlar yalnızca o çalışmayı etkiler; sonra çalışma sayfasındaki Ayarlar bağlantısından değiştirebilirsiniz.",
-    rehber_ilk_calisma: "Metni ekleyin, görev tanımını doldurun ve ölçütü seçin.",
-    rehber_ilk_tur: "Çalışmayı oluştururken ilk turu başlatın veya çalışma sayfasında 1. turu başlatın.",
-    rehber_ilk_kapi: "Karar adımında maddeleri inceleyip Kaydet ve devam et düğmesine basın.",
-    rehber_veri: "Yalıtım ve veri",
-    rehber_veri_notu: "Her model çağrısı ayrı bir geçici klasörde çalışır ve rolünün gerektirdiği içeriği alır. Bu içerik seçilen sağlayıcılara gönderilir. Veri koruma desenleriyle eşleşen satırlar için gönderimden önce onayınız istenir.",
-    rehber_kota: "Her tur birden çok model çağrısı yapar ve CLI aboneliklerinizin kullanım haklarını kullanır.",
-    calismalar: "Çalışmalar",
-    yeni_calisma: "Yeni çalışma",
-    kurulum: "Çalışmaya başlamak için rolleri tanımlayın.",
-    ayarlar: "Ayarlar",
-    yerel_modeller: "Yerel modeller",
-    yerel_giris: "Bu bilgisayarda çalışan, abonelik gerektirmeyen modeller. Panel bunları Ollama ile çalıştırır; metin bilgisayarınızdan çıkmaz. Kurulum, indirme ve silme işlerini buradan yaparsınız.",
-    yerel_kurulu_degil: "Ollama bu bilgisayarda kurulu değil.",
-    yerel_kur_baglanti: "Yerel modeller sayfasından kurabilirsiniz",
-    yerel_kur: "Ollama'yı kur",
-    yerel_kur_soru: "Ollama bu bilgisayara kurulacak. {aciklama} Kurulsun mu?",
-    evet_kur: "Evet, kur",
-    yerel_calismiyor: "Ollama kurulu, ama şu an çalışmıyor. Panel bir yerel model kullanacağı zaman onu kendisi başlatır.",
-    yerel_baslat: "Şimdi başlat",
-    yerel_calisiyor: "Ollama çalışıyor (sürüm {surum}).",
-    yerel_durum: "Ollama",
-    yerel_kurulu_modeller: "İndirilmiş modeller",
-    yerel_model_yok: "Henüz indirilmiş model yok.",
-    yerel_kullanan: "Genel ayarlarda kullanan roller: {roller}",
-    yerel_sil: "Sil",
-    yerel_panelin_degil: "Panel indirmedi; panel silmez",
-    yerel_sil_soru: "{ad} silinsin mi? {boyut} yer açılır. Geri almak için yeniden indirmeniz gerekir.",
-    yerel_sil_kullaniliyor: " Bu model şu rollerde seçili: {roller}.",
-    evet_model_sil: "Evet, sil",
-    yerel_indir_baslik: "Model indir",
-    yerel_indir_aciklama: "Model adını yazın ya da önerilenlerden birini seçin. İndirmeden önce boyutu, boş diskiniz ve belleğiniz gösterilir.",
-    yerel_model_adi: "Model adı",
-    yerel_indir: "İndir…",
-    yerel_indir_soru: "{model} indirilecek: {boyut}. Boş disk: {disk}, bellek: {bellek}. Model {klasor} klasörüne iner. İndirilsin mi?",
-    evet_indir: "Evet, indir",
-    yerel_bilgiler: "Modellerin klasörü: {klasor} · boş disk: {disk} · bellek: {bellek}",
-    yerel_is_kur: "Ollama kuruluyor…",
-    yerel_is_indir: "{model} indiriliyor…",
-    yerel_is_kaldir: "Ollama kaldırılıyor…",
-    yerel_kaldir: "Ollama'yı kaldır…",
-    yerel_kaldir_aciklama: "Panelin kurduğu Ollama'yı bu bilgisayardan kaldırır. Önce panelin indirdiği modellerin de silinip silinmeyeceği sorulur.",
-    yerel_kaldir_soru: "Panelin kurduğu Ollama bu bilgisayardan kaldırılacak. Panelin indirdiği modeller de silinsin mi? Başka yollarla indirilen modellere dokunulmaz.",
-    yerel_kaldirilamaz: "Bu Ollama'yı panel kurmadı; panel yalnızca kendi kurduğu Ollama'yı kaldırır. Onu kurduğunuz yöntemle kaldırın.",
-    kaldir_modelsiz: "Yalnızca Ollama'yı kaldır",
-    kaldir_modelli: "Ollama'yı ve panelin modellerini kaldır",
-    yerel_rol_notu: "Bir modeli kullanmak için çalışmanın Ayarlar sayfasında bir role araç olarak Ollama'yı, model olarak da bu modeli seçin.",
-    bilinmiyor_boyut: "bilinmiyor",
-    reviewers: "Hakemler",
-    reviewer: "Hakem",
-    hakem_ekle: "Hakem ekle",
-    hakem_sil: "Hakemi sil",
-    id: "Hakem kimliği",
-    hakem_kimlik_ornegi: "ör. hakem-claude",
-    enabled: "Etkin",
-    hakem_gorevi: "Görevi",
-    genel_inceleme: "Genel inceleme",
-    editor: "Editör",
-    reviser: "Düzeltici",
-    holdout: "Bağımsız hakem",
-    genel: "Genel",
-    adapter: "Araç",
-    adaptor_sec: "Araç seçin",
-    kurulu_degil: "Kurulu olmayan yapay zekâ araçları",
-    kullanilamiyor: "Kullanılamıyor",
-    model: "Model",
-    ozel_model: "Diğer (elle yaz)",
-    ozel_model_adi: "Model adı",
-    cli_varsayilani: "CLI varsayılanı",
-    effort: "Çaba düzeyi",
-    modeldeki_efor: "Modelin içinde",
-    kapali: "Kapalı",
-    max_rounds: "Azami tur sayısı",
-    min_reviewers: "Asgari hakem sayısı",
-    gate: "Karar adımı modu",
-    manual: "Siz karar verirsiniz",
-    auto: "Otomatik",
-    keep_awake: "Panel çalışırken bilgisayar uyumasın",
-    acik: "Açık",
-    uyanik_tutuluyor: "Panel çalıştığı için bilgisayar uyku moduna geçmiyor (ekran kapanabilir).",
-    uyanik_pil_dusuk: "Pil %{pil}: bilgisayarın uyumasına izin verildi. Şarj aleti takılınca engel geri gelir.",
-    uyanik_desteklenmiyor: "Bu bilgisayarda uyku engellenemiyor: {neden}. Çalışma sürerken bilgisayarı uyutmayın.",
-    ayarlar_kaydedildi: "Ayarlar kaydedildi",
-    yukleniyor: "Yükleniyor...",
-    calisma_yok: "Henüz çalışma yok.",
-    hakem_yok: "Henüz hakem yok. Başlamak için bir hakem ekleyin.",
-    bulunamadi: "Sayfa bulunamadı.",
-    baglanti_hatasi: "Sunucudan yanıt alınamadı.",
-    oturum_yok: "Oturum anahtarı bulunamadı: sayfayı terminalde yazan adresle yeniden açın (sunucu yeniden başlatıldıysa adres değişmiştir).",
-    origin: "İstek bu sayfadan gelmiyor gibi görünüyor. Sayfayı terminaldeki adresle yeniden açın.",
-    tekrar_dene: "Tekrar dene",
-    durum: "Durum",
-    tur: "Tur",
-    guncelleme: "Güncelleme",
-    hazirlik: "Hazırlık",
-    kapida: "Karar adımında",
-    karar_bekliyor: "Karar bekliyor",
-    yazar_bilgisi: "Yazar bilgisi bekleniyor",
-    brief_bekliyor: "Görev tanımı bekleniyor",
-    kisaltma: "Kısaltma bekleniyor",
-    son_kabul: "Son kabul",
-    bitti: "Bitti",
-    calisiyor: "Çalışıyor",
-    hata: "Hata",
-    bilinmiyor: "Bilinmiyor",
-    karar_kapisi: "Karar adımı",
-    plan: "Editörün planı",
-    ask: "Kararınızı bekleyen maddeler",
-    user_items: "Kendi maddeleriniz",
-    madde: "Yeni madde",
-    madde_yok: "Bu turda editör maddesi yok. İsterseniz kendi maddenizi ekleyin.",
-    madde_ekle: "Kendi maddeni ekle",
-    kaldir: "Maddeyi kaldır",
-    action: "Yapılacak iş",
-    location: "Yer",
-    title: "Başlık",
-    severity: "Önem",
-    kritik: "Kritik",
-    major: "Önemli",
-    minor: "Küçük",
-    note: "Not",
-    author_input: "Yazar bilgisi",
-    duplicate_of: "Tekrarı olan kaydın kimliği",
-    gerekce: "Gerekçe",
-    soru: "Yazara soru",
-    kabul: "Kabul",
-    ret: "Ret",
-    gelismis: "Gelişmiş: yer, önem, not, tekrar bağı",
-    editor_onerisi_kabul: "Editörün önerisi: kabul. Siz seçmeden uygulanmaz.",
-    editor_onerisi_ret: "Editörün önerisi: ret. Siz seçmeden uygulanmaz.",
-    kalanlari_kabul: "Kalan {n} öneriyi kabul et",
-    kalanlari_ret: "Kalan {n} öneriyi reddet",
-    toplu_aciklama: "Toplu düğmeler yalnızca henüz seçmediğiniz maddelere uygulanır; verdiğiniz kararlar korunur.",
-    kimlik_aciklamasi: "Her kartın üstündeki numara (plan maddesinde P-01 · I-003, soru maddesinde I-081) ajan araçlarında da aynıdır; sayfada aratarak bulabilirsiniz.",
-    plan_aciklamasi: "Editör bu maddelerin uygulanmasını öneriyor. Her birini kabul ya da ret yapın; seçmediğiniz madde uygulanmaz.",
-    ask_aciklamasi: "Editör bu maddelerde kararı size bıraktı.",
-    secilmemis_maddeler: "Editörün planında karar vermediğiniz {n} madde var ({liste}). Her birini Kabul ya da Ret yapın ya da \"Kalan öneriyi kabul et\" düğmesine basın.",
-    kaydet: "Kaydet",
-    kaydet_ve_devam: "Kaydet ve devam et",
-    kaydediliyor: "Kaydediliyor...",
-    kaydedildi: "Kararlar kaydedildi.",
-    eski_sekme: "Bu sekmedeki tur bilgisi eski olabilir. Kararları kaydetmeden önce sayfayı yenileyin.",
-    belgeler: "Çalışma belgeleri",
-    editor_md: "Editör raporu",
-    ozet_md: "Özet",
-    gunluk_md: "Karar günlüğü",
-    metin: "Metin",
-    son_kabul_md: "Son kabul",
-    arsivle: "Arşivle",
-    arsivden_cikar: "Listeye geri al",
-    sil: "Sil",
-    arsiv: "Arşiv",
-    cop_kutusu: "Çöp kutusu",
-    arsiv_bos: "Arşivde çalışma yok.",
-    cop_bos: "Çöp kutusu boş.",
-    geri_al: "Geri al",
-    kalici_sil: "Kalıcı olarak sil",
-    sil_soru: "\"{ad}\" çöp kutusuna taşınsın mı? {gun} gün içinde geri alabilirsiniz; sonra kalıcı olarak silinir.",
-    kalici_sil_soru: "\"{ad}\" kalıcı olarak silinsin mi? Bu geri alınamaz.",
-    kalan_gun: "{gun} gün sonra kalıcı silinir",
-    vazgec: "Vazgeç",
-    evet_sil: "Evet, çöp kutusuna taşı",
-    evet_kalici_sil: "Evet, kalıcı olarak sil",
-    calisiyor_islem_yok: "Çalışıyor; bitince arşivlenebilir ya da silinebilir.",
-    ileri_ayarlar: "İleri: ayarlar",
-    geri: "Geri",
-    adim_metin: "1. Metin ve görev tanımı",
-    adim_ayarlar: "2. Bu çalışmanın ayarları",
-    ayar_kaynagi_son: "Başlangıç değerleri son çalışmanızdan geldi: {ad}. Değiştirdikleriniz yalnızca bu çalışmayı etkiler.",
-    ayar_kaynagi_genel: "Başlangıç değerleri kurulumda yazılan ayarlardan geldi. Değiştirdikleriniz yalnızca bu çalışmayı etkiler.",
-    calisma_ayarlari: "Çalışmanın ayarları",
-    calisma_ayarlari_notu: "Bu ayarlar yalnızca bu çalışmayı etkiler.",
-    ayarlar_kilitli: "Çalışma şu an çalışıyor; ayarlar iş bitince değiştirilebilir.",
-    calismaya_don: "Çalışmaya dön",
-    olustur_ve_baslat: "Çalışmayı oluştur",
-    sira_sizde: "Sıra sizde",
-    tamam: "Tamam",
-    taslak_geri_yuklendi: "Bu sayfada kaydetmediğiniz bir taslak vardı; geri yüklendi.",
-    taslagi_at: "Taslağı at",
-    kopyala: "Kopyala",
-    kopyalandi: "Kopyalandı",
-    kopyalanamadi: "Kopyalanamadı; metni seçip elle kopyalayın",
-    son_metin: "Son metin",
-    son_taslak: "Son taslak",
-    son_taslak_aciklama: "Kabul etmeden önce son taslakta düzeltme yapabilirsiniz; örneğin [YAZAR: ...] notlarını doldurabilir ya da silebilirsiniz. Yaptığınız değişiklik yalnızca bu bilgisayarda kalır; hiçbir modele gönderilmez.",
-    son_taslagi_duzenle: "Son taslağı düzenle",
-    sonraki_yazar_notu: "Sonraki [YAZAR] notuna git",
-    yazar_notu_yok: "Taslakta [YAZAR] notu yok.",
-    yazar_notu_var: "Taslakta {n} [YAZAR] notu var.",
-    son_taslak_kaydedildi: "Son taslak kaydedildi. Son kabul raporu güncellendi.",
-    son_taslak_degismedi: "Değişiklik yok; bir şey kaydedilmedi.",
-    duzenleme_suruyor: "Düzenlemeyi kaydedin ya da vazgeçin; sonra son kabulü verebilirsiniz.",
-    panel_hali_saklandi: "Panelin ürettiği ilk hâl yanında saklanıyor: {yol}",
-    son_metin_konumu: "Dosya: {yol}",
-    son_metin_dosyasi: "Bilgisayarınızdaki dosya: {yol}",
-    belge_yok: "Bu belge henüz yok. Diğer belgeler için üstteki sekmeleri kullanın.",
-    son_kabul_ver: "Son kabulü ver",
-    dogrulama: "Doğrulama turu aç",
-    brief_turu_ac: "Yeni görev tanımı ile tur aç",
-    devam_et: "Devam et",
-    bitir: "Bitir",
-    aciklarla_bitir: "Açık maddelerle bitir",
-    aciklarla_bitir_soru: "Bu turun planı uygulanmadan çalışma bitirilir: son metin, bu turda incelenen taslak olur ve açık maddeler açık kalır. Bitirilsin mi?",
-    is_gunlugu: "İş günlüğü",
-    gunluk_bos: "Henüz günlük kaydı yok.",
-    is_calisiyor: "Arka planda çalışıyor...",
-    is_hata: "İş hatayla bitti",
-    cikis_kodu: "Çıkış kodu",
-    ad: "Çalışma adı",
-    dosya: "Dosyadan yükle (.md, .txt, .tex)",
-    uzanti: "Dosya biçimi",
-    brief: "Görev tanımı",
-    olcut: "Ölçüt",
-    baslat: "Oluşturunca ilk turu başlat",
-    ilk_turu_baslat: "1. turu başlat",
-    baslatiliyor: "Başlatılıyor...",
-    bitiriliyor: "Bitiriliyor...",
-    olustur: "Çalışma oluştur",
-    olusturuluyor: "Oluşturuluyor...",
-    dosya_okunuyor: "Dosya okunuyor...",
-    dosya_hatasi: "Dosya okunamadı.",
-    uzanti_hatasi: "Bir .md, .txt ya da .tex dosyası seçin.",
-    veri_onay_soru: "Bu satırlar korunan veri içermiyor ve seçili sağlayıcılara gönderilebilir mi?",
-    veri_onay: "Onayla ve yeniden gönder",
-    gonderim_soru: "Metin, görev tanımı ve ölçüt yukarıdaki sağlayıcılara gönderilsin mi? Bir tur kullanım hakkı harcar.",
-    gonderim_onay: "Evet, gönder ve başlat",
-    karar_sayaci: "Editörün planı: {verilen} / {toplam} maddeye karar verildi · {kalan} madde bekliyor",
-    karar_sayaci_tamam: "Editörün planı: {toplam} maddenin hepsine karar verildi",
-    kim_ne_yapti: "Kim ne yaptı",
-    kim_ne_yapti_aciklama: "Her hakemin kaç bulgu bildirdiği, bulgularının bağlandığı maddelerden kaçını kabul ya da ret ettiğiniz, editörün elediği ve açık kalanlar, modelin çağrılarda geçirdiği süre ve yeniden denemeler. Sayılar bu bilgisayardaki çalışma kayıtlarından hesaplanır; hiçbir model çağrılmaz.",
-    kim_ne_yapti_hepsi: "Arşivde olmayan ve en az bir turu çalışmış bütün çalışmalarınızın toplamı. Aynı araç ve model tek satırda toplanır.",
-    kim_ne_yapti_bos: "Henüz tamamlanmış bir hakem turu yok; rapor ilk turdan sonra çıkar.",
-    kim_ne_yapti_gorsel: "Paylaşılabilir görsel: kim ne yaptı",
-    gorsel_rengi: "Görselin rengi:",
-    gorsel_acik: "Açık",
-    gorsel_koyu: "Koyu",
-    png_indir: "Görseli indir (PNG)",
-    svg_indir: "SVG olarak indir",
-    tabloyu_kopyala: "Tabloyu kopyala (Markdown)",
-    tablo: "Tablo",
-    hazirlaniyor: "Hazırlanıyor...",
-    png_hatasi: "PNG hazırlanamadı; SVG olarak indirip başka bir programda çevirebilirsiniz.",
-    tum_calismalar_raporu: "Bütün çalışmaların toplamı",
-  },
-};
 
 const kok = document.getElementById("uygulama");
 const anaBaglanti = document.getElementById("calismalar-baglanti");
@@ -269,54 +10,14 @@ const yeniBaglanti = document.getElementById("yeni-baglanti");
 const yerelBaglanti = document.getElementById("yerel-baglanti");
 const performansBaglanti = document.getElementById("performans-baglanti");
 const durumlar = [
-  "hazirlik", "kapida", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor",
-  "kisaltma", "son_kabul", "bitti", "calisiyor", "hata", "bilinmiyor",
+  "hazirlik", "kapida", "hakem_eksik", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor",
+  "kisaltma", "son_denetim", "son_kabul", "bitti", "calisiyor", "hata", "bilinmiyor",
 ];
 const onemler = ["kritik", "major", "minor"];
 const uzantilar = ["md", "txt", "tex"];
-const dil = "tr";
 let belirtec;
 let etkinSayfa;
 
-function yazi(anahtar) {
-  return T[dil][anahtar];
-}
-
-function oge(tur, metin, sinif) {
-  const dugum = document.createElement(tur);
-  if (metin != null) dugum.textContent = metin;
-  if (sinif) dugum.className = sinif;
-  return dugum;
-}
-
-function dugme(anahtar, eylem, sinif) {
-  const sonuc = oge("button", yazi(anahtar), sinif);
-  sonuc.type = "button";
-  if (eylem) sonuc.addEventListener("click", eylem);
-  return sonuc;
-}
-
-function dugmeBekliyor(tus, anahtar) {
-  const onceki = tus.textContent;
-  tus.textContent = yazi(anahtar);
-  tus.setAttribute("aria-busy", "true");
-  return () => {
-    tus.textContent = onceki;
-    tus.removeAttribute("aria-busy");
-  };
-}
-
-function baglanti(metin, hedef, sinif) {
-  const sonuc = oge("a", metin, sinif);
-  sonuc.href = hedef;
-  return sonuc;
-}
-
-function bildirim(rol = "alert") {
-  const sonuc = oge("p", null, rol === "alert" ? "hata" : "bildirim");
-  sonuc.setAttribute("role", rol);
-  return sonuc;
-}
 
 // Kaydedilmemiş taslaklar tarayıcıda (localStorage) tutulur: sayfadan ayrılınca ya da sekme kapanınca kaybolmaz.
 const TASLAK_ONEKI = "theaipanel-taslak:";
@@ -581,6 +282,23 @@ async function copSayfasi(signal) {
   return sayfa;
 }
 
+// Doğrulama turu düzenlenen son taslağı modellere gönderir: sunucu yeniden tarar; korunan desen bulursa satırları
+// gösterip kullanıcıya sorulur, onaylanırsa aynı istek onayla yeniden gönderilir.
+async function veriKorumaliBasla(iseBasla, eylem, body) {
+  try {
+    return await iseBasla(eylem, body);
+  } catch (hata) {
+    if (hata.durum !== 422 || hata.kod !== "veri_koruma_onay" || body.onay) throw hata;
+    const satirlar = Object.entries(hata.satirlar ?? {})
+      .filter(([, numaralar]) => Array.isArray(numaralar) && numaralar.length)
+      .map(([ad, numaralar]) => ad + " — " + numaralar.join(", "));
+    const secim = await onayPenceresi([hata.message, ...satirlar, "", yazi("veri_onay_soru")].join("\n"),
+      [["veri_onay", "birincil"], ["vazgec"]]);
+    if (secim !== "veri_onay") return;
+    return await iseBasla(eylem, {...body, onay: true});
+  }
+}
+
 // Kullanıcıdan karar isteyen açılır pencere (modal). Seçilen düğmenin anahtarını döndürür; Esc: null.
 function onayPenceresi(mesaj, secenekler, baslik) {
   return new Promise((coz) => {
@@ -625,169 +343,6 @@ function onayPenceresi(mesaj, secenekler, baslik) {
     document.body.append(arka);
     dugmeler[0].focus();
   });
-}
-
-// Markdown ve model çıktıları yalnızca metin düğümlerine yazılır.
-const SATIR_ICI = /\\([\\`*_\[\]|])|!?\[[^\]\n]*\]\([^\n]*?\)|(`+)([^\n]*?)\2|\*\*(.+?)\*\*|__(.+?)__|\*([^*]+)\*|(?:^|(?<=\W))_([^_]+)_(?!\w)/g;
-const BASLIK = /^ {0,3}(#{1,6})\s+(.*)$/;
-const CIT = /^ {0,3}(`{3,}|~{3,}).*$/;
-const LISTE = /^(\s*)([-+*]|\d+\.)\s+(.*)$/;
-const ALINTI = /^ {0,3}>[ \t]?(.*)$/;
-const AYRAC = /^ {0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/;
-
-function satirIci(hedef, metin) {
-  let son = 0;
-  for (const eslesme of metin.matchAll(SATIR_ICI)) {
-    const [parca, kacis, kodSiniri, kod, kalinYildiz, kalinAlt, italikYildiz, italikAlt] = eslesme;
-    hedef.append(metin.slice(son, eslesme.index));
-    if (kacis) hedef.append(kacis);
-    else if (kodSiniri) hedef.append(oge("code", kod));
-    else if (kalinYildiz || kalinAlt) hedef.append(oge("strong", kalinYildiz ?? kalinAlt));
-    else if (italikYildiz || italikAlt) hedef.append(oge("em", italikYildiz ?? italikAlt));
-    else hedef.append(parca);
-    son = eslesme.index + parca.length;
-  }
-  hedef.append(metin.slice(son));
-  return hedef;
-}
-
-function hucreler(satir) {
-  return satir.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map((hucre) => hucre.trim());
-}
-
-function tabloBaslangici(satir, ayrac) {
-  if (!satir.includes("|") || !ayrac) return false;
-  const sutunlar = hucreler(ayrac);
-  return hucreler(satir).length === sutunlar.length && sutunlar.every((hucre) => /^:?-{3,}:?$/.test(hucre));
-}
-
-function tablo(satirlar, i, hedef) {
-  const kutu = oge("div", null, "tablo-kutusu");
-  const tablo = oge("table");
-  const bas = oge("thead");
-  const govde = oge("tbody");
-  const basliklar = hucreler(satirlar[i]);
-  function satir(hucreDizisi, baslik) {
-    const tr = oge("tr");
-    for (const metin of hucreDizisi) {
-      const hucre = satirIci(oge(baslik ? "th" : "td"), metin);
-      if (baslik) hucre.scope = "col";
-      tr.append(hucre);
-    }
-    return tr;
-  }
-  bas.append(satir(basliklar, true));
-  i += 2;
-  while (satirlar[i]?.includes("|")) {
-    const degerler = hucreler(satirlar[i]);
-    govde.append(satir(basliklar.map((_, sutun) => degerler[sutun] ?? ""), false));
-    i++;
-  }
-  tablo.append(bas, govde);
-  kutu.append(tablo);
-  hedef.append(kutu);
-  return i;
-}
-
-function listeOku(satirlar, i, hedef) {
-  const yigin = [];
-  while (i < satirlar.length) {
-    const eslesme = satirlar[i].match(LISTE);
-    if (!eslesme) break;
-    const [, bosluk, isaret, metin] = eslesme;
-    const girinti = bosluk.replace(/\t/g, "    ").length;
-    const sirali = isaret.endsWith(".");
-    while (yigin.length && yigin.at(-1).girinti > girinti) yigin.pop();
-    const onceki = yigin.at(-1);
-    if (!onceki || onceki.girinti < girinti || onceki.sirali !== sirali) {
-      const liste = oge(sirali ? "ol" : "ul");
-      if (sirali) liste.start = Number.parseInt(isaret, 10);
-      if (onceki?.girinti === girinti) yigin.pop();
-      (yigin.at(-1)?.madde ?? hedef).append(liste);
-      yigin.push({girinti, sirali, liste});
-    }
-    const duzey = yigin.at(-1);
-    duzey.madde = satirIci(oge("li"), metin);
-    duzey.liste.append(duzey.madde);
-    i++;
-  }
-  return i;
-}
-
-function kodBlogu(satirlar) {
-  const pre = oge("pre");
-  pre.append(oge("code", satirlar.join("\n")));
-  return pre;
-}
-
-// Fark (```diff): eklenen ve silinen satırlar renkli zeminde, başında + / - işaretiyle (renk tek başına anlam
-// taşımaz). Dosya ve konum satırları soluk. Uzun satırlar kaydırma yerine alt satıra kayar.
-function farkSinifi(satir) {
-  if (satir.startsWith("+++") || satir.startsWith("---")) return "fark-dosya";
-  if (satir.startsWith("@@")) return "fark-konum";
-  if (satir.startsWith("+")) return "fark-ekle";
-  if (satir.startsWith("-")) return "fark-sil";
-  return "fark-ayni";
-}
-
-function farkGorunumu(satirlar) {
-  const pre = oge("pre", null, "fark");
-  const kod = oge("code");
-  for (const satir of satirlar) kod.append(oge("span", satir || " ", farkSinifi(satir)));
-  pre.append(kod);
-  return pre;
-}
-
-function markdown(metin) {
-  if (!metin) return oge("p", yazi("belge_yok"), "bos");
-  const govde = oge("div", null, "markdown");
-  const satirlar = metin.split(/\r\n?|\n/);
-  let i = 0;
-  while (i < satirlar.length) {
-    const satir = satirlar[i];
-    const baslik = satir.match(BASLIK);
-    const cit = satir.match(CIT);
-    if (!satir.trim()) {
-      i++;
-    } else if (cit) {
-      const kod = [];
-      const kapanis = new RegExp("^ {0,3}" + cit[1][0] + "{" + cit[1].length + ",}\\s*$");
-      while (++i < satirlar.length && !kapanis.test(satirlar[i])) kod.push(satirlar[i]);
-      const dil = satir.trim().slice(cit[1].length).trim().split(/\s+/)[0].toLowerCase();
-      govde.append(dil === "diff" ? farkGorunumu(kod) : kodBlogu(kod));
-      i++;
-    } else if (baslik) {
-      const seviye = Math.min(baslik[1].length + 1, 6);
-      govde.append(satirIci(oge("h" + seviye), baslik[2].replace(/\s+#+\s*$/, "")));
-      i++;
-    } else if (tabloBaslangici(satir, satirlar[i + 1])) {
-      i = tablo(satirlar, i, govde);
-    } else if (LISTE.test(satir)) {
-      i = listeOku(satirlar, i, govde);
-    } else if (ALINTI.test(satir)) {
-      const alinti = oge("blockquote");
-      while (i < satirlar.length) {
-        const eslesme = satirlar[i].match(ALINTI);
-        if (!eslesme) break;
-        if (eslesme[1]) alinti.append(satirIci(oge("p"), eslesme[1]));
-        i++;
-      }
-      govde.append(alinti);
-    } else if (AYRAC.test(satir)) {
-      govde.append(oge("hr"));
-      i++;
-    } else {
-      const paragraf = [satir];
-      while (++i < satirlar.length) {
-        const siradaki = satirlar[i];
-        if (!siradaki.trim() || CIT.test(siradaki) || BASLIK.test(siradaki) || LISTE.test(siradaki) ||
-            ALINTI.test(siradaki) || AYRAC.test(siradaki) || tabloBaslangici(siradaki, satirlar[i + 1])) break;
-        paragraf.push(siradaki);
-      }
-      govde.append(satirIci(oge("p"), paragraf.join(" ")));
-    }
-  }
-  return govde;
 }
 
 function sekmeler(veri, secili, degisti) {
@@ -1082,6 +637,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
     const bekleyen = new Set(veri.onay_bekleyen ?? []);
     belge = {
       round: veri.round,
+      sha256: veri.sha256,          // sayfanın gördüğü sürüm: eski sekme yenisinin kaydını ezemez
       plan: (veri.plan ?? []).map((madde) => {
         const yeni = {...madde, rationale: madde.rationale ?? gerekceler.get(madde.id)};
         if (bekleyen.has(String(madde.id)) && !madde.duplicate_of) {
@@ -1171,6 +727,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
     }
     return {
       round: belge.round,
+      beklenen_sha256: belge.sha256,
       plan: belge.plan.map(planMaddesi),
       ask: belge.ask.map((madde) => ({ledger_id: madde.ledger_id, ...sec(madde, PLAN_ALANLARI)})),
       user_items: belge.user_items.map((madde) => sec(madde, KULLANICI_ALANLARI)),
@@ -1233,7 +790,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
       kullaniciKartlari.replaceChildren();
       kartlariGoster(yanit.kararlar);
       durumKutusu.textContent = yazi("kaydedildi");
-      if (devam) await iseBasla("devam");
+      if (devam) await iseBasla("devam", {beklenen_kararlar_sha256: yanit.kararlar.sha256});
     });
   });
   return form;
@@ -1446,11 +1003,15 @@ const DURUM_EYLEMLERI = {
   yazar_bilgisi: [["aciklarla_bitir", "bitir"]],
   brief_bekliyor: [["brief_turu_ac", "devam", {brief_round: true}], ["bitir", "bitir"]],
   kisaltma: [["devam_et", "devam"], ["bitir", "bitir"]],
+  hakem_eksik: [["eksik_hakemler", "devam", {retry_reviewers: true}],
+                ["gelenlerle_surdur", "devam", {partial_reviewers: true}]],
+  son_denetim: [["devam_et", "devam"]],
   son_kabul: [["son_kabul_ver", "bitir"], ["dogrulama", "devam", {verify_round: true}]],
 };
 
 // Kullanıcıdan karar bekleyen durumlar: bu durumlardan birine girilince açılır pencere çıkar.
-const KARAR_DURUMLARI = ["kapida", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor", "kisaltma", "son_kabul"];
+const KARAR_DURUMLARI = ["kapida", "hakem_eksik", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor", "kisaltma",
+  "son_kabul"];
 
 async function kararPenceresi(veri) {
   if (document.querySelector(".pencere-arkasi")) return;
@@ -1777,6 +1338,8 @@ async function calismaSayfasi(ad, signal) {
         try {
           return await istek(api + "/kararlar", {method: "PUT", body});
         } catch (hata) {
+          // Seçimler tarayıcıdaki taslakta kalır (kayıt başarısız olunca taslak silinmez).
+          if (hata.durum === 409 && hata.kod === "degisti") throw new Error(hata.message);
           if (hata.durum === 409) throw new Error(yazi("eski_sekme") + "\n" + hata.message);
           throw hata;
         }
@@ -1786,10 +1349,15 @@ async function calismaSayfasi(ad, signal) {
     } else if (Object.hasOwn(DURUM_EYLEMLERI, veri.durum)) {
       const alanlar = oge("fieldset", null, "eylemler");
       eylemAlanlari = alanlar;
-      const eylemler = DURUM_EYLEMLERI[veri.durum].map(([etiket, eylem, body], sira) => {
+      // Hiç rapor gelmediyse "gelen raporlarla sürdür" anlamsız.
+      const uygun = DURUM_EYLEMLERI[veri.durum].filter(([etiket]) =>
+        etiket !== "gelenlerle_surdur" || (veri.hakem_raporu?.gelen ?? 0) > 0);
+      // Son kabulde sayfanın gördüğü son taslak sürümü gönderilir: başka bir sekmede değişmişse işlem yapılmaz.
+      const surum = veri.durum === "son_kabul" && veri.son_taslak ? {beklenen_sha256: veri.son_taslak.sha256} : {};
+      const eylemler = uygun.map(([etiket, eylem, body], sira) => {
         const bekleme = EYLEM_BEKLEME_ETIKETLERI[eylem];
-        const tus = dugme(etiket, () => eylemCalistir(alanlar, eylemHatasi, tus, bekleme, () => iseBasla(eylem, body)),
-          sira === 0 ? "birincil" : null);
+        const tus = dugme(etiket, () => eylemCalistir(alanlar, eylemHatasi, tus, bekleme,
+          () => veriKorumaliBasla(iseBasla, eylem, {...surum, ...(body ?? {})})), sira === 0 ? "birincil" : null);
         return tus;
       });
       alanlar.append(...eylemler);

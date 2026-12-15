@@ -76,11 +76,22 @@ def apply_user(ledger: list[dict], n: int, decisions: list[dict]) -> list[dict]:
             e["severity"] = d["severity"]
         if d.get("note"):
             h["user_note"] = d["note"]
-        for key in ("author_input", "plan_id", "plan"):
+        # plan: editörün önerisi; user_plan: kullanıcının onayladığı (gerekirse değiştirdiği) eylem. İkisi ayrı tutulur.
+        for key in ("author_input", "plan_id", "plan", "user_plan"):
             if d.get(key):
                 h[key] = d[key]
         if d["decision"] == "kabul" and d.get("plan_id"):
-            h["applied"] = True
+            # Düzeltici başarıyla çalışınca True olur (mark_applied); öncesinde kanıt yok.
+            h["applied"] = False
+    return ledger
+
+
+def mark_applied(ledger: list[dict], n: int, ledger_ids) -> list[dict]:
+    """Düzeltici bu maddeleri içeren planla başarıyla çalıştıktan sonra: tur n'deki kayıtları uygulandı say."""
+    hedef = set(ledger_ids)
+    for e in ledger:
+        if e["id"] in hedef:
+            _history(e, n)["applied"] = True
     return ledger
 
 
@@ -122,7 +133,7 @@ def add_user_items(ledger: list[dict], n: int, items: list[dict]) -> list[dict]:
                                     "rationale": istem("Kullanıcının kendi plan maddesi.", "The author's own plan item."),
                                     "oscillation": False,
                                     "plan": it["plan"], "plan_id": it["plan_id"], "user_decision": "kabul",
-                                    "applied": True, **({"user_note": it["note"]} if it.get("note") else {})}]})
+                                    "applied": False, **({"user_note": it["note"]} if it.get("note") else {})}]})
     ledger.sort(key=lambda e: e["id"])
     return ledger
 

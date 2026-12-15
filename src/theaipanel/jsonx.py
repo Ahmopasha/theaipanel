@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 
 import jsonschema
@@ -12,13 +11,8 @@ from .config import SCHEMAS_DIR as SCHEMA_DIR
 
 def write_json(p: pathlib.Path, obj) -> None:
     """Geçici dosyaya yazar, sonra atomik olarak yerine koyar: kesintide eski içerik bozulmaz."""
-    tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
-    try:
-        tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, p)
-    except BaseException:
-        tmp.unlink(missing_ok=True)
-        raise
+    from .fs import atomik_yaz_json
+    atomik_yaz_json(p, obj)
 
 
 def load_schema(name: str) -> dict:

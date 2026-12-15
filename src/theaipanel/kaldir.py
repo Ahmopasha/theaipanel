@@ -178,21 +178,12 @@ def entegre_ogeleri(cfg: dict) -> list[Oge]:
 
 # --- çalışmalar (--data) --------------------------------------------------------------------------------------------
 
-def _panel_calismasi_mi(d: pathlib.Path) -> bool:
-    """Panelin oluşturduğu bir çalışma klasörü: sembolik bağ değil, içinde run.json ya da metin.* var."""
-    if d.is_symlink() or not d.is_dir() or d.name.startswith("."):
-        return False
-    try:
-        return (d / "run.json").is_file() or (d / ".kilit").is_file() or any(d.glob("metin.*"))
-    except OSError:
-        return False
-
-
 def calisma_ogeleri(cfg: dict) -> tuple[list[Oge], list[str], list[str]]:
     """(öğeler, engeller, bırakılanlar). Yalnızca works_dir'in doğrudan altındaki panel çalışmaları ve panelin çöp
     kutusundaki çalışmalar; works_dir'in dışına çıkılmaz. Engel varsa (süren çalışma) hiçbiri kaldırılmaz."""
     from .arsiv import _COP_AD, COP_ADI
     from .kilit import kilitli_mi
+    from .sahiplik import neden_degil
     ogeler: list[Oge] = []
     engeller: list[str] = []
     birakilan: list[str] = []
@@ -212,12 +203,12 @@ def calisma_ogeleri(cfg: dict) -> tuple[list[Oge], list[str], list[str]]:
         elif d.name.startswith(".mcp-gunluk.log") and d.is_file() and not d.is_symlink():
             ogeler.append(Oge(_(f"Ajan araçlarıyla bağlantı kaydı: {d.name}", f"Agent tools connection log: {d.name}"),
                               lambda y=d: tasi(y)))
-        elif _panel_calismasi_mi(d):
+        elif (neden := neden_degil(d)) is None:
             if kilitli_mi(d):
                 suren.append(d.name)
             ogeler.append(Oge(_(f"Çalışma: {d.name}", f"Work: {d.name}"), lambda y=d: tasi(y)))
         else:
-            birakilan.append(str(d))
+            birakilan.append(f"{d.name} ({neden})")
     if suren:
         engeller.append(_(f"Süren çalışma var: {', '.join(suren)}. Bitmesini bekleyin.",
                           f"A work is running: {', '.join(suren)}. Wait for it to finish."))
@@ -231,13 +222,23 @@ _AYAR_OGELERI = ("config.yaml", "config.yaml.bak", "olcutler", "dogrulanmis-suru
                  "ayar-gunlugu.jsonl")
 
 
-def kendisi_ogeleri() -> list[Oge]:
-    """Ayarlar ve önbellek (integrate kurulumu ayrıca eklenir)."""
+def _icinde(alt: pathlib.Path, ust: pathlib.Path) -> bool:
+    try:
+        alt, ust = alt.resolve(), ust.resolve()
+    except OSError:
+        return True                       # emin olunamıyorsa içinde say: bütün klasör taşınmaz
+    return alt == ust or ust in alt.parents
+
+
+def kendisi_ogeleri(cfg: dict | None = None) -> list[Oge]:
+    """Ayarlar ve önbellek (integrate kurulumu ayrıca eklenir). Çalışmalar klasörü ayarlar klasörünün içindeyse
+    ayarlar klasörü bütün olarak taşınmaz, yalnızca panelin ayar dosyaları taşınır: çalışmalar yerinde kalır."""
     ogeler: list[Oge] = []
     tasi = lambda y: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(y))  # noqa: E731
     ayar = pathlib.Path(config.USER_CONFIG_DIR)
+    calismalar = pathlib.Path((cfg or {}).get("works_dir") or config.expand(config.DEFAULT_WORKS_DIR))
     if ayar.is_dir() and not ayar.is_symlink():
-        if ayar.name == "theaipanel":
+        if ayar.name == "theaipanel" and not _icinde(calismalar, ayar):
             ogeler.append(Oge(_(f"Ayarlar: {ayar} (ayar dosyası, kendi ölçütleriniz, doğrulama kayıtları)",
                                 f"Settings: {ayar} (config file, your rubrics, verification records)"),
                               lambda: tasi(ayar)))
@@ -400,14 +401,22 @@ def _modeller_bolumu(cfg: dict, *, goster: bool, girdi, out) -> bool:
         out("  " + _("yok", "none"))
         return False
     try:
-        liste = ym.panelin_modelleri(cfg)
+        # Önizleme hiçbir şeyi başlatmaz: Ollama kapalıysa kayıttaki adlar "kurulu mu bilinmiyor" diye gösterilir.
+        liste = ym.panelin_modelleri(cfg, baslatabilir=not goster)
     except ym.YerelHata as e:
         out("  " + _(f"Okunamadı: {e}", f"Could not read them: {e}"))
         return True
     if not liste:
         out("  " + _("yok (kayıttakiler artık kurulu değil)", "none (the recorded ones are no longer installed)"))
         return False
-    out("  " + model_listesi(liste))
+    if any(m.get("belirsiz") for m in liste):
+        out("  " + ", ".join(m["ad"] for m in liste))
+        out("  " + _("(Ollama kapalı olduğu için hâlâ kurulu olup olmadıkları ve boyutları bilinmiyor; önizleme "
+                     "Ollama'yı başlatmaz.)",
+                     "(Ollama is not running, so whether they are still installed and their sizes are unknown; the "
+                     "preview does not start Ollama.)"))
+    else:
+        out("  " + model_listesi(liste))
     if goster:
         return False
     if not _onay(_("Bu modeller silinsin mi? Geri almak için yeniden indirmeniz gerekir. [e/H]: ",
@@ -430,8 +439,12 @@ def _calismalar_bolumu(cfg: dict, *, goster: bool, girdi, out) -> bool:
     kok = cfg.get("works_dir") or config.expand(config.DEFAULT_WORKS_DIR)
     _liste(_(f"Panel çalışmaları ({kok}):", f"Panel works ({kok}):"), ogeler, out)
     if birakilan:
-        out("  " + _(f"Panelle ilgisi olmayan {len(birakilan)} öğe yerinde kalır.",
-                     f"{len(birakilan)} items not made by the panel stay in place."))
+        out("  " + _(f"Panelin çalışması olduğu kanıtlanamayan {len(birakilan)} öğe yerinde kalır:",
+                     f"{len(birakilan)} items that cannot be shown to be panel works stay in place:"))
+        for oge in birakilan[:20]:
+            out("    - " + oge)
+        if len(birakilan) > 20:
+            out("    " + _(f"... ve {len(birakilan) - 20} öğe daha", f"... and {len(birakilan) - 20} more"))
     for e in engeller:
         out("  " + e)
     if goster or not ogeler:
@@ -450,7 +463,7 @@ def _calismalar_bolumu(cfg: dict, *, goster: bool, girdi, out) -> bool:
 def _kendisi_bolumu(cfg: dict, *, goster: bool, evet: bool, girdi, out, calistir_komut) -> bool:
     from . import kurulum_kaydi
     hata = _entegre_bolumu(cfg, goster=goster, evet=evet, araclar=None, hepsi=True, girdi=girdi, out=out)
-    ogeler = kendisi_ogeleri()
+    ogeler = kendisi_ogeleri(cfg)
     _liste(_("Ayarlar ve önbellek:", "Settings and cache:"), ogeler, out)
     kayit = kurulum_kaydi.oku()
     if kayit.get("modeller") or kayit.get("ollama"):

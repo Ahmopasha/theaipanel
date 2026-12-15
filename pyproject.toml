@@ -18,6 +18,10 @@ classifiers = [
     "Environment :: Console",
 ]
 
+[project.optional-dependencies]
+# Yalnizca gelistirme icin; programin calismasi icin gerekmez.
+dev = ["ruff==0.17.7"]
+
 [project.urls]
 Homepage = "https://github.com/Ahmopasha/theaipanel"
 Repository = "https://github.com/Ahmopasha/theaipanel"
@@ -35,3 +39,11 @@ theaipanel = ["veri/**/*", "ui/static/*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "theaipanel.__version__"}
+
+[tool.ruff]
+# requires-python ile ayni: 3.10'da calismayan sozdizimi (ör. f-string icinde ayni tirnak) hata sayilir.
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E9", "F"]

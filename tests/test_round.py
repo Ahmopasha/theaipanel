@@ -9,6 +9,7 @@ from unittest import mock
 import yaml
 
 from tests import TEST_CONFIG
+from theaipanel import uygulama
 from theaipanel import round as rnd
 from theaipanel.adapters import FakeAdapter
 from theaipanel.config import load_config
@@ -73,6 +74,33 @@ class TestHelpers(unittest.TestCase):
         self.assertTrue(check_inputs({"t": rows}, cfg, ask=lambda _: "evet", out=lambda *_: None))
         self.assertTrue(check_inputs({"t": rows}, cfg, assume_yes=True, out=lambda *_: None))
 
+    def test_guard_output_masks_the_matched_text(self):
+        # Uyarı satırı gösterir ama korunan deseni ve uzun sayıları yeniden yazmaz.
+        cfg = {"data_guard": {"enabled": True, "patterns": ["Proje-Kartal"]}}
+        cikti = []
+        check_inputs({"t": "Bu bolum proje-kartal verisini 1234567 kaydiyla anar."}, cfg, ask=lambda _: "",
+                     out=cikti.append)
+        metin = "\n".join(cikti)
+        self.assertIn("1:", metin)
+        self.assertNotIn("kartal", metin.lower())
+        self.assertNotIn("1234567", metin)
+
+    def test_verify_round_from_the_command_line_rescans_the_final_draft(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from theaipanel import cli
+        from theaipanel.jsonx import write_json
+        with tempfile.TemporaryDirectory() as tmp:
+            run = pathlib.Path(tmp)
+            (run / "tur-02").mkdir()
+            (run / "tur-02" / "draft.md").write_text("Son taslak gizli-ad iceriyor.\n", encoding="utf-8")
+            write_json(run / "run.json", {"awaiting_final_acceptance": {"final_draft": "tur-02/draft.md"}})
+            cfg = {"data_guard": {"enabled": True, "patterns": ["gizli-ad"]}, "reviewers": [{"adapter": "codex"}]}
+            with mock.patch("builtins.input", return_value=""), redirect_stdout(StringIO()):
+                self.assertFalse(cli._son_taslak_gonderilebilir(run, cfg, False))
+            with redirect_stdout(StringIO()):
+                self.assertTrue(cli._son_taslak_gonderilebilir(run, cfg, True))
+
     def test_guard_skipped_when_every_role_is_local(self):
         from theaipanel.guard import yalniz_yerel
         rows = "\n".join(f"{10000000 + i},{20000000 + i},x" for i in range(6))
@@ -96,7 +124,7 @@ class TestRoundPipeline(unittest.TestCase):
         self.cfg["isolation_root"] = str(self.tmp / "calls")
         (self.tmp / "taslak.md").write_text(DOC, encoding="utf-8")
         (self.tmp / "brief.md").write_text("# Brief\nAmac: test.\n", encoding="utf-8")
-        self.patches = [mock.patch.object(rnd, "RUNS_DIR", self.tmp / "runs"),
+        self.patches = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.tmp / "runs")),
                         mock.patch.object(rnd, "commit_path", lambda *a, **k: None)]
         for p in self.patches:
             p.start()

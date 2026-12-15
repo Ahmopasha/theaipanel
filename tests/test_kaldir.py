@@ -176,10 +176,34 @@ class TestUninstall(unittest.TestCase):
         self.assertNotIn("beceri klasörü", cikti)
 
     def calisma(self, ad, dosya="run.json"):
+        """Panelin çalışması: panel kaydı (.theaipanel.json) ve bir dosya."""
+        from theaipanel.sahiplik import isaretle
         d = self.calismalar / ad
         d.mkdir(parents=True)
+        isaretle(d)
         (d / dosya).write_text("{}")
         return d
+
+    def test_old_works_are_recognised_by_their_structure_and_others_are_left(self):
+        """Panel kaydından önceki çalışmalar dosya yapısından tanınır; benzeyen ama kanıtlanamayan klasör kalır."""
+        eski = self.calismalar / "2025-01-01_eski"
+        (eski / "input").mkdir(parents=True)
+        (eski / "run.json").write_text(json.dumps({"created": "x", "draft_name": "metin.md", "draft_suffix": ".md",
+                                                   "rubric": "genel", "max_rounds": 3, "gate": "manual",
+                                                   "inputs": {}}))
+        (eski / "ledger.json").write_text("[]")
+        baslamamis = self.calismalar / "2025-01-02_baslamamis"
+        baslamamis.mkdir()
+        (baslamamis / "metin.md").write_text("metin")
+        (baslamamis / "brief.md").write_text("gorev")
+        for ad, dosya in [("Kitap", "metin.docx"), ("Oyun", "run.json"), ("Kisisel", "not.txt")]:
+            (self.calismalar / ad).mkdir()
+            (self.calismalar / ad / dosya).write_text("Örnek")
+        (self.calismalar / "Kisisel" / ".kilit").write_text("")          # kilit dosyası kanıt değil
+        ogeler, _engeller, birakilan = kaldir.calisma_ogeleri(self.cfg)
+        self.assertEqual(sorted(o.aciklama for o in ogeler),
+                         ["Çalışma: 2025-01-01_eski", "Çalışma: 2025-01-02_baslamamis"])
+        self.assertEqual(sorted(b.split(" ")[0] for b in birakilan), ["Kisisel", "Kitap", "Oyun"])
 
     def test_data_moves_only_panel_works_and_nothing_else(self):
         self.kur()
@@ -195,7 +219,7 @@ class TestUninstall(unittest.TestCase):
         self.assertTrue((self.calismalar / "2026-01-01_deneme").is_dir())
         kod, cikti = self.calistir("evet", veri=True)
         self.assertEqual(kod, 0, cikti)
-        self.assertIn("Panelle ilgisi olmayan 2 öğe yerinde kalır", cikti)
+        self.assertIn("kanıtlanamayan 2 öğe yerinde kalır", cikti)
         self.assertFalse((self.calismalar / "2026-01-01_deneme").exists())
         self.assertFalse((self.calismalar / "2026-01-02_metin").exists())
         self.assertFalse((self.calismalar / ".cop" / "eski__20260101-101010").exists())

@@ -8,6 +8,7 @@ from unittest import mock
 
 from tests import TEST_CONFIG
 from tests.test_round import DOC, review
+from theaipanel import uygulama
 from theaipanel import round as rnd
 from theaipanel.adapters import FakeAdapter
 from theaipanel.config import load_config
@@ -83,7 +84,7 @@ class TestGorevliHakemTuru(unittest.TestCase):
         self.cfg["reviewers"][0]["gorev"] = "imla"
         (self.tmp / "taslak.md").write_text(DOC, encoding="utf-8")
         (self.tmp / "brief.md").write_text("# Brief\nAmac: test.\n", encoding="utf-8")
-        for p in (mock.patch.object(rnd, "RUNS_DIR", self.tmp / "runs"),
+        for p in (mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.tmp / "runs")),
                   mock.patch.object(rnd, "commit_path", lambda *a, **k: None)):
             p.start()
             self.addCleanup(p.stop)

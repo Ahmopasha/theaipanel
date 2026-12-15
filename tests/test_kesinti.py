@@ -349,7 +349,8 @@ class TestIncompleteNextRound(LoopBase):
             if pathlib.Path(dst).parent.name == "tur-02":
                 raise OSError("kesinti")
             return real(src, dst)
-        with mock.patch.object(loop.os, "replace", fail):
+        from theaipanel import fs
+        with mock.patch.object(fs.os, "replace", fail):
             with self.assertRaises(OSError):
                 self.cont(run_dir)
         self.assertTrue((run_dir / "tur-02").exists())

@@ -1,6 +1,5 @@
 """Y3: kullanım özeti (kullanim.jsonl) ve isteğe bağlı çalışma başına sınırlar."""
 import io
-import json
 import os
 import pathlib
 import shutil
@@ -10,8 +9,8 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from theaipanel import cli, dil, gitops, gunluk, kullanim, loop
-from theaipanel import round as rnd
+from theaipanel import uygulama
+from theaipanel import cli, dil, gunluk, kullanim
 
 
 def sonuc(usage, ok=True):
@@ -78,8 +77,8 @@ class TestKayitVeSinir(unittest.TestCase):
             engel = kullanim.ayir()
             self.assertIsNotNone(kullanim.ayir())
         self.assertIn("token 110/100", engel)
-        self.assertIn("--over-limit", engel.splitlines()[1])
-        self.assertNotIn("theaipanel", engel.splitlines()[0], "ilk satir web arayuzunde de gorunur")
+        self.assertNotIn("theaipanel", engel, "ileti web arayuzunde de gorunur; komut satiri yonergesi ayri")
+        self.assertIn("--over-limit", kullanim.asim_yonergesi(self.dir))
         olaylar = [k["olay"] for k in gunluk.oku(self.dir)]
         self.assertEqual(olaylar.count("kota_asildi"), 1, "bir calistirmada bir kez")
         with kullanim.calisma(self.dir, cfg, asim_onayli=True):
@@ -115,7 +114,7 @@ class TestKayitVeSinir(unittest.TestCase):
             kullanim.kaydet("claude", "A.try1", self.dir / "tur-01" / "raw", sonuc(None))
             engel = kullanim.ayir()
         gorunen = []
-        api._arayuz_cikisi(self.dir, lambda out: out(engel) or 1, {})(gorunen.append)
+        api._arayuz_cikisi(self.dir, lambda out, _c: out(engel) or 1, {})(gorunen.append)
         self.assertTrue(any("kullanım sınırı aşıldı" in x for x in gorunen), gorunen)
         self.assertFalse(any("--over-limit" in x for x in gorunen))
 
@@ -130,8 +129,7 @@ class TestUctanUca(unittest.TestCase):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="panel-kullanim-e2e-"))
         self.works = self.tmp / "works"
         self.cfg = self.tmp / "config.yaml"
-        self.patches = [mock.patch.object(rnd, "RUNS_DIR", self.works), mock.patch.object(loop, "RUNS_DIR", self.works),
-                        mock.patch.object(gitops, "ENABLED", False)]
+        self.patches = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.works))]
         for p in self.patches:
             p.start()
 
@@ -163,6 +161,7 @@ class TestUctanUca(unittest.TestCase):
         code, out = self.run_cli("continue", work.name, "--accept-all")  # revizör çağrısı sınır yüzünden yapılmaz
         self.assertNotEqual(code, 0)
         self.assertIn("kullanım sınırı aşıldı", out)
+        self.assertIn(f"theaipanel continue {work.name} --over-limit", out)
         self.assertEqual(len(kullanim.oku(work)), 4)
         self.assertIn("kota_asildi", [k["olay"] for k in gunluk.oku(work)])
 

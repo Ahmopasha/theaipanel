@@ -3,32 +3,34 @@ from __future__ import annotations
 
 import datetime
 import difflib
-import os
 import pathlib
 import shutil
 
-import yaml
 
-from . import gunluk
+from . import asama, gunluk, kararlar
+from .asama import Asama
 from .adapters import call_with_retry, make_adapter
 from .brief import brief_path, pending_version, sync_brief_copies, word_limit_for_round
 from .dil import _, deger, istem
+from .cikti import yonerge
 from .config import gosterim_yolu
 from .gitops import commit_path
-from .ledger import add_user_items, apply_editor, apply_user, next_ledger_no, stop_state
+from .ledger import add_user_items, apply_editor, apply_user, mark_applied, next_ledger_no, stop_state
 from .prompts import render
 from .quotes import author_markers
 from .length import check_length, count_words, length_record
 from .shorten import load_protected, present, shorten, update_protected
 from .report import assign_plan_ids
-from .round import (ROUND_GLOB, RUNS_DIR, blocking_severities, load_json, load_reviews, load_run, read,
+from .round import (ROUND_GLOB, runs_dir, blocking_severities, load_json, load_reviews, load_run, read,
                     recover_gate, rerun_failed_reviews, round_dir, round_no, run_editor, run_reviews, sha256,
-                    bekleyenleri_kabul_et, kararlar_yazildi, onay_bekleyen_planlar, update_round_meta, write_json)
+                    bekleyenleri_kabul_et, onay_bekleyen_planlar, update_round_meta, write_json)
 from .summary import write_summary
 
 
-class GateError(Exception):
-    """decisions.yaml eksik ya da hatalı: kullanıcının düzeltmesi gerekiyor."""
+GateError = kararlar.GateError
+
+# run.json'daki bekleme kayıtları: çalışmanın aşaması (asama.py); geçişler yalnız asama.ayarla ile yapılır.
+BEKLEME_ANAHTARLARI = asama.BEKLEME_ANAHTARLARI
 
 
 _STALLED_REASONS = (
@@ -43,12 +45,12 @@ def kisa_ad_coz(name: str) -> str:
     import re
     from .round import slugify
     if not name or any(ayrac in name for ayrac in "/\\~") or name.startswith(".") \
-            or (RUNS_DIR / name).exists() or pathlib.Path(name).exists():
+            or (runs_dir() / name).exists() or pathlib.Path(name).exists():
         return name
     adlar = {re.escape(name), re.escape(slugify(name))}
     desen = re.compile(r"\d{4}-\d{2}-\d{2}_(?:" + "|".join(adlar) + r")(?:-\d+)?")
     try:
-        uyanlar = sorted(d.name for d in RUNS_DIR.iterdir() if d.is_dir() and desen.fullmatch(d.name))
+        uyanlar = sorted(d.name for d in runs_dir().iterdir() if d.is_dir() and desen.fullmatch(d.name))
     except OSError:
         return name
     if len(uyanlar) > 1:
@@ -60,7 +62,7 @@ def kisa_ad_coz(name: str) -> str:
 def resolve_run(name: str) -> pathlib.Path:
     name = kisa_ad_coz(name)
     p = pathlib.Path(name)
-    for cand in (p, RUNS_DIR / name, RUNS_DIR / p.name):
+    for cand in (p, runs_dir() / name, runs_dir() / p.name):
         if (cand / "run.json").exists():
             return cand.resolve()
     raise FileNotFoundError(_(f"çalışma bulunamadı ya da henüz başlatılmamış: {name}",
@@ -75,193 +77,19 @@ def latest_round(run_dir: pathlib.Path) -> int:
 
 def write_draft(path: pathlib.Path, text: str) -> None:
     """Taslağı geçici dosyaya yazıp atomik olarak yerine koyar: yarım taslak hiçbir zaman görünmez."""
+    from .fs import atomik_yaz_metin
     path.parent.mkdir(exist_ok=True)
-    tmp = path.with_name(f".{path.name}.tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
+    atomik_yaz_metin(path, text)
 
 
 # --- kararlar -----------------------------------------------------------------
 def parse_decisions(rd: pathlib.Path, editor: dict, *, auto: bool = False,
                     ledger: list[dict] | None = None,
                     bekleyen_olabilir: bool = False) -> tuple[list[dict], list[dict], list[dict]]:
-    """(onaylı plan maddeleri, kullanıcı kararları, kullanıcının kendi maddeleri). Hatalıysa GateError.
-    Plan maddesinde `decision` boşsa (kullanıcı henüz seçmedi): auto kapıda editörün önerisi (kabul) uygulanır;
-    bekleyen_olabilir (arayüzde ara kayıt) madde atlanır; aksi hâlde hata."""
-    try:
-        doc = yaml.safe_load(read(rd / "decisions.yaml")) or {}
-    except yaml.YAMLError as e:
-        yer = getattr(e, "problem_mark", None)
-        satir = _(f" (satır {yer.line + 1})", f" (line {yer.line + 1})") if yer is not None else ""
-        raise GateError(_(f"{gosterim_yolu(rd / 'decisions.yaml')} okunamadı: YAML biçimi bozuk{satir}. Dosyayı düzeltin "
-                          f"(girintiye ve parantezlere bakın) ya da kararları web arayüzünde verin.",
-                          f"{gosterim_yolu(rd / 'decisions.yaml')} could not be read: invalid YAML{satir}. Fix the file "
-                          f"(check indentation and brackets) or decide in the web interface.")) from None
-    if not isinstance(doc, dict):
-        raise GateError(_(f"{gosterim_yolu(rd / 'decisions.yaml')} beklenen biçimde değil (en üstte anahtarlar olmalı).",
-                          f"{gosterim_yolu(rd / 'decisions.yaml')} is not in the expected shape (top-level keys expected)."))
-    items = {it["ledger_id"]: it for it in editor["items"]}
-    errors, approved, user = [], [], []
-    plan_ids = assign_plan_ids(editor)
-    orch = {o["ledger_id"]: o for o in (load_json(rd / "round.json", {}).get("orchestrator_items") or [])}
-    plan_ids.update({lid: o["plan_id"] for lid, o in orch.items()})
-    next_no = len(plan_ids) + 1
-
-    def check_severity(entry, where, lid):
-        sev = entry.get("severity") or items[lid]["severity"]
-        if sev not in ("kritik", "major", "minor"):
-            errors.append(_(f"{where}: severity 'kritik', 'major' ya da 'minor' olmalı (şu an: {sev!r})",
-                            f"{where}: severity must be 'kritik', 'major' or 'minor' (currently {sev!r})"))
-        return sev
-
-    ledger_idx = {x["id"]: x for x in ledger or []}
-
-    def check_duplicate(entry, where, lid):
-        """duplicate_of: I-xxx → hedef kayıttaki son kullanıcı kararı bu kayda uygulanır."""
-        target = str(entry["duplicate_of"]).strip()
-        t = ledger_idx.get(target)
-        decided = [h for h in (t or {}).get("history", []) if h.get("user_decision")]
-        if t is None or target == lid:
-            errors.append(_(f"{where}: duplicate_of geçersiz ({target!r})",
-                            f"{where}: invalid duplicate_of ({target!r})"))
-            return None
-        if not decided:
-            errors.append(_(f"{where}: duplicate_of {target} için daha önce verilmis bir kullanıcı kararı yok",
-                            f"{where}: the author has yet to decide on duplicate_of {target}"))
-            return None
-        return {"ledger_id": lid, "decision": decided[-1]["user_decision"], "duplicate_of": target,
-                "note": entry.get("note"), "severity": entry.get("severity") or items[lid]["severity"]}
-
-    def check_decision(entry, where):
-        d = entry.get("decision")
-        if d not in ("kabul", "ret"):
-            errors.append(_(f"{where}: decision 'kabul' ya da 'ret' olmalı (şu an: {d!r})",
-                            f"{where}: decision must be 'kabul' or 'ret' (currently {d!r})"))
-            return None
-        return d
-
-    for e in doc.get("plan") or []:
-        lid = e.get("ledger_id")
-        where = f"plan {e.get('id')} ({lid})"
-        if lid in orch:
-            items.setdefault(lid, {"severity": orch[lid]["severity"], "title": orch[lid]["title"],
-                                   "decision": "kabul", "orchestrator": True})
-        if lid not in items or items[lid]["decision"] != "kabul":
-            errors.append(_(f"{where}: editörün kabul ettiği bir kayıt değil",
-                            f"{where}: the editor did not accept this record"))
-            continue
-        if e.get("duplicate_of"):
-            dup = check_duplicate(e, where, lid)
-            if dup:
-                user.append(dup)
-            continue
-        if e.get("decision") is None and (auto or bekleyen_olabilir):
-            if bekleyen_olabilir and not auto:
-                check_severity(e, where, lid)
-                user.append({"ledger_id": lid, "bekliyor": True})     # yalnızca "eksik madde" denetimi için
-                continue
-            e = {**e, "decision": "kabul"}                          # auto kapı: editörün önerisi uygulanır
-        d = check_decision(e, where)
-        sev = check_severity(e, where, lid)
-        if d is None:
-            continue
-        if d == "kabul" and not str(e.get("action") or "").strip():
-            errors.append(_(f"{where}: action boş", f"{where}: action is empty"))
-            continue
-        user.append({"ledger_id": lid, "decision": d, "note": e.get("note"), "plan_id": plan_ids[lid],
-                     "severity": sev})
-        if d == "kabul":
-            approved.append(_plan_item(plan_ids[lid], e, items[lid]))
-
-    for e in doc.get("ask") or []:
-        lid = e.get("ledger_id")
-        where = f"ask {lid}"
-        if lid not in items or items[lid]["decision"] != "kullaniciya_sor":
-            errors.append(_(f"{where}: editörün size sorduğu bir kayıt değil",
-                            f"{where}: the editor did not ask you about this record"))
-            continue
-        if e.get("duplicate_of"):
-            dup = check_duplicate(e, where, lid)
-            if dup:
-                user.append(dup)
-            continue
-        if e.get("decision") is None and auto:
-            continue  # gate: auto → yanıtsız sorular beklemede kalır
-        d = check_decision(e, where)
-        sev = check_severity(e, where, lid)
-        if d is None:
-            continue
-        if d == "kabul" and not str(e.get("action") or "").strip():
-            errors.append(_(f"{where}: kabul edildi ama action boş. Uygulanacak değişikliği `action` "
-                            f"alanına yazın ya da `decision: ret` yapın.",
-                            f"{where}: accepted with an empty action. Enter the change in `action` or set `decision: ret`."))
-            continue
-        entry = {"ledger_id": lid, "decision": d, "note": e.get("note"), "severity": sev}
-        if d == "kabul":
-            pid = f"P-{next_no:02d}"
-            next_no += 1
-            entry.update(plan_id=pid, plan={"action": e["action"], "location": e.get("location") or ""})
-            approved.append(_plan_item(pid, e, items[lid]))
-        user.append(entry)
-
-    new_items = []
-    ledger_no = next_ledger_no(ledger or [], editor)
-    for i, e in enumerate(doc.get("user_items") or [], 1):
-        where = f"user_items #{i}"
-        if not isinstance(e, dict) or not str(e.get("action") or "").strip():
-            errors.append(_(f"{where}: action boş", f"{where}: action is empty"))
-            continue
-        sev = e.get("severity") or "minor"
-        if sev not in ("kritik", "major", "minor"):
-            errors.append(_(f"{where}: severity 'kritik', 'major' ya da 'minor' olmalı (şu an: {sev!r})",
-                            f"{where}: severity must be 'kritik', 'major' or 'minor' (currently {sev!r})"))
-            continue
-        action, location = str(e["action"]).strip(), str(e.get("location") or "").strip()
-        n_round = round_no(rd)
-        prev = next((x for x in ledger or [] if x.get("source") == "kullanici" and x["first_round"] == n_round
-                     and x["history"][0]["plan"]["action"] == action), None)
-        if prev:  # continue yeniden çalıştırıldı: aynı kimlikleri kullan
-            lid, pid = prev["id"], prev["history"][0]["plan_id"]
-        else:
-            lid, pid = f"I-{ledger_no:03d}", f"P-{next_no:02d}"
-            ledger_no += 1
-        next_no += 1
-        title = str(e.get("title") or "").strip() or (action[:77] + "..." if len(action) > 80 else action)
-        new_items.append({"ledger_id": lid, "plan_id": pid, "title": title, "severity": sev,
-                          "plan": {"action": action, "location": location}, "note": e.get("note")})
-        approved.append({"id": pid, "ledger_id": lid, "severity": sev,
-                         "title": istem(f"{title} (kullanıcı)", f"{title} (author)"),
-                         "action": action, "location": location, "author_question": None, "author_input": "",
-                         "note": str(e.get("note") or "").strip()})
-
-    answered = {u["ledger_id"] for u in user}
-    for lid, it in items.items():
-        if it["decision"] == "kabul" and lid not in answered and not any(lid in x for x in errors):
-            errors.append(_(f"{lid}: decisions.yaml'da plan maddesi yok", f"{lid}: missing plan item in decisions.yaml"))
-        if (it["decision"] == "kullaniciya_sor" and not auto and lid not in answered
-                and not any(lid in x for x in errors)):
-            errors.append(_(f"{lid}: editör bu kaydı size sordu ama decisions.yaml'daki ask listesinde yok; "
-                            f"kaydı geri ekleyip decision: kabul ya da ret yazın",
-                            f"{lid}: the editor asked you about this record and it is missing from the ask list in "
-                            f"decisions.yaml. Add it back and set decision to kabul or ret"))
-    if errors:
-        raise GateError(_("decisions.yaml'da düzeltilmesi gerekenler:\n  - ", "Fix these issues in decisions.yaml:\n  - ")
-                        + "\n  - ".join(errors))
-    user = [u for u in user if not u.get("bekliyor")]
-    for u in user:
-        match = next((a for a in approved if a["ledger_id"] == u["ledger_id"]), None)
-        if match and match.get("author_input"):
-            u["author_input"] = match["author_input"]
-    return approved, user, new_items
-
-
-def _plan_item(pid: str, e: dict, item: dict) -> dict:
-    return {"id": pid, "ledger_id": e["ledger_id"], "severity": e.get("severity") or item["severity"],
-            "title": item["title"],
-            "action": str(e["action"]).strip(), "location": str(e.get("location") or "").strip(),
-            "author_question": e.get("author_question"),
-            "author_input": str(e.get("author_input") or "").strip(),
-            "note": str(e.get("note") or "").strip()}
+    """Tur klasöründeki decisions.yaml'ı okuyup doğrular (kurallar: kararlar.dogrula)."""
+    return kararlar.dogrula(kararlar.oku(rd), editor, tur=round_no(rd),
+                            orch_items=load_json(rd / "round.json", {}).get("orchestrator_items") or [],
+                            ledger=ledger, auto=auto, bekleyen_olabilir=bekleyen_olabilir)
 
 
 def plan_text(approved: list[dict]) -> str:
@@ -374,11 +202,11 @@ def awaiting_message(run_dir: pathlib.Path, waiting: list[dict], n: int, out=pri
     for w in waiting:
         out(f"  - {w['plan_id']} · {w['ledger_id']} [{deger(w['severity'])}] {w['title']}\n"
             + _(f"      Soru: {w['question']}", f"      Question: {w['question']}"))
-    out(_(f"Bilgileri {rel}/decisions.yaml → ilgili maddenin author_input alanına yazıp "
+    out(yonerge(f"Bilgileri {rel}/decisions.yaml → ilgili maddenin author_input alanına yazıp "
           f"theaipanel continue {run_dir.name} çalıştırın.",
           f"Enter the information in author_input for the relevant item in {rel}/decisions.yaml, then run "
           f"theaipanel continue {run_dir.name}."))
-    out(_(f"Bilgi vermeden bitirmek için: theaipanel finish {run_dir.name}",
+    out(yonerge(f"Bilgi vermeden bitirmek için: theaipanel finish {run_dir.name}",
           f"To finish without supplying the information: theaipanel finish {run_dir.name}"))
     return 0
 
@@ -428,9 +256,9 @@ def resume_author_input(run_dir: pathlib.Path, cfg: dict, out=print) -> bool:
         _kararlar_gunlugu(run_dir, rd, n, [{"ledger_id": a["ledger_id"], "decision": "kabul"} for a in filled], [],
                           adim="yazar_bilgisi")
     if remaining:
-        meta["awaiting_author"] = dict(info, items=remaining, resumes=k)
+        asama.ayarla(meta, Asama.YAZAR_BILGISI, dict(info, items=remaining, resumes=k))
     else:
-        meta.pop("awaiting_author")
+        asama.ayarla(meta, Asama.TUR)
     write_json(run_dir / "run.json", meta)
     write_summary(run_dir)
     commit_path(run_dir, _(f"{run_dir.name} r{n:02d}: yazar bilgisi ({len(filled)} uygulandı, {len(rejected)} ret)",
@@ -494,8 +322,8 @@ def shortening_blocked(run_dir: pathlib.Path, n: int, item: dict, res: dict, out
             next(h for h in e["history"] if h["round"] == n).update(applied=False, shortening_blocked=res["missing"])
     write_json(run_dir / "ledger.json", ledger)
     meta = load_run(run_dir)
-    meta["awaiting_shortening"] = {"round": n, "plan_id": item["id"], "ledger_id": item["ledger_id"],
-                                   "missing": res["missing"]}
+    asama.ayarla(meta, Asama.KISALTMA, {"round": n, "plan_id": item["id"], "ledger_id": item["ledger_id"],
+                                        "missing": res["missing"]})
     write_json(run_dir / "run.json", meta)
     write_summary(run_dir)
     commit_path(run_dir, _(f"{run_dir.name} r{n:02d}: kısaltma durduruldu (korunan cümle)",
@@ -507,12 +335,12 @@ def shortening_blocked(run_dir: pathlib.Path, n: int, item: dict, res: dict, out
         out(f"  - «{s}»")
     out(_("Diğer onaylı maddeler uygulandı; yeni hakem turu başlatılmadı.",
           "The other approved items were applied. No new review round started."))
-    out(_(f"Seçenekler ({rel}/decisions.yaml → {item['id']}):", f"Options ({rel}/decisions.yaml → {item['id']}):"))
-    out(_("  - decision: ret  → kısaltmadan vazgeç, döngü devam etsin",
-          "  - decision: ret  → skip shortening and continue the review loop"))
-    out(_("  - action'i düzenleyip (or. neyin kısaltılacağını belirterek) kabul bırakın → kısaltma yeniden denenir",
-          "  - edit action (for example, specify what to shorten) and keep decision: kabul → retry shortening"))
-    out(_(f"Sonra: theaipanel continue {run_dir.name}", f"Then: theaipanel continue {run_dir.name}"))
+    out(yonerge(f"Seçenekler ({rel}/decisions.yaml → {item['id']}):", f"Options ({rel}/decisions.yaml → {item['id']}):"))
+    out(yonerge("  - decision: ret  → kısaltmadan vazgeç, döngü devam etsin",
+                "  - decision: ret  → skip shortening and continue the review loop"))
+    out(yonerge("  - action'i düzenleyip (or. neyin kısaltılacağını belirterek) kabul bırakın → kısaltma yeniden denenir",
+                "  - edit action (for example, specify what to shorten) and keep decision: kabul → retry shortening"))
+    out(yonerge(f"Sonra: theaipanel continue {run_dir.name}", f"Then: theaipanel continue {run_dir.name}"))
     return 5
 
 
@@ -548,14 +376,14 @@ def resume_shortening(run_dir: pathlib.Path, cfg: dict, out=print) -> int | None
         write_json(run_dir / "ledger.json", ledger)
         _kararlar_gunlugu(run_dir, rd, n, [{"ledger_id": info["ledger_id"], "decision": "kabul"}], [], adim="kisaltma")
     meta = load_run(run_dir)
-    meta.pop("awaiting_shortening")
+    asama.ayarla(meta, Asama.TUR)
     write_json(run_dir / "run.json", meta)
     write_summary(run_dir)
     commit_path(run_dir, _(f"{run_dir.name} r{n:02d}: kısaltma kararı uygulandı",
                            f"{run_dir.name} r{n:02d}: shortening decision applied"))
     if load_json(rd / "round.json", {}).get("final"):
         reason = _("kısaltma kararı sonrası çalışma bitti (son tur)", "work ended after the shortening decision (final round)")
-        return final_length_gate(run_dir, n, draft_path, reason, cfg, out)
+        return final_length_gate(run_dir, n, draft_path, reason, cfg, out, neden="kisaltma_sonrasi")
     return None
 
 
@@ -566,7 +394,7 @@ def finish_run(run_dir: pathlib.Path, cfg: dict, out=print) -> int:
     if meta.get("finished"):
         out(read(run_dir / "summary.md"))
         return 0
-    accept = meta.pop("awaiting_final_acceptance", None)
+    accept = meta.get("awaiting_final_acceptance")
     if accept:  # son kabul: panelin kendi bitiş nedeniyle biter
         final_draft = run_dir / accept["final_draft"]
         if sha256(final_draft) != accept["sha256"]:
@@ -578,8 +406,9 @@ def finish_run(run_dir: pathlib.Path, cfg: dict, out=print) -> int:
         out(_("Son kabul verildi.", "Final draft accepted."))
         finish(run_dir, final_draft, accept["reason"], cfg, out, show_diffs=False)
         return 0
-    pending = meta.pop("awaiting_brief_review", None)
+    pending = meta.get("awaiting_brief_review")
     if pending:
+        asama.ayarla(meta, Asama.TUR)
         write_json(run_dir / "run.json", meta)
         out(_(f"UYARI: görev tanımı v{pending['version']} hiçbir turda incelenmedi; kullanıcı isteğiyle eski "
               f"değerlendirmeyle bitiriliyor.",
@@ -590,9 +419,9 @@ def finish_run(run_dir: pathlib.Path, cfg: dict, out=print) -> int:
         return 0
     n = latest_round(run_dir)
     final_draft = round_dir(run_dir, n) / f"draft{meta['draft_suffix']}"
-    meta.pop("awaiting_author", None)
-    meta.pop("awaiting_decision", None)
-    if meta.pop("awaiting_final_length", None):
+    uzun = meta.get("awaiting_final_length")
+    asama.ayarla(meta, Asama.TUR)                  # bekleyen her adım kullanıcı isteğiyle kapanır
+    if uzun:
         out(_("UYARI: son taslak uzunluk sınırını aşıyor; kullanıcı isteğiyle bitiriliyor.",
               "WARNING: the final draft exceeds the word limit. Finishing as requested."))
     write_json(run_dir / "run.json", meta)
@@ -612,10 +441,16 @@ def last_revision_diffs(run_dir: pathlib.Path, final_draft: pathlib.Path) -> lis
 
 
 def final_length_gate(run_dir: pathlib.Path, n: int, final_draft: pathlib.Path, reason: str, cfg: dict,
-                      out=print) -> int:
+                      out=print, *, neden: str | None = None) -> int:
     """Bitiş: son taslak sınırı aşıyorsa korunan cümle denetimli kısaltma (hedef = sınırın kendisi).
-    Sınıra inilirse run biter; inilemezse bitmez ve kullanıcıya sorulur (awaiting_final_length)."""
+    Sınıra inilirse run biter; inilemezse bitmez ve kullanıcıya sorulur (awaiting_final_length).
+    Bitiş aşaması (bağımsız hakem, son kabul) başlamadan run.json'a yazılır: kesilirse continue yeni bir hakem
+    turu açmaz, buradan sürer. neden: bitiş nedeninin makine kodu (durma_kurali, tur_siniri, degisiklik_yok, ...)."""
     meta = load_run(run_dir)
+    if not meta.get("bitis_asamasi"):
+        asama.ayarla(meta, Asama.SON_DENETIM, {"round": n, "final_draft": final_draft.relative_to(run_dir).as_posix(),
+                                               "reason": reason, "neden": neden})
+        write_json(run_dir / "run.json", meta)
     pending = pending_version(meta, n)
     if pending:
         return brief_pending_gate(run_dir, n, pending, final_draft, reason, out)
@@ -623,13 +458,13 @@ def final_length_gate(run_dir: pathlib.Path, n: int, final_draft: pathlib.Path, 
     text = read(final_draft)
     words = count_words(text)
     if not limit or words <= limit:
-        return conclude(run_dir, final_draft, reason, cfg, out)
+        return conclude(run_dir, final_draft, reason, cfg, out, neden=neden)
     ledger = load_json(run_dir / "ledger.json", [])
     rec = length_record(ledger)
     if rec and any(h.get("user_decision") == "ret" for h in rec["history"]):
         out(_(f"UYARI: son taslak {words}/{limit} kelime; kısaltmayı daha önce reddettiniz, çalışma bitiyor.",
               f"WARNING: the final draft is {words}/{limit} words. You previously declined shortening, so the work is ending."))
-        return conclude(run_dir, final_draft, reason, cfg, out)
+        return conclude(run_dir, final_draft, reason, cfg, out, neden=neden)
     check_length(ledger, n, words, limit, f"I-{next_ledger_no(ledger):03d}")
     rec = length_record(ledger)
     write_json(run_dir / "ledger.json", ledger)
@@ -644,12 +479,14 @@ def final_length_gate(run_dir: pathlib.Path, n: int, final_draft: pathlib.Path, 
                       target=limit, tag="-bitis")
     except RuntimeError as e:   # revizör çağrısı başarısız (ör. kullanım sınırı): bitiş kısaltması yeniden denenir
         meta = load_run(run_dir)
-        meta["awaiting_final_length"] = {"round": n, "final_draft": final_draft.relative_to(run_dir).as_posix(),
-                                         "reason": reason, "status": "cagri_hatasi", "words": words, "missing": []}
+        asama.ayarla(meta, Asama.BITIS_KISALTMASI, {
+            "round": n, "final_draft": final_draft.relative_to(run_dir).as_posix(), "reason": reason, "neden": neden,
+            "status": "cagri_hatasi", "words": words, "missing": []})
         write_json(run_dir / "run.json", meta)
         write_summary(run_dir)
-        out(_(f"{e}\nBitiş kısaltması yapılamadı. Tekrar denemek için: theaipanel continue {run_dir.name}",
-              f"{e}\nFinal shortening could not run. To retry: theaipanel continue {run_dir.name}"))
+        out(_(f"{e}\nBitiş kısaltması yapılamadı.", f"{e}\nFinal shortening could not run."))
+        out(yonerge(f"Tekrar denemek için: theaipanel continue {run_dir.name}",
+                    f"To retry: theaipanel continue {run_dir.name}"))
         return 1
     update_round_meta(rd, final_shortening={**{k: res[k] for k in ("status", "missing", "calls", "words")},
                                             "before": words,
@@ -662,14 +499,11 @@ def final_length_gate(run_dir: pathlib.Path, n: int, final_draft: pathlib.Path, 
         out(read(rd / "changes-bitis.diff").rstrip() or _("(değişiklik yok)", "(no changes)"))
         check_length(ledger, n, res["words"], limit, rec["id"])
         write_json(run_dir / "ledger.json", ledger)
-        meta = load_run(run_dir)
-        meta.pop("awaiting_final_length", None)
-        write_json(run_dir / "run.json", meta)
-        return conclude(run_dir, final_draft, reason, cfg, out)
+        return conclude(run_dir, final_draft, reason, cfg, out, neden=neden)
     meta = load_run(run_dir)
-    meta["awaiting_final_length"] = {"round": n, "final_draft": final_draft.relative_to(run_dir).as_posix(),
-                                     "reason": reason, "status": res["status"], "words": res["words"],
-                                     "missing": res["missing"]}
+    asama.ayarla(meta, Asama.BITIS_KISALTMASI, {
+        "round": n, "final_draft": final_draft.relative_to(run_dir).as_posix(), "reason": reason, "neden": neden,
+        "status": res["status"], "words": res["words"], "missing": res["missing"]})
     write_json(run_dir / "run.json", meta)
     write_summary(run_dir)
     commit_path(run_dir, _(f"{run_dir.name}: bitiş kısaltması başarısız ({res['status']})",
@@ -681,7 +515,7 @@ def final_length_gate(run_dir: pathlib.Path, n: int, final_draft: pathlib.Path, 
     out(_(f"\nÇalışma bitmedi: {why}.", f"\nWork still open: {why}."))
     for s in res["missing"]:
         out(_(f"  silinen korunan cümle: «{s}»", f"  removed protected sentence: «{s}»"))
-    out(_(f"Seçenekler: theaipanel continue {run_dir.name} (bitiş kısaltmasını yeniden dener) ya da "
+    out(yonerge(f"Seçenekler: theaipanel continue {run_dir.name} (bitiş kısaltmasını yeniden dener) ya da "
           f"theaipanel finish {run_dir.name} (sınır aşılmış hâliyle bitirir).",
           f"To retry final shortening, run theaipanel continue {run_dir.name}. To finish over the limit, run "
           f"theaipanel finish {run_dir.name}."))
@@ -693,8 +527,8 @@ def brief_pending_gate(run_dir: pathlib.Path, n: int, version: dict, final_draft
     """Panel bitmek üzere ama brief'in tur n'den sonra geçerli bir sürümü hiçbir turda incelenmedi
     (tur sınırı dolduğu için yeni tur açılamıyor). Run bitmez; kullanıcı açıkça seçer."""
     meta = load_run(run_dir)
-    meta["awaiting_brief_review"] = {"round": n, "version": version["version"], "reason": reason,
-                                     "final_draft": final_draft.relative_to(run_dir).as_posix()}
+    asama.ayarla(meta, Asama.BRIEF_BEKLIYOR, {"round": n, "version": version["version"], "reason": reason,
+                                              "final_draft": final_draft.relative_to(run_dir).as_posix()})
     write_json(run_dir / "run.json", meta)
     write_summary(run_dir)
     commit_path(run_dir, _(f"{run_dir.name}: görev tanımı v{version['version']} incelenmedi, karar bekleniyor",
@@ -710,16 +544,17 @@ def brief_pending_message(run_dir: pathlib.Path, info: dict, out=print) -> int:
           f"\nWork still open: brief v{v} takes effect in round {n + 1} and has yet to be reviewed. Round {n} used "
           f"the previous brief ({info['reason']}), so the new requirements still need verification."))
     out(_("Seçenekler:", "Options:"))
-    out(_(f"  - theaipanel continue {run_dir.name} --brief-round  → max_rounds bir artar, tur {n + 1} "
+    out(yonerge(f"  - theaipanel continue {run_dir.name} --brief-round  → max_rounds bir artar, tur {n + 1} "
           f"görev tanımı v{v} ile çalışır",
           f"  - theaipanel continue {run_dir.name} --brief-round  → increase max_rounds by one and review brief v{v} "
           f"in round {n + 1}"))
-    out(_(f"  - theaipanel finish {run_dir.name}  → görev tanımı v{v} incelenmeden, tur {n}'in değerlendirmesiyle bitirir",
+    out(yonerge(f"  - theaipanel finish {run_dir.name}  → görev tanımı v{v} incelenmeden, tur {n}'in değerlendirmesiyle bitirir",
           f"  - theaipanel finish {run_dir.name}  → finish with the round {n} review and leave brief v{v} unreviewed"))
     return 8
 
 
-def conclude(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg: dict, out=print) -> int:
+def conclude(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg: dict, out=print, *,
+             neden: str | None = None) -> int:
     """Panelin kendi bitişi (durma kuralı, max_rounds, değişiklik yok). gate: auto → hemen biter;
     manual → son-kabul.md yazılır ve run kullanıcının kabulünü bekler (theaipanel finish).
     Son sınav hakemi bu çalışmada açıksa önce o çalışır (sonucu son-kabul.md'de görünür)."""
@@ -728,7 +563,7 @@ def conclude(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg:
     if load_run(run_dir)["gate"] == "auto":
         finish(run_dir, final_draft, reason, cfg, out)
         return 0
-    return request_final_acceptance(run_dir, final_draft, reason, out)
+    return request_final_acceptance(run_dir, final_draft, reason, out, neden=neden)
 
 
 def _fenced(path: pathlib.Path) -> list[str]:
@@ -842,14 +677,16 @@ def unverified_changes(run_dir: pathlib.Path, final_draft: pathlib.Path,
     return found
 
 
-def request_final_acceptance(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, out=print) -> int:
+def request_final_acceptance(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, out=print, *,
+                             neden: str | None = None) -> int:
     """gate: manual → run bitmez; son-kabul.md yazılır, kullanıcı theaipanel finish ile kabul eder."""
     write_final_review(run_dir, final_draft, reason)
     meta = load_run(run_dir)
-    meta["awaiting_final_acceptance"] = {"final_draft": final_draft.relative_to(run_dir).as_posix(), "reason": reason,
+    asama.ayarla(meta, Asama.SON_KABUL, {"final_draft": final_draft.relative_to(run_dir).as_posix(), "reason": reason,
+                                         "neden": neden,
                                          "sha256": sha256(final_draft),
                                          "unverified": unverified_changes(run_dir, final_draft),
-                                         "requested": datetime.datetime.now().isoformat(timespec="seconds")}
+                                         "requested": datetime.datetime.now().isoformat(timespec="seconds")})
     write_json(run_dir / "run.json", meta)
     gunluk.ekle(run_dir, "son_kabul_istendi", tur=round_no(final_draft.parent), neden=reason)
     write_summary(run_dir)
@@ -879,11 +716,11 @@ def final_acceptance_message(run_dir: pathlib.Path, info: dict, out=print) -> in
               f"The last round applied {len(info['unverified'])} critical or major item(s) still awaiting review:"))
         for u in info["unverified"]:
             out(f"  - {u}")
-        out(_(f"Bir doğrulama turu için: theaipanel continue {run_dir.name} --verify-round "
+        out(yonerge(f"Bir doğrulama turu için: theaipanel continue {run_dir.name} --verify-round "
               f"(max_rounds bir artar, son taslak hakemlere gider)",
               f"For a verification round: theaipanel continue {run_dir.name} --verify-round "
               f"(increases max_rounds by one and sends the final draft to reviewers)"))
-    out(_(f"Kabul için: theaipanel finish {run_dir.name}", f"To accept: theaipanel finish {run_dir.name}"))
+    out(yonerge(f"Kabul için: theaipanel finish {run_dir.name}", f"To accept: theaipanel finish {run_dir.name}"))
     return 0
 
 
@@ -893,6 +730,7 @@ def finish(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg: d
     meta = load_run(run_dir)
     markers = author_markers(read(final_draft))
     holdout_rec = last_result(run_dir, final_draft)
+    asama.ayarla(meta, Asama.BITTI)                     # biten çalışmada bekleme kalmaz
     meta.update(finished=datetime.datetime.now().isoformat(timespec="seconds"), finish_reason=reason,
                 final_draft=final_draft.relative_to(run_dir).as_posix(), remaining_author_markers=markers,
                 holdout_note=(note(holdout_rec) if holdout_rec else
@@ -943,7 +781,8 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
     if meta.get("awaiting_final_acceptance"):
         if not verify_round:
             return final_acceptance_message(run_dir, meta["awaiting_final_acceptance"], out)
-        accept = meta.pop("awaiting_final_acceptance")
+        accept = meta["awaiting_final_acceptance"]
+        asama.ayarla(meta, Asama.TUR)
         k = round_no((run_dir / accept["final_draft"]).parent)
         meta["max_rounds"] = max(meta["max_rounds"], k)
         meta.setdefault("revoked_final_acceptance", []).append(dict(accept, revoked_by="dogrulama-turu"))
@@ -964,7 +803,7 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
         info = meta["awaiting_brief_review"]
         if not brief_round:
             return brief_pending_message(run_dir, info, out)
-        meta.pop("awaiting_brief_review")
+        asama.ayarla(meta, Asama.TUR)
         meta["max_rounds"] = max(meta["max_rounds"], info["round"] + 1)
         write_json(run_dir / "run.json", meta)
         gunluk.ekle(run_dir, "brief_ek_tur", tur=info["round"] + 1, surum=info["version"],
@@ -980,17 +819,27 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
         forced = info["round"]
     if meta.get("awaiting_final_length"):
         info = meta["awaiting_final_length"]
-        return final_length_gate(run_dir, info["round"], run_dir / info["final_draft"], info["reason"], cfg, out)
+        return final_length_gate(run_dir, info["round"], run_dir / info["final_draft"], info["reason"], cfg, out,
+                                 neden=info.get("neden"))
+    if meta.get("bitis_asamasi"):
+        # Bitiş aşaması (bağımsız hakem, son kabul) yarıda kaldı: yeni hakem turu açılmaz, oradan sürer.
+        info = meta["bitis_asamasi"]
+        out(_("Yarıda kalan bitiş aşaması sürüyor (yeni hakem turu açılmıyor).",
+              "Resuming the interrupted finishing step (no new review round)."))
+        return final_length_gate(run_dir, info["round"], run_dir / info["final_draft"], info["reason"], cfg, out,
+                                 neden=info.get("neden"))
     if meta.get("awaiting_shortening"):
         try:
             code = resume_shortening(run_dir, cfg, out)
         except GateError as e:
-            out(_(f"{e}\nDüzeltip yeniden çalıştırın: theaipanel continue {run_dir.name}",
-                  f"{e}\nFix the issue and rerun: theaipanel continue {run_dir.name}"))
+            out(str(e))
+            out(yonerge(f"Düzeltip yeniden çalıştırın: theaipanel continue {run_dir.name}",
+                        f"Fix the issue and rerun: theaipanel continue {run_dir.name}"))
             return 4
         except RuntimeError as e:
-            out(_(f"{e}\nTekrar denemek için: theaipanel continue {run_dir.name}",
-                  f"{e}\nTo retry: theaipanel continue {run_dir.name}"))
+            out(str(e))
+            out(yonerge(f"Tekrar denemek için: theaipanel continue {run_dir.name}",
+                        f"To retry: theaipanel continue {run_dir.name}"))
             return 1
         if code is not None:
             return code
@@ -999,12 +848,14 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
             if not resume_author_input(run_dir, cfg, out):
                 return 0
         except GateError as e:
-            out(_(f"{e}\nDüzeltip yeniden çalıştırın: theaipanel continue {run_dir.name}",
-                  f"{e}\nFix the issue and rerun: theaipanel continue {run_dir.name}"))
+            out(str(e))
+            out(yonerge(f"Düzeltip yeniden çalıştırın: theaipanel continue {run_dir.name}",
+                        f"Fix the issue and rerun: theaipanel continue {run_dir.name}"))
             return 4
         except RuntimeError as e:
-            out(_(f"{e}\nTekrar denemek için: theaipanel continue {run_dir.name}",
-                  f"{e}\nTo retry: theaipanel continue {run_dir.name}"))
+            out(str(e))
+            out(yonerge(f"Tekrar denemek için: theaipanel continue {run_dir.name}",
+                        f"To retry: theaipanel continue {run_dir.name}"))
             return 1
     while True:
         n = forced or latest_round(run_dir)
@@ -1024,20 +875,37 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
             got = len(load_reviews(rd))
             need = min(int(cfg.get("min_reviewers") or 1), len(mapping))
             if 0 < got < need:
+                _hakem_bekleme(run_dir, {"round": n, "got": got, "need": need})
                 return quorum_message(run_dir, n, mapping, got, need, out)
         partial_reviewers = False
         if not (rd / "editor.json").exists():
             if run_editor(run_dir, n, cfg, out=out) is None:
-                what = (_("Editör başarısız", "Editor failed") if load_reviews(rd) else
+                got = len(load_reviews(rd))
+                if not got:
+                    _hakem_bekleme(run_dir, {"round": n, "got": 0,
+                                             "need": min(int(cfg.get("min_reviewers") or 1),
+                                                         len(load_json(rd / "mapping.json", {})))})
+                what = (_("Editör başarısız", "Editor failed") if got else
                         _("Hiçbir hakem rapor vermedi", "No reviewer submitted a report"))
-                out(_(f"{what}; ayrıntı {rd}. Tekrar denemek için: theaipanel continue {run_dir.name}",
-                      f"{what}. See {rd} for details. To retry: theaipanel continue {run_dir.name}"))
+                out(_(f"{what}; ayrıntı {gosterim_yolu(rd)}.", f"{what}. See {gosterim_yolu(rd)} for details."))
+                out(yonerge(f"Tekrar denemek için: theaipanel continue {run_dir.name}",
+                            f"To retry: theaipanel continue {run_dir.name}"))
                 return 1
+            _hakem_bekleme(run_dir, None)
             if not auto:
                 return gate_message(run_dir, n, out)
 
         # Kapı geçildi: kullanıcı kararlarını işle ve revize et. Editörün önerisi kendiliğinden uygulanmaz:
         # kullanıcı her plan maddesine karar vermiş, dosyayı düzenlemiş ya da --accept-all demiş olmalı.
+        # Önce karar belgesinin bütünü: geçersiz değer (ör. `RET`) ya da çelişen kararlar varsa hiçbir şey
+        # uygulanmaz, toplu kabul de dosyayı değiştirmez.
+        try:
+            kararlar.belgeyi_denetle(kararlar.oku(rd))
+        except GateError as e:
+            out(str(e))
+            out(yonerge(f"Düzeltip yeniden çalıştırın: theaipanel continue {run_dir.name}",
+                        f"Fix the issue and rerun: theaipanel continue {run_dir.name}"))
+            return 4
         bekleyen = [] if auto else onay_bekleyen_planlar(rd)
         if bekleyen and accept_all:
             bekleyenleri_kabul_et(rd, bekleyen)
@@ -1050,8 +918,8 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
             approved, user, new_items = parse_decisions(rd, editor, auto=auto, ledger=ledger)
         except GateError as e:
             out(str(e))
-            out(_(f"Düzeltip yeniden çalıştırın: theaipanel continue {run_dir.name}",
-                  f"Fix the issue and rerun: theaipanel continue {run_dir.name}"))
+            out(yonerge(f"Düzeltip yeniden çalıştırın: theaipanel continue {run_dir.name}",
+                        f"Fix the issue and rerun: theaipanel continue {run_dir.name}"))
             return 4
         apply_editor(ledger, n, editor, assign_plan_ids(editor))
         apply_user(ledger, n, user)
@@ -1090,28 +958,37 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
             write_summary(run_dir)
             commit_path(run_dir, _(f"{run_dir.name} r{n:02d}: düzeltme başarısız",
                                    f"{run_dir.name} r{n:02d}: revision failed"))
-            out(_(f"{e}\nTekrar denemek için: theaipanel continue {run_dir.name}",
-                  f"{e}\nTo retry: theaipanel continue {run_dir.name}"))
+            out(str(e))
+            out(yonerge(f"Tekrar denemek için: theaipanel continue {run_dir.name}",
+                        f"To retry: theaipanel continue {run_dir.name}"))
             return 1
         changed = write_diff(rd, before, after, meta["draft_name"])
         nd = round_dir(run_dir, n + 1)
         next_draft = nd / f"draft{meta['draft_suffix']}"
         write_draft(next_draft, after)
+        # Düzeltici başarıyla çalıştı: planındaki maddeler artık uygulandı sayılır (kısaltma ayrıca).
+        uygulanan = [a["ledger_id"] for a in normal]
+        if short and short["status"] != "protected_failed":
+            uygulanan += [shortening[0]["ledger_id"]]
+        ledger = load_json(run_dir / "ledger.json", [])
+        mark_applied(ledger, n, uygulanan)
+        write_json(run_dir / "ledger.json", ledger)
         out(_(f"  {changed} satır değişti → {rd.name}/changes.diff", f"  {changed} lines changed → {rd.name}/changes.diff"))
         if short and short["status"] == "protected_failed":
             return shortening_blocked(run_dir, n, shortening[0], short, out)
         blockers = state["open_blocking"] + [x for x in state["oscillating"] if x not in state["open_blocking"]]
         stalled = (not waiting and not final and after == before and blockers)
         meta = load_run(run_dir)
-        meta.pop("awaiting_decision", None)
         if waiting:
-            meta["awaiting_author"] = {"round": n, "items": waiting}
-        if stalled:
+            asama.ayarla(meta, Asama.YAZAR_BILGISI, {"round": n, "items": waiting})
+        elif stalled:
             detail = _(*(_STALLED_REASONS[0] if state["open_blocking"] else _STALLED_REASONS[1]))
-            meta["awaiting_decision"] = {
+            asama.ayarla(meta, Asama.KARAR_BEKLIYOR, {
                 "round": n, "open_blocking": blockers,
                 "reason": _(f"metin değişmedi ama {detail}", f"the draft did not change but {detail}"),
-                "decisions_sha256": sha256(rd / "decisions.yaml")}
+                "decisions_sha256": sha256(rd / "decisions.yaml")})
+        else:
+            asama.ayarla(meta, Asama.TUR)
         write_json(run_dir / "run.json", meta)
         write_summary(run_dir)
         commit_path(run_dir, f"{run_dir.name} r{n:02d}: revision")
@@ -1129,14 +1006,39 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
             continue
         if state["stop"]:
             reason = _(f"durma kuralı tur {n}'de sağlandı", f"the stopping rule was met in round {n}")
-            return final_length_gate(run_dir, n, next_draft, reason, cfg, out)
+            return final_length_gate(run_dir, n, next_draft, reason, cfg, out, neden="durma_kurali")
         if n >= meta["max_rounds"]:
             reason = _(f"max_rounds ({meta['max_rounds']}) doldu", f"max_rounds ({meta['max_rounds']}) was reached")
-            return final_length_gate(run_dir, n, next_draft, reason, cfg, out)
+            return final_length_gate(run_dir, n, next_draft, reason, cfg, out, neden="tur_siniri")
         if after == before:
             reason = _("onaylı değişiklik yok; yeni tur anlamsız", "no approved changes warrant another round")
-            return final_length_gate(run_dir, n, next_draft, reason, cfg, out)
+            return final_length_gate(run_dir, n, next_draft, reason, cfg, out, neden="degisiklik_yok")
         # Sonraki tur: döngünün başı hakemleri ve editörü çalıştırır.
+
+
+def _hakem_bekleme(run_dir: pathlib.Path, bilgi: dict | None) -> None:
+    """Asgari hakem sayısı sağlanmadı (bilgi) ya da sağlandı (None): durum run.json'da açıkça tutulur."""
+    meta = load_run(run_dir)
+    if bilgi is None and "awaiting_reviewers" not in meta:
+        return
+    asama.ayarla(meta, Asama.TUR if bilgi is None else Asama.HAKEM_EKSIK, bilgi)
+    write_json(run_dir / "run.json", meta)
+
+
+def ilk_tur(run_dir: pathlib.Path, cfg: dict, out=print) -> int:
+    """İlk tur: hakemler, sonra her girişte (komut satırı, web, MCP) aynı ilerleme kuralı (continue_run): asgari
+    hakem sayısı (min_reviewers) sağlanmadan editör çalışmaz; manual kapıda karar adımında durur."""
+    run_reviews(run_dir, 1, cfg, out=out)
+    rd = round_dir(run_dir, 1)
+    if not load_reviews(rd):
+        _hakem_bekleme(run_dir, {"round": 1, "got": 0,
+                                 "need": min(int(cfg.get("min_reviewers") or 1), len(load_json(rd / "mapping.json", {})))})
+        out(_(f"Tur 1: hiçbir hakem rapor vermedi; editör çalıştırılmadı. Ayrıntı: {gosterim_yolu(rd)}.",
+              f"Round 1: no reviewer submitted a report, so the editor did not run. Details: {gosterim_yolu(rd)}."))
+        out(yonerge(f"Tekrar denemek için: theaipanel continue {run_dir.name}",
+                    f"To retry: theaipanel continue {run_dir.name}"))
+        return 1
+    return continue_run(run_dir, cfg, out=out)
 
 
 def decision_message(run_dir: pathlib.Path, info: dict, out=print) -> int:
@@ -1155,11 +1057,11 @@ def decision_message(run_dir: pathlib.Path, info: dict, out=print) -> int:
         status = deger(e.get("status", "?"))
         out(f"  - {lid} [{deger(e.get('severity', '?'))}] {e.get('title', '')} "
             + _(f"(durum: {status})", f"(status: {status})"))
-    out(_(f"Seçenekler ({rel}/decisions.yaml): kaydı reddedin (decision: ret) ya da action'i düzelticinin "
+    out(yonerge(f"Seçenekler ({rel}/decisions.yaml): kaydı reddedin (decision: ret) ya da action'i düzelticinin "
           f"uygulayabileceği biçimde yeniden yazın; sonra theaipanel continue {run_dir.name}",
           f"Options ({rel}/decisions.yaml): reject the record (decision: ret) or rewrite action so the reviser can "
           f"apply it. Then run theaipanel continue {run_dir.name}."))
-    out(_(f"Açık maddelerle bitirmek için: theaipanel finish {run_dir.name}",
+    out(yonerge(f"Açık maddelerle bitirmek için: theaipanel finish {run_dir.name}",
           f"To finish with open records: theaipanel finish {run_dir.name}"))
     return 7
 
@@ -1173,10 +1075,10 @@ def quorum_message(run_dir: pathlib.Path, n: int, mapping: dict, got: int, need:
     for lb, m in sorted(mapping.items()):
         if not m["ok"]:
             out(f"  - {lb} ({m['reviewer']}): {m.get('error') or _('rapor yok', 'no report')}")
-    out(_("Seçenekler:", "Options:"))
-    out(_(f"  - theaipanel continue {run_dir.name} --retry-reviewers  → eksik hakemleri yeniden çağırır",
-          f"  - theaipanel continue {run_dir.name} --retry-reviewers  → retry missing reviewers"))
-    out(_(f"  - theaipanel continue {run_dir.name} --partial-reviewers    → bu turu gelen {got} raporla sürdürür",
+    out(yonerge("Seçenekler:", "Options:"))
+    out(yonerge(f"  - theaipanel continue {run_dir.name} --retry-reviewers  → eksik hakemleri yeniden çağırır",
+                f"  - theaipanel continue {run_dir.name} --retry-reviewers  → retry missing reviewers"))
+    out(yonerge(f"  - theaipanel continue {run_dir.name} --partial-reviewers    → bu turu gelen {got} raporla sürdürür",
           f"  - theaipanel continue {run_dir.name} --partial-reviewers  → continue this round with {got} report(s)"))
     return 9
 
@@ -1188,7 +1090,7 @@ def onay_bekliyor_message(run_dir: pathlib.Path, n: int, bekleyen: list[str], ou
           f"vermediniz; hiçbir şey uygulanmadı.",
           f"\nDecision gate (round {n}): you have not decided on {len(bekleyen)} item(s) in the editor's plan "
           f"({', '.join(bekleyen)}). Nothing was applied."))
-    out(_(f"Seçenekler:\n"
+    out(yonerge(f"Seçenekler:\n"
           f"  - {rel}/decisions.yaml'da her maddeye `decision: kabul` ya da `decision: ret` yazın, sonra: "
           f"theaipanel continue {run_dir.name}\n"
           f"  - kararı boş kalan maddelerin hepsini kabul etmek için (retleriniz korunur): "
@@ -1206,9 +1108,9 @@ def onay_bekliyor_message(run_dir: pathlib.Path, n: int, bekleyen: list[str], ou
 def gate_message(run_dir: pathlib.Path, n: int, out=print) -> int:
     rd = round_dir(run_dir, n)
     rel = gosterim_yolu(rd)
-    out(_(f"\nKarar adımı (tur {n}): önce {rel}/editor.md'yi okuyun, gerekirse {rel}/decisions.yaml'i düzenleyin.",
+    out(yonerge(f"\nKarar adımı (tur {n}): önce {rel}/editor.md'yi okuyun, gerekirse {rel}/decisions.yaml'i düzenleyin.",
           f"\nDecision gate (round {n}): read {rel}/editor.md, then edit {rel}/decisions.yaml if needed."))
-    out(_(f"Sonra: theaipanel continue {run_dir.name}   (kararı boş kalan maddelerin hepsini kabul etmek için: "
+    out(yonerge(f"Sonra: theaipanel continue {run_dir.name}   (kararı boş kalan maddelerin hepsini kabul etmek için: "
           f"theaipanel continue {run_dir.name} --accept-all)",
           f"Then: theaipanel continue {run_dir.name}   (to accept every item still without a decision: "
           f"theaipanel continue {run_dir.name} --accept-all)"))

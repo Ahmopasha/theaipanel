@@ -3,7 +3,6 @@ import io
 import os
 import pathlib
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,8 +10,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
 from tests import TEST_CONFIG
-from theaipanel import cli, conditions, dil, loop
-from theaipanel import round as rnd
+from theaipanel import uygulama
+from theaipanel import cli, dil, loop
 
 
 class TestDil(unittest.TestCase):
@@ -55,7 +54,7 @@ class TestCliLanguage(unittest.TestCase):
         self.saved = dil.current()
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="panel-dil-cli-"))
         self.works = self.tmp / "calismalar"
-        self.patches = [mock.patch.object(rnd, "RUNS_DIR", self.works), mock.patch.object(loop, "RUNS_DIR", self.works)]
+        self.patches = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.works))]
         for p in self.patches:
             p.start()
         self.cfg_path = self.tmp / "config.yaml"
@@ -93,14 +92,6 @@ class TestCliLanguage(unittest.TestCase):
                 code, out = self.run_cli(alias, lang="en")
                 self.assertEqual(code, 0)
                 self.assertIn("Ad | Marka | Kurulu", out)
-
-    def help_text(self, *argv):
-        out = io.StringIO()
-        with mock.patch.dict(os.environ, {"THEAIPANEL_LANG": "en"}), redirect_stdout(out):
-            with self.assertRaises(SystemExit) as exit_info:
-                cli.main([*argv, "--help"])
-        self.assertEqual(exit_info.exception.code, 0)
-        return " ".join(out.getvalue().split())
 
     def test_help_and_argparse_texts_are_turkish(self):
         self.cfg_path.write_text(self.cfg_path.read_text(encoding="utf-8") + "ui_language: en\n", encoding="utf-8")

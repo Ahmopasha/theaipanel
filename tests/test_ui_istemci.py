@@ -8,7 +8,9 @@ from html.parser import HTMLParser
 
 
 STATIK = pathlib.Path(__file__).resolve().parents[1] / "src" / "theaipanel" / "ui" / "static"
-DOSYALAR = ("index.html", "app.js", "style.css")
+# Arayüz betiği tarayıcının kendi ES modülleri (derleme adımı yok); bağımlılık sırasıyla.
+MODULLER = ("metinler.js", "dom.js", "markdown.js", "app.js")
+DOSYALAR = ("index.html", "style.css") + MODULLER
 NODE = shutil.which("node")
 
 # İstemci davranışlarını gerçek CLI veya sunucu açmadan çalıştıran küçük DOM taklidi.
@@ -154,9 +156,37 @@ class HtmlDenetimi(HTMLParser):
             self.yasaklar.append("script icerigi")
 
 
+def birlesik_betik() -> str:
+    """Modülleri Node'da tek betik olarak çalıştırmak için birleştirir: yerel import satırları düşer, export
+    sözcükleri kalkar (tarayıcı aynı kodu modül olarak yükler)."""
+    parcalar = []
+    for ad in MODULLER:
+        metin = (STATIK / ad).read_text(encoding="utf-8")
+        metin = re.sub(r'(?m)^import \{[^}]*\} from "\./[\w-]+\.js";\n', "", metin)
+        parcalar.append(re.sub(r"(?m)^export (?=const |let |function |async function )", "", metin))
+    return "\n".join(parcalar)
+
+
 class TestUiIstemci(unittest.TestCase):
     def oku(self, dosya):
+        if dosya == "app.js":                     # bütün arayüz betiği (bütün modüller)
+            return birlesik_betik()
         return (STATIK / dosya).read_text(encoding="utf-8")
+
+    def test_moduller_yalniz_birbirini_ice_aktarir_ve_html_modul_yukler(self):
+        for ad in MODULLER:
+            with self.subTest(modul=ad):
+                metin = (STATIK / ad).read_text(encoding="utf-8")
+                for kaynak in re.findall(r'(?m)^import .* from "([^"]+)";', metin):
+                    self.assertRegex(kaynak, r"^\./[\w-]+\.js$")
+                    self.assertIn(kaynak[2:], MODULLER)
+                self.assertNotRegex(metin, r"(?m)^export default|\bimport\s*\(")
+        self.assertIn('<script type="module" src="app.js"></script>', (STATIK / "index.html").read_text(encoding="utf-8"))
+        if NODE:
+            for ad in MODULLER:
+                with self.subTest(denetim=ad):
+                    sonuc = subprocess.run([NODE, "--check", str(STATIK / ad)], capture_output=True, text=True)
+                    self.assertEqual(sonuc.returncode, 0, sonuc.stderr)
 
     def test_statik_dosyalar_var(self):
         for dosya in DOSYALAR:

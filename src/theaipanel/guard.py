@@ -62,6 +62,19 @@ def scan(text: str, patterns: list[str]) -> GuardReport:
     return GuardReport(hits, rows)
 
 
+_UZUN_SAYI = re.compile(r"\d{5,}")
+MASKE = "•••"
+
+
+def maskele(satir: str, patterns: list[str] | None = None, uzunluk: int = 160) -> str:
+    """Uyarıda satır gösterilirken korunan desen ve uzun sayılar gizlenir: uyarı, korunan veriyi ekrana ve
+    günlüklere yeniden yazmaz; kullanıcı satır numarasıyla yeri bulur."""
+    if patterns:
+        satir = re.sub("|".join(re.escape(p) for p in patterns), MASKE, satir, flags=re.I)
+    satir = _UZUN_SAYI.sub(MASKE, satir)
+    return satir if len(satir) <= uzunluk else satir[:uzunluk] + "…"
+
+
 def check_inputs(texts: dict[str, str], cfg: dict, *, assume_yes: bool = False,
                  ask=input, out=print) -> bool:
     """True → devam edilebilir. texts: {etiket: metin}."""
@@ -77,12 +90,12 @@ def check_inputs(texts: dict[str, str], cfg: dict, *, assume_yes: bool = False,
                   f"DATA GUARD: {name} contains {len(rep.table_rows)} table/CSV-like rows with long numbers "
                   f"(possibly customer or person IDs). First rows:"))
             for no, line in rep.table_rows[:5]:
-                out(f"  {no}: {line[:120]}")
+                out(f"  {no}: {maskele(line, guard.get('patterns'), 120)}")
         if rep.pattern_hits:
             out(_(f"VERİ KORUMA: {name} içinde korunan desenler geçiyor:",
                   f"DATA GUARD: {name} contains protected patterns:"))
             for no, line in rep.pattern_hits[:20]:
-                out(f"  {no}: {line[:160]}")
+                out(f"  {no}: {maskele(line, guard.get('patterns'))}")
         if rep.needs_confirmation:
             if assume_yes:
                 out(_("  (--yes verildi, devam ediliyor)", "  (--yes supplied, continuing)"))

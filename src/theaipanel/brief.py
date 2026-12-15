@@ -148,10 +148,13 @@ def update_brief(run_dir: pathlib.Path, new_file: pathlib.Path, reason: str, con
                      "word_limit": new_limit, "reason": reason.strip(), "created": now})
     meta["brief_versions"] = versions
     if accept:  # son kabul, yeni sürümü hiçbir hakem görmeden verilemez
-        meta.pop("awaiting_final_acceptance")
+        from . import asama
         if from_round > meta["max_rounds"]:
-            meta["awaiting_brief_review"] = {"round": from_round - 1, "version": no, "reason": accept["reason"],
-                                             "final_draft": accept["final_draft"]}
+            asama.ayarla(meta, asama.Asama.BRIEF_BEKLIYOR, {"round": from_round - 1, "version": no,
+                                                            "reason": accept["reason"],
+                                                            "final_draft": accept["final_draft"]})
+        else:
+            asama.ayarla(meta, asama.Asama.TUR)
         meta.setdefault("revoked_final_acceptance", []).append(dict(accept, revoked_by_brief=no))
     meta["word_limit"] = new_limit                  # en son sürümün sınırı (yalnızca özet; turlar sürüme bakar)
     meta.setdefault("inputs", {})[f"brief.v{no}.md"] = _sha(new_text)

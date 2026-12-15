@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 import re
 
-from .dil import _, istem
+from .dil import istem
 from .quotes import AUTHOR_MARKER
 
 # Türkçe ("Uzunluk sınırı: 450 kelime") ve İngilizce ("Length limit: 450 words") biçimler.

@@ -19,7 +19,6 @@ from __future__ import annotations
 import http.client
 import json
 import math
-import os
 import pathlib
 import sys
 import urllib.error
@@ -220,6 +219,9 @@ class OllamaAdapter(Adapter):
             hata = f"ollama: {str(zarf['hata'])[:100]} {ayrinti[:200]}".strip()
             if zarf["hata"] == "HTTP 404" and "not found" in ayrinti:
                 hata += f" (indirmek için: theaipanel ollama pull {self.model})"
+            if zarf["hata"] == "zaman aşımı":           # istek betiği kendi süresini aştı: kesinti
+                from .base import FailureKind, TurluHata
+                hata = TurluHata(hata, FailureKind.INTERRUPTED)
             return "", None, None, hata
         metin = zarf.get("metin")
         if not isinstance(metin, str):

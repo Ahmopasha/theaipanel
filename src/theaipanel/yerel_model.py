@@ -267,6 +267,7 @@ def baslat(cfg: dict, bekle: float = 20.0) -> dict:
     finally:
         gunluk.close()
     _pid_dosyasi().write_text(str(p.pid), encoding="utf-8")
+    _SURECLER[p.pid] = p          # süreç nesnesi tutulur: durdurulunca beklenip kaydı kapatılır (zombi kalmaz)
     son = time.monotonic() + bekle
     while time.monotonic() < son:
         v = surum(a)
@@ -277,6 +278,10 @@ def baslat(cfg: dict, bekle: float = 20.0) -> dict:
         time.sleep(0.3)
     raise YerelHata(_(f"Ollama başlatılamadı; ayrıntı: {onbellek() / 'ollama-serve.log'}",
                       f"Could not start Ollama; details: {onbellek() / 'ollama-serve.log'}"))
+
+
+# Bu oturumda başlatılan servis süreçleri (pid → Popen).
+_SURECLER: dict[int, subprocess.Popen] = {}
 
 
 def _panelin_sureci() -> int | None:
@@ -304,6 +309,12 @@ def durdur() -> bool:
         os.kill(pid, signal.SIGTERM)
     except OSError:
         return False
+    p = _SURECLER.pop(pid, None)
+    if p is not None:
+        try:
+            p.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            pass
     return True
 
 
@@ -533,11 +544,18 @@ def panelin_modellerini_sil(cfg: dict) -> tuple[list[str], list[str]]:
     return yapilan, hatalar
 
 
-def panelin_modelleri(cfg: dict) -> list[dict]:
-    """Kayıttaki ve hâlâ kurulu olan modeller: [{"ad", "boyut"}]. Ollama çalışmıyorsa başlatır."""
+def panelin_modelleri(cfg: dict, *, baslatabilir: bool = True) -> list[dict]:
+    """Kayıttaki ve hâlâ kurulu olan modeller: [{"ad", "boyut"}]. Ollama çalışmıyorsa başlatır.
+    baslatabilir=False (önizleme): hiçbir şeyi başlatmaz, durumu değiştirmez; Ollama kapalıysa kayıttaki adlar
+    "kurulu mu bilinmiyor" işaretiyle döner (boyut None, "belirsiz": True)."""
     adlar = kayit.modeller()
     if not adlar:
         return []
+    if not baslatabilir:
+        try:
+            return [m for m in modeller(adres(cfg)) if m["ad"] in adlar]
+        except YerelHata:
+            return [{"ad": ad, "boyut": None, "belirsiz": True} for ad in sorted(adlar)]
     baslat(cfg)
     return [m for m in modeller(adres(cfg)) if m["ad"] in adlar]
 

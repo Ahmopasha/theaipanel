@@ -10,8 +10,8 @@ import time
 import unittest
 from unittest import mock
 
-from theaipanel import dil, gitops, loop
-from theaipanel import round as rnd
+from theaipanel import uygulama
+from theaipanel import dil, loop
 from theaipanel.config import EXAMPLES_DIR, load_config
 from theaipanel.kilit import calisma_kilidi
 from theaipanel.ui import sunucu
@@ -27,8 +27,7 @@ class SunucuTabani(unittest.TestCase):
         cfg_path.write_text((EXAMPLES_DIR / "config-sahte.yaml").read_text(encoding="utf-8")
                             + f"\nworks_dir: {self.works}\nisolation_root: {self.tmp / 'calls'}\n", encoding="utf-8")
         self.cfg = load_config(cfg_path)
-        self.patches = [mock.patch.object(rnd, "RUNS_DIR", self.works), mock.patch.object(loop, "RUNS_DIR", self.works),
-                        mock.patch.object(gitops, "ENABLED", False)]
+        self.patches = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.works))]
         for p in self.patches:
             p.start()
         self.srv, self.uyg = sunucu.kur(self.cfg, 0, belirtec="test-belirteci-123")
@@ -44,6 +43,13 @@ class SunucuTabani(unittest.TestCase):
             p.stop()
         shutil.rmtree(self.tmp, ignore_errors=True)
         dil.set_language(self.saved_lang)
+
+    def kararlari_kaydet(self, ad, govde):
+        """Sayfanın yaptığı gibi: gördüğü kararların sürümüyle kaydeder."""
+        k = self.istek("GET", f"/api/calisma/{ad}")[1].get("kararlar") or {}
+        if isinstance(govde, dict):
+            govde = {"beklenen_sha256": k.get("sha256"), **govde}
+        return self.istek("PUT", f"/api/calisma/{ad}/kararlar", govde)
 
     def istek(self, yontem, yol, govde=None, *, host=None, cerez=True, origin=True, ham_govde=None, belirtec=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
@@ -242,16 +248,24 @@ class TestUctanUca(SunucuTabani):
         # Geçersiz karar 422 ve dosya değişmez.
         tur = c["kararlar"]["round"]
         self.assertEqual(tur, 1)
-        kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar", {"round": 2, "plan": []})
+        kod, r, _ = self.kararlari_kaydet(ad, {"round": 2, "plan": []})
         self.assertEqual((kod, r.get("kod")), (409, "eski_tur"))
+        # Sürümsüz istek 400; eski sürümle (başka sekmede değişmiş) 409 ve dosya değişmez.
+        once = (self.works / ad / "tur-01" / "decisions.yaml").read_bytes()
+        kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar", {"round": tur, "plan": []})
+        self.assertEqual((kod, r.get("kod")), (400, "surum_eksik"))
         kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar",
+                               {"round": tur, "plan": [], "beklenen_sha256": "0" * 64})
+        self.assertEqual((kod, r.get("kod")), (409, "degisti"))
+        self.assertEqual((self.works / ad / "tur-01" / "decisions.yaml").read_bytes(), once)
+        kod, r, _ = self.kararlari_kaydet(ad,
                                {"round": tur, "plan": [{"id": plan[0]["id"], "severity": "felaket"}]})
         self.assertEqual(kod, 422, r)
-        kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar", {"round": tur, "plan": [{"id": "P-99", "decision": "ret"}]})
+        kod, r, _ = self.kararlari_kaydet(ad, {"round": tur, "plan": [{"id": "P-99", "decision": "ret"}]})
         self.assertEqual(kod, 400, r)
-        self.assertEqual(self.istek("PUT", f"/api/calisma/{ad}/kararlar", {"round": tur, "plan": 123})[0], 400)
+        self.assertEqual(self.kararlari_kaydet(ad, {"round": tur, "plan": 123})[0], 400)
         # Kendi maddesini ekle, kaydet.
-        kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar",
+        kod, r, _ = self.kararlari_kaydet(ad,
                                {"round": tur, "plan": [{"id": plan[0]["id"], "note": "web notu"}],
                                 "user_items": [{"action": "Basliga 'kisa' kelimesini ekle.", "location": "Baslik"}]})
         self.assertEqual(kod, 200, r)
@@ -269,7 +283,7 @@ class TestUctanUca(SunucuTabani):
         self.assertEqual(i["cikis_kodu"], 4, i["satirlar"])
         self.assertEqual(self.istek("GET", f"/api/calisma/{ad}")[1]["durum"], "kapida")
         self.assertFalse((self.works / ad / "tur-02").exists(), "hicbir sey uygulanmadi")
-        kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar",
+        kod, r, _ = self.kararlari_kaydet(ad,
                                {"round": tur, "plan": [{"id": m["id"], "decision": "kabul"} for m in plan]})
         self.assertEqual((kod, r["kararlar"]["onay_bekleyen"]), (200, []), r)
         # Devam: kilitliyken 409.
@@ -427,7 +441,7 @@ class TestUctanUca(SunucuTabani):
             self.assertTrue(hakem["ok"])
         self.assertTrue((self.works / ad / "summary.md").is_file())
         plan = self.istek("GET", f"/api/calisma/{ad}")[1]["kararlar"]["plan"]
-        kod, r, _ = self.istek("PUT", f"/api/calisma/{ad}/kararlar",
+        kod, r, _ = self.kararlari_kaydet(ad,
                                {"round": 1, "plan": [{"id": plan[0]["id"], "decision": "ret", "note": "gerek yok"},
                                                      {"id": plan[1]["id"], "decision": "kabul"}]})
         self.assertEqual(kod, 200, r)
@@ -439,7 +453,6 @@ class TestUctanUca(SunucuTabani):
         def denetle(adim):
             karar = yml.safe_load((rd / "decisions.yaml").read_text(encoding="utf-8"))
             defter = js.loads((self.works / ad / "ledger.json").read_text(encoding="utf-8"))
-            gecmis = [h for e in defter for h in e["history"] if h["round"] == 1 and h.get("user_decision")]
             olaylar = [js.loads(x)["olay"] for x in (self.works / ad / "gunluk.jsonl").read_text().splitlines()]
             goruldu.append((adim, karar["plan"][0]["decision"],
                             [h["user_decision"] for e in defter for h in e["history"]

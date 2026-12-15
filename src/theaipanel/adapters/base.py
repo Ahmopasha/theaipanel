@@ -7,6 +7,7 @@ bir dosyadan verilir (EOF'ta kapanır); stdin kullanılmıyorsa /dev/null.
 from __future__ import annotations
 
 import dataclasses
+import enum
 import os
 import pathlib
 import re
@@ -122,6 +123,26 @@ def endpoint_host(value: str | None) -> str | None:
     return f"{host}:{port}" if port else host
 
 
+class FailureKind(str, enum.Enum):
+    """Deneme sonucunun türü (attempt_log → outcome; değerler kayıtlarda aynen saklanır)."""
+    OK = "tamam"
+    FORMAT = "bicim"            # yanıt geldi ama biçim/şema/doğrulama hatalı: aynı model notla yeniden dener
+    INTERRUPTED = "kesinti"     # zaman aşımı, akış kesildi: varsa yedek model
+    QUOTA = "kota"              # kota/oturum sınırı: yeniden denemek yalnızca bir çağrı daha harcar
+    AUTH = "kimlik"             # giriş yok: hiçbir deneme başarılı olamaz
+    OTHER = "diger"
+
+
+class TurluHata(str):
+    """Türü bilinen hata metni: türü metinden tahmin edilmez (adaptör ya da panel kendisi söyler)."""
+    tur: FailureKind
+
+    def __new__(cls, metin: str, tur: FailureKind):
+        h = super().__new__(cls, metin)
+        h.tur = tur
+        return h
+
+
 @dataclasses.dataclass
 class CallResult:
     ok: bool
@@ -141,6 +162,7 @@ class CallResult:
     attempt_durations: list[float] = dataclasses.field(default_factory=list)  # her denemenin süresi
     fallback_used: bool = False  # son deneme yedek modelle mi yapıldı
     attempt_log: list[dict] = dataclasses.field(default_factory=list)  # deneme başına model, süre, sonuç
+    failure: FailureKind | None = None  # başarısızsa türü, biliniyorsa (bilinmiyorsa sağlayıcı iletisinden)
 
 
 @dataclasses.dataclass
@@ -307,14 +329,15 @@ class Adapter:
         finally:
             shutil.rmtree(call_dir, ignore_errors=True)
 
-        stdout = stdout_path.read_text(encoding="utf-8", errors="replace")
-        stderr = stderr_path.read_text(encoding="utf-8", errors="replace")
+        stdout = _okunan(stdout_path)
+        stderr = _okunan(stderr_path)
         text, model, usage, error = "", self.model, None, None
+        failure = None
         sirlar = {**os.environ, **((inv.env if inv else None) or {})}   # adaptörün eklediği anahtar da maskelensin
         if spawn_error:
-            error = spawn_error
+            error, failure = spawn_error, FailureKind.OTHER
         elif timed_out:
-            error = f"zaman aşımı ({timeout:.0f} sn)"
+            error, failure = f"zaman aşımı ({timeout:.0f} sn)", FailureKind.INTERRUPTED
         else:
             try:
                 text, model, usage, error = self.parse(stdout, stderr, exit_code, raw, label)
@@ -323,6 +346,8 @@ class Adapter:
                 # sayılır, call_with_retry yeniden dener.
                 text, model, usage = "", None, None
                 error = f"beklenmeyen çıktı zarfı ({type(e).__name__}: {e})"[:300]
+                failure = FailureKind.OTHER
+            failure = failure or getattr(error, "tur", None)
             model = model or self.model
             if error is None and exit_code != 0:
                 error = f"çıkış kodu {exit_code}: {_tail(maskele(stderr, sirlar))}"
@@ -330,6 +355,7 @@ class Adapter:
                 error = f"boş çıktı {_tail(maskele(stderr, sirlar))}".strip()
         if error is None and inv is not None and metin_kipi:
             text, error = _metin_revizyonunu_uygula(text, files, isaret, workdir_copy)
+            failure = getattr(error, "tur", None) or (FailureKind.OTHER if error else None)
             if error is None:
                 # Çağrı klasöründe gerçekten oluşan dosyalar (fazlası loop'ta uyarılır) + panelin yazdıkları;
                 # agy'nin uzun istem için panelin kendi yazdığı prompt.md dosyası sayılmaz.
@@ -340,7 +366,8 @@ class Adapter:
         return CallResult(
             ok=error is None, text=text, stdout_path=str(stdout_path), stderr_path=str(stderr_path),
             duration_s=round(duration, 2), exit_code=exit_code, model=model, usage=usage,
-            error=error, effort=self.effort, workdir_files=workdir_files, workdir_copy=workdir_copy)
+            error=error, effort=self.effort, workdir_files=workdir_files, workdir_copy=workdir_copy,
+            failure=failure if error else None)
 
 
 def _isaretler(ad: str, isaret: str) -> tuple[str, str]:
@@ -348,6 +375,10 @@ def _isaretler(ad: str, isaret: str) -> tuple[str, str]:
 
 
 METIN_ISARET_HATASI = "düzeltici düzeltilmiş metni işaretler arasında vermedi"
+
+
+def _isaret_hatasi(ayrinti: str) -> TurluHata:
+    return TurluHata(METIN_ISARET_HATASI + ayrinti, FailureKind.FORMAT)
 
 
 def metin_revizyon_eki(files: dict[str, str], isaret: str) -> str:
@@ -390,14 +421,14 @@ def _metin_revizyonunu_uygula(text: str, files: dict[str, str], isaret: str,
         b = [i for i, satir in enumerate(satirlar) if satir == bas]
         e = [i for i, satir in enumerate(satirlar) if satir == son]
         if len(b) != 1 or len(e) != 1 or e[0] <= b[0]:
-            return text, f"{METIN_ISARET_HATASI} ({ad})"
+            return text, _isaret_hatasi(f" ({ad})")
         govde_satirlari = satirlar[b[0] + 1:e[0]]
         if not re.search(r"[ \t]$", eski.replace("\r\n", "\n"), re.M):
             # taslakta satır sonu boşluğu yoksa modelin eklediği boşluklar (ör. Markdown satır kırma) atılır
             govde_satirlari = [satir.rstrip(" \t") for satir in govde_satirlari]
         govde = "\n".join(govde_satirlari).rstrip("\n")
         if not govde.strip() or any(k in govde for k in bu_cagri):
-            return text, f"{METIN_ISARET_HATASI} ({ad}: boş ya da geçersiz blok)"
+            return text, _isaret_hatasi(f" ({ad}: boş ya da geçersiz blok)")
         govde_eski = eski.rstrip("\r\n")
         son_ek = eski[len(govde_eski):]
         if "\r\n" in eski:
@@ -424,10 +455,10 @@ def _metin_revizyonunu_uygula(text: str, files: dict[str, str], isaret: str,
     if yok_sayilan:
         kalan.append("\n[panel: listede olmayan dosya blokları yazılmadı: " + ", ".join(yok_sayilan)[:300] + "]")
     if any(k in satir for satir in kalan for k in bu_cagri):
-        return text, f"{METIN_ISARET_HATASI} (fazladan işaret satırı)"
+        return text, _isaret_hatasi(" (fazladan işaret satırı)")
     rapor = "\n".join(kalan).strip()
     if not rapor:
-        return text, f"{METIN_ISARET_HATASI}: rapor yok (önce rapor, sonra dosya blokları)"
+        return text, _isaret_hatasi(": rapor yok (önce rapor, sonra dosya blokları)")
     if not workdir_copy:
         return text, "metin düzelticisi için çalışma kopyası yok (keep_workdir gerekli)"
     kok = pathlib.Path(workdir_copy).resolve()
@@ -449,36 +480,50 @@ def parse_model_list(text: str) -> list[tuple[str, str]]:
     return models
 
 
+# Türü bilinmeyen hatalarda sağlayıcının (CLI'ın) kendi iletisinden sınıflandırma. Panelin kendi hataları
+# (zaman aşımı, biçim) TurluHata ile türünü taşır; burada metinleri aranmaz.
 # Kota / oturum sınırı: aynı anda yeniden denemek yalnızca bir çağrı daha harcar.
 _RATE_LIMIT = re.compile(r"\b429\b|rate.?limit|session limit|usage limit|quota|overloaded", re.I)
 # Kimlik doğrulama: kullanıcı giriş yapmadan hiçbir deneme başarılı olamaz.
 _AUTH = re.compile(r"\b401\b|not logged in|authenticat|unauthori[sz]ed|invalid api key|oauth|please (run .*)?log ?in",
                    re.I)
-_BICIM_HATASI = re.compile(r"işaretler arasında vermedi")
-_INTERRUPTED = re.compile(r"zaman a[sş][ıi]m[ıi]|print timeout|stream was interrupted", re.I)
-
-RETRY_NOTE = ("\n\n---\nÖNCEKİ DENEME GEÇERSİZDİ. Yanıtın şu nedenle reddedildi: {err}\n"
-              "Aynı görevi baştan, bu hatayı gidererek yap; yalnızca istenen çıktıyı döndür.\n")
-
-# Deneme sonucu türleri (attempt_log → outcome). Biçim, kodun şema/doğrulama adımından gelir; diğerleri CLI hatasından.
-OK, FORMAT, INTERRUPTED, QUOTA, AUTH, OTHER = "tamam", "bicim", "kesinti", "kota", "kimlik", "diger"
+_INTERRUPTED = re.compile(r"print timeout|stream was interrupted", re.I)
 
 
-def classify_failure(error: str | None) -> str:
-    """Şema/doğrulama dışındaki bir hatanın türü."""
+def retry_note(err: str) -> str:
+    """Biçim hatasından sonra isteme eklenen not (modelin dilinde)."""
+    from ..dil import istem
+    return istem(f"\n\n---\nÖNCEKİ DENEME GEÇERSİZDİ. Yanıtın şu nedenle reddedildi: {err}\n"
+                 "Aynı görevi baştan, bu hatayı gidererek yap; yalnızca istenen çıktıyı döndür.\n",
+                 f"\n\n---\nTHE PREVIOUS ATTEMPT WAS INVALID. Your answer was rejected because: {err}\n"
+                 "Do the same task again from the start, fixing this error; return only the requested output.\n")
+
+
+# Deneme sonucu türleri (attempt_log → outcome).
+OK, FORMAT, INTERRUPTED, QUOTA, AUTH, OTHER = (FailureKind.OK, FailureKind.FORMAT, FailureKind.INTERRUPTED,
+                                               FailureKind.QUOTA, FailureKind.AUTH, FailureKind.OTHER)
+
+
+def classify_failure(error: str | None, failure: FailureKind | None = None) -> FailureKind:
+    """Şema/doğrulama dışındaki bir hatanın türü: biliniyorsa o; değilse sağlayıcının iletisinden."""
+    if failure is not None and failure is not OTHER:
+        return failure
+    kind = getattr(error, "tur", None)
+    if kind is not None and kind is not OTHER:
+        return kind
     error = error or ""
-    if _BICIM_HATASI.search(error):
-        return FORMAT
     if _RATE_LIMIT.search(error):
         return QUOTA
     if _AUTH.search(error):
         return AUTH
-    return INTERRUPTED if _INTERRUPTED.search(error) else OTHER
+    if _INTERRUPTED.search(error):
+        return INTERRUPTED
+    return failure or kind or OTHER
 
 
 def _log_entry(result: CallResult, duration: float, outcome: str) -> dict:
     thinking = result.usage.get("thinking_tokens") if isinstance(result.usage, dict) else None
-    return {"model": result.model, "effort": result.effort, "duration_s": duration, "outcome": outcome,
+    return {"model": result.model, "effort": result.effort, "duration_s": duration, "outcome": FailureKind(outcome).value,
             **({"thinking_tokens": thinking} if thinking is not None else {}),
             **({"error": result.error[:200]} if result.error else {})}
 
@@ -538,13 +583,13 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
             if err:
                 result.ok, result.error, outcome = False, err, FORMAT
                 ozel_not = getattr(type(current), "bicim_notu", None)      # görevli hakem (imla) kendi notunu verir
-                note = ozel_not(err) if callable(ozel_not) else RETRY_NOTE.format(err=err)
+                note = ozel_not(err) if callable(ozel_not) else retry_note(err)
             else:
                 result.data = data
         elif not result.ok:
-            outcome = classify_failure(result.error)
+            outcome = classify_failure(result.error, result.failure)
             if outcome == FORMAT:            # metin revizörü: yeni denemede yeni işaretler gelir, not onları söyler
-                note = RETRY_NOTE.format(err=result.error + " (bu denemedeki yeni işaret satırlarını kullan)")
+                note = retry_note(result.error + " (bu denemedeki yeni işaret satırlarını kullan)")
         log.append(_log_entry(result, result.duration_s, outcome))
         kullanim.kaydet(current.name, f"{label}.try{attempt}", raw_dir, result, ok=outcome == OK)
         if outcome in (OK, QUOTA, AUTH) or retries < 1:
@@ -583,12 +628,22 @@ def check_isolation_root(root: pathlib.Path) -> None:
     """Yalıtım kökü paket klasörünün ya da çalışmalar klasörünün içinde, ya da bir git deposunda olmamalı."""
     root = root.resolve()
     from .. import round as _round
-    for guarded, what in ((PACKAGE_DIR, "paket"), (pathlib.Path(_round.RUNS_DIR).resolve(), "calismalar")):
+    for guarded, what in ((PACKAGE_DIR, "paket"), (pathlib.Path(_round.runs_dir()).resolve(), "calismalar")):
         if root == guarded or guarded in root.parents:
             raise RuntimeError(f"yalıtım kökü {what} klasörünün içinde: {root}")
     for d in (root, *root.parents):
         if (d / ".git").exists():
             raise RuntimeError(f"yalıtım kökü bir git deposunun içinde: {d}")
+
+
+CIKTI_SINIRI = 32 * 1024 * 1024      # bir çağrının stdout + stderr toplamı (bayt)
+CIKTI_DENETIM_ARALIGI = 0.25         # saniye
+
+
+def _okunan(yol: pathlib.Path) -> str:
+    """Çıktı dosyası en çok CIKTI_SINIRI bayt okunur (sınır çağrı sırasında da denetlenir)."""
+    with open(yol, "rb") as f:
+        return f.read(CIKTI_SINIRI).decode("utf-8", errors="replace")
 
 
 def _spawn(argv, cwd, stdin_path, stdout_path, stderr_path, timeout, extra_env=None):
@@ -603,8 +658,19 @@ def _spawn(argv, cwd, stdin_path, stdout_path, stderr_path, timeout, extra_env=N
             except OSError as e:
                 return None, False, time.monotonic() - t0, f"baslatilamadi: {e}"
             try:
-                code = proc.wait(timeout=timeout)
-                return code, False, time.monotonic() - t0, None
+                son = t0 + timeout
+                while True:
+                    try:
+                        code = proc.wait(timeout=max(0.0, min(CIKTI_DENETIM_ARALIGI, son - time.monotonic())))
+                        return code, False, time.monotonic() - t0, None
+                    except subprocess.TimeoutExpired:
+                        if time.monotonic() >= son:
+                            raise
+                    # Kontrolden çıkan bir CLI diski doldurmasın: çıktı sınırı aşılınca süreç durdurulur.
+                    if os.fstat(out.fileno()).st_size + os.fstat(err.fileno()).st_size > CIKTI_SINIRI:
+                        kill_tree(proc)
+                        return proc.returncode, False, time.monotonic() - t0, (
+                            f"çıktı sınırı aşıldı ({CIKTI_SINIRI // (1024 * 1024)} MB); çağrı durduruldu")
             except subprocess.TimeoutExpired:
                 kill_tree(proc)
                 return proc.returncode, True, time.monotonic() - t0, None

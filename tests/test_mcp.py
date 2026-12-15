@@ -1,8 +1,6 @@
 """theaipanel mcp: JSON-RPC araçları, kullanıcıya soru (elicitation) ve kapının kullanıcıda kalması."""
 import json
 import re
-import urllib.error
-import urllib.parse
 import pathlib
 import queue
 import shutil
@@ -14,8 +12,8 @@ from unittest import mock
 
 import yaml
 
-from theaipanel import dil, gitops, loop, mcp_sunucu
-from theaipanel import round as rnd
+from theaipanel import uygulama
+from theaipanel import dil, mcp_sunucu
 from theaipanel.config import EXAMPLES_DIR, load_config
 from theaipanel.mcp_sunucu import ARACLAR, Sunucu
 
@@ -119,8 +117,7 @@ class TestMcp(unittest.TestCase):
                             + f"\nworks_dir: {self.works}\nisolation_root: {self.tmp / 'calls'}\ngate: auto\n",
                             encoding="utf-8")
         self.cfg = load_config(cfg_path)
-        self.yamalar = [mock.patch.object(rnd, "RUNS_DIR", self.works), mock.patch.object(loop, "RUNS_DIR", self.works),
-                        mock.patch.object(gitops, "ENABLED", False),
+        self.yamalar = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.works)),
                         mock.patch.object(mcp_sunucu, "ANINDA", -1),   # sahte istemci anında yanıtlar
                         mock.patch.object(mcp_sunucu, "_tarayici_ac", self._tarayici)]
         self.acilan: list[str] = []

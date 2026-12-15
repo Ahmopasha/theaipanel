@@ -15,7 +15,7 @@ import time
 
 from .adapters import call_with_retry, make_adapter
 from .brief import brief_path, word_limit_for_round
-from .config import DEFAULT_WORKS_DIR, expand, find_rubric
+from .config import find_rubric
 from .dil import _, istem
 from . import gunluk
 from .gitops import commit_path
@@ -28,17 +28,12 @@ from .ledger import (apply_editor, enforce_downgrade_rule, next_ledger_no, revie
 from .report import (assign_plan_ids, durations_text, quick_reply, stop_lines, write_decisions,
                      write_editor_md)
 
-# Her çalışma (run) kendi klasöründe: <works_dir>/<tarih>_<ad>/. Komut satırı config → works_dir'e göre
-# set_runs_dir() ile ayarlar.
-RUNS_DIR = pathlib.Path(expand(DEFAULT_WORKS_DIR))
+# Her çalışma (run) kendi klasöründe: <works_dir>/<tarih>_<ad>/ (works_dir: uygulama bağlamı, uygulama.kur).
+def runs_dir() -> pathlib.Path:
+    """Çalışmalar klasörü (uygulama bağlamından)."""
+    from .uygulama import calismalar_klasoru
+    return calismalar_klasoru()
 
-
-def set_runs_dir(path) -> pathlib.Path:
-    global RUNS_DIR
-    RUNS_DIR = pathlib.Path(expand(str(path))).resolve()
-    from . import loop
-    loop.RUNS_DIR = RUNS_DIR
-    return RUNS_DIR
 ROUND_GLOB = "tur-*"
 
 
@@ -134,8 +129,8 @@ def onay_bekleyen_planlar(rd: pathlib.Path) -> list[str]:
     if plan is None:
         return []
     if meta.get("kararlar_bicimi", 0) >= KARAR_BICIMI:
-        return [str(m["id"]) for m in plan
-                if m.get("decision") not in ("kabul", "ret") and not str(m.get("duplicate_of") or "").strip()]
+        from .kararlar import bekleyen_plan_kimlikleri
+        return bekleyen_plan_kimlikleri({"plan": plan})
     if not meta.get("kararlar_sha256"):
         return []
     onayli = set(meta.get("onaylanan_planlar") or [])
@@ -149,16 +144,15 @@ def onay_bekleyen_planlar(rd: pathlib.Path) -> list[str]:
 def bekleyenleri_kabul_et(rd: pathlib.Path, bekleyen: list[str]) -> None:
     """Açık toplu kabul (`continue --accept-all`): yalnızca karar bekleyen plan maddeleri kabul edilir; daha önce
     verilmiş ret ve kabuller ile dosyanın başındaki açıklamalar korunur."""
-    import yaml
+    from . import kararlar
     metin = read(rd / "decisions.yaml")
-    baslik = "".join(x for x in metin.splitlines(keepends=True) if x.startswith("#"))
-    doc = yaml.safe_load(metin) or {}
+    doc = kararlar.metinden(metin, rd / "decisions.yaml")
+    kararlar.belgeyi_denetle(doc)                       # geçersiz belge toplu kabulle değiştirilmez
     hedef = {str(k) for k in bekleyen}
     for m in doc.get("plan") or []:
-        if isinstance(m, dict) and str(m.get("id")) in hedef:
+        if isinstance(m, dict) and str(m.get("id")) in hedef and kararlar.bos_mu(m.get("decision")):
             m["decision"] = "kabul"
-    (rd / "decisions.yaml").write_text(baslik + yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100),
-                                       encoding="utf-8")
+    kararlar.atomik_yaz(rd, kararlar.yaz_metni(kararlar.baslik(metin), doc))
     kararlar_yazildi(rd, list(hedef))
 
 
@@ -172,10 +166,11 @@ def slugify(name: str) -> str:
 def new_work_dir(name: str) -> pathlib.Path:
     """<works_dir>/<YYYY-MM-DD>_<ad>; ad doluysa -2, -3 … eklenir. Klasörü oluşturmaz."""
     base = f"{datetime.date.today().isoformat()}_{slugify(name)}"
-    work = RUNS_DIR / base
+    kok = runs_dir()
+    work = kok / base
     i = 2
     while work.exists():
-        work = RUNS_DIR / f"{base}-{i}"
+        work = kok / f"{base}-{i}"
         i += 1
     return work
 
@@ -219,6 +214,12 @@ def create_run(draft: pathlib.Path, brief: pathlib.Path, rubric: str, cfg: dict,
         "inputs": {p.name: sha256(p) for p in sorted(inp.iterdir())},
     })
     write_json(run_dir / "ledger.json", [])
+    # Girdiler denetlendi, ilk çağrı henüz yapılmadı: etkin ayarlar şimdi bu çalışmaya kaydedilir (daha önce
+    # kaydedilmişse o geçerli). Sonraki genel ayar değişiklikleri bu çalışmayı etkilemez.
+    from .config import calisma_ayarlarini_sabitle
+    calisma_ayarlarini_sabitle(cfg, run_dir)
+    from .sahiplik import isaretle
+    isaretle(run_dir)
     gunluk.ekle(run_dir, "calisma_basladi", olcut=rubric, kapi=gate, max_rounds=max_rounds)
     return run_dir
 

@@ -8,7 +8,8 @@ from contextlib import redirect_stdout
 from unittest import mock
 
 from tests import TEST_CONFIG
-from theaipanel import cli, loop
+from theaipanel import uygulama
+from theaipanel import cli
 from theaipanel import round as rnd
 from theaipanel.config import TEMPLATES_DIR, load_config
 
@@ -19,8 +20,7 @@ class TestCalismaKlasoru(unittest.TestCase):
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="panel-calisma-"))
         self.works = self.tmp / "calismalar"
-        self.patches = [mock.patch.object(rnd, "RUNS_DIR", self.works),
-                        mock.patch.object(loop, "RUNS_DIR", self.works)]
+        self.patches = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.works))]
         for p in self.patches:
             p.start()
         self.cfg = load_config(TEST_CONFIG)

@@ -116,10 +116,8 @@ def beceri_yaz(klasor: pathlib.Path, force: bool) -> tuple[str, str]:
         if force:
             if hedef.exists():
                 yedekle(hedef)
-            gecici = hedef.with_name(f".SKILL.md.{os.getpid()}.tmp")
-            with open(gecici, "x", encoding="utf-8") as f:
-                f.write(icerik)
-            os.replace(gecici, hedef)
+            from .fs import atomik_yaz_metin
+            atomik_yaz_metin(hedef, icerik)
         else:
             with open(hedef, "x", encoding="utf-8") as f:
                 f.write(icerik)
@@ -189,10 +187,9 @@ def _yeni_dosya(yol: pathlib.Path, veri: bytes, izin: int) -> None:
 
 def _yaz_atomik(yol: pathlib.Path, veri: str | bytes) -> None:
     """Geçici dosyaya yazar ve yerine koyar; eski dosyanın izinleri korunur (yeni dosya 0600)."""
+    from .fs import atomik_yaz
     yol.parent.mkdir(parents=True, exist_ok=True)
-    gecici = yol.with_name(f".{yol.name}.{os.getpid()}.{time.monotonic_ns()}.tmp")
-    _yeni_dosya(gecici, veri.encode("utf-8") if isinstance(veri, str) else veri, _izin(yol))
-    os.replace(gecici, yol)
+    atomik_yaz(yol, veri.encode("utf-8") if isinstance(veri, str) else veri, izin=_izin(yol))
 
 
 def _baglanti_mi(yol: pathlib.Path) -> str | None:

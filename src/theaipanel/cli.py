@@ -14,7 +14,7 @@ import yaml
 from . import __version__, config
 from .config import DEFAULT_CONFIG, EXAMPLES_DIR, TEMPLATES_DIR, has_roles, load_config, shown_rubric_names, user_rubric_text
 from .dil import _
-from .setup import PRESETS, run_setup
+from .setup import run_setup
 
 # İngilizce eşanlamlılar: alt komutlar ve ön ayar adları.
 # Komut ve seçenek adları İngilizcedir. Eski Türkçe adlar gizli takma ad olarak çalışmaya devam eder (yardımda görünmez).
@@ -174,6 +174,33 @@ def tam_yardim(parser: argparse.ArgumentParser) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     _choose_language(argv)
+    parser = _ayristirici()
+    argv = _config_one_al(_eski_adlari_cevir(list(sys.argv[1:] if argv is None else argv)))
+    args = parser.parse_args(argv)
+    if not args.command:                     # yalnızca `theaipanel`: kısa yol gösterme
+        print(_KISA_YOL)
+        return 2
+    args.command = COMMAND_ALIASES.get(args.command, args.command)
+    if getattr(args, "on_ayar", None):
+        args.on_ayar = PRESET_ALIASES.get(args.on_ayar, args.on_ayar)
+    if args.command in _YAPILANDIRMASIZ:      # yapılandırma dosyası gerekmeyen (ya da kendisi okuyan) komutlar
+        return _YAPILANDIRMASIZ[args.command](args, parser)
+    if args.command == "mcp":                          # masaüstü uygulamasından açıldıysa PATH eksik olabilir
+        from .ortam import kabuk_ortamini_ekle
+        kabuk_ortamini_ekle()
+    try:
+        cfg = load_config(args.config)
+    except FileNotFoundError as e:
+        print(e)
+        return 2
+    apply_config(cfg)
+    if getattr(args, "allow_sleep", False):
+        cfg["keep_awake"], cfg["_uyku_izni"] = False, True     # _uyku_izni: arayüz ayarları yenilense de geçerli
+    return _yapilandirmali(args, cfg)
+
+
+def _ayristirici() -> argparse.ArgumentParser:
+    """Bütün komutlar ve seçenekleri (yardım metinleri Türkçe; çevirisi _Ayristirici'da)."""
     parser = _Ayristirici(
         prog="theaipanel", description="The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli. "
         "Bütün komutlar ve seçenekleri, sayfa sayfa: theaipanel help. Ayrıntı: https://github.com/Ahmopasha/theaipanel")
@@ -242,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--accept-all", dest="hepsini_kabul", action="store_true",
                    help="karar adımında editörün planındaki, kararı boş kalan bütün maddeleri kabul eder; "
                         "verdiğiniz retler korunur (bu olmadan kararı boş madde varken hiçbir şey uygulanmaz)")
+    p.add_argument("--yes", action="store_true",
+                   help="doğrulama turunda son taslağın veri koruması uyarısını onaylanmış sayar")
 
     p = sub.add_parser("brief", help="çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
@@ -357,10 +386,14 @@ def main(argv: list[str] | None = None) -> int:
         sub.choices[ad].add_argument("--allow-sleep", dest="allow_sleep", action="store_true",
                                      help="panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)")
 
-    argv = _config_one_al(_eski_adlari_cevir(list(sys.argv[1:] if argv is None else argv)))
-    args = parser.parse_args(argv)
-    if not args.command:                     # yalnızca `theaipanel`: kısa yol gösterme
-        print(_("The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli.\n"
+    return parser
+
+
+class _KisaYol:
+    """`theaipanel` tek başına: dile göre kısa yol metni (dil seçildikten sonra okunur)."""
+
+    def __str__(self) -> str:
+        return _("The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli.\n"
                 "  İlk deneme (abonelik gerekmez): theaipanel init --fake\n"
                 "  Kurulu yapay zekâ araçlarınızla: theaipanel doctor, sonra theaipanel setup\n"
                 "  Web arayüzü: theaipanel ui\n"
@@ -369,121 +402,130 @@ def main(argv: list[str] | None = None) -> int:
                 "  First try (no subscription): theaipanel init --fake\n"
                 "  With your installed AI tools: theaipanel doctor, then theaipanel setup\n"
                 "  Web interface: theaipanel ui\n"
-                "  All commands: theaipanel help"))
-        return 2
-    args.command = COMMAND_ALIASES.get(args.command, args.command)
-    if getattr(args, "on_ayar", None):
-        args.on_ayar = PRESET_ALIASES.get(args.on_ayar, args.on_ayar)
-    if args.command == "help":
-        from .sayfa import sayfala
-        if args.konu:
-            sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
-            ad = COMMAND_ALIASES.get(args.konu, ESKI_KOMUTLAR.get(args.konu, args.konu))
-            ad = next((k for k, v in COMMAND_ALIASES.items() if v == ad), ad)
-            if ad not in sub.choices:
-                print(_(f"Böyle bir komut yok: {args.konu}. Bütün komutlar: theaipanel help",
-                        f"No such command: {args.konu}. All commands: theaipanel help"))
-                return 2
-            sayfala(sub.choices[ad].format_help())
-            return 0
-        sayfala(tam_yardim(parser))
+                "  All commands: theaipanel help")
+
+
+_KISA_YOL = _KisaYol()
+
+
+def _cmd_yardim(args, parser) -> int:
+    from .sayfa import sayfala
+    if args.konu:
+        sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+        ad = COMMAND_ALIASES.get(args.konu, ESKI_KOMUTLAR.get(args.konu, args.konu))
+        ad = next((k for k, v in COMMAND_ALIASES.items() if v == ad), ad)
+        if ad not in sub.choices:
+            print(_(f"Böyle bir komut yok: {args.konu}. Bütün komutlar: theaipanel help",
+                    f"No such command: {args.konu}. All commands: theaipanel help"))
+            return 2
+        sayfala(sub.choices[ad].format_help())
         return 0
-    if args.command == "init":
-        return cmd_init(args)
-    if args.command == "skill":
-        return cmd_skill(args)
-    if args.command == "setup":
-        return run_setup(args.config, preset=args.on_ayar, yes=args.yes, force=args.force)
-    if args.command == "entegre":
-        from .entegre import ARAC_SIRASI, calistir as entegre_calistir
-        araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
-        if araclar and any(a not in ARAC_SIRASI for a in araclar):
-            print(_(f"Geçersiz araç; seçenekler: {', '.join(ARAC_SIRASI)}",
-                    f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
-            return 2
-        try:
-            cfg = load_config(args.config, allow_missing=True)
-        except (OSError, UnicodeError, yaml.YAMLError):
-            cfg = {}
-        if not araclar and not args.goster:
-            # Kullanıcının onayı olmadan hiçbir araca kurulmaz: --tools ile seçilir ya da sorulur.
-            from .entegre import secimi_sor
-            if not sys.stdin.isatty():
-                print(_("Hangi araçlara kurulacağını --tools ile seçin (ör. --tools claude,codex). Önce görmek için: "
-                        "theaipanel integrate --dry-run",
-                        "Choose the tools with --tools (e.g. --tools claude,codex). To see them first: "
-                        "theaipanel integrate --dry-run"))
-                return 2
-            araclar = secimi_sor(cfg)
-            if not araclar:
-                return 0
-        return entegre_calistir(cfg, araclar, beceri=not args.yalniz_mcp, mcp=not args.yalniz_beceri,
-                                force=args.force, goster=args.goster)
-    if args.command == "uninstall":
-        from .entegre import ARAC_SIRASI
-        from .kaldir import calistir as kaldir_calistir
-        araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
-        if araclar and any(a not in ARAC_SIRASI for a in araclar):
-            print(_(f"Geçersiz araç; seçenekler: {', '.join(ARAC_SIRASI)}",
-                    f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
-            return 2
-        try:
-            cfg = load_config(args.config, allow_missing=True)
-        except (OSError, UnicodeError, yaml.YAMLError):
-            cfg = {"works_dir": config.expand(config.DEFAULT_WORKS_DIR)}
-        if not args.goster and (args.veri or args.modeller or args.kendisi) and not sys.stdin.isatty():
-            print(_("--data, --models ve --self her zaman sorar; bir terminalde çalıştırın. Önce görmek için "
-                    "--dry-run ekleyin.",
-                    "--data, --models and --self always ask; run them in a terminal. Add --dry-run to see first."))
-            return 2
-        if not args.goster and not args.yes and not sys.stdin.isatty():
-            print(_("Soru sorulamıyor. Önce görmek için: theaipanel uninstall --dry-run; onaylıyorsanız --yes ekleyin "
-                    "(yalnızca bazı araçlardan kaldırmak için ör. --tools claude,codex --yes).",
-                    "Cannot ask. To see first: theaipanel uninstall --dry-run; add --yes if you agree "
-                    "(to remove from some tools only, e.g. --tools claude,codex --yes)."))
-            return 2
-        return kaldir_calistir(cfg, veri=args.veri, modeller=args.modeller, kendisi=args.kendisi, goster=args.goster,
-                               evet=args.yes, araclar=araclar)
-    if args.command == "ollama":
-        from .yerel_komut import calistir as yerel_calistir
-        try:
-            cfg = load_config(args.config, allow_missing=True)
-        except (OSError, UnicodeError, yaml.YAMLError):
-            cfg = {}
-        return yerel_calistir(args, cfg)
-    if args.command in ("doctor", "adaptorler"):
-        try:
-            cfg = load_config(args.config, allow_missing=True)
-        except (OSError, UnicodeError, yaml.YAMLError) as e:
-            path = pathlib.Path(args.config).expanduser() if args.config else config.DEFAULT_CONFIG
-            detail = str(e).split("\n", 1)[0]
-            if isinstance(e, yaml.MarkedYAMLError):
-                mark = e.problem_mark or e.context_mark
-                if mark is not None:
-                    path = mark.name
-                # PyYAML bazı başlıklara dosyadaki etiket veya anchor adını ekler.
-                if detail.startswith(("found undefined alias ", "found duplicate anchor ",
-                                      "could not determine a constructor for the tag ", "duplicate tag handle ")):
-                    detail = detail.partition(" '")[0].partition(' "')[0]
-            elif isinstance(e, OSError) and e.filename:
-                path = e.filename
-            print(_(f"Yapılandırma okunamadı: {path}: {detail}", f"Could not read configuration: {path}: {detail}"))
-            return 2
-        if args.command == "adaptorler":
-            return cmd_adaptorler(cfg, as_json=args.json)
-        from .doctor import run_doctor
-        return run_doctor(cfg, as_json=args.json)
-    if args.command == "mcp":                          # masaüstü uygulamasından açıldıysa PATH eksik olabilir
-        from .ortam import kabuk_ortamini_ekle
-        kabuk_ortamini_ekle()
-    try:
-        cfg = load_config(args.config)
-    except FileNotFoundError as e:
-        print(e)
+    sayfala(tam_yardim(parser))
+    return 0
+
+
+def _cmd_entegre(args, _parser) -> int:
+    from .entegre import ARAC_SIRASI, calistir as entegre_calistir
+    araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
+    if araclar and any(a not in ARAC_SIRASI for a in araclar):
+        print(_(f"Geçersiz araç; seçenekler: {', '.join(ARAC_SIRASI)}",
+                f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
         return 2
-    apply_config(cfg)
-    if getattr(args, "allow_sleep", False):
-        cfg["keep_awake"], cfg["_uyku_izni"] = False, True     # _uyku_izni: arayüz ayarları yenilense de geçerli
+    try:
+        cfg = load_config(args.config, allow_missing=True)
+    except (OSError, UnicodeError, yaml.YAMLError):
+        cfg = {}
+    if not araclar and not args.goster:
+        # Kullanıcının onayı olmadan hiçbir araca kurulmaz: --tools ile seçilir ya da sorulur.
+        from .entegre import secimi_sor
+        if not sys.stdin.isatty():
+            print(_("Hangi araçlara kurulacağını --tools ile seçin (ör. --tools claude,codex). Önce görmek için: "
+                    "theaipanel integrate --dry-run",
+                    "Choose the tools with --tools (e.g. --tools claude,codex). To see them first: "
+                    "theaipanel integrate --dry-run"))
+            return 2
+        araclar = secimi_sor(cfg)
+        if not araclar:
+            return 0
+    return entegre_calistir(cfg, araclar, beceri=not args.yalniz_mcp, mcp=not args.yalniz_beceri,
+                            force=args.force, goster=args.goster)
+
+
+def _cmd_kaldir(args, _parser) -> int:
+    from .entegre import ARAC_SIRASI
+    from .kaldir import calistir as kaldir_calistir
+    araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
+    if araclar and any(a not in ARAC_SIRASI for a in araclar):
+        print(_(f"Geçersiz araç; seçenekler: {', '.join(ARAC_SIRASI)}",
+                f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
+        return 2
+    try:
+        cfg = load_config(args.config, allow_missing=True)
+    except (OSError, UnicodeError, yaml.YAMLError):
+        cfg = {"works_dir": config.expand(config.DEFAULT_WORKS_DIR)}
+    if not args.goster and (args.veri or args.modeller or args.kendisi) and not sys.stdin.isatty():
+        print(_("--data, --models ve --self her zaman sorar; bir terminalde çalıştırın. Önce görmek için "
+                "--dry-run ekleyin.",
+                "--data, --models and --self always ask; run them in a terminal. Add --dry-run to see first."))
+        return 2
+    if not args.goster and not args.yes and not sys.stdin.isatty():
+        print(_("Soru sorulamıyor. Önce görmek için: theaipanel uninstall --dry-run; onaylıyorsanız --yes ekleyin "
+                "(yalnızca bazı araçlardan kaldırmak için ör. --tools claude,codex --yes).",
+                "Cannot ask. To see first: theaipanel uninstall --dry-run; add --yes if you agree "
+                "(to remove from some tools only, e.g. --tools claude,codex --yes)."))
+        return 2
+    return kaldir_calistir(cfg, veri=args.veri, modeller=args.modeller, kendisi=args.kendisi, goster=args.goster,
+                           evet=args.yes, araclar=araclar)
+
+
+def _cmd_ollama(args, _parser) -> int:
+    from .yerel_komut import calistir as yerel_calistir
+    try:
+        cfg = load_config(args.config, allow_missing=True)
+    except (OSError, UnicodeError, yaml.YAMLError):
+        cfg = {}
+    return yerel_calistir(args, cfg)
+
+
+def _cmd_doctor(args, _parser) -> int:
+    try:
+        cfg = load_config(args.config, allow_missing=True)
+    except (OSError, UnicodeError, yaml.YAMLError) as e:
+        path = pathlib.Path(args.config).expanduser() if args.config else config.DEFAULT_CONFIG
+        detail = str(e).split("\n", 1)[0]
+        if isinstance(e, yaml.MarkedYAMLError):
+            mark = e.problem_mark or e.context_mark
+            if mark is not None:
+                path = mark.name
+            # PyYAML bazı başlıklara dosyadaki etiket veya anchor adını ekler.
+            if detail.startswith(("found undefined alias ", "found duplicate anchor ",
+                                  "could not determine a constructor for the tag ", "duplicate tag handle ")):
+                detail = detail.partition(" '")[0].partition(' "')[0]
+        elif isinstance(e, OSError) and e.filename:
+            path = e.filename
+        print(_(f"Yapılandırma okunamadı: {path}: {detail}", f"Could not read configuration: {path}: {detail}"))
+        return 2
+    if args.command == "adaptorler":
+        return cmd_adaptorler(cfg, as_json=args.json)
+    from .doctor import run_doctor
+    return run_doctor(cfg, as_json=args.json)
+
+
+_YAPILANDIRMASIZ = {
+    "help": _cmd_yardim,
+    "init": lambda args, _p: cmd_init(args),
+    "skill": lambda args, _p: cmd_skill(args),
+    "setup": lambda args, _p: run_setup(args.config, preset=args.on_ayar, yes=args.yes, force=args.force),
+    "entegre": _cmd_entegre,
+    "uninstall": _cmd_kaldir,
+    "ollama": _cmd_ollama,
+    "doctor": _cmd_doctor,
+    "adaptorler": _cmd_doctor,
+}
+
+
+def _yapilandirmali(args, cfg) -> int:
+    """Yapılandırma dosyası okunmuş (uygulama bağlamı kurulmuş) komutlar."""
     if args.command == "mcp":
         from .mcp_sunucu import calistir as mcp_calistir
         return mcp_calistir(cfg)
@@ -519,26 +561,34 @@ def _kilitle(args, cfg) -> int:
             print(e)
             return 2
         p = pathlib.Path(hedef).expanduser()
-        cand = p if p.is_dir() else rnd.RUNS_DIR / hedef
+        cand = p if p.is_dir() else rnd.runs_dir() / hedef
         run_dir = cand if cand.is_dir() else None
     if run_dir is None:
         return _komut(args, cfg)
+    if args.command == "review" and not (run_dir / "run.json").exists() \
+            and len([p for p in run_dir.glob("metin.*") if p.is_file()]) != 1:
+        # Çalışma klasörüne benzemiyor: kilit dosyası bırakmadan, kilitsiz denetimde hatayı bildir.
+        return _komut(args, cfg)
     from . import kullanim
-    from .config import calisma_ayarlarini_sabitle, work_config
+    from .config import CalismaAyariBozuk
+    from .hizmet.calismalar import calisma_baglami
     try:
+        # Tek kilit: ayarların okunması ve işin kendisi aynı kilit altında (arada başka biri ayarı değiştiremez).
+        # Web ve MCP işleri aynı ortamı kurar (calisma_baglami). Yeni başlayan çalışmanın ayarları, girdiler
+        # denetlendikten sonra ilk çağrıdan önce kaydedilir (create_run).
         with calisma_kilidi(run_dir):
-            # Çalışmanın kendi ayarları (yoksa genel ayarlardan kopyalanır; sonraki genel değişiklikler etkilemez).
-            if args.command != "brief" and (run_dir / "brief.md").is_file():
-                calisma_ayarlarini_sabitle(cfg, run_dir)
-            cfg = work_config(cfg, run_dir)
-    except Kilitli:
-        pass
-    try:
-        with calisma_kilidi(run_dir), kullanim.calisma(run_dir, cfg, asim_onayli=getattr(args, "sinir_asimi", False)):
-            return _komut(args, cfg)
+            with calisma_baglami(run_dir, cfg, sabitle=args.command != "brief",
+                                 asim_onayli=getattr(args, "sinir_asimi", False)) as (cfg, baglam):
+                kod = _komut(args, cfg)
+            if baglam.bildirildi:          # sınır bu komutta bir çağrıyı durdurdu
+                print(kullanim.asim_yonergesi(run_dir))
+            return kod
     except Kilitli:
         print(_(f"Bu çalışma şu an başka bir yerde (or. web arayüzünde) çalışıyor: {run_dir.name}",
                 f"This work is running elsewhere right now (e.g. in the web interface): {run_dir.name}"))
+        return 2
+    except CalismaAyariBozuk as e:
+        print(e)
         return 2
 
 
@@ -570,6 +620,8 @@ def _komut(args, cfg) -> int:
             print(e)
             return 2
         if args.command == "continue":
+            if args.dogrulama_turu and not _son_taslak_gonderilebilir(run_dir, cfg, args.yes):
+                return 2
             # --sinir-asimi: sınır yüzünden çağrılmamış hakemler de yeniden çağrılır.
             return continue_run(run_dir, cfg, retry_reviewers=args.retry_reviewers or args.sinir_asimi,
                                 brief_round=args.brief_turu, verify_round=args.dogrulama_turu,
@@ -586,6 +638,22 @@ def _komut(args, cfg) -> int:
                     f"Usage limit: {ad} {d['kullanilan']}/{d['sinir']} ({int(d['oran'] * 100)}%)"))
         return 0
     return 2
+
+
+def _son_taslak_gonderilebilir(run_dir: pathlib.Path, cfg: dict, evet: bool) -> bool:
+    """Doğrulama turu son taslağı hakemlere ve editöre gönderir; taslak son kabulde elle düzenlenmiş olabilir:
+    gönderilmeden önce veri korumasından yeniden geçer."""
+    from .config import work_config
+    from .guard import check_inputs
+    from .round import load_json
+    bekleyen = (load_json(run_dir / "run.json", {}) or {}).get("awaiting_final_acceptance")
+    if not isinstance(bekleyen, dict) or not bekleyen.get("final_draft"):
+        return True                       # son kabul beklenmiyor: continue_run kendi iletisini verir
+    yol = run_dir / bekleyen["final_draft"]
+    if not yol.is_file():
+        return True
+    return check_inputs({yol.name: yol.read_text(encoding="utf-8")}, work_config(cfg, run_dir), assume_yes=evet,
+                        ask=lambda soru: input(soru))
 
 
 def _gunluk_ozeti(run_dir: pathlib.Path, son: int = 10) -> None:
@@ -647,10 +715,8 @@ def _example(name: str) -> pathlib.Path:
 
 def apply_config(cfg: dict) -> None:
     """Çalışmalar klasörü ve isteğe bağlı git sürümlemesi."""
-    from . import gitops
-    from . import round as rnd
-    rnd.set_runs_dir(cfg["works_dir"])
-    gitops.ENABLED = bool(cfg.get("git_commit"))
+    from . import uygulama
+    uygulama.kur(cfg)
 
 
 def cmd_init(args) -> int:
@@ -663,7 +729,9 @@ def cmd_init(args) -> int:
     src = _example("config-sahte.yaml" if args.sahte else "config-ornek.yaml")
     text = src.read_text(encoding="utf-8")
     if args.works_dir:
-        text = re.sub(r"^works_dir:.*$", lambda _m: f"works_dir: {args.works_dir}", text, count=1, flags=re.M)
+        # JSON dizgesi geçerli bir YAML dizgesidir: ":" , "#" ya da boşluk içeren yol da olduğu gibi okunur.
+        text = re.sub(r"^works_dir:.*$", lambda _m: "works_dir: " + json.dumps(args.works_dir, ensure_ascii=False),
+                      text, count=1, flags=re.M)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
     print(_(f"Yazıldı: {_rel(target)}", f"Written: {_rel(target)}"))
@@ -694,7 +762,7 @@ def cmd_arsiv(args) -> int:
             ad = arsiv.geri_al(args.ad)
             print(_(f"Geri getirildi: {ad}", f"Restored: {ad}"))
             return 0
-        run_dir = pathlib.Path(rnd.RUNS_DIR) / args.ad
+        run_dir = pathlib.Path(rnd.runs_dir()) / args.ad
         if not args.ad or "/" in args.ad or "\\" in args.ad or args.ad.startswith(".") or not run_dir.is_dir() \
                 or run_dir.is_symlink():
             print(_(f"Çalışma bulunamadı: {args.ad}", f"Work not found: {args.ad}"))
@@ -728,7 +796,6 @@ def cmd_arsiv(args) -> int:
 
 def cmd_dogrula(cfg, araclar: str | None = None) -> int:
     """PANEL_REAL=1 ile bütün testler; hepsi geçerse kurulu CLI sürümleri doğrulanmış olarak kaydedilir."""
-    import os
     import unittest
     from .config import PACKAGE_DIR
     from .conditions import (ATLAMA_DUZELTICI_DEGIL, ATLAMA_HAKEM_DEGIL, VERIFIED_FILE, installed_versions,
@@ -750,9 +817,9 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
         print(_(f"Bilinmeyen ya da kurulu olmayan CLI: {', '.join(sorted(secili - set(surumler)))}",
                 f"Unknown or not installed CLI: {', '.join(sorted(secili - set(surumler)))}"))
         return 2
+    from .conditions import sinanan_araclar
+    rollu = sinanan_araclar(cfg)
     if secili:      # yalnızca bu yapılandırmada bir rolü olan araçlar sınanabilir (yoksa test koşmadan kaydedilirdi)
-        rollu = {e.get("adapter") for e in cfg.get("reviewers") or [] if e.get("enabled", True)}
-        rollu.add((cfg.get("reviser") or {}).get("adapter"))
         if secili - rollu:
             print(_(f"Bu yapılandırmada hakem ya da düzeltici olmayan araç: {', '.join(sorted(secili - rollu))}",
                     f"Not a reviewer or the reviser in this configuration: {', '.join(sorted(secili - rollu))}"))
@@ -760,8 +827,8 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
     print(_("Kurulu sürümler: ", "Installed versions: ") + ", ".join(f"{k} {v}" for k, v in surumler.items()
                                                                   if not secili or k in secili))
     print(_("Gerçek CLI testleri çalışıyor (kullanım hakkı harcar, birkaç dakika sürer)...", "Running the real CLI tests (uses quota, takes a few minutes)..."))
+    saved = {k: os.environ.get(k) for k in ("PANEL_REAL", "PANEL_REAL_CONFIG", "PANEL_REAL_ARACLAR")}
     os.environ["PANEL_REAL"] = "1"
-    saved_cfg = os.environ.get("PANEL_REAL_CONFIG")
     if cfg.get("_config_path"):       # testler kullanıcının seçtiği yapılandırmayla (--config) çalışır
         os.environ["PANEL_REAL_CONFIG"] = cfg["_config_path"]
     if secili:
@@ -772,17 +839,17 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
         else:
             suite = unittest.defaultTestLoader.discover(str(tests), top_level_dir=str(tests.parent))
         result = unittest.TextTestRunner(verbosity=1).run(suite)
-    finally:
-        os.environ.pop("PANEL_REAL_ARACLAR", None)
-        if saved_cfg is None:
-            os.environ.pop("PANEL_REAL_CONFIG", None)
-        else:
-            os.environ["PANEL_REAL_CONFIG"] = saved_cfg
+    finally:                            # ortam eski hâline döner (ör. MCP sunucusu içinden çağrıldığında)
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
     beklenen = {ATLAMA_HAKEM_DEGIL, ATLAMA_DUZELTICI_DEGIL} if secili else set()
     if not result.wasSuccessful() or any(neden not in beklenen for _t, neden in result.skipped) or result.testsRun - len(result.skipped) < 1:
         print(_("Testler geçmedi (ya da atlanan var); doğrulanmış sürümler DEĞİŞTİRİLMEDİ.", "Tests failed (or some were skipped); verified versions were NOT changed."))
         return 1
-    record_verified(cfg, only=secili or None)
+    record_verified(cfg, only=(secili or rollu) & rollu)    # yalnız gerçekten sınanan araçlar
     print(_(f"Tamam: sürümler {_rel(VERIFIED_FILE)} dosyasına yazıldı.", f"Done: versions written to {_rel(VERIFIED_FILE)}."))
     return 0
 
@@ -797,7 +864,7 @@ def cmd_rapor(args) -> int:
                 "Give a work name, or use --all for every work (e.g. theaipanel report yedek)."))
         return 2
     if args.hepsi:
-        dizinler = performans.tum_calismalar(pathlib.Path(rnd.RUNS_DIR))
+        dizinler = performans.tum_calismalar(pathlib.Path(rnd.runs_dir()))
         if not dizinler:
             print(_("En az bir turu çalışmış bir çalışma yok.", "There is no work with at least one finished round."))
             return 1
@@ -900,7 +967,8 @@ def cmd_new(args) -> int:
             return 2
     work = rnd.new_work_dir(args.ad)
     work.mkdir(parents=True)
-    from . import dil
+    from .sahiplik import isaretle
+    isaretle(work)
     template = TEMPLATES_DIR / "brief.md"
     if not showcase:
         shutil.copyfile(template if template.is_file() else TEMPLATES_DIR / "brief.md", work / "brief.md")
@@ -968,8 +1036,8 @@ def cmd_review(args, cfg) -> int:
         print(e)
         return 2
     target = pathlib.Path(hedef).expanduser()
-    if not target.exists() and (rnd.RUNS_DIR / hedef).exists():
-        target = rnd.RUNS_DIR / hedef
+    if not target.exists() and (rnd.runs_dir() / hedef).exists():
+        target = rnd.runs_dir() / hedef
     target = target.resolve()
 
     if target.is_dir():                       # çalışma klasörü: metin.* + brief.md
@@ -1008,38 +1076,29 @@ def cmd_review(args, cfg) -> int:
     if not check_inputs(texts, cfg, assume_yes=args.yes):
         print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
         return 3
-    try:
-        run_dir = rnd.create_run(draft, brief, args.rubric, cfg, max_rounds=args.max_rounds or cfg["max_rounds"],
-                                 gate=args.gate or cfg["gate"], run_dir=work)
-    except (FileNotFoundError, FileExistsError) as e:
-        print(e)
-        return 2
-    print(_(f"Çalışma: {_rel(run_dir)}", f"Work: {_rel(run_dir)}"))
-    from . import kullanim
+    from .hizmet.calismalar import calisma_baglami, ilk_turu_baslat
+
+    def baslat(hedef_klasor, cfg) -> int:
+        print(_(f"Çalışma: {_rel(hedef_klasor)}", f"Work: {_rel(hedef_klasor)}"))
+        try:            # web ve MCP ile aynı başlatma işlevi
+            return ilk_turu_baslat(hedef_klasor, draft, brief, args.rubric, cfg, print,
+                                   max_rounds=args.max_rounds, gate=args.gate)
+        except (FileNotFoundError, FileExistsError) as e:
+            print(e)
+            return 2
+
+    if work is not None:            # klasör hedefi: _kilitle bu çalışmayı ve kullanım kaydını zaten açtı
+        return baslat(work, cfg)
     from .kilit import Kilitli, calisma_kilidi
-    if work is not None:            # klasör hedefi: _kilitle bu çalışmayı zaten kilitledi
-        with kullanim.calisma(run_dir, cfg):
-            return _ilk_tur(run_dir, cfg)
-    try:                            # dosya + --brief: yeni klasör burada açıldı; ilk tur da kilit altında
-        with calisma_kilidi(run_dir), kullanim.calisma(run_dir, cfg):
-            return _ilk_tur(run_dir, cfg)
+    work = rnd.new_work_dir(draft.stem)       # dosya + --brief: yeni klasör; oluşturma ve ilk tur kilit altında
+    try:
+        with calisma_kilidi(work), calisma_baglami(work, cfg, sabitle=False) as (cfg, _baglam):
+            return baslat(work, cfg)
     except Kilitli:
-        print(_(f"Bu çalışma şu an başka bir yerde çalışıyor: {run_dir.name}",
-                f"This work is running elsewhere right now: {run_dir.name}"))
+        print(_(f"Bu çalışma şu an başka bir yerde çalışıyor: {work.name}",
+                f"This work is running elsewhere right now: {work.name}"))
         return 2
 
-
-def _ilk_tur(run_dir: pathlib.Path, cfg: dict) -> int:
-    from . import round as rnd
-    rnd.run_reviews(run_dir, 1, cfg)
-    editor = rnd.run_editor(run_dir, 1, cfg)
-    if editor is None:
-        print(_(f"Tur tamamlanamadı. Ayrıntı: {_rel(rnd.round_dir(run_dir, 1))}", f"Round could not be completed. Details: {_rel(rnd.round_dir(run_dir, 1))}"))
-        return 1
-    from .loop import continue_run, gate_message
-    if rnd.load_run(run_dir)["gate"] == "auto":
-        return continue_run(run_dir, cfg)
-    return gate_message(run_dir, 1)
 
 
 if __name__ == "__main__":

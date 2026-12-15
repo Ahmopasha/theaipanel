@@ -193,7 +193,7 @@ class TestDoctor(unittest.TestCase):
 
         code, output = self.run_command()
         self.assertEqual(code, 1)
-        self.assertIn(f"UYARI | {warning}", output)
+        self.assertIn(f"  - {warning}", output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_reviewer_without_id_uses_adapter_name(self):
@@ -332,7 +332,7 @@ class TestDoctor(unittest.TestCase):
         self.write_config(editor={"adapter": "agy"})
 
         with mock.patch.object(conditions.subprocess, "run",
-                               side_effect=doctor.subprocess.TimeoutExpired(cmd="agy", timeout=30)):
+                               side_effect=conditions.subprocess.TimeoutExpired(cmd="agy", timeout=30)):
             code, output = self.run_command("--json")
 
         self.assertEqual(code, 0)
@@ -357,7 +357,7 @@ class TestDoctor(unittest.TestCase):
             output,
         )
         self.assertIn("Etkin hakem 1 | editör tanımlı | düzeltici tanımlı değil | min_reviewers 3", output)
-        self.assertIn("UYARI | min_reviewers (3) etkin hakem sayısından (1) büyük.", output)
+        self.assertIn("  - min_reviewers (3) etkin hakem sayısından (1) büyük.", output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
     def test_zero_min_reviewers_does_not_trigger_warning(self):
@@ -388,7 +388,7 @@ class TestDoctor(unittest.TestCase):
 
         code, output = self.run_command()
         self.assertEqual(code, 0)
-        self.assertIn("UYARI | min_reviewers sayi değil: abc", output)
+        self.assertIn("  - min_reviewers sayi değil: abc", output)
         self.assertNotIn("Traceback", output)
 
     @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")

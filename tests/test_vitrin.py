@@ -8,8 +8,8 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from theaipanel import cli, dil, gitops, loop
-from theaipanel import round as rnd
+from theaipanel import uygulama
+from theaipanel import cli, dil
 from theaipanel.config import EXAMPLES_DIR
 
 
@@ -19,8 +19,7 @@ class TestVitrin(unittest.TestCase):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="panel-vitrin-"))
         self.works = self.tmp / "works"
         self.cfg = self.tmp / "config.yaml"
-        self.patches = [mock.patch.object(rnd, "RUNS_DIR", self.works), mock.patch.object(loop, "RUNS_DIR", self.works),
-                        mock.patch.object(gitops, "ENABLED", False)]
+        self.patches = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.works))]
         for p in self.patches:
             p.start()
 

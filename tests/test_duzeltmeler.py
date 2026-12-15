@@ -200,12 +200,13 @@ class TestContinueRobustness(LoopBase):
         with tempfile.TemporaryDirectory() as tmp:
             p = pathlib.Path(tmp) / "ledger.json"
             rnd.write_json(p, [{"id": "I-001"}])
-            real = pathlib.Path.write_text
+            from theaipanel import fs
+            real = fs.os.fsync
 
-            def crash(self, data, *a, **k):
-                real(self, data[:5], *a, **k)
+            def crash(fd):                       # içerik yarısında disk doldu
+                real(fd)
                 raise OSError("disk dolu")
-            with mock.patch.object(pathlib.Path, "write_text", crash):
+            with mock.patch.object(fs.os, "fsync", crash):
                 with self.assertRaises(OSError):
                     rnd.write_json(p, [{"id": "I-002"}])
             self.assertEqual(json.loads(p.read_text(encoding="utf-8")), [{"id": "I-001"}])

@@ -18,6 +18,7 @@ import sys
 import yaml
 
 from . import surec
+from .dil import _
 
 
 def gosterim_yolu(p) -> str:
@@ -211,16 +212,34 @@ CALISMA_ANAHTARLARI = ("reviewers", "editor", "reviser", "holdout", "max_rounds"
                        "keep_awake")
 
 
+class CalismaAyariBozuk(ValueError):
+    """Çalışmanın ayar dosyası var ama okunamıyor: genel ayarlarla sessizce devam edilmez."""
+
+    def __init__(self, yol: pathlib.Path, neden: str):
+        super().__init__(_(f"Bu çalışmanın ayar dosyası okunamadı: {gosterim_yolu(yol)} ({neden}). Dosyayı düzeltin "
+                           f"ya da silin (silerseniz çalışma bir sonraki işte genel ayarları kopyalar).",
+                           f"This work's settings file could not be read: {gosterim_yolu(yol)} ({neden}). Fix or "
+                           f"delete it (if deleted, the work copies the general settings at the next step)."))
+        self.yol = yol
+
+
 def calisma_ayarlari(run_dir) -> dict | None:
-    """Çalışmanın kendi ayarları (yalnızca CALISMA_ANAHTARLARI); dosya yoksa ya da bozuksa None."""
+    """Çalışmanın kendi ayarları (yalnızca CALISMA_ANAHTARLARI); dosya yoksa None, varsa ama bozuksa
+    CalismaAyariBozuk (okunamayan dosya ile hiç oluşturulmamış dosya aynı sayılmaz)."""
     yol = pathlib.Path(run_dir) / CALISMA_AYARI
-    if not yol.is_file() or yol.is_symlink():
+    if yol.is_symlink():
+        raise CalismaAyariBozuk(yol, _("sembolik bağlantı", "symbolic link"))
+    if not yol.exists():
         return None
     try:
         veri = yaml.safe_load(yol.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, yaml.YAMLError):
-        return None
-    return {k: veri[k] for k in CALISMA_ANAHTARLARI if k in veri} if isinstance(veri, dict) else None
+    except (OSError, UnicodeError) as e:
+        raise CalismaAyariBozuk(yol, str(getattr(e, "strerror", None) or e)) from None
+    except yaml.YAMLError:
+        raise CalismaAyariBozuk(yol, _("YAML biçimi bozuk", "invalid YAML")) from None
+    if not isinstance(veri, dict):
+        raise CalismaAyariBozuk(yol, _("beklenen biçimde değil", "not in the expected shape"))
+    return {k: veri[k] for k in CALISMA_ANAHTARLARI if k in veri}
 
 
 def work_config(cfg: dict, run_dir) -> dict:
@@ -239,18 +258,23 @@ def work_config(cfg: dict, run_dir) -> dict:
 
 def calisma_ayarlarini_yaz(run_dir, ayarlar: dict) -> None:
     """Yalnızca CALISMA_ANAHTARLARI yazılır (anahtar ya da gizli değer yazılmaz); atomik."""
-    yol = pathlib.Path(run_dir) / CALISMA_AYARI
+    from .fs import atomik_yaz_metin
     veri = {k: ayarlar.get(k) for k in CALISMA_ANAHTARLARI if k in ayarlar}
-    gecici = yol.with_name(f".{CALISMA_AYARI}.{os.getpid()}.tmp")
-    gecici.write_text("# Bu çalışmanın ayarları (yalnızca bu çalışmayı etkiler).\n"
-                      + yaml.safe_dump(veri, allow_unicode=True, sort_keys=False), encoding="utf-8")
-    os.replace(gecici, yol)
+    atomik_yaz_metin(pathlib.Path(run_dir) / CALISMA_AYARI,
+                     "# Bu çalışmanın ayarları (yalnızca bu çalışmayı etkiler).\n"
+                     + yaml.safe_dump(veri, allow_unicode=True, sort_keys=False))
 
 
 def calisma_ayarlarini_sabitle(cfg: dict, run_dir) -> bool:
-    """Çalışmanın ayar dosyası yoksa genel yapılandırmadan oluşturur (sonraki genel değişiklikler onu etkilemez).
-    Oluşturduysa True."""
-    if (pathlib.Path(run_dir) / CALISMA_AYARI).exists():
+    """Çalışmanın etkin ayarlarını kaydeder (sonraki genel değişiklikler onu etkilemez). İlk model çağrısından önce,
+    çalışma kilidi altında çağrılır. Roller tanımlı değilse hiçbir şey sabitlenmez: kurulumdan önceki başarısız bir
+    deneme boş rolleri çalışmaya yazmaz. Daha önce boş rollerle yazılmış dosya, çalışma henüz başlamadıysa
+    yenilenir. Oluşturduysa True; dosya bozuksa CalismaAyariBozuk."""
+    run_dir = pathlib.Path(run_dir)
+    if not has_roles(cfg):
+        return False
+    kendi = calisma_ayarlari(run_dir)
+    if kendi is not None and (has_roles({**cfg, **kendi}) or (run_dir / "run.json").exists()):
         return False
     calisma_ayarlarini_yaz(run_dir, {k: cfg.get(k) for k in CALISMA_ANAHTARLARI if k in cfg})
     return True

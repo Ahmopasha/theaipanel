@@ -9,6 +9,7 @@ from unittest import mock
 import yaml
 
 from tests import TEST_CONFIG
+from theaipanel import uygulama
 from theaipanel import loop
 from theaipanel import round as rnd
 from theaipanel.adapters import FakeAdapter
@@ -83,8 +84,7 @@ class LoopBase(unittest.TestCase):
         self.queues = {}
         fixed = mock.MagicMock()
         fixed.return_value.shuffle = lambda x: None  # etiketler sabit: A=gemini, B=openai, C=claude
-        self.patches = [mock.patch.object(rnd, "RUNS_DIR", self.tmp / "runs"),
-                        mock.patch.object(loop, "RUNS_DIR", self.tmp / "runs"),
+        self.patches = [mock.patch.object(uygulama, "_aktif", uygulama.AppContext(self.tmp / "runs")),
                         mock.patch.object(rnd, "commit_path", lambda *a, **k: None),
                         mock.patch.object(loop, "commit_path", lambda *a, **k: None),
                         mock.patch.object(rnd.random, "SystemRandom", fixed),

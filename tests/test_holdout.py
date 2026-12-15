@@ -7,9 +7,7 @@ import unittest
 from unittest import mock
 
 from theaipanel import holdout as ho
-from theaipanel import loop
 from theaipanel.adapters.kimi import KimiAdapter
-from theaipanel.config import load_config
 
 from tests.test_loop import LoopBase
 

@@ -11,9 +11,7 @@ Biçim: {"ollama": {"yontem": "brew"|"winget"|"app"|"linux", "yol": "...", "tari
 from __future__ import annotations
 
 import json
-import os
 import pathlib
-import tempfile
 import time
 
 from . import config
@@ -36,15 +34,8 @@ def oku() -> dict:
 def _yaz(veri: dict) -> None:
     hedef = yol()
     hedef.parent.mkdir(parents=True, exist_ok=True)
-    fd, gecici = tempfile.mkstemp(prefix=".kurduklarim-", dir=hedef.parent)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(veri, f, ensure_ascii=False, indent=2)
-            f.write("\n")
-        os.replace(gecici, hedef)
-    except BaseException:
-        pathlib.Path(gecici).unlink(missing_ok=True)
-        raise
+    from .fs import atomik_yaz_json
+    atomik_yaz_json(hedef, veri)
 
 
 def _simdi() -> str:

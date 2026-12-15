@@ -87,7 +87,7 @@ def _bos_satir(rol: str, kimlik: str, adaptor: str | None) -> dict:
             "oneri": 0, "oneri_kabul": 0, "oneri_ret": 0, "sorulan": 0, "eledigi": 0,
             "karar_bekleyen": 0, "ek_bilgi": 0,
             "sure_s": 0.0, "cagri": 0, "basarisiz": 0, "yeniden_deneme": 0,
-            "token": 0, "token_bilinmeyen": 0, "maliyet_usd": 0.0, "calisma": 1}
+            "token": 0, "token_bilinmeyen": 0, "maliyet_usd": 0.0, "calisma": 1, "model_tahmini": False}
 
 
 def kayit_sonucu(e: dict) -> str:
@@ -257,7 +257,13 @@ def hesapla(run_dir: pathlib.Path) -> dict:
             anahtar = satir("bagimsiz", "bagimsiz", k.get("adaptor"), k.get("model"))
         else:
             anahtar = etiketten.get((n, taban)) or satir("diger", taban or "?", k.get("adaptor"), k.get("model"))
+        # Her deneme kendi modeline yazılır: ilk model başarısız olup yedek model sonuç verdiyse ilk denemenin
+        # süresi, çağrısı ve hatası yedek modele değil ilk modele aittir.
+        if k.get("model") and anahtar[3] and k["model"] != anahtar[3]:
+            anahtar = satir(anahtar[0], anahtar[1], k.get("adaptor") or anahtar[2], k["model"])
         s = satirlar[anahtar]
+        if not k.get("model"):
+            s["model_tahmini"] = True          # kayıtta model yok: satırın modeli turun kaydından tahmin edildi
         if k.get("adaptor") and not s["adaptor"]:
             s["adaptor"], s["marka"] = k["adaptor"], marka(k["adaptor"])
         if k.get("model") and not s["_modeller"]:
@@ -328,9 +334,11 @@ def birlestir(raporlar: list[dict]) -> dict:
             if t is None:
                 kimlik = s["id"] if s["rol"] in ("hakem", "imla") else s["rol"]
                 t = satirlar[anahtar] = {**{k: 0 for k in _TOPLANAN}, "rol": s["rol"], "id": kimlik,
-                                         "adaptor": s["adaptor"], "marka": s["marka"], "model": s.get("model")}
+                                         "adaptor": s["adaptor"], "marka": s["marka"], "model": s.get("model"),
+                                         "model_tahmini": False}
             for k in _TOPLANAN:
                 t[k] += s.get(k) or 0
+            t["model_tahmini"] = t["model_tahmini"] or bool(s.get("model_tahmini"))
     for t in satirlar.values():
         t["sure_s"] = round(t["sure_s"], 1)
         t["maliyet_usd"] = round(t["maliyet_usd"], 4)
@@ -382,7 +390,10 @@ def _oran(pay: int, payda: int) -> str:
 
 
 def ad(s: dict) -> str:
-    parcalar = [x for x in (s.get("marka"), s.get("model")) if x]
+    model = s.get("model")
+    if model and s.get("model_tahmini"):
+        model += _(" (tahmini)", " (estimated)")
+    parcalar = [x for x in (s.get("marka"), model) if x]
     return " · ".join(parcalar) or (s.get("id") or "?")
 
 
@@ -604,8 +615,9 @@ def svg(r: dict, *, tarih: str | None = None, tema: str = "acik") -> str:
                      f'{e(metin)}</text>')
     p.append(f'<text x="{sol}" y="{H - 40}" font-size="18" font-weight="700" fill="{YAZI}">The AI Panel'
              f'<tspan font-weight="400" fill="{IKINCIL}"> · {e(DEPO)}</tspan></text>')
+    alt_not = _("Kararlar yazarın; sayılar çalışma kayıtlarından",
+                "Decisions are the author's; numbers from the work records")
     p.append(f'<text x="{W - sag}" y="{H - 40}" font-size="16" fill="{IKINCIL}" text-anchor="end">'
-             f'{e(_("Kararlar yazarın; sayılar çalışma kayıtlarından", "Decisions are the author's; numbers from the work records"))}'
-             f' · {e(tarih)}</text>')
+             f'{e(alt_not)} · {e(tarih)}</text>')
     p.append("</svg>")
     return "\n".join(p)

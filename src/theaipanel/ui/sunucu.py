@@ -19,9 +19,10 @@ import socket
 import time
 import urllib.parse
 
+from ..config import CalismaAyariBozuk
 from ..dil import _
+from ..hizmet.isler import IsYoneticisi
 from . import api
-from .isler import IsYoneticisi
 
 STATIK = pathlib.Path(__file__).resolve().parent / "static"
 BELIRTEC_BASLIGI = "X-Theaipanel-Belirtec"
@@ -202,6 +203,8 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
             return self._statik(yol)
         except api.ApiHatasi as e:
             return self._json(e.kod, e.sozluk())
+        except CalismaAyariBozuk as e:   # çalışmanın ayar dosyası okunamıyor: sessizce genel ayarlarla sürülmez
+            return self._json(409, {"hata": str(e), "kod": "ayar_bozuk"})
         except Exception as e:   # sunucu çökmez; ayrıntı yalnızca terminale
             print(f"theaipanel ui: beklenmeyen hata: {type(e).__name__}: {e}")
             return self._hata(500, _("beklenmeyen hata", "unexpected error"))
@@ -261,7 +264,7 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                 if p[2] == "devam":
                     return 202, api.devam(p[1], govde, cfg, isler)
                 if p[2] == "bitir":
-                    return 202, api.bitir(p[1], cfg, isler)
+                    return 202, api.bitir(p[1], cfg, isler, govde=govde)
                 if p[2] == "baslat":
                     return 202, api.baslat(p[1], govde, cfg, isler)
                 if p[2] == "arsivle":

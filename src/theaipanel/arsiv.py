@@ -29,7 +29,7 @@ class ArsivHatasi(Exception):
 
 def _kok() -> pathlib.Path:
     from . import round as rnd
-    return pathlib.Path(rnd.RUNS_DIR)
+    return pathlib.Path(rnd.runs_dir())
 
 
 def cop_klasoru() -> pathlib.Path:
@@ -41,7 +41,14 @@ def arsivde_mi(run_dir: pathlib.Path) -> bool:
 
 
 def _bos_mu(run_dir: pathlib.Path) -> None:
-    """Çalışma şu an bir işte değilse döner; çalışıyorsa ArsivHatasi."""
+    """Klasör panelin çalışması ve şu an bir işte değilse döner; değilse ArsivHatasi."""
+    from .sahiplik import neden_degil
+    neden = neden_degil(run_dir)
+    if neden:
+        raise ArsivHatasi(_(f"bu klasör panelin çalışması değil ({neden}); dokunulmadı",
+                            f"this folder is not a panel work ({neden}); left alone"))
+    if not (pathlib.Path(run_dir) / "run.json").exists() and not (pathlib.Path(run_dir) / ".kilit").exists():
+        return                                   # başlamamış çalışma: kilit dosyası oluşturmadan
     try:
         with calisma_kilidi(run_dir):
             pass

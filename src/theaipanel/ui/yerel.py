@@ -10,7 +10,7 @@ import time
 
 from .. import yerel_model as ym
 from ..dil import _
-from .api import ApiHatasi
+from ..hizmet.hatalar import HizmetHatasi as ApiHatasi
 
 
 class YerelIsler:

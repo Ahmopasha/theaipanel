@@ -103,7 +103,7 @@ def madde_kimligi(m: dict) -> str:
 
 class Sunucu:
     def __init__(self, cfg: dict, giris, cikis, kok: pathlib.Path):
-        from .ui.isler import IsYoneticisi
+        from .hizmet.isler import IsYoneticisi
         self.cfg = cfg
         self.giris, self.cikis = giris, cikis
         self.kok = kok.resolve()
@@ -251,7 +251,7 @@ class Sunucu:
         """Tanı günlüğü: works_dir/.mcp-gunluk.log (istemci, yetenekler, soruların sonucu). Metin ve anahtar yazılmaz."""
         try:
             from . import round as rnd
-            yol = pathlib.Path(rnd.RUNS_DIR) / GUNLUK_ADI
+            yol = pathlib.Path(rnd.runs_dir()) / GUNLUK_ADI
             if yol.is_symlink() or not yol.parent.is_dir():
                 return
             if yol.exists() and yol.stat().st_size > MAX_GUNLUK:
@@ -380,7 +380,6 @@ class Sunucu:
 
     # --- araçlar -----------------------------------------------------------------------------
     def arac(self, ad: str, a: dict) -> dict:
-        from .ui.api import ApiHatasi
         islev = getattr(self, f"_a_{ad}", None) if isinstance(ad, str) and ad.startswith("panel_") else None
         if islev is None:
             return {"content": [{"type": "text", "text": f"unknown tool: {ad}"}], "isError": True}
@@ -388,14 +387,14 @@ class Sunucu:
             return self._arac_calistir(islev, a)
 
     def _arac_calistir(self, islev, a: dict) -> dict:
-        from .ui.api import ApiHatasi
+        from .hizmet.hatalar import HizmetHatasi
         is_adi = a.get("work") if isinstance(a, dict) else None
         self._yerel.is_adi = is_adi if isinstance(is_adi, str) and 0 < len(is_adi) <= 200 else None
         try:
             return {"content": [{"type": "text", "text": _metin(islev(a))}]}
         except Onaysiz as e:
             return {"content": [{"type": "text", "text": str(e)}], "isError": True}
-        except ApiHatasi as e:
+        except HizmetHatasi as e:
             return {"content": [{"type": "text", "text": _metin(e.sozluk())}], "isError": True}
         except (ValueError, OSError) as e:
             return {"content": [{"type": "text", "text": str(e)}], "isError": True}
@@ -403,15 +402,15 @@ class Sunucu:
     def _saglayicilar(self, meta: dict | None = None, run_dir=None) -> list[dict]:
         """Metnin gideceği yerler. Çalışma verilirse o çalışmanın kendi ayarlarından (ayarlar.yaml) okunur:
         onay penceresi genel ayarı değil, metni gerçekten alacak rolleri göstermeli."""
-        from .ui import api
-        cfg = api.calisma_cfg(self.cfg, run_dir) if run_dir is not None else self.cfg
-        return api.saglayicilar(cfg, meta)
+        from .hizmet import calismalar as hz
+        cfg = hz.calisma_cfg(self.cfg, run_dir) if run_dir is not None else self.cfg
+        return hz.saglayicilar(cfg, meta)
 
     def _kisi_mesaji(self, ad: str) -> str:
         """Çalışmanın durum iletisi, kullanıcıya gösterilecek pencere için (Türkçe)."""
-        from .ui import api
+        from .hizmet import calismalar as hz
         with dil.kisi_icin():
-            return api.calisma(ad, self.isler).get("mesaj") or ""
+            return hz.calisma(ad, self.isler).get("mesaj") or ""
 
     def _veri_metni(self, meta: dict | None = None, kisiye: bool = False, run_dir=None) -> str:
         if kisiye:
@@ -429,16 +428,16 @@ class Sunucu:
         return " ".join(satirlar) or _("Rol tanımlı değil.", "No roles defined.")
 
     def _a_panel_status(self, a: dict) -> dict:
-        from .ui import api
-        return {**api.durum_bilgisi(self.cfg), "saglayicilar": self._saglayicilar(),
+        from .hizmet import calismalar as hz
+        return {**hz.durum_bilgisi(self.cfg), "saglayicilar": self._saglayicilar(),
                 "kullaniciya_sorabilir": self.elicitation,
                 "komut": _komut(),
-                "calismalar": api.calismalar(self.isler)["calismalar"][:30],
-                "olcutler": api.olcutler()["olcutler"]}
+                "calismalar": hz.calismalar(self.isler)["calismalar"][:30],
+                "olcutler": hz.olcutler()["olcutler"]}
 
     def _a_panel_brief_template(self, a: dict) -> dict:
-        from .ui import api
-        return api.brief_sablonu()
+        from .hizmet import calismalar as hz
+        return hz.brief_sablonu()
 
     def _taslak(self, yol: str) -> tuple[str, str]:
         if not isinstance(yol, str) or not yol.strip():
@@ -496,25 +495,25 @@ class Sunucu:
                     kisi("Evet, gönder", "Yes, send"))
 
     def _a_panel_new_work(self, a: dict) -> dict:
-        from .ui import api
+        from .hizmet import calismalar as hz
         metin, uzanti = self._taslak(a.get("draft_path"))
         govde = {"ad": a.get("name"), "metin": metin, "brief": a.get("brief") or "", "uzanti": uzanti}
         try:
-            _k, sonuc = api.yeni_calisma(govde, self.cfg, self.isler)
-        except api.ApiHatasi as e:
+            _k, sonuc = hz.yeni_calisma(govde, self.cfg, self.isler)
+        except hz.HizmetHatasi as e:
             if e.ek.get("kod") != "veri_koruma_onay":
                 raise
             self._koruma_onayi(e, kisi("taslak ya da görev tanımı", "the draft or brief"))
-            _k, sonuc = api.yeni_calisma({**govde, "onay": True}, self.cfg, self.isler)
-        sonuc["klasor"] = str(api.calisma_yolu(sonuc["ad"]))
+            _k, sonuc = hz.yeni_calisma({**govde, "onay": True}, self.cfg, self.isler)
+        sonuc["klasor"] = str(hz.calisma_yolu(sonuc["ad"]))
         return sonuc
 
     def _a_panel_report(self, a: dict) -> dict:
-        from .ui import api
+        from .hizmet import calismalar as hz
         if a.get("all"):
-            b = api.performans_hepsi()
+            b = hz.performans_hepsi()
         elif a.get("work"):
-            b = api.performans(a.get("work"))
+            b = hz.performans(a.get("work"))
         else:
             raise ValueError(_("work ya da all gerekli", "give work, or all=true"))
         return {"rapor": b["rapor"], "markdown": b["markdown"],
@@ -523,25 +522,26 @@ class Sunucu:
                          "(theaipanel ui), or write an SVG with: theaipanel report <work> --svg file.svg")}
 
     def _a_panel_work(self, a: dict) -> dict:
-        from .ui import api
-        b = api.calisma(a.get("work"), self.isler)
+        from .hizmet import calismalar as hz
+        b = hz.calisma(a.get("work"), self.isler)
         i = b.get("is")
         return {"ad": b["ad"], "durum": b["durum"], "tur": b["tur"], "max_tur": b.get("max_tur"),
-                "mesaj": b.get("mesaj"), "klasor": str(api.calisma_yolu(b["ad"])),
+                "mesaj": b.get("mesaj"), "klasor": str(hz.calisma_yolu(b["ad"])),
                 "is": ({"tur": i["tur"], "durum": i["durum"], "son_satirlar": i["satirlar"][-MAX_SATIR:]} if i else None),
                 "kararlar": b.get("kararlar"), "editor_md": _kisalt(b.get("editor_md")),
                 "son_kabul_md": _kisalt(b.get("son_kabul_md")),
                 "son_metin_var": b.get("son_metin") is not None}
 
     def _a_panel_start_review(self, a: dict) -> dict:
-        from .ui import api
+        from .hizmet import calismalar as hz
         ad, olcut = a.get("work"), a.get("rubric")
-        run_dir = api.calisma_yolu(ad)
+        run_dir = hz.calisma_yolu(ad)
         if olcut not in rubric_names():
             raise ValueError(_("geçersiz ölçüt", "invalid rubric"))
         cfg = {**self.cfg, "gate": "manual", "_kapi_elle": True}   # MCP'den başlayan çalışmada kapı hep elle
         with self.kapi(ad):
-            taslak, metin, brief, imza = api._ozet(run_dir)  # onay bu içeriğe bağlı
+            taslak, metin, brief, imza = hz._ozet(run_dir)  # onay bu içeriğe bağlı
+            iz = hz.alici_izi(self._saglayicilar(run_dir=run_dir))   # ve bu alıcılara
             self.onayla(kisi(f"'{ad}' çalışması '{olcut}' ölçütüyle incelemeye gönderilecek.\n"
                           f"Metin: {taslak.name}, {len(metin.split())} sözcük; görev tanımı {len(brief.split())} sözcük "
                           f"(özet {imza[:12]}).\n{self._veri_metni(kisiye=True, run_dir=run_dir)}\nMetin, görev tanımı ve ölçüt bu sağlayıcılara gider; "
@@ -551,14 +551,28 @@ class Sunucu:
                           f"(digest {imza[:12]}).\n{self._veri_metni(run_dir=run_dir)}\nThe text, brief and rubric go to these "
                           f"providers; a round uses quota. Start?"),
                         kisi("Evet, gönder ve başlat", "Yes, send and start"))
-            govde = {"olcut": olcut, "imza": imza, "gonderim_onayi": True}   # kullanıcı pencerede onayladı
-            try:
-                return api.baslat(ad, govde, cfg, self.isler)
-            except api.ApiHatasi as e:
-                if e.ek.get("kod") != "veri_koruma_onay":
-                    raise
-                self._koruma_onayi(e, kisi("metin, görev tanımı ya da ölçüt", "the text, brief or rubric"))
-                return api.baslat(ad, {**govde, "onay": True}, cfg, self.isler)
+            # Onay, pencerede gösterilen alıcı listesine bağlıdır: soru açıkken hakem eklenir ya da çıkarılırsa
+            # güncel listeyle yeniden sorulur; liste iş kilidi altında bir kez daha karşılaştırılır.
+            govde = {"olcut": olcut, "imza": imza, "gonderim_onayi": iz}
+            for _deneme in range(4):
+                try:
+                    return hz.baslat(ad, govde, cfg, self.isler)
+                except hz.HizmetHatasi as e:
+                    kod = e.ek.get("kod")
+                    if kod == "veri_koruma_onay" and not govde.get("onay"):
+                        self._koruma_onayi(e, kisi("metin, görev tanımı ya da ölçüt", "the text, brief or rubric"))
+                        govde = {**govde, "onay": True}
+                    elif kod == "gonderim_onayi":
+                        self.onayla(kisi(f"Onayladığınız listeden sonra roller değişti. Metin, görev tanımı ve ölçüt "
+                                         f"artık şu rollere gönderilecek:\n{self._veri_metni(kisiye=True, run_dir=run_dir)}"
+                                         f"\nBaşlatılsın mı?",
+                                         f"The roles changed after you confirmed. The text, brief and rubric will "
+                                         f"now be sent to:\n{self._veri_metni(run_dir=run_dir)}\nStart?"),
+                                    kisi("Evet, gönder ve başlat", "Yes, send and start"))
+                        govde = {**govde, "gonderim_onayi": e.ek.get("alicilar_izi")}
+                    else:
+                        raise
+            raise ValueError(_("roller sürekli değişiyor; başlatılmadı", "the roles keep changing; not started"))
 
     @staticmethod
     def _madde_metni(ek: dict) -> str:
@@ -571,10 +585,10 @@ class Sunucu:
     def _a_panel_decide(self, a: dict) -> dict:
         """Ajanın önerisi kullanıcıya form olarak gösterilir; kaydedilen, kullanıcının formda seçtiğidir. Kaydedilecek
         her alan (eylem, önem, not, yazar bilgisi, yer, kendi maddeleri) soruda kesilmeden görünür."""
-        from .ui import api
+        from .hizmet import calismalar as hz
         ad = a.get("work")
         with self.kapi(ad):
-            b = api.calisma(ad, self.isler)
+            b = hz.calisma(ad, self.isler)
             kararlar = b.get("kararlar")
             if not isinstance(kararlar, dict):
                 raise ValueError(_("bu çalışmada karar bekleyen bir karar adımı yok", "this work has no open decision gate"))
@@ -660,26 +674,29 @@ class Sunucu:
                 govde["user_items"] = onceki + [{x: m[x] for x in ("action", "location", "title", "severity", "note")
                                                  if m.get(x)} for m in secilen]
             try:
-                sonuc = api.kararlari_kaydet(ad, govde, self.cfg, self.isler)
-            except api.ApiHatasi as e:
+                sonuc = hz.kararlari_kaydet(ad, govde, self.cfg, self.isler)
+            except hz.HizmetHatasi as e:
+                if e.ek.get("kod") == "degisti":
+                    raise ValueError(_("kararlar soru açıkken değişti; kaydedilmedi",
+                                       "the decisions changed while the question was open; not saved")) from None
                 if e.ek.get("kod") != "veri_koruma_onay":
                     raise
                 self._koruma_onayi(e, kisi("kararlar", "the decisions"))
-                sonuc = api.kararlari_kaydet(ad, {**govde, "onay": True}, self.cfg, self.isler)
+                sonuc = hz.kararlari_kaydet(ad, {**govde, "onay": True}, self.cfg, self.isler)
             # Özet, kayıt kilidi altında yazılan içerikten: sonradan araya giren değişiklik onaylanmış sayılmaz.
             self._kararlar[ad] = (kararlar["round"], sonuc.get("sha256") or "")
             return sonuc
 
     @staticmethod
     def _karar_ozeti(ad: str, tur: int) -> str:
-        from .ui import api
-        yol = api.calisma_yolu(ad) / f"tur-{tur:02d}" / "decisions.yaml"
+        from .hizmet import calismalar as hz
+        yol = hz.calisma_yolu(ad) / f"tur-{tur:02d}" / "decisions.yaml"
         return _ozet(yol.read_bytes()) if yol.is_file() and not yol.is_symlink() else ""
 
     def _kapi_durumu(self, ad: str) -> tuple[str, int | None, str]:
-        from .ui import api
-        from .ui import durum as drm
-        run_dir = api.calisma_yolu(ad)
+        from .hizmet import calismalar as hz
+        from .hizmet import durum as drm
+        run_dir = hz.calisma_yolu(ad)
         d = drm.durum(run_dir)
         n = drm.karar_turu(run_dir, d) if d in drm.KARAR_DURUMLARI else None
         return d, n, (self._karar_ozeti(ad, n) if n else "")
@@ -687,9 +704,9 @@ class Sunucu:
     def _uygulanmamis_karar(self, ad: str) -> bool:
         """Son turda karar dosyası var ve bu oturumda kullanıcının onayladığı dosya değil mi?"""
         from .loop import latest_round
-        from .ui import api
+        from .hizmet import calismalar as hz
         try:
-            n = latest_round(api.calisma_yolu(ad))
+            n = latest_round(hz.calisma_yolu(ad))
         except Exception:
             return False
         ozet = self._karar_ozeti(ad, n) if n else ""
@@ -697,13 +714,13 @@ class Sunucu:
 
     def _a_panel_continue(self, a: dict) -> dict:
         from .round import load_run
-        from .ui import api
-        from .ui import durum as drm
+        from .hizmet import calismalar as hz
+        from .hizmet import durum as drm
         ad = a.get("work")
-        run_dir = api.calisma_yolu(ad)
+        run_dir = hz.calisma_yolu(ad)
         tekrar = a.get("retry_reviewers") is True
         with self.kapi(ad):
-            b = api.calisma(ad, self.isler)
+            b = hz.calisma(ad, self.isler)
             meta = load_run(run_dir) if (run_dir / "run.json").exists() else {}
             if meta.get("gate") == "auto":
                 raise Onaysiz(_("bu çalışma otomatik karar adımıyla başlatılmış; buradan devam edilmez. Kullanıcı "
@@ -751,19 +768,19 @@ class Sunucu:
             if self._kapi_durumu(ad) != once:
                 raise Onaysiz(degisti)
             # İş kilidi alındıktan sonra bir kez daha: araya giren arayüz ya da komut satırı değişikliği uygulanmaz.
-            return api.devam(ad, {"retry_reviewers": tekrar}, self.cfg, self.isler,
+            return hz.devam(ad, {"retry_reviewers": tekrar}, self.cfg, self.isler,
                              on_kosul=lambda: None if self._kapi_durumu(ad) == once else degisti)
 
     def _a_panel_finish(self, a: dict) -> dict:
         from .holdout import current_final_draft
         from .round import sha256
-        from .ui import api
+        from .hizmet import calismalar as hz
         ad = a.get("work")
-        run_dir = api.calisma_yolu(ad)
+        run_dir = hz.calisma_yolu(ad)
         if not (run_dir / "run.json").exists():
             raise ValueError(_("çalışma henüz başlatılmadı", "the work has not started"))
         with self.kapi(ad):
-            b = api.calisma(ad, self.isler)
+            b = hz.calisma(ad, self.isler)
             taslak = current_final_draft(run_dir)
             ozet = sha256(taslak)
             self.onayla(kisi(f"'{ad}': {self._kisi_mesaji(ad)}\nSon metin olarak kabul edilecek taslak: "
@@ -778,7 +795,7 @@ class Sunucu:
                 return current_final_draft(run_dir) == taslak and sha256(taslak) == ozet
             if not ayni():
                 raise Onaysiz(degisti)
-            return api.bitir(ad, self.cfg, self.isler, on_kosul=lambda: None if ayni() else degisti)
+            return hz.bitir(ad, self.cfg, self.isler, on_kosul=lambda: None if ayni() else degisti)
 
 
 def _arac(ad: str, aciklama: str, ozellikler: dict | None = None, zorunlu: list[str] | None = None,

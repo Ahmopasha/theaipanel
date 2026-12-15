@@ -19,7 +19,6 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import datetime
-import json
 import pathlib
 import re
 import threading
@@ -60,7 +59,7 @@ def calisma(run_dir: pathlib.Path, cfg: dict, *, asim_onayli: bool = False):
                     sinirlar={d["ad"]: [d["kullanilan"], d["sinir"]] for d in durum(b.run_dir, b.limits)})
     jeton = _baglam.set(b)
     try:
-        yield
+        yield b
     finally:
         _baglam.reset(jeton)
         b.uyanik.birak()
@@ -215,11 +214,15 @@ def _engel_metni(b: _Baglam, asilan: list[dict], gunluge: bool) -> str:
     if gunluge:
         gunluk.ekle(b.run_dir, "kota_asildi", sinirlar={d["ad"]: [d["kullanilan"], d["sinir"]] for d in asilan})
     ayrinti = ", ".join(f"{sinir_adi(d['ad'])} {d['kullanilan']}/{d['sinir']}" for d in asilan)
-    # İlk satır kullanıcıya gösterilir (web arayüzü de); ikinci satır komut satırı yönergesidir.
-    return _(f"kullanım sınırı aşıldı ({ayrinti}); çağrı yapılmadı. Sınırları yapılandırmadaki limits ile yükseltin.\n"
-             f"Bu seferlik geçmek için: theaipanel continue {b.run_dir.name} --over-limit",
-             f"usage limit reached ({ayrinti}); no call was made. Raise limits in the configuration.\n"
-             f"To go past it for this run only: theaipanel continue {b.run_dir.name} --over-limit")
+    # Bütün arayüzlerde gösterilir; komut satırının "--over-limit" yönergesini cli kendisi ekler (asim_yonergesi).
+    return _(f"kullanım sınırı aşıldı ({ayrinti}); çağrı yapılmadı. Sınırları yapılandırmadaki limits ile yükseltin.",
+             f"usage limit reached ({ayrinti}); no call was made. Raise limits in the configuration.")
+
+
+def asim_yonergesi(run_dir: pathlib.Path) -> str:
+    from .dil import _
+    return _(f"Bu seferlik geçmek için: theaipanel continue {run_dir.name} --over-limit",
+             f"To go past it for this run only: theaipanel continue {run_dir.name} --over-limit")
 
 
 def uyarilar(run_dir: pathlib.Path, cfg: dict) -> list[str]:

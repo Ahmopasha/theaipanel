@@ -304,7 +304,7 @@ def _summary(roles: list[tuple[str, dict]], clis: dict[str, _InstalledCLI], coun
             effort = model_effort(model) or effort
         out(f"{label} | {info.brand} | {model or default} | {effort or default}")
     out(_("\nSağlayıcı veri notları", "\nProvider data notes"))
-    for name in dict.fromkeys(entry["adapter"] for _, entry in roles):
+    for name in dict.fromkeys(entry["adapter"] for _rol, entry in roles):
         info = clis[name].info
         out(f"  {info.brand} | {_data_note(info)}")
     per_round = count + 2

@@ -81,6 +81,17 @@ def roles(cfg: dict) -> dict[str, dict]:
     return out
 
 
+def sinanan_araclar(cfg: dict) -> set[str]:
+    """`theaipanel verify`ın gerçek testlerinin sınadığı araçlar: açık hakemler, (kuruluysa) bağımsız hakem ve
+    düzeltici. Editörün ayrı gerçek testi yoktur; yalnız editör olan bir aracın sürümü doğrulanmış yazılmaz."""
+    araclar = {r.get("adapter") for r in cfg.get("reviewers") or [] if isinstance(r, dict) and r.get("enabled", True)}
+    holdout = cfg.get("holdout") or {}
+    if holdout.get("adapter") and (cfg.get("bins") or {}).get(holdout["adapter"]):
+        araclar.add(holdout["adapter"])
+    araclar.add((cfg.get("reviser") or {}).get("adapter"))
+    return {a for a in araclar if a}
+
+
 def used_clis(cfg: dict) -> list[str]:
     """Gerçek CLI'lar (sahte adaptörün sürümü ve yalıtım doğrulaması yoktur)."""
     from .adapters import ADAPTERS
@@ -147,7 +158,8 @@ def record_verified(cfg: dict, path: pathlib.Path | None = None, only: set[str] 
     for cli, ver in installed_versions(cfg).items():
         if ver and (only is None or cli in only):
             data[cli] = {"version": ver, "verified": today, "by": "PANEL_REAL=1 gerçek CLI testleri"}
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    from .fs import atomik_yaz_metin
+    atomik_yaz_metin(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     return data
 
 

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from tests import TEST_CONFIG
+from theaipanel import uygulama
 from theaipanel.adapters import FakeAdapter, make_adapter
 from theaipanel.adapters.agy import model_effort, print_timeout
 from theaipanel.config import load_config
@@ -148,7 +149,7 @@ class TestEffortInRunFiles(unittest.TestCase):
                 resp = ed if entry["adapter"] == "claude" and "id" not in entry else review
                 return FakeAdapter(responses=[resp], isolation_root=cfg["isolation_root"],
                                    model=entry.get("model"), effort=entry.get("effort") or entry.get("reasoning_effort"))
-            with mock.patch.object(rnd, "RUNS_DIR", tmp / "runs"), \
+            with mock.patch.object(uygulama, "_aktif", uygulama.AppContext(tmp / "runs")), \
                     mock.patch.object(rnd, "commit_path", lambda *a, **k: None), \
                     mock.patch.object(rnd, "make_adapter", make):
                 run_dir = rnd.create_run(tmp / "t.md", tmp / "b.md", "genel", cfg, 5, "manual")

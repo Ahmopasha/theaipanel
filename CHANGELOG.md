@@ -4,7 +4,52 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 
 ## [Yayımlanmadı]
 
+## [0.11.0] - 2026-12-15
+
+İki dış kod incelemesinin bulguları: güvenlik ve doğruluk düzeltmeleri, sonra komut satırı, web ve MCP'nin ortak
+bir hizmet katmanını kullanacağı biçimde iç düzenleme. Çalışma klasörlerinin biçimi değişmedi; eski çalışmalar
+olduğu gibi açılır ve sürdürülür.
+
+### Düzeltildi
+- **Eskimiş kararlar kaydedilmez.** Web sayfası kararları kaydederken ve "devam" derken, sayfayı açtığı andaki
+  `decisions.yaml` sürümünü de gönderir. Dosya o arada değiştiyse (başka bir sekme, komut satırı ya da ajan) kayıt
+  reddedilir, seçimleriniz tarayıcıda kalır ve sayfayı yenileyip yeniden bakmanız istenir.
+- **Son kabul, doğrulama turu ve bitirme de sürüm denetimli.** Doğrulama turu, düzenlenen son taslağı modellere
+  göndermeden önce veri koruma desenleriyle yeniden tarar (web'de onay sorulur; komut satırında `continue
+  --verify-round` sorar, `--yes` ile sormaz).
+- **MCP başlatma onayı gerçekten gönderilecek listeye bağlı.** Onay sorulduktan sonra hakem listesi değiştiyse
+  inceleme başlamaz; yeni liste yeniden sorulur.
+- Çalışmanın ayarları, iş kilidi alındıktan sonra okunur ve sabitlenir (web, MCP ve komut satırında aynı yol).
+  Bozuk bir çalışma ayar dosyası artık sessizce yok sayılmaz; açık bir hata verilir.
+- `theaipanel verify` yalnızca gerçekten denediği araçları "doğrulandı" diye kaydeder ve değiştirdiği ortam
+  değişkenlerini geri koyar.
+- Veri koruma uyarısında eşleşen değerler ve uzun sayılar ekrana açık yazılmaz (`•••`).
+- `theaipanel init`, boşluk içeren çalışma klasörü yolunu doğru yazar.
+- git komutları en çok 60 saniye bekler ve hiçbir zaman girdi beklemez.
+- Kullanım sınırı bir çağrıyı durdurduğunda komut satırı ne yapılacağını söyler.
+- Kim ne yaptı raporunda yeniden denemeler, her denemeyi yapan modele yazılır.
+- Yerel model işlemleri kapanırken açık süreç bırakmaz.
+
 ### Değişti
+- **Ortak hizmet katmanı (`theaipanel.hizmet`).** Web arayüzünün kullandığı çalışma işlemleri (oluşturma, ilk tur,
+  devam, bitirme, karar kaydı, durum, iş yöneticisi, ayarlar) arayüzden ayrıldı. MCP sunucusu artık web'in hata
+  sınıfını kullanmıyor; komut satırı da aynı başlatma ve kilit yolunu kullanıyor.
+- **Yalnız komut satırına ait yönergeler yapılandırılmış ileti.** Web ve MCP'de gösterilmeyecek satırlar artık metin
+  desenine göre değil, türüne göre ayıklanır. Örneğin `decisions.yaml` adı geçen bir hata iletisi artık web'de de
+  görünür.
+- **Çalışmanın aşaması `run.json`'da tek alan (`asama`).** Bekleme kayıtları artık yalnızca tek bir geçiş işleviyle
+  yazılır, bu yüzden aynı anda iki bekleme kaydı kalamaz. Eski `run.json` dosyaları okunmaya devam eder.
+- **Uygulama bağlamı.** Çalışmalar klasörü ve git ayarı tek bir nesnede tutulur; modül değişkeni kopyaları kalktı.
+- Model çağrısı hataları türlerine ayrılır (biçim, kesinti, kota, kimlik, diğer); yeniden deneme notu arayüz
+  diline uyar. Bir modelin çıktısı 32 MiB'ı aşarsa çağrı durdurulur.
+- `theaipanel doctor` çıktısı gruplara ayrıldı: engeller (bunlar giderilmeden inceleme başlamaz), uyarılar ve
+  sonraki adım. Engel varsa çıkış kodu 1'dir.
+- Dosyalar tek bir yardımcıyla atomik yazılır (geçici dosya, diske yazma, sonra yer değiştirme).
+- Karar doğrulaması ayrı ve yan etkisiz bir modülde (`kararlar.py`).
+- Web arayüzünün betiği tarayıcının kendi ES modüllerine bölündü (`metinler.js`, `dom.js`, `markdown.js`,
+  `app.js`); derleme adımı yok.
+- Komut satırının ana işlevi bölündü.
+- Geliştirme: ruff denetimi (CI'da ayrı iş) ve dış incelemenin gerileme testleri (`tests/test_inceleme.py`).
 - README'de Glama rozetinin yanında "Listed on mcpservers.org" rozeti (panel mcpservers.org listesinde).
 
 ## [0.10.0] - 2026-12-14
