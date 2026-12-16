@@ -5,6 +5,9 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 ## [Yayımlanmadı]
 
 ### Eklendi
+- **TheAIWorkers eklentisi pazar yerinde.** `theaiworkers` 0.1.0 PyPI'da; eklentisi (`plugin-workers/`) aynı
+  `ahmopasha` pazarından theaipanel'den ayrı kurulur: Claude Code'da `/plugin install theaiworkers@ahmopasha`,
+  Codex'te `codex plugin add theaiworkers@ahmopasha`. Önce `pipx install theaiworkers`.
 - **TheAIWorkers'ın kendi yayın iş akışı** (`.github/workflows/yayin-workers.yml`). `theaiworkers` paketi
   `theaiworkers-v<sürüm>` etiketiyle (ör. `theaiworkers-v0.1.0`) PyPI'ya ayrı yayımlanır; `v<sürüm>` etiketleri
   yalnızca `theaipanel`'i yayımlar. İki iş akışı birbirinin etiketiyle tetiklenmez.

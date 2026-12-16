@@ -122,7 +122,9 @@ olmalı).
 | Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude`. **Bilinen sınır:** Antigravity masaüstü bugün karar pencerelerini göstermiyor ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)); başlatma ve kararları `theaipanel ui` üzerinden verin. |
 | Kimi masaüstü | [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-önerilen) |
 
-Depo bir eklenti pazarıdır (pazar adı `ahmopasha`); ileride eklenecek başka araçlar da aynı pazardan kurulacak.
+Depo bir eklenti pazarıdır (pazar adı `ahmopasha`). Aynı pazarda kardeş araç TheAIWorkers da var (kod görevini
+yalıtılmış işçi modellere bölümler hâlinde yaptırır); ayrı kurulur: `pipx install theaiworkers`, sonra
+`/plugin install theaiworkers@ahmopasha`. Ayrıntı: [workers/README.md](https://github.com/Ahmopasha/theaipanel/blob/main/workers/README.md).
 Eklenti panelin kendisini içermez: önce `pipx install theaipanel` ile `theaipanel` komutunu kurun.
 Eklentiyi pazarın eski adıyla (`theaipanel@theaipanel`) kurduysanız Claude Code'da çalışmaya devam eder; Codex'te
 yeniden kurun: `codex plugin remove theaipanel@theaipanel`, `codex plugin marketplace upgrade`,

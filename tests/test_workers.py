@@ -410,6 +410,20 @@ class TestWorkersEklentisi(unittest.TestCase):
         for dosya in (".mcp.json", ".codex-mcp.json", "mcp_config.json"):
             self.assertIn("theaiworkers", json.loads((e / dosya).read_text(encoding="utf-8"))["mcpServers"])
 
+    def test_marketplaces_list_the_workers_plugin(self):
+        # theaiworkers aynı "ahmopasha" pazarında, theaipanel'den ayrı bir eklenti olarak kurulur.
+        from theaiworkers import __version__
+        e = (self.KOK / "plugin-workers").resolve()
+        manifest = json.loads((e / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        claude = json.loads((self.KOK / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        [kayit] = [k for k in claude["plugins"] if k["name"] == "theaiworkers"]
+        self.assertEqual(kayit["version"], __version__)
+        self.assertEqual(kayit["description"], manifest["description"])
+        self.assertEqual((self.KOK / kayit["source"]).resolve(), e)
+        codex = json.loads((self.KOK / ".agents" / "plugins" / "marketplace.json").read_text(encoding="utf-8"))
+        [kayit] = [k for k in codex["plugins"] if k["name"] == "theaiworkers"]
+        self.assertEqual((self.KOK / kayit["source"]["path"]).resolve(), e)
+
     def test_release_workflows_use_separate_tags(self):
         # İki paket aynı depodan yayımlanır: theaipanel "v*", theaiworkers "theaiworkers-v*" etiketiyle.
         # Bir etiket iki iş akışını birden tetiklememeli; her iş akışı kendi paketinin sürümünü denetlemeli.

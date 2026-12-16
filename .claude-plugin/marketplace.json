@@ -6,7 +6,7 @@
     "url": "https://github.com/Ahmopasha"
   },
   "metadata": {
-    "description": "Ahmopasha's plugins for Claude Code. Today: The AI Panel, a multi-model reviewer panel for drafts."
+    "description": "Ahmopasha's plugins for Claude Code: The AI Panel, a multi-model reviewer panel for drafts, and TheAIWorkers, a model team for code tasks."
   },
   "plugins": [
     {
@@ -20,6 +20,18 @@
       "category": "productivity",
       "homepage": "https://github.com/Ahmopasha/theaipanel",
       "tags": ["review", "writing", "multi-model", "mcp"]
+    },
+    {
+      "name": "theaiworkers",
+      "description": "Split a code task into sections for isolated worker models and get a patch with risk notes from an advisor model. Two approval gates stay with you; it runs no code or tests. Needs the theaiworkers command.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Ahmopasha"
+      },
+      "source": "./plugin-workers",
+      "category": "development",
+      "homepage": "https://github.com/Ahmopasha/theaipanel",
+      "tags": ["code", "multi-model", "team", "mcp"]
     }
   ]
 }

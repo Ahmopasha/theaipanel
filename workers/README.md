@@ -21,6 +21,13 @@ pipx install theaiworkers
 
 theaipanel 0.11.1 ya da daha yenisi (0.12'den eski) gerekir; birlikte kurulur.
 
+Eklenti olarak (theaipanel eklentisinden ayrı kurulur):
+
+| Araç | Eklentiyi kurmak |
+|---|---|
+| Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaiworkers@ahmopasha` |
+| Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaiworkers@ahmopasha` |
+
 ## Kullanım
 
 ```bash
