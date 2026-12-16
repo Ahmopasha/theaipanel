@@ -4,6 +4,11 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 
 ## [Yayımlanmadı]
 
+### Eklendi
+- **TheAIWorkers'ın kendi yayın iş akışı** (`.github/workflows/yayin-workers.yml`). `theaiworkers` paketi
+  `theaiworkers-v<sürüm>` etiketiyle (ör. `theaiworkers-v0.1.0`) PyPI'ya ayrı yayımlanır; `v<sürüm>` etiketleri
+  yalnızca `theaipanel`'i yayımlar. İki iş akışı birbirinin etiketiyle tetiklenmez.
+
 ## [0.11.1] - 2026-12-15
 
 0.11.0'ın iki dış incelemesinin bulguları. Her bulgu için `tests/test_inceleme_011.py` içinde bir gerileme testi

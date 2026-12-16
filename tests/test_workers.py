@@ -410,6 +410,24 @@ class TestWorkersEklentisi(unittest.TestCase):
         for dosya in (".mcp.json", ".codex-mcp.json", "mcp_config.json"):
             self.assertIn("theaiworkers", json.loads((e / dosya).read_text(encoding="utf-8"))["mcpServers"])
 
+    def test_release_workflows_use_separate_tags(self):
+        # İki paket aynı depodan yayımlanır: theaipanel "v*", theaiworkers "theaiworkers-v*" etiketiyle.
+        # Bir etiket iki iş akışını birden tetiklememeli; her iş akışı kendi paketinin sürümünü denetlemeli.
+        import fnmatch
+        import re
+        akis = self.KOK / ".github" / "workflows"
+        panel = (akis / "yayin.yml").read_text(encoding="utf-8")
+        isci = (akis / "yayin-workers.yml").read_text(encoding="utf-8")
+        self.assertIn('tags: ["v*"]', panel)
+        self.assertIn('tags: ["theaiworkers-v*"]', isci)
+        self.assertFalse(fnmatch.fnmatchcase("theaiworkers-v0.1.0", "v*"))
+        self.assertFalse(fnmatch.fnmatchcase("v0.11.1", "theaiworkers-v*"))
+        self.assertIn("src/theaipanel/__init__.py", panel)
+        self.assertIn("workers/src/theaiworkers/__init__.py", isci)
+        self.assertIn('"theaiworkers-v$surum"', isci)
+        self.assertEqual(re.findall(r"environment: (\S+)", panel), ["pypi"])
+        self.assertEqual(re.findall(r"environment: (\S+)", isci), ["pypi-theaiworkers"])
+
     def test_package_requires_the_core_it_was_built_for(self):
         import re
         from theaipanel import cekirdek
