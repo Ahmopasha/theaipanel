@@ -28,7 +28,8 @@ from typing import Callable
 
 from . import config
 from .dil import _
-from .entegre import (ARAC_SIRASI, ESKI_ORTAK_ARACLAR, MARKA, SUNUCU_ADI, eski_ortak_klasor, _baglanti_mi, _calistir, _toml_oku, _yaz_atomik, agy_ayar_dosyasi,
+from .entegre import (ARAC_SIRASI, ESKI_ORTAK_ARACLAR, MARKA, PANEL, SUNUCU_ADI, TUM_ARACLAR, VSCODE, Urun,
+                      eski_ortak_klasor, _baglanti_mi, _calistir, _toml_oku, _yaz_atomik, agy_ayar_dosyasi,
                       beceri_klasoru, bin_bul, claude_ayar_dosyasi, numarayla_sec, codex_ayar_dosyasi, ev, kimi_mcp_dosyasi, yedekle)
 
 
@@ -75,7 +76,7 @@ def cope_tasi(yol: pathlib.Path) -> pathlib.Path:
 
 # --- integrate'in kurdukları ----------------------------------------------------------------------------------------
 
-def _bizim_beceri_mi(klasor: pathlib.Path) -> bool:
+def _bizim_beceri_mi(klasor: pathlib.Path, ad: str = SUNUCU_ADI) -> bool:
     beceri = klasor / "SKILL.md"
     # Okunamayan klasör (izin) "bizim değil" sayılır: başka bir aracın klasörü yüzünden kaldırma çökmemeli.
     try:
@@ -84,7 +85,7 @@ def _bizim_beceri_mi(klasor: pathlib.Path) -> bool:
         bas = beceri.read_text(encoding="utf-8")[:400]
     except (OSError, UnicodeError):
         return False
-    return re.search(rf"^name:\s*['\"]?{SUNUCU_ADI}['\"]?\s*$", bas, re.M) is not None
+    return re.search(rf"^name:\s*['\"]?{re.escape(ad)}['\"]?\s*$", bas, re.M) is not None
 
 
 def _json_oku(yol: pathlib.Path) -> dict | None:
@@ -95,13 +96,13 @@ def _json_oku(yol: pathlib.Path) -> dict | None:
     return veri if isinstance(veri, dict) else None
 
 
-def _json_kaydi_var(yol: pathlib.Path) -> bool:
+def _json_kaydi_var(yol: pathlib.Path, ad: str = SUNUCU_ADI) -> bool:
     veri = _json_oku(yol)
     sunucular = (veri or {}).get("mcpServers")
-    return isinstance(sunucular, dict) and SUNUCU_ADI in sunucular
+    return isinstance(sunucular, dict) and ad in sunucular
 
 
-def _codex_kaydi_var(yol: pathlib.Path) -> bool:
+def _codex_kaydi_var(yol: pathlib.Path, ad: str = SUNUCU_ADI) -> bool:
     try:
         metin = yol.read_text(encoding="utf-8")
     except OSError:
@@ -111,70 +112,99 @@ def _codex_kaydi_var(yol: pathlib.Path) -> bool:
     except ValueError:
         ayr = None
     if ayr is not None:
-        return SUNUCU_ADI in (ayr.get("mcp_servers") or {})
-    return re.search(rf"^\s*\[mcp_servers\.{SUNUCU_ADI}\]", metin, re.M) is not None
+        return ad in (ayr.get("mcp_servers") or {})
+    return re.search(rf"^\s*\[mcp_servers\.{re.escape(ad)}\]", metin, re.M) is not None
 
 
-def mcp_kaydi_var(arac: str) -> bool:
+def mcp_kaydi_var(arac: str, urun: Urun = PANEL) -> bool:
     """`integrate`'in yazdığı kullanıcı düzeyindeki MCP kaydı (eklentinin getirdiği sunucu sayılmaz)."""
+    ad = urun.ad
     if arac == "claude":
-        return _json_kaydi_var(claude_ayar_dosyasi())
+        return _json_kaydi_var(claude_ayar_dosyasi(), ad)
     if arac == "codex":
-        return _codex_kaydi_var(codex_ayar_dosyasi())
+        return _codex_kaydi_var(codex_ayar_dosyasi(), ad)
     if arac == "agy":
-        return _json_kaydi_var(agy_ayar_dosyasi())
-    return _json_kaydi_var(kimi_mcp_dosyasi())
+        return _json_kaydi_var(agy_ayar_dosyasi(), ad)
+    if arac == VSCODE:
+        from . import vscode
+        return vscode.kayit_var(ad)
+    return _json_kaydi_var(kimi_mcp_dosyasi(), ad)
 
 
-def _mcp_kaldir(arac: str, bin_yolu: str | None) -> str:
+def _mcp_kaldir(arac: str, bin_yolu: str | None, urun: Urun = PANEL) -> str:
+    ad = urun.ad
+    if arac == VSCODE:
+        from . import vscode
+        return vscode.mcp_kaldir(ad, yedekle=lambda y: yedekle(y, urun.yedek_oneki), yaz=_yaz_atomik)
     ayar = {"claude": claude_ayar_dosyasi, "codex": codex_ayar_dosyasi, "agy": agy_ayar_dosyasi,
             "kimi": kimi_mcp_dosyasi}[arac]()
     bag = _baglanti_mi(ayar)
     if bag:
         raise RuntimeError(bag)
-    yedek = yedekle(ayar)
+    yedek = yedekle(ayar, urun.yedek_oneki)
     ek = _(f" (yedek: {yedek.name})", f" (backup: {yedek.name})") if yedek else ""
     if arac == "kimi":
         veri = _json_oku(ayar) or {}
-        (veri.get("mcpServers") or {}).pop(SUNUCU_ADI, None)
+        (veri.get("mcpServers") or {}).pop(ad, None)
         _yaz_atomik(ayar, json.dumps(veri, ensure_ascii=False, indent=2) + "\n")
         return _(f"MCP kaydı silindi: {ayar}", f"MCP registration removed: {ayar}") + ek
     if not bin_yolu:
         raise RuntimeError(_(f"{MARKA[arac]} komutu bulunamadı; kaydı elle silin: {ayar}",
                              f"the {MARKA[arac]} command was not found; remove the entry by hand: {ayar}"))
-    sil = {"claude": [bin_yolu, "mcp", "remove", "--scope", "user", SUNUCU_ADI],
-           "codex": [bin_yolu, "mcp", "remove", SUNUCU_ADI],
-           "agy": [bin_yolu, "mcp", "remove", SUNUCU_ADI]}[arac]
+    sil = {"claude": [bin_yolu, "mcp", "remove", "--scope", "user", ad],
+           "codex": [bin_yolu, "mcp", "remove", ad],
+           "agy": [bin_yolu, "mcp", "remove", ad]}[arac]
     kod, cikti = _calistir(sil)
-    if kod != 0 or mcp_kaydi_var(arac):
+    if kod != 0 or mcp_kaydi_var(arac, urun):
         raise RuntimeError(_(f"MCP kaydı silinemedi: {cikti[-300:]}", f"could not remove the MCP registration: {cikti[-300:]}"))
     return _("MCP kaydı silindi: ", "MCP registration removed: ") + " ".join(sil[1:]) + ek
 
 
-def entegre_ogeleri(cfg: dict) -> list[Oge]:
+def entegre_ogeleri(cfg: dict, urun: Urun = PANEL) -> list[Oge]:
     ogeler: list[Oge] = []
     gorulen: set[pathlib.Path] = set()
+    ad = urun.ad
     tasi = lambda k: _("Çöp Sepeti'ne taşındı: ", "moved to the Trash: ") + str(cope_tasi(k))  # noqa: E731
-    for arac in ARAC_SIRASI:
-        klasor = beceri_klasoru(arac) / SUNUCU_ADI
+    for arac in TUM_ARACLAR:
+        if arac == VSCODE:
+            if mcp_kaydi_var(arac, urun):
+                ogeler.append(Oge(_(f"VS Code: MCP kaydı ({ad})", f"VS Code: MCP registration ({ad})"),
+                                  lambda: _mcp_kaldir(VSCODE, None, urun), (VSCODE,)))
+            continue
+        klasor = beceri_klasoru(arac) / ad
         # Kural gereği her aracın klasörü ayrıdır; yine de iki araç aynı yeri gösterirse (ör. CODEX_HOME ile
         # KIMI_CODE_HOME aynı) öğe bir kez listelenir ve ikisine birden ait sayılır.
-        if klasor not in gorulen and _bizim_beceri_mi(klasor):
+        if klasor not in gorulen and _bizim_beceri_mi(klasor, ad):
             gorulen.add(klasor)
-            sahipler = tuple(a for a in ARAC_SIRASI if beceri_klasoru(a) / SUNUCU_ADI == klasor)
+            sahipler = tuple(a for a in ARAC_SIRASI if beceri_klasoru(a) / ad == klasor)
             kullanan = " + ".join(MARKA[a] for a in sahipler)
             ogeler.append(Oge(_(f"{kullanan}: beceri klasörü {klasor}", f"{kullanan}: skill folder {klasor}"),
                               lambda k=klasor: tasi(k), sahipler))
-        if mcp_kaydi_var(arac):
-            ogeler.append(Oge(_(f"{MARKA[arac]}: MCP kaydı ({SUNUCU_ADI})", f"{MARKA[arac]}: MCP registration ({SUNUCU_ADI})"),
-                              lambda a=arac: _mcp_kaldir(a, bin_bul(a, cfg)), (arac,)))
+        if mcp_kaydi_var(arac, urun):
+            ogeler.append(Oge(_(f"{MARKA[arac]}: MCP kaydı ({ad})", f"{MARKA[arac]}: MCP registration ({ad})"),
+                              lambda a=arac: _mcp_kaldir(a, bin_bul(a, cfg), urun), (arac,)))
     # 0.10.0'dan önceki sürümlerin Codex ve Kimi için ortak yazdığı kopya (ikisi de okur).
-    eski = eski_ortak_klasor() / SUNUCU_ADI
-    if eski not in gorulen and _bizim_beceri_mi(eski):
+    eski = eski_ortak_klasor() / ad
+    if urun.eski_ortak and eski not in gorulen and _bizim_beceri_mi(eski, ad):
         kullanan = " + ".join(MARKA[a] for a in ESKI_ORTAK_ARACLAR)
         ogeler.append(Oge(_(f"{kullanan}: eski ortak beceri klasörü {eski}", f"{kullanan}: old shared skill folder {eski}"),
                           lambda k=eski: tasi(k), ESKI_ORTAK_ARACLAR))
     return ogeler
+
+
+def entegrasyon_durumu(cfg: dict, urun: Urun = PANEL) -> dict:
+    """doctor için: araç araç kurulu mu, ürünün becerisi ve MCP kaydı var mı; VS Code'da eklenti ve çift kayıt."""
+    from . import vscode
+    araclar = {}
+    for arac in TUM_ARACLAR:
+        araclar[arac] = {
+            "ad": MARKA[arac],
+            "kurulu": bool(bin_bul(arac, cfg)),
+            "beceri": None if arac == VSCODE else _bizim_beceri_mi(beceri_klasoru(arac) / urun.ad, urun.ad),
+            "mcp": mcp_kaydi_var(arac, urun),
+        }
+    vs = vscode.durum(urun.ad)
+    return {"araclar": araclar, "vscode": vs, "uyarilar": list(vs["uyarilar"])}
 
 
 # --- çalışmalar (--data) --------------------------------------------------------------------------------------------
@@ -301,24 +331,27 @@ def pipx_ile_kurulu() -> str | None:
     return None
 
 
-def yedekler() -> list[pathlib.Path]:
+def yedekler(urun: Urun = PANEL) -> list[pathlib.Path]:
     """integrate'in ortak ayar dosyalarının yanına bıraktığı yedekler (silinmez, yalnızca yazılır)."""
-    yerler = {claude_ayar_dosyasi(), codex_ayar_dosyasi(), agy_ayar_dosyasi(), kimi_mcp_dosyasi()}
+    from . import vscode
+    yerler = {claude_ayar_dosyasi(), codex_ayar_dosyasi(), agy_ayar_dosyasi(), kimi_mcp_dosyasi(),
+              vscode.ajan_mcp_dosyasi()}
     bulunan: list[pathlib.Path] = []
     for y in sorted(yerler):
         try:
-            bulunan += sorted(y.parent.glob(f"{y.name}.theaipanel-*.bak"))
+            bulunan += sorted(y.parent.glob(f"{y.name}.{urun.yedek_oneki}-*.bak"))
         except OSError:
             pass
     return bulunan
 
 
-def yedek_ozeti(bak: list[pathlib.Path]) -> str:
+def yedek_ozeti(bak: list[pathlib.Path], urun: Urun = PANEL) -> str:
     """Yedekler tek tek değil, ayar dosyası başına sayı ve desenle özetlenir (yirmiyi aşan satır okunmuyordu)."""
     gruplar: dict[str, int] = {}
+    onek = urun.yedek_oneki
     for y in bak:
-        taban = y.name.split(".theaipanel-", 1)[0]
-        desen = str(y.parent / f"{taban}.theaipanel-*.bak")
+        taban = y.name.split(f".{onek}-", 1)[0]
+        desen = str(y.parent / f"{taban}.{onek}-*.bak")
         ev_yolu = str(ev())
         if desen.startswith(ev_yolu + os.sep):
             desen = "~" + desen[len(ev_yolu):]
@@ -331,36 +364,41 @@ def yedek_ozeti(bak: list[pathlib.Path]) -> str:
 
 # --- eklentiler (yalnızca bildirilir) -------------------------------------------------------------------------------
 
-def eklenti_komutlari() -> list[str]:
+def eklenti_komutlari(urun: Urun = PANEL) -> list[str]:
+    from . import vscode
+    ad = urun.ad
     satirlar: list[str] = []
     # Pazar yerinin adı kurulduğu zamana göre değişir (eski kurulumlar "theaipanel", yenileri "ahmopasha"):
     # kurulu anahtar neyse onu yazarız. Pazar yeri aynı yerdeki başka eklentilerle paylaşılabileceği için kaldırılmaz.
     kurulu = _json_oku(ev() / ".claude" / "plugins" / "installed_plugins.json") or {}
-    for anahtar in sorted(k for k in (kurulu.get("plugins") or {}) if k.startswith(f"{SUNUCU_ADI}@")):
+    for anahtar in sorted(k for k in (kurulu.get("plugins") or {}) if k.startswith(f"{ad}@")):
         # Kurulu anahtar neyse o yazılır: eski pazar adıyla kurulmuş eklenti yalnız o adla kaldırılır.
         eski = "" if anahtar.endswith("@ahmopasha") else _(
-            " (pazarın eski adıyla kurulmuş; yeni kurulumlarda theaipanel@ahmopasha)",
-            " (installed under the marketplace's old name; new installs use theaipanel@ahmopasha)")
+            f" (pazarın eski adıyla kurulmuş; yeni kurulumlarda {ad}@ahmopasha)",
+            f" (installed under the marketplace's old name; new installs use {ad}@ahmopasha)")
         satirlar.append(_(f"Claude Code: oturumda /plugin uninstall {anahtar}{eski}",
                           f"Claude Code: in a session /plugin uninstall {anahtar}{eski}"))
     try:
         codex = codex_ayar_dosyasi().read_text(encoding="utf-8")
     except OSError:
         codex = ""
-    for anahtar in sorted(set(re.findall(rf'^\[plugins\."({SUNUCU_ADI}@[^"]+)"\]', codex, re.MULTILINE))):
+    for anahtar in sorted(set(re.findall(rf'^\[plugins\."({ad}@[^"]+)"\]', codex, re.MULTILINE))):
         satirlar.append(f"Codex: codex plugin remove {anahtar}")
     def var_mi(kosul) -> bool:          # okunamayan klasör (izin) kaldırma listesini bozmasın
         try:
             return bool(kosul())
         except OSError:
             return False
-    if var_mi(lambda: (ev() / ".gemini" / "config" / "plugins" / SUNUCU_ADI).is_dir()):
-        satirlar.append("Antigravity: agy plugin uninstall theaipanel")
+    if var_mi(lambda: (ev() / ".gemini" / "config" / "plugins" / ad).is_dir()):
+        satirlar.append(f"Antigravity: agy plugin uninstall {ad}")
     kimi = ev().joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon", "runtime",
                          "kimi-code", "home", "plugins", "managed")
-    if var_mi(lambda: any(kimi.glob(f"{SUNUCU_ADI}@*"))):
+    if var_mi(lambda: any(kimi.glob(f"{ad}@*"))):
         satirlar.append(_("Kimi masaüstü: Plugins sayfasından kaldırın",
                           "Kimi desktop: remove it on the Plugins page"))
+    if var_mi(lambda: vscode.eklenti_kurulumlari(ad)):
+        satirlar.append(_(f"VS Code: Uzantılar görünümünde Agent Plugins altında {ad} eklentisini kaldırın",
+                          f"VS Code: remove the {ad} plugin under Agent Plugins in the Extensions view"))
     return satirlar
 
 
@@ -407,6 +445,31 @@ def _liste(baslik: str, ogeler: list[Oge], out) -> None:
         out("  " + _("yok", "none"))
 
 
+def _kalanlar_urun(urun: Urun) -> str:
+    return _(f"Geride kalanlar: ajan araçlarının ayar dosyaları yerinde kalır (yalnız {urun.ad} kaydı çıkarılır) ve "
+             f"değiştirilmeden önceki yedekleri silinmez. Görevler ve program yerinde kalır.",
+             f"What stays: the agent tools' config files stay in place (only the {urun.ad} entry is removed) and their "
+             f"backups are not deleted. Tasks and the program stay.")
+
+
+def entegrasyonu_kaldir(cfg: dict, urun: Urun, *, goster: bool = False, evet: bool = False,
+                        araclar: list[str] | None = None, girdi=input, out=print) -> int:
+    """Kardeş ürünün `uninstall` komutu: yalnız integrate kurulumu (beceri ve MCP kaydı), panelinkiyle aynı akış."""
+    hata = _entegre_bolumu(cfg, goster=goster, evet=evet, araclar=araclar, hepsi=False, girdi=girdi, out=out, urun=urun)
+    if goster:
+        out(_("(--dry-run: hiçbir şey değiştirilmedi)", "(--dry-run: nothing was changed)"))
+    bak = yedekler(urun)
+    if bak:
+        out("\n" + yedek_ozeti(bak, urun))
+    eklentiler = eklenti_komutlari(urun)
+    if eklentiler:
+        out("\n" + _("Eklentileri kaldırmak için (bu komut bunları yapmaz):",
+                     "To remove the plugins (this command does not do that):"))
+        for satir in eklentiler:
+            out(f"  {satir}")
+    return 1 if hata else 0
+
+
 # Onaydan ÖNCE söylenir: bu adımın neye dokunmadığı (yalnız iş bittikten sonra söylemek geç kalır).
 def _kalanlar(self_ile: bool) -> str:
     if self_ile:
@@ -423,14 +486,14 @@ def _kalanlar(self_ile: bool) -> str:
               "--data, for downloaded models --models.")
 
 def _entegre_bolumu(cfg: dict, *, goster: bool, evet: bool, araclar: list[str] | None, hepsi: bool,
-                    girdi, out) -> bool:
+                    girdi, out, urun: Urun = PANEL) -> bool:
     """integrate kurulumu. hepsi: araç sorulmaz, hepsi listelenir (--self). Dönüş: hata oldu mu."""
-    entegre = entegre_ogeleri(cfg)
+    entegre = entegre_ogeleri(cfg, urun)
     if araclar:
         entegre = _araclara_gore(entegre, araclar, out)
     # Araç seçimi yalnızca soru sorulabiliyorsa ve araçlar --tools ile verilmediyse sorulur.
     sor = bool(entegre) and not goster and not evet and not araclar and not hepsi
-    listede = [a for a in ARAC_SIRASI if any(a in o.araclar for o in entegre)]
+    listede = [a for a in TUM_ARACLAR if any(a in o.araclar for o in entegre)]
     if sor:
         out(_("integrate ile kurulanlar, araç araç:", "Installed by integrate, tool by tool:"))
         for i, a in enumerate(listede, 1):
@@ -446,7 +509,7 @@ def _entegre_bolumu(cfg: dict, *, goster: bool, evet: bool, araclar: list[str] |
     else:
         _liste(_("integrate ile kurulanlar:", "Installed by integrate:"), entegre, out)
     if entegre:
-        out(_kalanlar(hepsi))
+        out(_kalanlar(hepsi) if urun is PANEL else _kalanlar_urun(urun))
     if goster or not entegre:
         return False
     if sor:

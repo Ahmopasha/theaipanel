@@ -22,6 +22,7 @@ Her araç için iki parça kurulur:
 | Codex | `~/.codex/skills/theaipanel/SKILL.md` (`$CODEX_HOME/skills`) | `codex mcp add` + `tool_timeout_sec = 900` | var |
 | Antigravity | `~/.gemini/config/skills/theaipanel/SKILL.md` | `agy mcp add` | komut satırı bildiriyor; masaüstü uygulaması pencereyi göstermeden geri çeviriyor (Antigravity hatası #2191); tarayıcı açılmaz |
 | Kimi Code | `~/.kimi-code/skills/theaipanel/SKILL.md` (`$KIMI_CODE_HOME/skills`) | `~/.kimi-code/mcp.json` | yok (Kimi masaüstü de): karar sayfası tarayıcıda açılır |
+| VS Code (1.151+) | yazılmaz (beceri eklentiyle gelir) | `$COPILOT_HOME/mcp-config.json` (`mcpServers`) | var: tek seçimli kart («Vazgeç» / eylemin adı); gösterilemezse adım durur, tarayıcı açılmaz |
 
 Beceri dosyası, ajan aracına paneli nasıl çalıştıracağını anlatan bir kullanım kılavuzudur; paneldeki hakem modeller
 onu okumaz (onlar talimatlarını panelden, model ve düşünme düzeylerini ayarlardan alır). Dört araçta içerik aynıdır ve
@@ -58,6 +59,7 @@ sayfaları yalnızca eklentileri gösterir. Kimi masaüstü uygulaması Kimi Cod
 | Antigravity | Claude Code eklentisi kuruluysa `agy plugin import claude`; değilse depoyu indirip `agy plugin install <depo>/plugin` | `agy plugin uninstall theaipanel` |
 | Kimi masaüstü | Kimi'ye "github.com/Ahmopasha/theaipanel deposunu eklentiye çevirip kişisel pazarıma kaydet" deyin, sonra **Plugins → Personal** sekmesinde ＋ | Plugins sayfasından |
 | Kimi Code (komut satırı) | eklenti sistemi yok: `theaipanel integrate --tools kimi` | elle (`~/.kimi-code/mcp.json` girdisi) |
+| VS Code | ayarlara `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]`, sonra sohbetin eklenti listesinden `theaipanel` | sohbetin eklenti listesinden |
 
 Depo bir eklenti pazarıdır; pazarın adı `ahmopasha` (ileride başka araçlar da aynı pazara eklenecek). Pazarı eski adıyla eklediyseniz Claude Code'da `theaipanel@theaipanel` çalışmaya devam eder ve kaldırma komutunda bu adı kullanırsınız. Codex'te eski kayıt "kurulu değil" görünür: `codex plugin remove theaipanel@theaipanel`, `codex plugin marketplace upgrade`, sonra `codex plugin add theaipanel@ahmopasha`. `theaipanel uninstall` kurulu eklentinin adını kendisi bulur.
 
@@ -72,6 +74,7 @@ görünür. Eklentiye geçerken `integrate` kopyasını kaldırın:
 | Claude Code | `claude mcp remove --scope user theaipanel` ve `~/.claude/skills/theaipanel` klasörü |
 | Codex | `codex mcp remove theaipanel` ve `~/.codex/skills/theaipanel` klasörü (eski sürümlerden kalan `~/.agents/skills/theaipanel` de) |
 | Antigravity | `agy mcp remove theaipanel` ve `~/.gemini/config/skills/theaipanel` klasörü |
+| VS Code | `theaipanel uninstall --tools vscode` (`mcp-config.json` içindeki `theaipanel` girdisi). VS Code'daki çift kaydı `theaipanel doctor` gösterir. |
 
 Bunu tek komutla `theaipanel uninstall` yapar: `integrate`'in kurduğu beceri klasörlerini ve MCP kayıtlarını bulur,
 araç araç listeler, hangilerinden kaldırılacağını ve onayınızı sorar (eski sürümlerden kalan Codex ile Kimi Code'un

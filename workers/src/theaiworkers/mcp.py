@@ -109,6 +109,13 @@ class Sunucu(c.McpSunucu):
     def iz_yolu(self):
         return gorev.kok(self.cfg) / ".mcp-gunluk.log"
 
+    def kapi_klasoru(self, ad):
+        try:
+            d = gorev.klasor(self.cfg, ad)
+        except (ValueError, TypeError, c.HizmetHatasi):
+            return None
+        return d if d.is_dir() and not d.is_symlink() else None
+
     def araclar(self) -> list[dict]:
         return ARACLAR
 
@@ -134,12 +141,13 @@ class Sunucu(c.McpSunucu):
             if e.ek.get("kod") != hizmet.ONAY_KODU:
                 raise
             ekran, iz = e.ek["ekran"], e.ek["iz"]
-        if not self.elicitation:
+        if not self.elicitation and self.tarayici_yedegi():
+            # Onay sayfası yalnız tarayıcı yedeği açıkken kurulur; VS Code'da adım durur, kuyruğa bir şey girmez.
             self.bekleyen.koy(ad, {"tur": tur, "islem": islem, "iz": iz, "ekran": ekran})
-        etiket = {"plan": "Ekip planını onaylıyorum", "uygula": "Dosyaları çalışma ağacına yaz",
+        etiket = {"plan": "Ekip planını onayla", "uygula": "Dosyaları çalışma ağacına yaz",
                   "geri_al": "Yazılanları geri al",
-                  "bol": "Gönderimi onaylıyorum", "incele": "Gönderimi onaylıyorum",
-                  "duzelt": "Gönderimi onaylıyorum"}.get(tur, "Onaylıyorum")
+                  "bol": "Gönder ve böldür", "incele": "Gönder ve incelet",
+                  "duzelt": "Gönder ve yeniden yaptır"}.get(tur, "Onayla")
         with self.kapi(ad):
             self.onayla(ekran, etiket)
         self.bekleyen.sil(ad, tur)
@@ -188,7 +196,8 @@ class Sunucu(c.McpSunucu):
     def _a_workers_status(self, a: dict) -> dict:
         ad = a.get("task")
         if not ad:
-            return {**hizmet.gorevler(self.cfg), "kullaniciya_sorabilir": self.elicitation, "komut": _komut()}
+            return {**hizmet.gorevler(self.cfg), "kullaniciya_sorabilir": self.elicitation,
+                    "tarayici_yedegi": self.tarayici_yedegi(), "komut": _komut()}
         v = hizmet.durum(self.cfg, self._ad(a))
         is_ = self.isler.calisma_isi(ad)
         if is_ is not None:

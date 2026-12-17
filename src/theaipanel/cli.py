@@ -318,6 +318,13 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=0, metavar="sayı", help="port numarası. Verilmezse: boş bir port")
     p.add_argument("--no-browser", dest="tarayici_yok", action="store_true",
                    help="tarayıcıyı açmaz, yalnızca adresi yazar")
+    p.add_argument("--json-ready", dest="json_hazir", action="store_true",
+                   help="başka bir program için: sunucu hazır olunca standart çıktıya tek satır JSON yazar "
+                        "(port, adres, oturum anahtarı, sürüm); öteki iletiler standart hata akışına gider. "
+                        "Tarayıcıyı açmaz")
+    p.add_argument("--parent-stdin", dest="ebeveyn_stdin", action="store_true",
+                   help="başka bir program için: standart girdi kapanınca (başlatan program kapandı ya da çöktü) "
+                        "süren iş bitince kapanır. Bu kipte sayfalar kapanınca kendiliğinden kapanmaz")
 
     p = sub.add_parser("skill", help="ajan araçları için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar")
     p.add_argument("--write", dest="yaz", metavar="klasör",
@@ -325,9 +332,9 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--force", action="store_true", help="farklı bir SKILL.md varsa üzerine yazar")
 
     p = sub.add_parser("integrate", help="paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu "
-                                         "(Claude Code, Codex, Antigravity, Kimi Code)")
+                                         "(Claude Code, Codex, Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı)")
     p.add_argument("--tools", dest="araclar", metavar="araçlar",
-                   help="virgülle: claude,codex,agy,kimi. Verilmezse: bulunan araçlar listelenir ve hangilerine "
+                   help="virgülle: claude,codex,agy,kimi,vscode. Verilmezse: bulunan araçlar listelenir ve hangilerine "
                         "kurulacağı sorulur")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--skill-only", dest="yalniz_beceri", action="store_true", help="yalnızca beceri dosyası")
@@ -338,7 +345,7 @@ def _ayristirici() -> argparse.ArgumentParser:
     p = sub.add_parser("uninstall", help="panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç "
                                          "sorar (önce listeler; klasörler Çöp Sepeti'ne taşınır)")
     p.add_argument("--tools", dest="araclar", metavar="araçlar",
-                   help="virgülle: claude,codex,agy,kimi. Verilmezse: kurulu olanlar araç araç listelenir ve "
+                   help="virgülle: claude,codex,agy,kimi,vscode. Verilmezse: kurulu olanlar araç araç listelenir ve "
                         "hangilerinden kaldırılacağı sorulur")
     p.add_argument("--data", dest="veri", action="store_true",
                    help="yalnızca çalışmalar klasöründeki panel çalışmalarını Çöp Sepeti'ne taşır (ayrıca sorulur; "
@@ -426,11 +433,11 @@ def _cmd_yardim(args, parser) -> int:
 
 
 def _cmd_entegre(args, _parser) -> int:
-    from .entegre import ARAC_SIRASI, calistir as entegre_calistir
+    from .entegre import TUM_ARACLAR, calistir as entegre_calistir
     araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
-    if araclar and any(a not in ARAC_SIRASI for a in araclar):
-        print(_(f"Geçersiz araç; seçenekler: {', '.join(ARAC_SIRASI)}",
-                f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
+    if araclar and any(a not in TUM_ARACLAR for a in araclar):
+        print(_(f"Geçersiz araç; seçenekler: {', '.join(TUM_ARACLAR)}",
+                f"Invalid tool; choices: {', '.join(TUM_ARACLAR)}"))
         return 2
     try:
         cfg = load_config(args.config, allow_missing=True)
@@ -453,12 +460,12 @@ def _cmd_entegre(args, _parser) -> int:
 
 
 def _cmd_kaldir(args, _parser) -> int:
-    from .entegre import ARAC_SIRASI
+    from .entegre import TUM_ARACLAR
     from .kaldir import calistir as kaldir_calistir
     araclar = [a.strip() for a in (args.araclar or "").split(",") if a.strip()] or None
-    if araclar and any(a not in ARAC_SIRASI for a in araclar):
-        print(_(f"Geçersiz araç; seçenekler: {', '.join(ARAC_SIRASI)}",
-                f"Invalid tool; choices: {', '.join(ARAC_SIRASI)}"))
+    if araclar and any(a not in TUM_ARACLAR for a in araclar):
+        print(_(f"Geçersiz araç; seçenekler: {', '.join(TUM_ARACLAR)}",
+                f"Invalid tool; choices: {', '.join(TUM_ARACLAR)}"))
         return 2
     try:
         cfg = load_config(args.config, allow_missing=True)
@@ -544,8 +551,9 @@ def _yapilandirmali(args, cfg) -> int:
         return cmd_rapor(args)
     if args.command == "ui":
         from .ui.sunucu import calistir
-        return calistir(cfg, port=args.port, tarayici=not args.tarayici_yok,
-                        config_yolu=pathlib.Path(args.config).expanduser() if args.config else None)
+        return calistir(cfg, port=args.port, tarayici=not (args.tarayici_yok or args.json_hazir),
+                        config_yolu=pathlib.Path(args.config).expanduser() if args.config else None,
+                        json_hazir=args.json_hazir, ebeveyn_stdin=args.ebeveyn_stdin)
     if args.command in ("review", "continue", "finish", "brief", "holdout"):
         return _kilitle(args, cfg)
     return _komut(args, cfg)

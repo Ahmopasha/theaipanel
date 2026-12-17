@@ -18,6 +18,18 @@ from theaipanel.config import EXAMPLES_DIR, load_config
 from theaipanel.mcp_sunucu import ARACLAR, Sunucu
 
 
+def evet(soru) -> dict:
+    """Onay sorusunda eylem düğmesini seçer (onay alanı: ["Vazgeç", "<eylem>"]); başka formda alanı yoksa boş içerik."""
+    ozellik = soru["params"]["requestedSchema"]["properties"].get("onay") or {}
+    secenek = ozellik.get("enum") or []
+    return {"action": "accept", "content": {"onay": secenek[-1]} if secenek else {}}
+
+
+def hayir(soru) -> dict:
+    """Onay sorusunda "Vazgeç" seçilip gönderilir (accept ama onay değil)."""
+    return {"action": "accept", "content": {"onay": soru["params"]["requestedSchema"]["properties"]["onay"]["enum"][0]}}
+
+
 class _Cikis:
     def __init__(self, istemci):
         self.istemci = istemci
@@ -229,7 +241,7 @@ class TestMcp(unittest.TestCase):
     def test_full_flow_user_choice_wins_over_agent_proposal(self):
         i = self.istemci()
         ad = self.yeni(i)
-        i.politika = lambda soru: {"action": "accept", "content": {"onay": True}}
+        i.politika = evet
         hata, s = i.arac("panel_start_review", work=ad, rubric="general")
         self.assertFalse(hata, s)
         b = self.bekle(i, ad)
@@ -258,7 +270,7 @@ class TestMcp(unittest.TestCase):
         hata, s = i.arac("panel_continue", work=ad)
         self.assertTrue(hata)
         self.assertFalse((self.works / ad / "tur-02").exists())
-        i.politika = lambda soru: {"action": "accept", "content": {"onay": True}}
+        i.politika = evet
         hata, s = i.arac("panel_continue", work=ad)
         self.assertFalse(hata, s)
         self.bekle(i, ad)
@@ -267,7 +279,7 @@ class TestMcp(unittest.TestCase):
     def baslamis(self, i):
         """Tur 1 kapıda bekleyen çalışma."""
         ad = self.yeni(i)
-        i.politika = lambda soru: {"action": "accept", "content": {"onay": True}}
+        i.politika = evet
         hata, s = i.arac("panel_start_review", work=ad, rubric="general")
         self.assertFalse(hata, s)
         b = self.bekle(i, ad)
@@ -294,7 +306,7 @@ class TestMcp(unittest.TestCase):
         self.assertFalse(i.arac("panel_decide", work=ad)[0])
         yol = self.works / ad / "tur-01" / "decisions.yaml"
         yol.write_text(yol.read_text(encoding="utf-8") + "\n# degisti\n", encoding="utf-8")
-        i.politika = lambda soru: {"action": "accept", "content": {"onay": True}}
+        i.politika = evet
         hata, s = i.arac("panel_continue", work=ad)
         self.assertTrue(hata)
         self.assertFalse((self.works / ad / "tur-02").exists())
@@ -308,7 +320,7 @@ class TestMcp(unittest.TestCase):
 
         def araya_gir(soru):
             yol.write_text(yol.read_text(encoding="utf-8") + "\n# arayuzden\n", encoding="utf-8")
-            return {"action": "accept", "content": {"onay": True}}
+            return evet(soru)
         i.politika = araya_gir
         hata, s = i.arac("panel_continue", work=ad)
         self.assertTrue(hata)
@@ -335,7 +347,7 @@ class TestMcp(unittest.TestCase):
         ikinci = self.istemci()                            # yeni oturum: kararlar bu oturumda sorulmadı
         meta = json.loads((self.works / ad / "run.json").read_text())
         with mock.patch("theaipanel.ui.durum.durum", return_value="bilinmiyor"):
-            ikinci.politika = lambda soru: {"action": "accept", "content": {"onay": True}}
+            ikinci.politika = evet
             hata, s = ikinci.arac("panel_continue", work=ad)
         self.assertTrue(hata)
         self.assertIn("not confirmed by the user", s)
@@ -438,7 +450,7 @@ class TestMcp(unittest.TestCase):
 
         def degistir(soru):
             metin.write_text(metin.read_text(encoding="utf-8") + "\nEK\n", encoding="utf-8")
-            return {"action": "accept", "content": {"onay": True}}
+            return evet(soru)
         i.politika = degistir
         hata, s = i.arac("panel_start_review", work=ad, rubric="general")
         self.assertTrue(hata)
@@ -561,7 +573,7 @@ class TestMcp(unittest.TestCase):
     def test_unconfirmed_checkbox_is_not_consent(self):
         i = self.istemci()
         ad = self.yeni(i)
-        i.politika = lambda soru: {"action": "accept", "content": {"onay": False}}
+        i.politika = hayir
         hata, _s = i.arac("panel_start_review", work=ad, rubric="general")
         self.assertTrue(hata)
         self.assertFalse((self.works / ad / "run.json").exists())

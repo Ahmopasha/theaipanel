@@ -4,7 +4,7 @@ Kardeş ürün panelin başka bir modülünü doğrudan içe aktarmaz; yalnızca
 ya da yalıtım kuralı değişince yalnız panel güncellenir, adaptörler hiçbir zaman kopyalanmaz. Buradaki adlardan biri
 değişir ya da kalkarsa CEKIRDEK_SURUMU artırılır; kardeş ürün açılışta sürümü denetler. Yeni bir ad eklemek sürümü
 artırmaz (eski kardeş ürün onu kullanmaz); yeni adı kullanan kardeş ürün, paket bağımlılığının alt sınırıyla o adı
-getiren panel sürümünü ister (theaiworkers 0.1.1: theaipanel>=0.11.2).
+getiren panel sürümünü ister (theaiworkers 0.1.1: theaipanel>=0.11.2; theaiworkers 0.1.2: theaipanel>=0.12.0).
 
 Panelin kendi davranışını değiştirmez: bu modül yalnızca var olanları bir araya toplar.
 """
@@ -25,6 +25,12 @@ from .kilit import Kilitli, calisma_kilidi, kilitli_mi
 from .mcp_sunucu import Onaysiz, Sunucu as McpSunucu
 from .mcp_sunucu import _arac as mcp_araci
 from .ortam import kabuk_ortamini_ekle
+from . import vscode
+from .entegre import TUM_ARACLAR, Urun
+from .entegre import calistir as entegre_et
+from .entegre import secimi_sor as entegre_secimi_sor
+from .kaldir import entegrasyon_durumu, entegrasyonu_kaldir
+from .ui.sunucu import ebeveyni_izle, hazir_satiri
 
 CEKIRDEK_SURUMU = 1
 
@@ -41,6 +47,9 @@ __all__ = [
     "Kilitli", "calisma_kilidi", "kilitli_mi",
     "Onaysiz", "McpSunucu", "mcp_araci",
     "gunluk", "kullanim",
+    # 0.12.0: kurulum, kaldırma ve tanılama ortak (theaiworkers integrate/uninstall/doctor bunları kullanır)
+    "Urun", "TUM_ARACLAR", "entegre_et", "entegre_secimi_sor", "entegrasyonu_kaldir", "entegrasyon_durumu",
+    "vscode", "hazir_satiri", "ebeveyni_izle",
 ]
 
 

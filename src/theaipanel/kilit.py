@@ -17,10 +17,12 @@ class Kilitli(RuntimeError):
 
 
 @contextlib.contextmanager
-def calisma_kilidi(run_dir: pathlib.Path):
+def calisma_kilidi(run_dir: pathlib.Path, ad: str = KILIT_ADI, olustur: bool = True):
+    """ad: kilit dosyasının adı (iş kilidi `.kilit`; MCP kapı kilidi `.kapi`). olustur=False: klasör yoksa açılmaz."""
     run_dir = pathlib.Path(run_dir)
-    run_dir.mkdir(parents=True, exist_ok=True)
-    f = open(run_dir / KILIT_ADI, "a+b")
+    if olustur:
+        run_dir.mkdir(parents=True, exist_ok=True)
+    f = open(run_dir / ad, "a+b")
     try:
         try:
             if os.name == "nt":

@@ -16,6 +16,7 @@ Kimi $KIMI_CODE_HOME/skills (~/.kimi-code/skills; Kimi belgesi). Kimi MCP ~/.kim
 """
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 import pathlib
@@ -28,9 +29,28 @@ import time
 from . import config
 from .dil import _
 
-ARAC_SIRASI = ("claude", "codex", "agy", "kimi")
-MARKA = {"claude": "Claude Code", "codex": "Codex", "agy": "Antigravity", "kimi": "Kimi Code"}
+ARAC_SIRASI = ("claude", "codex", "agy", "kimi")          # beceri + MCP kaydı alan araçlar
+VSCODE = "vscode"                                           # yalnız MCP kaydı (beceri pazar yeri eklentisiyle gelir)
+TUM_ARACLAR = ARAC_SIRASI + (VSCODE,)
+MARKA = {"claude": "Claude Code", "codex": "Codex", "agy": "Antigravity", "kimi": "Kimi Code", VSCODE: "VS Code"}
 SUNUCU_ADI = "theaipanel"
+
+
+@dataclasses.dataclass(frozen=True)
+class Urun:
+    """integrate/uninstall/doctor'ın kurduğu ürün. Panel ve kardeş ürün (theaiworkers) aynı kodu bu kayıtla kullanır:
+    ad hem komutun, hem MCP sunucu kaydının, hem de beceri klasörünün adıdır."""
+    ad: str
+    beceri_dosyasi: object          # () -> pathlib.Path: paketteki SKILL.md
+    pazar_eklentisi: str = ""       # pazar yerindeki eklenti adı (kaldırma ipucu için)
+    eski_ortak: bool = False        # 0.10.0 öncesi ortak ~/.agents/skills kopyası (yalnız panel)
+
+    @property
+    def yedek_oneki(self) -> str:
+        return self.ad
+
+
+PANEL = Urun("theaipanel", lambda: config.DATA_DIR / "beceri" / "SKILL.md", "theaipanel", eski_ortak=True)
 CODEX_SURESI = 900          # sn: kullanıcının kapı sorusunu yanıtlaması zaman alır
 KIMI_SURESI_MS = 900_000
 
@@ -92,15 +112,15 @@ def codex_ayar_dosyasi() -> pathlib.Path:
     return codex_kok() / "config.toml"
 
 
-def beceri_metni() -> str:
-    return (config.DATA_DIR / "beceri" / "SKILL.md").read_text(encoding="utf-8")
+def beceri_metni(urun: Urun = PANEL) -> str:
+    return pathlib.Path(urun.beceri_dosyasi()).read_text(encoding="utf-8")
 
 
-def beceri_yaz(klasor: pathlib.Path, force: bool) -> tuple[str, str]:
-    """klasor/theaipanel/SKILL.md → ("yazildi" | "guncel" | "hata", mesaj). Sembolik bağlantı izlenmez; farklı
+def beceri_yaz(klasor: pathlib.Path, force: bool, urun: Urun = PANEL) -> tuple[str, str]:
+    """klasor/<ürün>/SKILL.md → ("yazildi" | "guncel" | "hata", mesaj). Sembolik bağlantı izlenmez; farklı
     dosyanın üzerine yalnızca force ile yazılır."""
-    icerik = beceri_metni()
-    hedef = klasor / SUNUCU_ADI / "SKILL.md"
+    icerik = beceri_metni(urun)
+    hedef = klasor / urun.ad / "SKILL.md"
     if hedef.parent.is_symlink() or hedef.is_symlink():
         return "hata", _(f"yazılmadı: {hedef} ya da klasörü sembolik bağlantı", f"not written: {hedef} or its folder is a symbolic link")
     if hedef.exists() and not force:
@@ -115,7 +135,7 @@ def beceri_yaz(klasor: pathlib.Path, force: bool) -> tuple[str, str]:
         hedef.parent.mkdir(parents=True, exist_ok=True)
         if force:
             if hedef.exists():
-                yedekle(hedef)
+                yedekle(hedef, urun.yedek_oneki)
             from .fs import atomik_yaz_metin
             atomik_yaz_metin(hedef, icerik)
         else:
@@ -128,15 +148,15 @@ def beceri_yaz(klasor: pathlib.Path, force: bool) -> tuple[str, str]:
     return "yazildi", _(f"yazıldı: {hedef}", f"written: {hedef}")
 
 
-def panel_komutu() -> str:
-    """MCP kaydında kullanılacak mutlak `theaipanel` yolu (şu an çalışan kurulum)."""
+def panel_komutu(urun: Urun = PANEL) -> str:
+    """MCP kaydında kullanılacak mutlak komut yolu (şu an çalışan kurulum; ör. theaipanel ya da theaiworkers)."""
     calisan = pathlib.Path(sys.argv[0])
-    if calisan.name.startswith("theaipanel") and calisan.is_file():
+    if calisan.name.startswith(urun.ad) and calisan.is_file():
         return str(calisan.resolve())
-    bulunan = shutil.which("theaipanel")
+    bulunan = shutil.which(urun.ad)
     if bulunan:
         return str(pathlib.Path(bulunan).resolve())
-    raise FileNotFoundError(_("theaipanel komutu bulunamadı (PATH)", "the theaipanel command was not found (PATH)"))
+    raise FileNotFoundError(_(f"{urun.ad} komutu bulunamadı (PATH)", f"the {urun.ad} command was not found (PATH)"))
 
 
 def _calistir(argv: list[str]) -> tuple[int, str]:
@@ -148,14 +168,14 @@ def _calistir(argv: list[str]) -> tuple[int, str]:
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
-def yedekle(yol: pathlib.Path) -> pathlib.Path | None:
-    """yol → yol.theaipanel-YYYYmmdd-HHMMSS[-n].bak; yeni dosya olarak açılır (var olanın ya da bağlantının üzerine
-    yazılmaz). Dosya yoksa None."""
+def yedekle(yol: pathlib.Path, onek: str = SUNUCU_ADI) -> pathlib.Path | None:
+    """yol → yol.<onek>-YYYYmmdd-HHMMSS[-n].bak (onek: ürün adı); yeni dosya olarak açılır (var olanın ya da
+    bağlantının üzerine yazılmaz). Dosya yoksa None."""
     if not yol.is_file():
         return None
     damga = time.strftime("%Y%m%d-%H%M%S")
     for n in range(100):
-        hedef = yol.with_name(f"{yol.name}.theaipanel-{damga}{'' if n == 0 else f'-{n}'}.bak")
+        hedef = yol.with_name(f"{yol.name}.{onek}-{damga}{'' if n == 0 else f'-{n}'}.bak")
         try:
             _yeni_dosya(hedef, yol.read_bytes(), _izin(yol))
         except FileExistsError:
@@ -207,8 +227,9 @@ def _toml_oku(metin: str):
     return tomllib.loads(metin)
 
 
-def codex_suresini_ayarla(yol: pathlib.Path) -> str:
-    """[mcp_servers.theaipanel] tablosuna tool_timeout_sec ekler (yoksa). Öteki satırlara dokunulmaz."""
+def codex_suresini_ayarla(yol: pathlib.Path, urun: Urun = PANEL) -> str:
+    """[mcp_servers.<ürün>] tablosuna tool_timeout_sec ekler (yoksa). Öteki satırlara dokunulmaz."""
+    ad = urun.ad
     if _baglanti_mi(yol):
         return "codex: " + _baglanti_mi(yol)
     metin = yol.read_text(encoding="utf-8")
@@ -218,13 +239,13 @@ def codex_suresini_ayarla(yol: pathlib.Path) -> str:
         return _(f"codex: {yol} ayrıştırılamadı ({e}); tool_timeout_sec elle eklenmeli",
                  f"codex: could not parse {yol} ({e}); add tool_timeout_sec by hand")
     if ayr is not None:
-        tablo = (ayr.get("mcp_servers") or {}).get(SUNUCU_ADI)
+        tablo = (ayr.get("mcp_servers") or {}).get(ad)
         if isinstance(tablo, dict) and "tool_timeout_sec" in tablo:
             return _("codex: tool_timeout_sec zaten var", "codex: tool_timeout_sec already set")
     satirlar = metin.splitlines(keepends=True)
     basliklar = [i for i, s in enumerate(satirlar) if re.match(r"\s*\[", s)]
     try:
-        bas = next(i for i in basliklar if re.match(rf"\s*\[mcp_servers\.{SUNUCU_ADI}\]\s*(#.*)?$", satirlar[i]))
+        bas = next(i for i in basliklar if re.match(rf"\s*\[mcp_servers\.{ad}\]\s*(#.*)?$", satirlar[i]))
     except StopIteration:
         return _("codex: tablo bulunamadı; tool_timeout_sec elle eklenmeli",
                  "codex: table not found; add tool_timeout_sec by hand")
@@ -241,20 +262,26 @@ def codex_suresini_ayarla(yol: pathlib.Path) -> str:
     if yol.read_text(encoding="utf-8") != metin:          # bu arada Codex ya da kullanıcı yazdı
         return _("codex: ayar dosyası bu arada değişti; tool_timeout_sec eklenmedi, tekrar deneyin",
                  "codex: the config file changed meanwhile; tool_timeout_sec not added, try again")
-    yedekle(yol)
+    yedekle(yol, urun.yedek_oneki)
     _yaz_atomik(yol, yeni)
     return _(f"codex: tool_timeout_sec = {CODEX_SURESI} (karar adımı sorusunu yanıtlamanız için)",
              f"codex: tool_timeout_sec = {CODEX_SURESI} (time to answer the gate question)")
 
 
-def mcp_kaydet(arac: str, bin_yolu: str | None, komut: str, force: bool, goster: bool) -> tuple[bool, list[str]]:
+def mcp_kaydet(arac: str, bin_yolu: str | None, komut: str, force: bool, goster: bool,
+               urun: Urun = PANEL) -> tuple[bool, list[str]]:
     notlar: list[str] = []
+    ad = urun.ad
+    if arac == VSCODE:
+        from . import vscode
+        return vscode.mcp_kaydet(ad, komut, force=force, goster=goster,
+                                 yedekle=lambda y: yedekle(y, urun.yedek_oneki), yaz=_yaz_atomik)
     if arac == "kimi":
         yol = kimi_mcp_dosyasi()
         giris = {"command": komut, "args": ["mcp"], "toolTimeoutMs": KIMI_SURESI_MS}
         if goster:
-            return True, [_(f"{yol} → mcpServers.{SUNUCU_ADI} = {json.dumps(giris)}",
-                            f"{yol} → mcpServers.{SUNUCU_ADI} = {json.dumps(giris)}")]
+            return True, [_(f"{yol} → mcpServers.{ad} = {json.dumps(giris)}",
+                            f"{yol} → mcpServers.{ad} = {json.dumps(giris)}")]
         if _baglanti_mi(yol):
             return False, [_baglanti_mi(yol)]
         try:
@@ -264,30 +291,30 @@ def mcp_kaydet(arac: str, bin_yolu: str | None, komut: str, force: bool, goster:
             return False, [_(f"{yol} okunamadı: {e}", f"could not read {yol}: {e}")]
         if not isinstance(veri, dict) or not isinstance(veri.setdefault("mcpServers", {}), dict):
             return False, [_(f"{yol} beklenen biçimde değil", f"{yol} is not in the expected format")]
-        if SUNUCU_ADI in veri["mcpServers"] and not force:
+        if ad in veri["mcpServers"] and not force:
             return True, [_(f"zaten kayıtlı: {yol}", f"already registered: {yol}")]
-        veri["mcpServers"][SUNUCU_ADI] = giris
+        veri["mcpServers"][ad] = giris
         if (yol.read_bytes() if yol.exists() else None) != ham:      # bu arada başka biri yazdı
             return False, [_(f"{yol} bu arada değişti; tekrar deneyin", f"{yol} changed meanwhile; try again")]
-        yedek = yedekle(yol)
+        yedek = yedekle(yol, urun.yedek_oneki)
         _yaz_atomik(yol, json.dumps(veri, ensure_ascii=False, indent=2) + "\n")
         return True, [_(f"kaydedildi: {yol}", f"registered: {yol}")
                       + (_(f" (yedek: {yedek.name})", f" (backup: {yedek.name})") if yedek else "")]
 
     if not bin_yolu:
         return False, [_(f"{MARKA[arac]} kurulu değil", f"{MARKA[arac]} is not installed")]
-    ekle = {"claude": [bin_yolu, "mcp", "add", "--scope", "user", SUNUCU_ADI, "--", komut, "mcp"],
-            "codex": [bin_yolu, "mcp", "add", SUNUCU_ADI, "--", komut, "mcp"],
-            "agy": [bin_yolu, "mcp", "add", SUNUCU_ADI, komut, "mcp"]}[arac]
-    sil = {"claude": [bin_yolu, "mcp", "remove", "--scope", "user", SUNUCU_ADI],
-           "codex": [bin_yolu, "mcp", "remove", SUNUCU_ADI], "agy": [bin_yolu, "mcp", "remove", SUNUCU_ADI]}[arac]
+    ekle = {"claude": [bin_yolu, "mcp", "add", "--scope", "user", ad, "--", komut, "mcp"],
+            "codex": [bin_yolu, "mcp", "add", ad, "--", komut, "mcp"],
+            "agy": [bin_yolu, "mcp", "add", ad, komut, "mcp"]}[arac]
+    sil = {"claude": [bin_yolu, "mcp", "remove", "--scope", "user", ad],
+           "codex": [bin_yolu, "mcp", "remove", ad], "agy": [bin_yolu, "mcp", "remove", ad]}[arac]
     if goster:
         return True, [" ".join(ekle)]
     if arac == "agy":
         _k, cikti = _calistir([bin_yolu, "mcp", "list"])
-        var = re.search(rf"(^|\W){SUNUCU_ADI}(\W|$)", cikti) is not None
+        var = re.search(rf"(^|\W){ad}(\W|$)", cikti) is not None
     else:
-        var = _calistir([bin_yolu, "mcp", "get", SUNUCU_ADI])[0] == 0
+        var = _calistir([bin_yolu, "mcp", "get", ad])[0] == 0
     yeni_kayit = not var or force
     if not yeni_kayit:
         notlar.append(_("zaten kayıtlı (yenilemek için --force)", "already registered (--force to renew)"))
@@ -296,7 +323,7 @@ def mcp_kaydet(arac: str, bin_yolu: str | None, komut: str, force: bool, goster:
         if _baglanti_mi(ayar):
             return False, [_baglanti_mi(ayar)]
         try:
-            yedek = yedekle(ayar)
+            yedek = yedekle(ayar, urun.yedek_oneki)
         except OSError as e:
             return False, [str(e)]
         if yedek:
@@ -316,13 +343,16 @@ def mcp_kaydet(arac: str, bin_yolu: str | None, komut: str, force: bool, goster:
         notlar.append(_("kaydedildi: ", "registered: ") + " ".join(ekle[1:]))
     if arac == "codex" and yeni_kayit:
         try:
-            notlar.append(codex_suresini_ayarla(codex_ayar_dosyasi()))
+            notlar.append(codex_suresini_ayarla(codex_ayar_dosyasi(), urun))
         except OSError as e:
             notlar.append(_(f"codex: ayar dosyası okunamadı: {e}", f"codex: could not read the config file: {e}"))
     return True, notlar
 
 
 def bin_bul(arac: str, cfg: dict) -> str | None:
+    if arac == VSCODE:                     # VS Code bir komutla değil, kayıt dosyasıyla bağlanır
+        from . import vscode
+        return vscode.MARKA if vscode.kurulu_mu() else None
     yapilandirilan = (cfg.get("bins") or {}).get(arac)
     if isinstance(yapilandirilan, str) and yapilandirilan:
         bulunan = shutil.which(os.path.expanduser(yapilandirilan))
@@ -357,11 +387,11 @@ def numarayla_sec(liste: list[str], soru: str, girdi=input, out=print) -> list[s
     return [a for i, a in enumerate(liste, 1) if i in numaralar] or None
 
 
-def secimi_sor(cfg: dict, girdi=input, out=print) -> list[str] | None:
+def secimi_sor(cfg: dict, girdi=input, out=print, urun: Urun = PANEL) -> list[str] | None:
     """Bulunan ajan araçlarını listeler ve hangilerine kurulacağını sorar; onay olmadan hiçbir şey seçilmez.
     Dönüş: seçilen araçlar ya da None (vazgeçildi, geçersiz yanıt ya da araç yok)."""
-    binler = {a: bin_bul(a, cfg) for a in ARAC_SIRASI}
-    bulunan = [a for a in ARAC_SIRASI if binler[a]]
+    binler = {a: bin_bul(a, cfg) for a in TUM_ARACLAR}
+    bulunan = [a for a in TUM_ARACLAR if binler[a]]
     if not bulunan:
         out(_("Bu bilgisayarda desteklenen bir ajan aracı bulunamadı (Claude Code, Codex, Antigravity, Kimi Code).",
               "No supported agent tool was found on this computer (Claude Code, Codex, Antigravity, Kimi Code)."))
@@ -369,11 +399,13 @@ def secimi_sor(cfg: dict, girdi=input, out=print) -> list[str] | None:
     out(_("Bu bilgisayarda bulunan ajan araçları:", "Agent tools found on this computer:"))
     for i, a in enumerate(bulunan, 1):
         out(f"  {i}. {MARKA[a]}  ({binler[a]})")
-    eksik = [MARKA[a] for a in ARAC_SIRASI if not binler[a]]
+    eksik = [MARKA[a] for a in TUM_ARACLAR if not binler[a]]
     if eksik:
         out(_(f"Kurulu değil, listede yok: {', '.join(eksik)}", f"Not installed, not listed: {', '.join(eksik)}"))
-    out(_("Seçtiğiniz her araca bir beceri dosyası (SKILL.md) ve panelin MCP kaydı eklenir.",
-          "Each tool you choose gets a skill file (SKILL.md) and the panel's MCP registration."))
+    out(_(f"Seçtiğiniz her araca bir beceri dosyası (SKILL.md) ve {urun.ad} MCP kaydı eklenir (VS Code'a yalnız MCP "
+          f"kaydı; VS Code'da önerilen yol pazar yeri eklentisidir).",
+          f"Each tool you choose gets a skill file (SKILL.md) and the {urun.ad} MCP registration (VS Code gets the MCP "
+          f"registration only; the marketplace plugin is the recommended way there)."))
     secilen = numarayla_sec(bulunan, _("Hangilerine kurulsun?", "Install to which?"), girdi, out)
     if not secilen:
         return None
@@ -422,15 +454,15 @@ def eski_ortak_kopyayi_tasi(cfg: dict, secilen: list[str], binler: dict, *, forc
 
 
 def calistir(cfg: dict, araclar: list[str] | None, *, beceri: bool = True, mcp: bool = True, force: bool = False,
-             goster: bool = False, out=print) -> int:
-    binler = {a: bin_bul(a, cfg) for a in ARAC_SIRASI}
-    secilen = araclar or [a for a in ARAC_SIRASI if binler[a]]
+             goster: bool = False, out=print, urun: Urun = PANEL) -> int:
+    binler = {a: bin_bul(a, cfg) for a in TUM_ARACLAR}
+    secilen = araclar or [a for a in TUM_ARACLAR if binler[a]]
     if not secilen:
         out(_("Kurulu ajan aracı bulunamadı (claude, codex, agy, kimi). --tools ile seçin.",
               "No agent tool found (claude, codex, agy, kimi). Choose with --tools."))
         return 2
     try:
-        komut = panel_komutu()
+        komut = panel_komutu(urun)
     except FileNotFoundError as e:
         out(str(e))
         return 2
@@ -447,29 +479,40 @@ def calistir(cfg: dict, araclar: list[str] | None, *, beceri: bool = True, mcp: 
               "KIMI_CODE_HOME)."))
     for arac in secilen:
         out(f"\n{MARKA[arac]}" + ("" if binler[arac] else _(" (kurulu değil)", " (not installed)")))
-        if beceri:
+        if beceri and arac == VSCODE:
+            out(f"  {_('beceri', 'skill')}: " + _("VS Code'a yazılmaz; beceri pazar yeri eklentisiyle gelir "
+                                                  "(chat.plugins.marketplaces). Araçlar MCP kaydıyla da çalışır.",
+                                                  "not written for VS Code; the skill comes with the marketplace "
+                                                  "plugin (chat.plugins.marketplaces). The tools also work with the "
+                                                  "MCP registration alone."))
+        elif beceri:
             klasor = beceri_klasoru(arac)
             if arac in ortak:
                 hata = True
                 out(f"  {_('beceri', 'skill')}: " + _("yazılmadı (klasör başka bir araçla ortak)",
                                                       "not written (the folder is shared with another tool)"))
             elif goster:
-                out(f"  {_('beceri', 'skill')}: {klasor / SUNUCU_ADI / 'SKILL.md'}")
+                out(f"  {_('beceri', 'skill')}: {klasor / urun.ad / 'SKILL.md'}")
             else:
-                durum, mesaj = beceri_yaz(klasor, force)
+                durum, mesaj = beceri_yaz(klasor, force, urun)
                 hata |= durum == "hata"
                 out(f"  {_('beceri', 'skill')}: {mesaj}")
         if mcp:
-            ok, notlar = mcp_kaydet(arac, binler[arac], komut, force, goster)
+            ok, notlar = mcp_kaydet(arac, binler[arac], komut, force, goster, urun)
             hata |= not ok
             for n in notlar:
                 out(f"  MCP: {n}")
             if arac == "kimi":
-                out("  " + _("Not: Kimi Code kullanıcıya MCP üzerinden soru soramıyor (elicitation yok). İnceleme "
-                             "başlatma, karar adımı kararları ve son kabul için `theaipanel ui` ya da komut satırını kullanın.",
-                             "Note: Kimi Code cannot ask you questions over MCP (no elicitation). Use `theaipanel ui` "
-                             "or the command line to start a review, decide at the gate and give final acceptance."))
-    if beceri and not set(secilen) & ortak:
+                out("  " + _(f"Not: Kimi Code kullanıcıya MCP üzerinden soru soramıyor (elicitation yok). Onay "
+                             f"isteyen adımlar için `{urun.ad} ui` ya da komut satırını kullanın.",
+                             f"Note: Kimi Code cannot ask you questions over MCP (no elicitation). Use `{urun.ad} ui` "
+                             f"or the command line for the steps that need your approval."))
+            if arac == VSCODE and not goster:
+                out("  " + _("Not: VS Code'da onaylar sohbetteki soru kartıyla gelir; kart gösterilemezse adım durur, "
+                             "tarayıcı açılmaz. Kısıtlı Mod'da (güvenilmeyen klasör) MCP sunucuları çalışmaz.",
+                             "Note: in VS Code approvals come as a question card in chat; if the card cannot be shown "
+                             "the step stops and no browser opens. MCP servers do not run in Restricted Mode."))
+    if beceri and urun.eski_ortak and not set(secilen) & ortak:
         out("")
         hata |= eski_ortak_kopyayi_tasi(cfg, secilen, binler, force=False, goster=goster, out=out)
     if not goster:

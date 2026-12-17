@@ -128,7 +128,39 @@ def main(argv=None, girdi=input) -> int:
     p = alt.add_parser("ui", help=_("onay sayfası (Kimi, Antigravity)", "approval page (Kimi, Antigravity)"))
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--no-browser", action="store_true")
+    araclar = ",".join(c.TUM_ARACLAR)
+    p = alt.add_parser("integrate", help=_(
+        "ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code; VS "
+        "Code'a yalnız MCP kaydı)",
+        "connect to agent tools: skill file and MCP server (VS Code gets the MCP registration only)"))
+    p.add_argument("--tools", dest="araclar", metavar=_("araçlar", "tools"), help=_(
+        f"virgülle: {araclar}. Verilmezse: bulunan araçlar listelenir ve hangilerine kurulacağı sorulur",
+        f"comma-separated: {araclar}. Without it, the tools found are listed and you are asked"))
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--skill-only", dest="yalniz_beceri", action="store_true",
+                   help=_("yalnızca beceri dosyası", "skill file only"))
+    g.add_argument("--mcp-only", dest="yalniz_mcp", action="store_true", help=_("yalnızca MCP kaydı", "MCP only"))
+    p.add_argument("--dry-run", dest="goster", action="store_true",
+                   help=_("yapılacakları yazar, hiçbir şeyi değiştirmez", "shows the plan, changes nothing"))
+    p.add_argument("--force", action="store_true",
+                   help=_("var olan kaydı ve beceri dosyasını yeniler", "renews the existing entry and skill file"))
+    p = alt.add_parser("uninstall", help=_(
+        "integrate ile kurulanları kaldırır (beceri klasörü Çöp Sepeti'ne, MCP kaydı silinir; önce sorar). Görevler "
+        "ve program kalır",
+        "removes what integrate installed (asks first). Tasks and the program stay"))
+    p.add_argument("--tools", dest="araclar", metavar=_("araçlar", "tools"),
+                   help=_(f"virgülle: {araclar}", f"comma-separated: {araclar}"))
+    p.add_argument("--dry-run", dest="goster", action="store_true",
+                   help=_("bulunanları yazar, hiçbir şeyi değiştirmez", "lists what was found, changes nothing"))
+    p.add_argument("--yes", action="store_true", help=_("sormaz", "does not ask"))
+    p = alt.add_parser("doctor", help=_(
+        "model çağırmadan kurulumu denetler: sürümler, panel çekirdeği, ajan araçları, entegrasyonlar ve VS Code'da "
+        "çift kayıt",
+        "checks the setup without calling a model: versions, panel core, agent tools, integrations, VS Code duplicates"))
+    p.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.komut in ("integrate", "uninstall", "doctor"):
+        return _kurulum(a, girdi)
     if a.komut in ("mcp", "ui"):                   # masaüstü uygulamasından açıldıysa PATH eksik olabilir
         from .mcp import kabuk_ortamini_ekle
         kabuk_ortamini_ekle()
@@ -148,6 +180,105 @@ def main(argv=None, girdi=input) -> int:
     except KeyboardInterrupt:
         print(_("Durduruldu; aynı komut kaldığı yerden sürdürür.", "Stopped; the same command resumes."), file=sys.stderr)
         return 130
+
+
+URUN = c.Urun("theaiworkers", lambda: pathlib.Path(__file__).with_name("veri") / "SKILL.md", "theaiworkers")
+
+
+def _araclari_ayikla(metin: str | None) -> list[str] | None:
+    araclar = [x.strip() for x in (metin or "").split(",") if x.strip()] or None
+    if araclar and any(x not in c.TUM_ARACLAR for x in araclar):
+        raise ValueError(_(f"Geçersiz araç; seçenekler: {', '.join(c.TUM_ARACLAR)}",
+                           f"Invalid tool; choices: {', '.join(c.TUM_ARACLAR)}"))
+    return araclar
+
+
+def _kurulum(a, girdi) -> int:
+    """integrate / uninstall / doctor: panelin ortak kodu (theaipanel.cekirdek) ürün adıyla çağrılır."""
+    import yaml
+    try:
+        cfg = ayarlar.yukle(a.config)
+    except (OSError, UnicodeError, yaml.YAMLError):
+        cfg = {}                                    # kurulum adımları rolleri kullanmaz; doctor ayrıca söyler
+        bozuk = True
+    else:
+        bozuk = False
+    try:
+        araclar = _araclari_ayikla(getattr(a, "araclar", None))
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return CIKIS_KULLANIM
+    if a.komut == "integrate":
+        if not araclar and not a.goster:
+            if not sys.stdin.isatty() and girdi is input:
+                print(_("Hangi araçlara kurulacağını --tools ile seçin (ör. --tools claude,vscode). Önce görmek "
+                        "için: theaiworkers integrate --dry-run",
+                        "Choose the tools with --tools (e.g. --tools claude,vscode). To see them first: "
+                        "theaiworkers integrate --dry-run"))
+                return CIKIS_KULLANIM
+            araclar = c.entegre_secimi_sor(cfg, girdi=girdi, urun=URUN)
+            if not araclar:
+                return 0
+        return c.entegre_et(cfg, araclar, beceri=not a.yalniz_mcp, mcp=not a.yalniz_beceri, force=a.force,
+                            goster=a.goster, urun=URUN)
+    if a.komut == "uninstall":
+        if not a.goster and not a.yes and not sys.stdin.isatty() and girdi is input:
+            print(_("Soru sorulamıyor. Önce görmek için: theaiworkers uninstall --dry-run; onaylıyorsanız --yes "
+                    "ekleyin.", "Cannot ask. To see first: theaiworkers uninstall --dry-run; add --yes if you agree."))
+            return CIKIS_KULLANIM
+        return c.entegrasyonu_kaldir(cfg, URUN, goster=a.goster, evet=a.yes, araclar=araclar, girdi=girdi)
+    return _doctor(cfg, bozuk, a.json)
+
+
+def _doctor(cfg: dict, bozuk: bool, as_json: bool) -> int:
+    import shutil
+    ent = c.entegrasyon_durumu(cfg, URUN)
+    engeller, uyarilar = [], list(ent["uyarilar"])
+    if bozuk:
+        engeller.append(_("panelin yapılandırma dosyası okunamadı (theaipanel doctor ayrıntıyı söyler)",
+                          "the panel's config file could not be read (theaipanel doctor tells more)"))
+    araclar = {}
+    for info in c.catalog():
+        if info.name in ("sahte", "fake"):
+            continue
+        if info.yerlesik:                           # ör. ollama: komut değil, yerel servis
+            yol = "yerlesik" if c.ADAPTERS[info.name].kurulu_mu() else None
+        else:
+            yol = shutil.which(info.bin_name) if info.bin_name else None
+        araclar[info.name] = {"kurulu": bool(yol), "yol": yol}
+    if not any(v["kurulu"] for v in araclar.values()):
+        engeller.append(_("işçi olarak kullanılabilecek bir yapay zekâ aracı bulunamadı (claude, codex, agy, kimi "
+                          "ya da ollama)", "no AI tool usable as a worker was found (claude, codex, agy, kimi or ollama)"))
+    rapor = {"surum": __version__, "panel_surumu": c.PANEL_SURUMU, "cekirdek": c.CEKIRDEK_SURUMU,
+             "gorev_klasoru": str(ayarlar.gorev_klasoru(cfg)), "isci_araclari": araclar,
+             "entegrasyon": ent["araclar"], "vscode": ent["vscode"], "engeller": engeller, "uyarilar": uyarilar}
+    if as_json:
+        _yaz(rapor)
+    else:
+        print(f"theaiworkers {__version__} · theaipanel {c.PANEL_SURUMU} · " + _("çekirdek", "core")
+              + f" {c.CEKIRDEK_SURUMU}")
+        print(_(f"Görev klasörü: {rapor['gorev_klasoru']}", f"Task folder: {rapor['gorev_klasoru']}"))
+        print(_("İşçi olabilecek araçlar: ", "Tools usable as workers: ")
+              + (", ".join(k for k, v in araclar.items() if v["kurulu"]) or _("yok", "none")))
+        print(_("Entegrasyon (beceri · MCP kaydı):", "Integration (skill · MCP entry):"))
+        for arac, d in ent["araclar"].items():
+            if not d["kurulu"] and not d["beceri"] and not d["mcp"]:
+                continue
+            beceri = "-" if d["beceri"] is None else (_("var", "yes") if d["beceri"] else _("yok", "no"))
+            print(f"  {d['ad']}: " + _("beceri", "skill") + f" {beceri} · MCP "
+                  + (_("var", "yes") if d["mcp"] else _("yok", "no")))
+        eklenti = ent["vscode"].get("eklenti") or []
+        if eklenti:
+            print("  VS Code: " + _("eklenti", "plugin") + " " + ", ".join(
+                f"{e['pazar']}{' ' + str(e['surum']) if e.get('surum') else ''}" for e in eklenti))
+        for baslik, liste in ((_("Engeller:", "Blockers:"), engeller), (_("Uyarılar:", "Warnings:"), uyarilar)):
+            if liste:
+                print("\n" + baslik)
+                for satir in liste:
+                    print(f"  - {satir}")
+        if not engeller and not uyarilar:
+            print("\n" + _("Engel ya da uyarı yok.", "No blockers or warnings."))
+    return 1 if engeller else 0
 
 
 def _komut(a, cfg: dict, girdi) -> int:

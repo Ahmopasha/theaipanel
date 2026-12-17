@@ -261,7 +261,7 @@ class TestOnayVeTur(unittest.TestCase):
     def test_ilk_turda_asgari_hakem_sayisi_aranir(self):
         ad = self.t.yeni(self.i)
         self.assertEqual(self.cfg["min_reviewers"], 2)
-        self.i.politika = lambda soru: {"action": "accept", "content": {"onay": True}}
+        self.i.politika = test_mcp.evet
         cagir = rnd.call_with_retry
 
         def iki_hakem_eksik(*args, **kwargs):
@@ -287,7 +287,7 @@ class TestOnayVeTur(unittest.TestCase):
             ayar = calisma_ayarlari(run)
             ayar["reviewers"].append({"id": "yeni-hakem", "adapter": "sahte", "model": "sahte-2", "enabled": True})
             calisma_ayarlarini_yaz(run, ayar)
-            return {"action": "accept", "content": {"onay": True}}
+            return test_mcp.evet(soru)
 
         self.i.politika = ilk_soruda_degistir
         self.i.arac("panel_start_review", work=ad, rubric="general")

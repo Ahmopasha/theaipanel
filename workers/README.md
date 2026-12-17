@@ -26,7 +26,7 @@ veri koruma, kullanım kaydı, MCP sunucusu) kullanır.
 pipx install theaiworkers
 ```
 
-theaipanel 0.11.2 ya da daha yenisi gerekir; birlikte kurulur. İki paketin uyumunu panelin çekirdek sürümü (`CEKIRDEK_SURUMU`) belirler: uyumsuz bir panelle `theaiworkers` açılışta durur ve ikisini birlikte güncellemenizi söyler.
+theaipanel 0.12.0 ya da daha yenisi gerekir; birlikte kurulur. İki paketin uyumunu panelin çekirdek sürümü (`CEKIRDEK_SURUMU`) belirler: uyumsuz bir panelle `theaiworkers` açılışta durur ve ikisini birlikte güncellemenizi söyler.
 
 Eklenti olarak (theaipanel eklentisinden ayrı kurulur):
 
@@ -34,6 +34,15 @@ Eklenti olarak (theaipanel eklentisinden ayrı kurulur):
 |---|---|
 | Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaiworkers@ahmopasha` |
 | Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaiworkers@ahmopasha` |
+| VS Code | `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ayarı, sonra sohbetin eklenti listesinden `theaiworkers` |
+
+Eklenti yerine yalnız MCP kaydı ve beceri dosyası için: `theaiworkers integrate` (araçları sorar; `--tools
+claude,codex,vscode`, `--dry-run`). Geri almak `theaiworkers uninstall`, durum ve çift kayıt uyarıları
+`theaiworkers doctor`. Aynı araçta eklentiyle `integrate`'i birlikte kullanmayın.
+
+VS Code'da onaylar (Kapı 1 ve Kapı 2) sohbetteki soru kartıyla gelir: «Vazgeç» ya da eylemin adı («Ekip planını
+onayla», «Dosyaları çalışma ağacına yaz»). Yalnız eylemin adı onay sayılır; kart kapanır ya da gösterilemezse adım
+durur, tarayıcıda onay sayfası açılmaz.
 
 ## Kullanım
 

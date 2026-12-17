@@ -4,6 +4,51 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 
 ## [Yayımlanmadı]
 
+## [0.12.0] - 2026-12-17
+
+VS Code desteğinin Python tarafı (Aşama 1); TheAIWorkers 0.1.2 ile birlikte. Çalışma ve görev klasörlerinin biçimi
+değişmedi. Gerileme testleri `tests/test_vscode_012.py` içinde.
+
+### Eklendi
+- **VS Code hedefi.** `theaipanel integrate|uninstall --tools vscode` panelin MCP kaydını
+  `$COPILOT_HOME/mcp-config.json` dosyasına yazar ya da siler. Yalnız kendi anahtarına dokunur, önce yedek alır;
+  bozuk, yorum satırlı ya da bağlantı olan dosyaya yazmaz; ikinci çalıştırma bir şey değiştirmez. Eklenti
+  kuruluysa kayıt atlanır (`--force`). VS Code'a beceri dosyası yazılmaz (beceri eklentiyle gelir).
+- **Çift kayıt uyarısı.** `doctor`, aynı sunucunun hem eklentiyle hem elle (ya da birden çok adla) kayıtlı olduğunu
+  VS Code'un bütün MCP kaynaklarında (Copilot `mcp-config.json`, profil ve çalışma alanı `mcp.json`) arar ve uyarır.
+- **`theaipanel ui --json-ready --parent-stdin`** (düzenleyici eklentileri için): tarayıcı açılmaz; hazır olunca
+  stdout'a tek satır JSON yazılır (ready, format, product, version, host, port, url, token, token_header, pid);
+  insan için iletiler stderr'e gider. Ebeveynin stdin'i kapanınca sunucu süren işleri bekleyip kapanır.
+- `cekirdek`, ürün tanımı (`Urun`) ile ortak `entegre_et`, `entegrasyonu_kaldir`, `entegrasyon_durumu`,
+  `hazir_satiri` ve `ebeveyni_izle`'yi dışa aktarır; TheAIWorkers kendi kurulum komutlarını bunlarla yapar.
+
+### Değişti
+- **Onay kartı açık seçimli.** MCP onayları evet/hayır kutusu yerine «Vazgeç» ve eylemin adını («Gönder ve başlat»,
+  «Kaydet», «Devam et», «Bitir» …) içeren, varsayılansız tek seçimli bir listedir; yalnız eylemin adı birebir
+  seçilirse onay sayılır. VS Code tek sorulu kartı tıklandığı anda gönderdiği için bir «Yes» tıklaması işi
+  başlatıyordu; artık onay için eylemin adını seçmek gerekir, `true` gibi yanıtlar reddedilir.
+- **VS Code'da tarayıcı yedeği yok.** Düzenleyici istemcilerde (VS Code ve türevleri) ya da
+  `THEAIPANEL_TARAYICI_YOK` ortam değişkeniyle kart gösterilemez, reddedilir ya da kapatılırsa adım durur; web
+  sayfası açılmaz. `panel_status` bunu `tarayici_yedegi` alanıyla bildirir.
+- **VS Code'da soru metni kod bloğunda.** VS Code soruyu Markdown olarak işlediği için Kapı 2'deki yamanın `-`/`+`
+  satırları madde imine dönüşüp işaretini yitiriyordu. Düzenleyici istemcilerde soru artık kod bloğu olarak gider;
+  dosya ya da model metnindeki Markdown (bağlantı, başlık) işlenmez.
+- **TheAIWorkers Kapı 1 kartı kullanıcının dilinde.** Plan ajanın dilinde kaydedildiğinde denetim uyarıları kartta
+  İngilizce görünüyordu; ekran artık kişi diliyle yeniden üretilir.
+- **Proje klasörü istemciden.** Sunucu, istemcinin bildirdiği proje klasörlerinden (MCP roots) birinin dışında
+  başlatıldıysa (VS Code'un Local kipi sunucuyu ev klasöründe başlatır) ilk araç çağrısında klasörü istemciden sorar
+  ve onu kullanır. Yalnız yerel, var olan klasörler kabul edilir; istemci yanıt vermezse başlatıldığı klasörde kalır.
+- **Sohbetler arası kilit.** Bir çalışma için açık soru artık bir dosya kilidiyle (`.kapi`) tutulur: VS Code'un her
+  sohbet için açtığı ayrı sunucu süreçleri aynı adımı iki kez soramaz ve yapamaz.
+
+### TheAIWorkers 0.1.2
+- `theaiworkers integrate|uninstall|doctor` (panelin ortak yardımcılarıyla; Claude Code, Codex, Antigravity, Kimi
+  Code ve VS Code). Beceri dosyası pakete eklendi.
+- VS Code'da Kapı 1 ve Kapı 2 soru kartıyla gelir («Ekip planını onayla», «Dosyaları çalışma ağacına yaz»); kart
+  yoksa onay sayfası kuyruğa alınmaz, adım durur. Kapı kilidi sohbetler arasında paylaşılır.
+- `theaipanel` bağımlılığı `>=0.12.0,<1`. Sürüm 0.2.0 değil 0.1.2: yeni komutlar kurulum ve tanı araçlarıdır;
+  0.2.0 bağlam dosyaları ve bölüm sırası için ayrıldı.
+
 ## [0.11.2] - 2026-12-17
 
 0.11.1 ve TheAIWorkers 0.1.0'ın iki dış incelemesinin bulguları; TheAIWorkers 0.1.1 ile birlikte. İncelemenin

@@ -9,18 +9,24 @@ olarak sunulmaz; ajan yalnızca öneri getirir. İstemci elicitation hiç destek
 sunucu web arayüzünü kendi sürecinde başlatır ve çalışmanın sayfasını kullanıcının tarayıcısında açar; karar orada,
 kullanıcının düğmeleriyle verilir. Oturum anahtarı ajana verilmez (yalnızca tarayıcıya gider). Pencere desteğini
 bildirip pencereyi göstermeden geri çeviren istemcide (Antigravity masaüstü) tarayıcı açılmaz: eklenti olarak
-kullanılan programın dışına çıkılmaz; ajan kullanıcıya pencerenin gösterilmediğini söyler. Okuma araçları (durum,
+kullanılan programın dışına çıkılmaz; ajan kullanıcıya pencerenin gösterilmediğini söyler. Düzenleyici istemcilerde
+(VS Code ve türevleri; ya da THEAIPANEL_TARAYICI_YOK ortam değişkeniyle) tarayıcı yedeği hiç yoktur: kart
+gösterilemez, reddedilir ya da kapatılırsa adım durur. Onay kartı tek seçimli bir listedir ("Vazgeç" ve eylemin
+adı, varsayılansız); yalnızca eylemin adı birebir seçilirse onay sayılır. Okuma araçları (durum,
 çalışma ayrıntısı) her istemcide çalışır.
 
 Onay, gösterilen içeriğe bağlıdır: başlatmada metin ve brief'in özeti, devamda kaydedilen kararlar, son kabulde son
 taslak soru sorulmadan önce okunur; yanıt geldiğinde değişmişse işlem yapılmaz. Bir çalışma için aynı anda tek soru
-açık olur. Kapıdaki devam yalnızca bu oturumda kullanıcının formda verdiği kararlarla yapılır.
+açık olur; aynı iş için başka bir sohbetin (başka bir sunucu sürecinin) sorusu da dosya kilidiyle (`.kapi`) beklemez,
+reddedilir. Kapıdaki devam yalnızca bu oturumda kullanıcının formda verdiği kararlarla yapılır.
 
 Sınır: elicitation yanıtını istemci (ajan aracı) iletir; sunucu yanıtın kullanıcıdan geldiğini ayrıca doğrulayamaz.
 Kabuk erişimi olan bir ajan paneli komut satırından da çalıştırabilir. Bu katman, dürüst ajanın kullanıcıyı atlamasını
 önler; kötü niyetli bir ajana karşı yalıtım değildir.
 
-Çalışma dizini kuralı: taslak yalnızca sunucunun başlatıldığı klasörün (ajanın projesi) içinden okunur;
+Çalışma dizini kuralı: taslak yalnızca sunucunun başlatıldığı klasörün (ajanın projesi) içinden okunur. Sunucu
+istemcinin bildirdiği proje klasörlerinin (MCP roots) dışında başlatıldıysa (VS Code'un Local kipi ev klasörünü
+verir) ilk araç çağrısında klasörü istemciden sorar ve ilkini kullanır;
 çalışmalar panelin kendi works_dir klasöründedir. Sunucu başka dosyaya dokunmaz.
 """
 from __future__ import annotations
@@ -30,6 +36,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import stat
 import sys
 import threading
@@ -57,7 +64,51 @@ def _istemci_ozeti(bilgi) -> dict:
     return {k: str(bilgi.get(k))[:60] for k in ("name", "version") if bilgi.get(k) is not None}
 
 
+KOK_SURESI = 10             # istemciden proje klasörünü (roots/list) beklerken en uzun süre (sn)
 ANINDA = 1.5                # bu süreden kısa ret: istemci büyük olasılıkla pencereyi hiç göstermedi
+TARAYICI_YOK_ORTAMI = "THEAIPANEL_TARAYICI_YOK"     # "1": pencere gösterilemeyince tarayıcı hiç açılmaz
+# İstemci adında bunlardan biri geçiyorsa düzenleyici kipi: pencere gösterilemeyen adım durur, tarayıcı açılmaz.
+# VS Code 1.151 ajan sunucusu "vscode-agent-host", klasik sohbet "Visual Studio Code" bildiriyor.
+DUZENLEYICI_ISTEMCILERI = ("vscode", "visual studio code", "code - oss", "code - insiders", "vscodium")
+KAPI_DOSYASI = ".kapi"      # sohbetler (süreçler) arası kapı kilidi: bir çalışma için aynı anda tek açık soru
+
+
+def duzenleyici_istemcisi_mi(ad) -> bool:
+    """İstemci adı (clientInfo.name) bir kod düzenleyicisine (VS Code ailesi) mi ait?"""
+    ad = str(ad or "").strip().lower()
+    return any(x in ad for x in DUZENLEYICI_ISTEMCILERI)
+
+
+def duz_metin(mesaj: str) -> str:
+    """Soruyu Markdown işleyen istemciler (VS Code) için kod bloğuna alır: yamanın +/- satırları madde imine,
+    girinti boşluğa dönüşmez; dosya ya da model metnindeki Markdown (bağlantı, başlık) işlenmez."""
+    en_uzun = max((len(m) for m in re.findall(r"`+", mesaj)), default=0)
+    cit = "`" * max(3, en_uzun + 1)
+    return f"{cit}text\n{mesaj}\n{cit}"
+
+
+def kok_secimi(kok: pathlib.Path, kokler) -> pathlib.Path | None:
+    """İstemcinin bildirdiği proje klasörleri (roots/list yanıtındaki file:// URI'ler) arasından sunucunun çalışacağı
+    klasör. Başlatıldığı klasör bunlardan birinin içindeyse değişmez (None). Değilse (ör. VS Code'un Local kipi
+    sunucuyu ev klasöründe başlatır) var olan ilk kök seçilir. Yalnız yerel, mutlak, var olan klasörler sayılır."""
+    adaylar = []
+    for k in kokler if isinstance(kokler, list) else []:
+        uri = k.get("uri") if isinstance(k, dict) else None
+        if not isinstance(uri, str):
+            continue
+        u = urllib.parse.urlparse(uri)
+        if u.scheme != "file" or u.netloc not in ("", "localhost"):
+            continue
+        yol = pathlib.Path(urllib.parse.unquote(u.path))
+        if yol.is_absolute() and yol.is_dir():
+            adaylar.append(yol.resolve())
+    if not adaylar or any(kok == a or a in kok.parents for a in adaylar):
+        return None
+    return adaylar[0]
+
+
+def tarayici_yasak_mi() -> bool:
+    return os.environ.get(TARAYICI_YOK_ORTAMI, "").strip().lower() in ("1", "true", "yes", "evet", "e")
 GUNLUK_ADI = ".mcp-gunluk.log"
 MAX_GUNLUK = 256 * 1024
 
@@ -116,6 +167,10 @@ class Sunucu:
         self.kok = kok.resolve()
         self.isler = IsYoneticisi()
         self.elicitation = False
+        self.istemci_adi = ""                               # initialize'daki clientInfo.name
+        self.kok_destegi = False                            # istemci roots/list'i yanıtlar mı?
+        self._kok_bakildi = False
+        self._kok_kilidi = threading.Lock()
         self._yaz_kilidi = threading.Lock()
         self._bekleyen: dict[str, tuple[threading.Event, list]] = {}
         self._sayac = 0
@@ -164,14 +219,36 @@ class Sunucu:
                             f"the client could not show the question: {yanit['error'].get('message')}"))
         return yanit.get("result") or {}
 
+    def tarayici_yedegi(self) -> bool:
+        """Pencere gösterilemeyince tarayıcıda sayfa açılabilir mi? Kod düzenleyicisinde (VS Code) ve
+        THEAIPANEL_TARAYICI_YOK=1 ile hayır: adım durur, kullanıcı isterse kendi terminalinden yapar."""
+        return not (tarayici_yasak_mi() or duzenleyici_istemcisi_mi(self.istemci_adi))
+
+    def _yedeksiz_mesaj(self) -> str:
+        return _(
+            f"Bu adım durdu; hiçbir şey gönderilmedi ya da değiştirilmedi. İstemci bu adım için soru penceresi "
+            f"göstermedi ve düzenleyici kipinde tarayıcı açılmaz. Kullanıcıya bunu söyleyin; kendiniz yeniden "
+            f"denemeyin, web arayüzünü ya da tarayıcıyı açmayın, komutu kendiniz çalıştırmayın. Kullanıcı isterse bu "
+            f"adımı kendi terminalinde `{self.komut_adi()} ui` ya da ilgili `{self.AD}` komutuyla yapabilir.",
+            f"This step stopped; nothing was sent or changed. The client did not show a question dialog for this "
+            f"step, and in editor mode no browser is opened. Tell the user so; do not retry on your own, do not "
+            f"start the web interface or open a browser, and do not run the command yourself. If the user wants, "
+            f"they can take this step in their own terminal with `{self.komut_adi()} ui` or the matching "
+            f"`{self.AD}` command.")
+
     def sor(self, mesaj: str, alanlar: dict, zorunlu: list[str] | None = None) -> dict:
         """Kullanıcıya istemci üzerinden sorar; kabul edilen form içeriğini döndürür, aksi hâlde Onaysiz."""
         if not self.elicitation:
+            if not self.tarayici_yedegi():
+                self.iz("pencere_yok", tarayici=False)
+                raise Onaysiz(self._yedeksiz_mesaj())
             raise Onaysiz(_(
                 "Bu istemci kullanıcıya doğrudan soru soramıyor (MCP elicitation yok). Bu adımı kullanıcı kendisi "
                 "yapmalı. ",
                 "This client cannot ask the user directly (no MCP elicitation). The user has to do this step. ")
                 + self._karar_sayfasi())
+        if duzenleyici_istemcisi_mi(self.istemci_adi):
+            mesaj = duz_metin(mesaj)
         if len(mesaj) > MAX_SORU:
             raise ValueError(_("soru çok uzun; kullanıcıya kesilmiş metin gösterilmez. Maddeleri kısaltın ya da "
                                "kullanıcı `theaipanel ui` üzerinden karar versin.",
@@ -243,16 +320,43 @@ class Sunucu:
 
     @contextlib.contextmanager
     def kapi(self, ad: str):
-        """Bir çalışma için aynı anda tek kapı işlemi (iki form birbirinin kararını ezmez)."""
+        """Bir çalışma için aynı anda tek kapı işlemi (iki form birbirinin kararını ezmez). VS Code her sohbet için
+        ayrı süreç açar: süreç içi kilide ek olarak çalışma klasöründeki `.kapi` dosyası işletim sistemi kilidiyle
+        tutulur, böylece iki sohbet aynı çalışma için aynı anda soru açamaz (süreç ölünce kilit kendiliğinden düşer)."""
+        from .kilit import Kilitli, calisma_kilidi
         with self._kapi_genel:
             kilit = self._kapi_kilitleri.setdefault(str(ad), threading.Lock())
+        acik = Onaysiz(_("bu çalışma için kullanıcıya zaten bir soru açık (bu ya da başka bir sohbette); önce onu "
+                         "yanıtlayın",
+                         "a question for this work is already open for the user (in this or another chat); answer "
+                         "it first"))
         if not kilit.acquire(blocking=False):
-            raise Onaysiz(_("bu çalışma için kullanıcıya zaten bir soru açık; önce onu yanıtlayın",
-                            "a question for this work is already open for the user; answer it first"))
+            raise acik
         try:
-            yield
+            klasor = self.kapi_klasoru(ad)
+            if klasor is None:
+                yield
+                return
+            try:
+                dosya_kilidi = calisma_kilidi(klasor, KAPI_DOSYASI, olustur=False)
+                dosya_kilidi.__enter__()
+            except Kilitli:
+                raise acik from None
+            try:
+                yield
+            finally:
+                dosya_kilidi.__exit__(None, None, None)
         finally:
             kilit.release()
+
+    def kapi_klasoru(self, ad) -> pathlib.Path | None:
+        """Kapı dosyasının durduğu çalışma klasörü; yoksa ya da ad geçersizse None (yalnız süreç içi kilit)."""
+        from .hizmet import calismalar as hz
+        try:
+            d = hz.calisma_yolu(ad)
+        except (ValueError, TypeError, hz.HizmetHatasi):
+            return None
+        return d if d.is_dir() and not d.is_symlink() else None
 
     def iz(self, olay: str, **alan) -> None:
         """Tanı günlüğü: works_dir/.mcp-gunluk.log (istemci, yetenekler, soruların sonucu). Metin ve anahtar yazılmaz."""
@@ -296,8 +400,15 @@ class Sunucu:
             "item's title.")
 
     def onayla(self, mesaj: str, etiket: str) -> None:
-        icerik = self.sor(mesaj, {"onay": {"type": "boolean", "title": etiket, "default": False}}, ["onay"])
-        if icerik.get("onay") is not True:
+        """Tek seçimlik onay: "Vazgeç" ya da eylemin adı (ör. "Gönder ve başlat"). Evet/Hayır kutusu kullanılmaz:
+        VS Code tek soruluk formu seçime tıklanır tıklanmaz gönderir; düğmede ne yapılacağı yazmalı. Yalnızca
+        gösterilen eylem adının aynısı onay sayılır (boş, eksik ya da başka bir yanıt onay değildir)."""
+        vazgec = kisi("Vazgeç", "Cancel")
+        alan = {"type": "string", "title": kisi("Seçiminiz", "Your choice"), "enum": [vazgec, etiket],
+                "description": kisi(f"Onaylamak için \"{etiket}\" seçin; tıklayınca hemen uygulanır.",
+                                    f"Choose \"{etiket}\" to confirm; it takes effect as soon as you click.")}
+        icerik = self.sor(mesaj, {"onay": alan}, ["onay"])
+        if icerik.get("onay") != etiket:
             raise Onaysiz(_("kullanıcı onaylamadı", "the user did not confirm"))
 
     # --- döngü -------------------------------------------------------------------------------
@@ -324,6 +435,8 @@ class Sunucu:
                     bekleyen[0].set()
                 continue
             if "id" not in ileti:                          # bildirim
+                if ileti.get("method") == "notifications/roots/list_changed":
+                    self._kok_bakildi = False
                 if ileti.get("method") == "notifications/cancelled":
                     hedef = str((ileti.get("params") or {}).get("requestId"))
                     self._iptal.add(hedef)
@@ -369,12 +482,16 @@ class Sunucu:
                 el = (p.get("capabilities") or {}).get("elicitation")
                 # Boş nesne = form (geriye uyum); yalnızca "url" bildiren istemciye form gönderilmez.
                 self.elicitation = isinstance(el, dict) and (not el or "form" in el)
+                bilgi = p.get("clientInfo")
+                self.istemci_adi = str(bilgi.get("name") or "")[:80] if isinstance(bilgi, dict) else ""
+                self.kok_destegi = isinstance((p.get("capabilities") or {}).get("roots"), dict)
                 from .ortam import SON_EKLENEN
                 self.iz("baglanti", istemci=_istemci_ozeti(p.get("clientInfo")),
                         yetenekler=sorted(str(k)[:40] for k in (p.get("capabilities") or {}))[:20]
                         if isinstance(p.get("capabilities"), dict) else [],
                         elicitation=sorted(str(k)[:20] for k in el)[:10] if isinstance(el, dict) else bool(el),
-                        protokol=str(istenen)[:20], kabuktan=list(SON_EKLENEN))
+                        protokol=str(istenen)[:20], kabuktan=list(SON_EKLENEN),
+                        tarayici_yedegi=self.tarayici_yedegi())
                 if os.environ.get("THEAIPANEL_MCP_IZ"):
                     print(f"theaipanel mcp: istemci {p.get('clientInfo')} yetenekler {p.get('capabilities')}",
                           file=sys.stderr, flush=True)
@@ -406,8 +523,28 @@ class Sunucu:
         islev = getattr(self, f"_a_{ad}", None) if isinstance(ad, str) and ad.startswith(self.ONEK) else None
         if islev is None:
             return {"content": [{"type": "text", "text": f"unknown tool: {ad}"}], "isError": True}
+        self.koku_esitle()
         with dil.ajan_icin():                   # ajana dönen yanıtlar İngilizce; pencereler kisi() ile Türkçe
             return self._arac_calistir(islev, a)
+
+    def koku_esitle(self) -> None:
+        """Sunucu proje klasörünün dışında başlatıldıysa (VS Code'un Local kipi ev klasörünü verir) klasörü
+        istemciden sorar (MCP roots). Yanıt gelmezse ya da kök yoksa başlatıldığı klasörde kalır."""
+        if not self.kok_destegi or self._kok_bakildi:
+            return
+        with self._kok_kilidi:
+            if self._kok_bakildi:
+                return
+            self._kok_bakildi = True                    # yanıtsız istemci her çağrıda bekletmesin
+            try:
+                kokler = self.istek("roots/list", {}, sure=KOK_SURESI).get("roots")
+            except Onaysiz as e:
+                self.iz("kok_yok", neden=str(e)[:120])
+                return
+            yeni = kok_secimi(self.kok, kokler)
+            if yeni is not None:
+                self.iz("kok", eski=str(self.kok), yeni=str(yeni))
+                self.kok = yeni
 
     def _arac_calistir(self, islev, a: dict) -> dict:
         from .hizmet.hatalar import HizmetHatasi
@@ -454,6 +591,7 @@ class Sunucu:
         from .hizmet import calismalar as hz
         return {**hz.durum_bilgisi(self.cfg), "saglayicilar": self._saglayicilar(),
                 "kullaniciya_sorabilir": self.elicitation,
+                "tarayici_yedegi": self.tarayici_yedegi(),
                 "komut": _komut(),
                 "calismalar": hz.calismalar(self.isler)["calismalar"][:30],
                 "olcutler": hz.olcutler()["olcutler"]}
@@ -515,7 +653,7 @@ class Sunucu:
         satirlar = "; ".join(f"{k}: {', '.join(str(n) for n in v[:20])}" for k, v in (e.ek.get("satirlar") or {}).items())
         self.onayla(kisi(f"Veri koruma: {ne} içinde korunan desenler var (satırlar: {satirlar}). Yine de gönderilsin mi?",
                       f"Data guard: protected patterns found in {ne} (lines: {satirlar}). Send anyway?"),
-                    kisi("Evet, gönder", "Yes, send"))
+                    kisi("Gönder", "Send"))
 
     def _a_panel_new_work(self, a: dict) -> dict:
         from .hizmet import calismalar as hz
@@ -576,7 +714,7 @@ class Sunucu:
                           f"Text: {taslak.name}, {len(metin.split())} words; brief {len(brief.split())} words "
                           f"(digest {imza[:12]}).\n{kosul}\n{self._veri_metni(run_dir=run_dir)}\nThe text, brief and rubric go to these "
                           f"providers; a round uses quota. Start?"),
-                        kisi("Evet, gönder ve başlat", "Yes, send and start"))
+                        kisi("Gönder ve başlat", "Send and start"))
             # Onay, pencerede gösterilen alıcı listesine bağlıdır: soru açıkken hakem eklenir ya da çıkarılırsa
             # güncel listeyle yeniden sorulur; liste iş kilidi altında bir kez daha karşılaştırılır.
             govde = {"olcut": olcut, "imza": imza, "gonderim_onayi": iz}
@@ -597,7 +735,7 @@ class Sunucu:
                                          f"The roles, the gate mode or the round limit changed after you confirmed."
                                          f"\n{kosul}\nThe text, brief and rubric will now be sent to:\n"
                                          f"{self._veri_metni(run_dir=run_dir)}\nStart?"),
-                                    kisi("Evet, gönder ve başlat", "Yes, send and start"))
+                                    kisi("Gönder ve başlat", "Send and start"))
                         govde = {**govde, "gonderim_onayi": e.ek.get("alicilar_izi")}
                     else:
                         raise
@@ -675,7 +813,7 @@ class Sunucu:
                               + ("\n" + "\n".join(satirlar) if satirlar else "") + "\nBöyle kaydedilsin mi?",
                               f"'{ad}' round {kararlar['round']}: there is nothing to decide at this gate."
                               + ("\n" + "\n".join(satirlar) if satirlar else "") + "\nSave it as it is?"),
-                            kisi("Evet, kaydet", "Yes, save"))
+                            kisi("Kaydet", "Save"))
                 if self._karar_ozeti(ad, kararlar["round"]) != gosterilen:
                     raise Onaysiz(_("kararlar soru açıkken değişti; kaydedilmedi",
                                     "the decisions changed while the question was open; not saved"))
@@ -794,7 +932,7 @@ class Sunucu:
                           f"'{ad}': {b.get('mesaj') or ''}{karar_metni}\nApply these decisions and run the next "
                           f"step? {self._veri_metni(meta, run_dir=run_dir)} Uses quota."
                           + (" Failed reviewers are called again." if tekrar else "")),
-                        kisi("Evet, devam", "Yes, continue"))
+                        kisi("Devam et", "Continue"))
             degisti = _("çalışma ya da kararlar onaydan sonra değişti; devam edilmedi",
                         "the work or its decisions changed after confirmation; not continued")
             if self._kapi_durumu(ad) != once or hz.iz_farki(iz, hz.islem_izi(run_dir, self.cfg)):
@@ -830,7 +968,7 @@ class Sunucu:
                           f"çalışma onlarla birlikte biter.)",
                           f"'{ad}': {b.get('mesaj') or ''}\nDraft to accept as the final text: "
                           f"{taslak.relative_to(run_dir)} (digest {ozet[:12]}). Give final acceptance? (If records "
-                          f"are open, the work finishes with them.)"), kisi("Evet, bitir", "Yes, finish"))
+                          f"are open, the work finishes with them.)"), kisi("Bitir", "Finish"))
             degisti = _("taslak onaydan sonra değişti; bitirilmedi", "the draft changed after confirmation; not finished")
 
             def ayni() -> bool:

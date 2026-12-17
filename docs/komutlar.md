@@ -74,7 +74,7 @@ komutlar:
     ui            web arayüzünü açar (yalnızca bu bilgisayardan erişilir)
     skill         ajan araçları için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
     integrate     paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex,
-                  Antigravity, Kimi Code)
+                  Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı)
     uninstall     panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç sorar (önce
                   listeler; klasörler Çöp Sepeti'ne taşınır)
     mcp           paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)
@@ -359,13 +359,18 @@ seçenekler:
 theaipanel ui — web arayüzünü açar (yalnızca bu bilgisayardan erişilir)
 ====================================================================================================
 
-kullanım: theaipanel ui [-h] [--port sayı] [--no-browser] [--allow-sleep]
+kullanım: theaipanel ui [-h] [--port sayı] [--no-browser] [--json-ready] [--parent-stdin] [--allow-sleep]
 
 seçenekler:
-  -h, --help     bu yardımı gösterir
-  --port sayı    port numarası. Verilmezse: boş bir port
-  --no-browser   tarayıcıyı açmaz, yalnızca adresi yazar
-  --allow-sleep  panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
+  -h, --help      bu yardımı gösterir
+  --port sayı     port numarası. Verilmezse: boş bir port
+  --no-browser    tarayıcıyı açmaz, yalnızca adresi yazar
+  --json-ready    başka bir program için: sunucu hazır olunca standart çıktıya tek satır JSON yazar (port,
+                  adres, oturum anahtarı, sürüm); öteki iletiler standart hata akışına gider. Tarayıcıyı
+                  açmaz
+  --parent-stdin  başka bir program için: standart girdi kapanınca (başlatan program kapandı ya da çöktü)
+                  süren iş bitince kapanır. Bu kipte sayfalar kapanınca kendiliğinden kapanmaz
+  --allow-sleep   panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
 
 
 ====================================================================================================
@@ -381,15 +386,15 @@ seçenekler:
 
 
 ====================================================================================================
-theaipanel integrate — paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code)
+theaipanel integrate — paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı)
 ====================================================================================================
 
 kullanım: theaipanel integrate [-h] [--tools araçlar] [--skill-only | --mcp-only] [--dry-run] [--force]
 
 seçenekler:
   -h, --help       bu yardımı gösterir
-  --tools araçlar  virgülle: claude,codex,agy,kimi. Verilmezse: bulunan araçlar listelenir ve hangilerine
-                   kurulacağı sorulur
+  --tools araçlar  virgülle: claude,codex,agy,kimi,vscode. Verilmezse: bulunan araçlar listelenir ve
+                   hangilerine kurulacağı sorulur
   --skill-only     yalnızca beceri dosyası
   --mcp-only       yalnızca MCP kaydı
   --dry-run        yapılacakları yazar, hiçbir şeyi değiştirmez
@@ -404,8 +409,8 @@ kullanım: theaipanel uninstall [-h] [--tools araçlar] [--data] [--models] [--s
 
 seçenekler:
   -h, --help       bu yardımı gösterir
-  --tools araçlar  virgülle: claude,codex,agy,kimi. Verilmezse: kurulu olanlar araç araç listelenir ve
-                   hangilerinden kaldırılacağı sorulur
+  --tools araçlar  virgülle: claude,codex,agy,kimi,vscode. Verilmezse: kurulu olanlar araç araç listelenir
+                   ve hangilerinden kaldırılacağı sorulur
   --data           yalnızca çalışmalar klasöründeki panel çalışmalarını Çöp Sepeti'ne taşır (ayrıca sorulur;
                    klasördeki başka dosyalara dokunmaz)
   --models         yalnızca panelin indirdiği yerel modelleri siler (ayrıca sorulur)

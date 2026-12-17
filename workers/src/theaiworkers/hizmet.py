@@ -405,7 +405,9 @@ def plan_kaydet(cfg: dict, ad: str, ham) -> dict:
         v.update(plan=p, plan_ozeti=planlar.ozet(p), denetim=denetim, onay=None, plan_incelemesi=None)
         gorev.asama_gec(d, v, "plan_bekliyor", olay_yol=p["yol"], plan_ozeti=v["plan_ozeti"][:16])
         c.gunluk.ekle(d, "plan_kaydedildi", yol=p["yol"], hata=len(denetim["hatalar"]), uyari=len(denetim["uyarilar"]))
-    return {"denetim": denetim, "ekran": _kisiye(lambda: planlar.ekran(v, p, denetim)), "durum": durum(cfg, ad)}
+    # Ekran kullanıcının dilinde: denetimin uyarı ve veri notları kişi diliyle yeniden üretilir (kayıt ajan dilinde).
+    return {"denetim": denetim, "ekran": _kisiye(lambda: planlar.ekran(v, p, planlar.denetle(p, _kok(v), cfg, v))),
+            "durum": durum(cfg, ad)}
 
 
 def plan_incele_hazirla(cfg: dict, ad: str, iz: str | None = None):
@@ -459,7 +461,8 @@ def plan_onayla(cfg: dict, ad: str, iz: str | None = None) -> dict:
                   inceleme, v.get("baslik"), v.get("aciklama"))
 
         def ekran():
-            metin = planlar.ekran(v, p, denetim)
+            # Kişi dilinde yeniden üretilir (uyarı ve veri notları); onay izi yukarıdaki denetime bağlıdır.
+            metin = planlar.ekran(v, p, planlar.denetle(p, kok, cfg, v))
             if inceleme and inceleme.get("riskler"):
                 metin += "\n\n" + _("Yöneticinin plan incelemesi:", "The manager's review of the plan:") + "\n" + "\n".join(
                     f"  - [{r['tur']}] {r['aciklama']}" + (f" → {r['oneri']}" if r.get("oneri") else "")

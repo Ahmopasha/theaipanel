@@ -16,6 +16,8 @@ import mimetypes
 import pathlib
 import secrets
 import socket
+import sys
+import threading
 import time
 import urllib.parse
 
@@ -325,9 +327,47 @@ def kendiliginden_kapanmali(uyg: "Uygulama", simdi: float | None = None, sure: f
     return (time.monotonic() if simdi is None else simdi) - uyg.son_nabiz > sure
 
 
+HAZIR_BICIMI = 1            # --json-ready satırının biçim sürümü (alan kalkar ya da anlamı değişirse artar)
+
+
+def hazir_satiri(urun: str, surum: str, port: int, belirtec: str) -> str:
+    """--json-ready: başlatan programın okuyacağı tek satır. Türkçe insan metni ayrıştırılmasın diye makine biçimi;
+    anahtar adları İngilizce ve kararlı. Oturum anahtarı yalnız bu satırda ve başlatan programın borusunda kalır."""
+    import os
+    return json.dumps({"ready": True, "format": HAZIR_BICIMI, "product": urun, "version": surum,
+                       "host": "127.0.0.1", "port": port, "url": f"http://127.0.0.1:{port}/",
+                       "token": belirtec, "token_header": BELIRTEC_BASLIGI, "pid": os.getpid()},
+                      ensure_ascii=False)
+
+
+def ebeveyni_izle(girdi=None) -> threading.Event:
+    """--parent-stdin: standart girdi kapanınca (EOF) kurulan olayı döndürür. Başlatan program (ör. VS Code eklentisi)
+    kapanır ya da çökerse borusu kapanır; arayüz süren iş bitince kendiliğinden kapanır, yetim süreç kalmaz."""
+    olay = threading.Event()
+    akis = girdi if girdi is not None else sys.stdin.buffer
+
+    def oku():
+        try:
+            while akis.read(4096):
+                pass
+        except (OSError, ValueError):
+            pass
+        olay.set()
+
+    threading.Thread(target=oku, name="ebeveyn-stdin", daemon=True).start()
+    return olay
+
+
 def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_yolu=None,
-             kapanma_suresi: float | None = KAPANMA_SURESI) -> int:
+             kapanma_suresi: float | None = KAPANMA_SURESI, json_hazir: bool = False, ebeveyn_stdin: bool = False,
+             hazir_cikis=None, ebeveyn_girdisi=None) -> int:
     import webbrowser
+    if json_hazir:                       # standart çıktı yalnız hazır satırına ayrılır; insan metni stderr'e
+        tarayici = False
+        hazir_cikis = hazir_cikis or sys.stdout
+        out = (lambda *a, **k: print(*a, file=sys.stderr, flush=True)) if out is print else out
+    if ebeveyn_stdin:
+        kapanma_suresi = None            # yaşam süresini başlatan program yönetir
     try:
         sunucu, uyg = kur(cfg, port, config_yolu=config_yolu)
     except OSError as e:
@@ -336,9 +376,10 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
     adres = f"http://127.0.0.1:{uyg.port}/#t={uyg.belirtec}"   # # parçası sunucuya ve günlüklere gitmez
     out(_("The AI Panel arayüzü çalışıyor (yalnızca bu bilgisayardan erişilebilir).",
           "The AI Panel interface is running (reachable from this computer only)."))
-    out(_(f"Adres: {adres}", f"Address: {adres}"))
-    out(_("Bu adresi paylaşmayın: içindeki anahtar oturumunuzu açar. Durdurmak için Ctrl+C.",
-          "Do not share this address: its key opens your session. Press Ctrl+C to stop."))
+    if not json_hazir:                   # anahtarlı adres günlüğe (stderr) düşmesin: başlatan program satırdan alır
+        out(_(f"Adres: {adres}", f"Address: {adres}"))
+        out(_("Bu adresi paylaşmayın: içindeki anahtar oturumunuzu açar. Durdurmak için Ctrl+C.",
+              "Do not share this address: its key opens your session. Press Ctrl+C to stop."))
     if kapanma_suresi:
         out(_("Tarayıcıda panelin bütün sekmelerini kapattığınızda arayüz birkaç dakika içinde kendiliğinden kapanır "
               "(arka planda süren bir iş varsa o bitince).",
@@ -346,14 +387,26 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
               "(after any running background job finishes)."))
     if tarayici:
         webbrowser.open(adres)
-    import threading
     t = threading.Thread(target=sunucu.serve_forever, name="theaipanel-ui", daemon=True)
     t.start()
+    if json_hazir:                       # soket dinliyor: bağlanılabilir
+        from .. import __version__
+        print(hazir_satiri("theaipanel", __version__, uyg.port, uyg.belirtec), file=hazir_cikis, flush=True)
+    ebeveyn = ebeveyni_izle(ebeveyn_girdisi) if ebeveyn_stdin else None
     try:
         while True:
             try:
                 t.join(0.5)
                 if not t.is_alive():
+                    break
+                if ebeveyn is not None and ebeveyn.is_set():
+                    suren = uyg.isler.suren()
+                    if suren:
+                        out(_(f"Başlatan program kapandı; süren iş bitince kapanacak: {', '.join(suren)}",
+                              f"The parent program closed; stopping after the running job: {', '.join(suren)}"))
+                        while uyg.isler.suren():
+                            t.join(0.5)
+                    out(_("Başlatan program kapandı; arayüz kapatıldı.", "The parent program closed; the interface stopped."))
                     break
                 if kapanma_suresi and kendiliginden_kapanmali(uyg, sure=kapanma_suresi):
                     out(_("\nTarayıcıda açık panel sayfası kalmadı; arayüz kapatıldı. Yeniden açmak için: theaipanel ui",

@@ -120,6 +120,7 @@ olmalı).
 | Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaipanel@ahmopasha` |
 | Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@ahmopasha` |
 | Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude`. **Bilinen sınır:** Antigravity masaüstü bugün karar pencerelerini göstermiyor ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)); başlatma ve kararları `theaipanel ui` üzerinden verin. |
+| VS Code (1.151+, Copilot sohbeti) | Ayarlara `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ekleyin, sonra sohbetteki eklenti listesinden `theaipanel` kurun. Ayrıntı: aşağıdaki «VS Code» bölümü. |
 | Kimi masaüstü | [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-önerilen) |
 
 Depo bir eklenti pazarıdır (pazar adı `ahmopasha`). Aynı pazarda kardeş araç TheAIWorkers da var (kod görevini
@@ -169,6 +170,35 @@ göstermeden geri çeviriyor (Antigravity'nin bilinen bir hatası); ajan size bu
 araç başına durum: [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md).
 
 </details>
+
+### VS Code
+
+VS Code 1.151 ve sonrası, Copilot sohbetinde aynı eklenti biçimini okur. İki yol var; **yalnız birini** kullanın:
+
+- **Eklenti (önerilen):** kullanıcı ayarlarına `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ekleyin ve
+  sohbetin eklenti listesinden `theaipanel` (isterseniz `theaiworkers`) kurun.
+- **Yalnız MCP kaydı:** `theaipanel integrate --tools vscode` (TheAIWorkers için `theaiworkers integrate --tools vscode`).
+  Kayıt `$COPILOT_HOME/mcp-config.json` dosyasına (varsayılan `~/.copilot/mcp-config.json`) yazılır; dosyadaki
+  başka kayıtlara dokunulmaz, önce yedek alınır, bozuk ya da yorum satırlı JSON'a yazılmaz. Eklenti kuruluysa kayıt
+  atlanır (`--force` ile zorlanır). Geri almak: `theaipanel uninstall --tools vscode`.
+
+Aynı araçlar hem eklentiyle hem elle (başka bir adla) kayıtlıysa VS Code her birini ayrı sunucu olarak açar ve
+araçlar ikilenir; `theaipanel doctor` ve `theaiworkers doctor` bunu uyarı olarak gösterir.
+
+VS Code'da onaylar sohbetteki **soru kartıyla** gelir. Kartta iki seçenek vardır: «Vazgeç» ve eylemin adı (ör.
+«Gönder ve başlat», «Ekip planını onayla», «Dosyaları çalışma ağacına yaz»). VS Code tek sorulu kartı seçtiğiniz
+anda gönderir; bu yüzden onay yalnızca eylemin adı seçilirse sayılır. Kart kapatılır, reddedilir ya da
+gösterilemezse adım durur; VS Code'da panel **tarayıcı açmaz**. Autopilot (otomatik onay) kipi kartları kendiliğinden
+iptal eder: onay gereken adımlar bu kipte çalışmaz. Kısıtlı Mod'da (güvenilmeyen klasör) MCP sunucuları başlamaz;
+klasöre güvenin. Her sohbet kendi sunucu sürecini açar; aynı çalışma için iki sohbetten aynı anda soru sorulamaz
+(ikincisi reddedilir) ve iş iki kez yapılmaz.
+
+VS Code'un **Local** sohbet kipi sunucuları ev klasörünüzde başlatır; panel bu durumda proje klasörünü VS Code'dan
+(MCP roots) kendisi sorar. Birden çok klasörlü çalışma alanında ilk klasör kullanılır.
+
+Bir düzenleyici eklentisi web arayüzünü kendisi başlatmak isterse `theaipanel ui --json-ready --parent-stdin`
+kullanır: tarayıcı açılmaz, hazır olunca stdout'a tek satır JSON (adres, port, anahtar) yazılır ve eklentinin
+kapattığı stdin ile sunucu (süren işleri bitirip) kapanır.
 
 ## Yerel modeller (Ollama)
 

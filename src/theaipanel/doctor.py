@@ -85,6 +85,15 @@ def _print_report(report: dict) -> None:
         demo = report["sahte"]
         print(f"{demo['status']} | {_('roller', 'roles')} {', '.join(demo['roles'])}")
 
+    vs = report.get("vscode") or {}
+    if vs.get("kurulu") or vs.get("eklenti") or vs.get("kayitlar"):
+        kaynak = [_(f"eklenti ({e['pazar']}{', ' + str(e['surum']) if e.get('surum') else ''}"
+                    f"{'' if e.get('etkin') else ', kapalı'})",
+                    f"plugin ({e['pazar']}{', ' + str(e['surum']) if e.get('surum') else ''}"
+                    f"{'' if e.get('etkin') else ', disabled'})") for e in vs.get("eklenti") or []]
+        kaynak += [f"{k['dosya']} → {k['anahtar']}" for k in vs.get("kayitlar") or [] if "hata" not in k]
+        print(f"VS Code | {_('MCP kaynağı', 'MCP source')} {'; '.join(kaynak) or _('yok', 'none')}")
+
     config = report["config"]
     path = config["path"] or _("yok, ", "missing, ") + config["init_hint"]
     print(f"\n{_('Yapılandırma', 'Configuration')} {path}")
@@ -210,6 +219,10 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
         warnings.append(translate(f"{', '.join(eski)} artık kullanılmıyor: panel her zaman Türkçe. Bu satırı "
                                   f"yapılandırmadan silebilirsiniz.",
                                   f"{', '.join(eski)} is no longer used: the panel is always Turkish."))
+    # VS Code: aynı programın eklentiyle ve elle (farklı adlarla) kayıtlı olması araçları ikiler.
+    from . import vscode
+    vs = vscode.durum("theaipanel")
+    warnings += vs["uyarilar"]
     config_path = cfg.get("_config_path")
     report = {
         "clis": clis,
@@ -222,6 +235,7 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
             "min_reviewers": minimum,
             "works_dir": cfg.get("works_dir") or "-",
         },
+        "vscode": vs,
         "sahte": {"roles": roles["sahte"],
                   "status": translate("sahte (demo), kurulum gerekmez", "fake (demo), no installation required")}
         if "sahte" in roles else None,
