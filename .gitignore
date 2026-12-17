@@ -11,3 +11,8 @@ ekip/calisma/
 ekip/kayitlar/
 .claude/
 ekip/dis/
+node_modules/
+*.vsix
+vscode/build/
+vscode/.vscode-test/
+vscode/*/media/kopru-istemci.js

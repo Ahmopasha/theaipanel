@@ -4,7 +4,8 @@ Kardeş ürün panelin başka bir modülünü doğrudan içe aktarmaz; yalnızca
 ya da yalıtım kuralı değişince yalnız panel güncellenir, adaptörler hiçbir zaman kopyalanmaz. Buradaki adlardan biri
 değişir ya da kalkarsa CEKIRDEK_SURUMU artırılır; kardeş ürün açılışta sürümü denetler. Yeni bir ad eklemek sürümü
 artırmaz (eski kardeş ürün onu kullanmaz); yeni adı kullanan kardeş ürün, paket bağımlılığının alt sınırıyla o adı
-getiren panel sürümünü ister (theaiworkers 0.1.1: theaipanel>=0.11.2; theaiworkers 0.1.2: theaipanel>=0.12.0).
+getiren panel sürümünü ister (theaiworkers 0.1.1: theaipanel>=0.11.2; theaiworkers 0.1.2: theaipanel>=0.12.0;
+theaiworkers 0.1.3: theaipanel>=0.12.1, hazir_satiri'nin baslik parametresi için).
 
 Panelin kendi davranışını değiştirmez: bu modül yalnızca var olanları bir araya toplar.
 """

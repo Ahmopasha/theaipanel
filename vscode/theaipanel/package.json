@@ -1,0 +1,92 @@
+{
+  "name": "theaipanel",
+  "displayName": "The AI Panel",
+  "description": "Have a draft reviewed by a panel of isolated AI reviewers, inside VS Code. Interface in Turkish.",
+  "version": "0.1.0",
+  "publisher": "ahmopasha",
+  "license": "MIT",
+  "icon": "media/simge.png",
+  "repository": {"type": "git", "url": "https://github.com/Ahmopasha/theaipanel"},
+  "homepage": "https://github.com/Ahmopasha/theaipanel/blob/main/docs/vscode.md",
+  "bugs": {"url": "https://github.com/Ahmopasha/theaipanel/issues"},
+  "engines": {"vscode": "^1.101.0"},
+  "categories": ["AI", "Other"],
+  "keywords": ["review", "writing", "mcp", "multi-model"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": {"supported": false, "description": "Panel, yapay zekâ araçlarını çalıştıran bir komut başlatır; yalnız güvendiğiniz klasörlerde açılır."},
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{"id": "theaipanel", "title": "The AI Panel", "icon": "media/cubuk.svg"}]
+    },
+    "views": {
+      "theaipanel": [{"id": "theaipanel.calismalar", "name": "Çalışmalar"}]
+    },
+    "viewsWelcome": [
+      {
+        "view": "theaipanel.calismalar",
+        "contents": "theaipanel komutu bulunamadı ya da eski. Eklenti kendiliğinden bir şey kurmaz.\n[Kurulum adımlarını göster](command:theaipanel.kurulum)\n[Yeniden dene](command:theaipanel.yenile)",
+        "when": "theaipanel.komutYok"
+      },
+      {
+        "view": "theaipanel.calismalar",
+        "contents": "Henüz çalışma yok. Bir taslağı panele inceletmek için dosyaya sağ tıklayıp \"Panele incelet\"i seçin ya da yeni bir çalışma açın.\n[Yeni çalışma](command:theaipanel.yeni)\n[Paneli aç](command:theaipanel.ac)",
+        "when": "!theaipanel.komutYok"
+      }
+    ],
+    "commands": [
+      {"command": "theaipanel.ac", "title": "Paneli aç", "category": "The AI Panel", "icon": "$(window)"},
+      {"command": "theaipanel.yeni", "title": "Yeni çalışma", "category": "The AI Panel", "icon": "$(add)"},
+      {"command": "theaipanel.yenile", "title": "Yenile", "category": "The AI Panel", "icon": "$(refresh)"},
+      {"command": "theaipanel.incelet", "title": "Panele incelet", "category": "The AI Panel"},
+      {"command": "theaipanel.calismayiAc", "title": "Çalışmayı aç", "category": "The AI Panel"},
+      {"command": "theaipanel.kurulum", "title": "Kurulum adımları", "category": "The AI Panel"},
+      {"command": "theaipanel.cikti", "title": "Çıktıyı göster", "category": "The AI Panel"}
+    ],
+    "menus": {
+      "commandPalette": [
+        {"command": "theaipanel.calismayiAc", "when": "false"},
+        {"command": "theaipanel.incelet", "when": "resourceExtname =~ /^\\.(md|txt|tex)$/i"}
+      ],
+      "view/title": [
+        {"command": "theaipanel.yeni", "when": "view == theaipanel.calismalar", "group": "navigation@1"},
+        {"command": "theaipanel.ac", "when": "view == theaipanel.calismalar", "group": "navigation@2"},
+        {"command": "theaipanel.yenile", "when": "view == theaipanel.calismalar", "group": "navigation@3"}
+      ],
+      "view/item/context": [
+        {"command": "theaipanel.calismayiAc", "when": "view == theaipanel.calismalar && viewItem == calisma"}
+      ],
+      "explorer/context": [
+        {"command": "theaipanel.incelet", "when": "resourceExtname =~ /^\\.(md|txt|tex)$/i && !explorerResourceIsFolder", "group": "7_theaipanel@1"}
+      ],
+      "editor/context": [
+        {"command": "theaipanel.incelet", "when": "resourceExtname =~ /^\\.(md|txt|tex)$/i", "group": "7_theaipanel@1"}
+      ],
+      "editor/title/context": [
+        {"command": "theaipanel.incelet", "when": "resourceExtname =~ /^\\.(md|txt|tex)$/i", "group": "7_theaipanel@1"}
+      ]
+    },
+    "configuration": {
+      "title": "The AI Panel",
+      "properties": {
+        "theaipanel.komutYolu": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "`theaipanel` komutunun tam yolu. Boşsa PATH'te ve olağan klasörlerde (`~/.local/bin`, `/opt/homebrew/bin`) aranır."
+        },
+        "theaipanel.mcpSunucusunuTanit": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Panelin MCP sunucusunu VS Code sohbetine tanıtır. Sunucu başka bir yoldan (`theaipanel integrate`, Copilot eklentisi, `mcp.json`) zaten kayıtlıysa ikinci kez tanıtılmaz."
+        }
+      }
+    },
+    "mcpServerDefinitionProviders": [
+      {"id": "theaipanel.mcp", "label": "The AI Panel"}
+    ]
+  }
+}

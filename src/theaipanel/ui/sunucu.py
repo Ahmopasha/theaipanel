@@ -330,14 +330,21 @@ def kendiliginden_kapanmali(uyg: "Uygulama", simdi: float | None = None, sure: f
 HAZIR_BICIMI = 1            # --json-ready satırının biçim sürümü (alan kalkar ya da anlamı değişirse artar)
 
 
-def hazir_satiri(urun: str, surum: str, port: int, belirtec: str) -> str:
+def hazir_satiri(urun: str, surum: str, port: int, belirtec: str, baslik: str = BELIRTEC_BASLIGI,
+                 statik: pathlib.Path | str | None = None) -> str:
     """--json-ready: başlatan programın okuyacağı tek satır. Türkçe insan metni ayrıştırılmasın diye makine biçimi;
-    anahtar adları İngilizce ve kararlı. Oturum anahtarı yalnız bu satırda ve başlatan programın borusunda kalır."""
+    anahtar adları İngilizce ve kararlı. Oturum anahtarı yalnız bu satırda ve başlatan programın borusunda kalır.
+
+    `static`: arayüzün statik dosyalarının klasörü (0.12.1). VS Code eklentisi sayfayı kendi sekmesinde (webview) bu
+    klasörden yükler; /api istekleri eklentinin üzerinden gider, oturum anahtarı sekmeye hiç girmez. Alan eklemek
+    biçim sürümünü artırmaz; eski okuyucular bilmediği alanı yok sayar."""
     import os
-    return json.dumps({"ready": True, "format": HAZIR_BICIMI, "product": urun, "version": surum,
-                       "host": "127.0.0.1", "port": port, "url": f"http://127.0.0.1:{port}/",
-                       "token": belirtec, "token_header": BELIRTEC_BASLIGI, "pid": os.getpid()},
-                      ensure_ascii=False)
+    veri = {"ready": True, "format": HAZIR_BICIMI, "product": urun, "version": surum,
+            "host": "127.0.0.1", "port": port, "url": f"http://127.0.0.1:{port}/",
+            "token": belirtec, "token_header": baslik, "pid": os.getpid()}
+    if statik is not None:
+        veri["static"] = str(statik)
+    return json.dumps(veri, ensure_ascii=False)
 
 
 def ebeveyni_izle(girdi=None) -> threading.Event:
@@ -391,7 +398,8 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
     t.start()
     if json_hazir:                       # soket dinliyor: bağlanılabilir
         from .. import __version__
-        print(hazir_satiri("theaipanel", __version__, uyg.port, uyg.belirtec), file=hazir_cikis, flush=True)
+        print(hazir_satiri("theaipanel", __version__, uyg.port, uyg.belirtec, statik=STATIK), file=hazir_cikis,
+              flush=True)
     ebeveyn = ebeveyni_izle(ebeveyn_girdisi) if ebeveyn_stdin else None
     try:
         while True:

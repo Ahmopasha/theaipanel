@@ -128,6 +128,12 @@ def main(argv=None, girdi=input) -> int:
     p = alt.add_parser("ui", help=_("onay sayfası (Kimi, Antigravity)", "approval page (Kimi, Antigravity)"))
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--no-browser", action="store_true")
+    p.add_argument("--json-ready", dest="json_hazir", action="store_true", help=_(
+        "başka bir program için: hazır olunca standart çıktıya tek satır JSON yazar; tarayıcıyı açmaz",
+        "for another program: prints one JSON line when ready; does not open a browser"))
+    p.add_argument("--parent-stdin", dest="ebeveyn_stdin", action="store_true", help=_(
+        "başka bir program için: standart girdi kapanınca kapanır",
+        "for another program: stops when standard input closes"))
     araclar = ",".join(c.TUM_ARACLAR)
     p = alt.add_parser("integrate", help=_(
         "ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code; VS "
@@ -391,5 +397,6 @@ def _komut(a, cfg: dict, girdi) -> int:
         return mcp.calistir(cfg)
     if k == "ui":
         from . import onay_sayfasi
-        return onay_sayfasi.calistir(cfg, port=a.port, tarayici=not a.no_browser)
+        return onay_sayfasi.calistir(cfg, port=a.port, tarayici=not (a.no_browser or a.json_hazir),
+                                     json_hazir=a.json_hazir, ebeveyn_stdin=a.ebeveyn_stdin)
     return CIKIS_KULLANIM

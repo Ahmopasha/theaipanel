@@ -31,6 +31,22 @@ jobs:
       # Web arayüzünün JavaScript modülleri: sözdizimi hatası yayına sızmasın (ubuntu-latest'te Node kurulu gelir).
       - run: for f in $(find src/theaipanel/ui/static -name '*.js'); do node --check "$f" || exit 1; done
 
+  vscode:
+    # VS Code eklentileri: tür denetimi ve birim sınamaları (ubuntu-latest'te Node kurulu gelir). Gerçek VS Code
+    # içindeki sınama (npm run test:vscode) ekran ve indirme gerektirdiği için Mac'te, yayından önce koşulur.
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - run: npm ci --no-audit --no-fund
+      - run: npm run denetle
+      - run: npm test
+      - run: node --check ortak/kopru-istemci.js
+
   linux:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest

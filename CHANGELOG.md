@@ -4,6 +4,35 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 
 ## [Yayımlanmadı]
 
+## [0.12.1] - 2026-12-18
+
+VS Code Aşama 2: iki gerçek VS Code eklentisi (The AI Panel 0.1.0, TheAIWorkers 0.1.0) ve onların gerektirdiği
+küçük Python değişiklikleri; TheAIWorkers 0.1.3 ile birlikte. Çalışma ve görev klasörlerinin biçimi değişmedi.
+Gerileme testleri `tests/test_vscode_eklenti.py`, eklentilerin kendi sınamaları `vscode/test/` içinde.
+
+### Eklendi
+- **VS Code eklentileri** (`vscode/`): iki ayrı eklenti, arayüzleri Türkçe. Yan çubukta çalışmalar ve görevler,
+  sağ tıkla «Panele incelet» ve «Ekibe görev olarak ver», panelin web arayüzü ve TheAIWorkers onay sayfası VS Code
+  sekmesinde (tarayıcı açılmaz), TheAIWorkers yaması VS Code'un fark görünümünde (salt okunur kopyalardan), süren iş
+  ve bekleyen onay durum çubuğunda, MCP sunucusu VS Code sohbetine kendiliğinden tanıtılır (başka yoldan kayıtlıysa
+  tanıtılmaz). Komut yoksa ya da eskiyse kurma adımı gösterilir; hiçbir şey kendiliğinden kurulmaz. Kısıtlı Mod'da
+  çalışmaz. Belge: [docs/vscode.md](docs/vscode.md). Marketplace yayını sonraki aşamada; şimdilik `.vsix`.
+- **Hazır satırında statik klasör.** `theaipanel ui --json-ready` satırına `static` alanı eklendi (arayüzün paket
+  içindeki klasörü). Eklenti sekmeyi oradan yükler. Biçim sürümü 1 kalır.
+
+### Güvenlik
+- Web arayüzünün Host, Origin ve anahtar denetimleri **gevşetilmedi**. VS Code sekmesi ağa doğrudan istek atamaz
+  (CSP `connect-src blob:`); `/api` istekleri sekmeden eklentiye ileti olarak gelir, eklenti yalnız `/api/`
+  altındaki adreslere ve bilinen yöntemlere izin verip isteği 127.0.0.1'e oturum anahtarıyla ve aynı kaynak
+  başlığıyla gönderir. Oturum anahtarı sekmeye hiç girmez.
+
+### TheAIWorkers 0.1.3
+- `theaiworkers ui --json-ready --parent-stdin`: panelin biçiminde hazır satırı (kendi başlık adıyla); başlatan
+  program kapanınca süren iş bitip kapanır. VS Code eklentisi onay sayfasını bununla açar.
+- Onay sayfasında «Görevi kapat» artık tarayıcı onay penceresi yerine iki adımlı düğme (VS Code sekmesi o pencereyi
+  göstermez).
+- `theaipanel` bağımlılığı `>=0.12.1,<1` (`cekirdek.hazir_satiri`'nın `baslik` parametresi).
+
 ## [0.12.0] - 2026-12-17
 
 VS Code desteğinin Python tarafı (Aşama 1); TheAIWorkers 0.1.2 ile birlikte. Çalışma ve görev klasörlerinin biçimi

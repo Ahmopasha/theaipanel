@@ -173,7 +173,13 @@ araç başına durum: [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/
 
 ### VS Code
 
-VS Code 1.151 ve sonrası, Copilot sohbetinde aynı eklenti biçimini okur. İki yol var; **yalnız birini** kullanın:
+**Sohbetsiz kullanım: VS Code eklentileri.** The AI Panel ve TheAIWorkers'ın iki ayrı VS Code eklentisi var: yan
+çubukta çalışmalar ve görevler, dosyaya sağ tıkla "Panele incelet" ya da "Ekibe görev olarak ver", panelin arayüzü
+ve onaylar VS Code sekmesinde, TheAIWorkers yaması VS Code'un fark görünümünde. Copilot gerekmez, tarayıcı açılmaz.
+Ayrıntı: [docs/vscode.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/vscode.md).
+
+**Sohbetten kullanım.** VS Code 1.151 ve sonrası, Copilot sohbetinde aynı eklenti biçimini okur. İki yol var;
+**yalnız birini** kullanın:
 
 - **Eklenti (önerilen):** kullanıcı ayarlarına `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ekleyin ve
   sohbetin eklenti listesinden `theaipanel` (isterseniz `theaiworkers`) kurun.

@@ -431,9 +431,9 @@ class TestPaketleme(unittest.TestCase):
     def test_workers_requires_the_panel_that_has_the_setup_helpers(self):
         from theaipanel import __version__ as panel
         from theaiworkers import __version__ as workers
-        self.assertIn('"theaipanel>=0.12.0,<1"', (KOK / "workers" / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(panel, "0.12.0")
-        self.assertEqual(workers, "0.1.2")
+        self.assertIn('"theaipanel>=0.12.1,<1"', (KOK / "workers" / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(panel, "0.12.1")
+        self.assertEqual(workers, "0.1.3")
 
 
 # --- ui --json-ready / --parent-stdin -----------------------------------------------------------------------------

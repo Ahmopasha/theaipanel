@@ -78,8 +78,13 @@ function kart(o) {
     setTimeout(yukle, 1500); };
   k.appendChild(evet);
   if (o.reddedilebilir) {
+    // Tarayıcının onay penceresi yerine iki adımlı düğme: VS Code sekmesi (webview) o pencereyi göstermez.
     const hayir = document.createElement("button"); hayir.textContent = "Görevi kapat (depoya dokunulmaz)";
-    hayir.onclick = async () => { if (!confirm("Görev kapatılsın mı?")) return;
+    let soruldu = false;
+    hayir.onclick = async () => {
+      if (!soruldu) { soruldu = true; hayir.textContent = "Emin misiniz? Kapatmak için yeniden tıklayın";
+        d.textContent = "Kapatılan görevde başka işlem yapılamaz. Depoya dokunulmaz."; return; }
+      hayir.disabled = true;
       try { await api("/api/reddet", {gorev: o.gorev}); } catch (e) { d.textContent = e.message; } yukle(); };
     k.appendChild(hayir);
   }
@@ -314,7 +319,16 @@ def tarayici_ac(uyg: Uygulama) -> bool:
         return False
 
 
-def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print) -> int:
+def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, json_hazir: bool = False,
+             ebeveyn_stdin: bool = False, hazir_cikis=None, ebeveyn_girdisi=None) -> int:
+    """json_hazir: hazır olunca standart çıktıya tek satır JSON (panelin `ui --json-ready` biçimi); insan metni
+    stderr'e gider, anahtarlı adres yazılmaz. ebeveyn_stdin: standart girdi kapanınca (başlatan program, ör. VS Code
+    eklentisi, kapandı) süren iş bitince kapanır."""
+    import sys
+    if json_hazir:
+        tarayici = False
+        hazir_cikis = hazir_cikis or sys.stdout
+        out = (lambda *a, **k: print(*a, file=sys.stderr, flush=True)) if out is print else out
     try:
         sunucu, uyg = kur(cfg, port=port)
     except OSError as e:
@@ -322,15 +336,31 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print) -> int:
         return 2
     out(_("TheAIWorkers onay sayfası çalışıyor (yalnız bu bilgisayardan).",
           "The TheAIWorkers approval page is running (this computer only)."))
-    out(_(f"Adres: {uyg.adres()}", f"Address: {uyg.adres()}"))
-    out(_("Bu adresi paylaşmayın: içindeki anahtar onay verir. Durdurmak için Ctrl+C.",
-          "Do not share this address: its key gives approvals. Press Ctrl+C to stop."))
+    if not json_hazir:
+        out(_(f"Adres: {uyg.adres()}", f"Address: {uyg.adres()}"))
+        out(_("Bu adresi paylaşmayın: içindeki anahtar onay verir. Durdurmak için Ctrl+C.",
+              "Do not share this address: its key gives approvals. Press Ctrl+C to stop."))
     if tarayici:
         tarayici_ac(uyg)
+    t = threading.Thread(target=sunucu.serve_forever, name="theaiworkers-ui", daemon=True)
+    t.start()
+    if json_hazir:
+        from . import __version__
+        print(c.hazir_satiri("theaiworkers", __version__, uyg.port, uyg.belirtec, baslik=BASLIK),
+              file=hazir_cikis, flush=True)
+    ebeveyn = c.ebeveyni_izle(ebeveyn_girdisi) if ebeveyn_stdin else None
     try:
-        sunucu.serve_forever()
+        while t.is_alive():
+            t.join(0.5)
+            if ebeveyn is not None and ebeveyn.is_set():
+                while uyg.isler.suren():          # onayın başlattığı arka plan işi yarıda kalmasın
+                    t.join(0.5)
+                out(_("Başlatan program kapandı; onay sayfası kapatıldı.",
+                      "The parent program closed; the approval page stopped."))
+                break
     except KeyboardInterrupt:
         pass
     finally:
+        sunucu.shutdown()
         sunucu.server_close()
     return 0

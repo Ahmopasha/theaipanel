@@ -3,4 +3,4 @@
 Kod ya da test çalıştırmaz, commit ve push yapmaz. Modelleri The AI Panel'in ortak çekirdeğiyle
 (`theaipanel.cekirdek`) çağırır; adaptörler kopyalanmaz.
 """
-__version__ = "0.1.2"
+__version__ = "0.1.3"
