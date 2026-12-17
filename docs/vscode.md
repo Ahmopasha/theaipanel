@@ -28,8 +28,19 @@ pipx install theaipanel
 pipx install theaiworkers
 ```
 
-Eklentiler henüz VS Code Marketplace'te değil. Şimdilik `.vsix` dosyasından kurulur: VS Code'da Uzantılar
-görünümünün `…` menüsü > **Install from VSIX…** ve dosyayı seçin.
+Eklentiler VS Code Marketplace'te ve Open VSX'te (VSCodium, Cursor gibi düzenleyiciler için) yayımlanır.
+VS Code'da Uzantılar görünümünde (Cmd+Shift+X / Ctrl+Shift+X) **The AI Panel** ya da **TheAIWorkers** diye arayıp
+yayıncısı `ahmopasha` olanı kurun; ya da komutla:
+
+```bash
+code --install-extension ahmopasha.theaipanel
+```
+
+```bash
+code --install-extension ahmopasha.theaiworkers
+```
+
+`.vsix` dosyasından da kurulabilir: Uzantılar görünümünün `…` menüsü > **Install from VSIX…** ve dosyayı seçin.
 
 ### The AI Panel eklentisi
 

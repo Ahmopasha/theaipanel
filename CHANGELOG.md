@@ -4,6 +4,13 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 
 ## [Yayımlanmadı]
 
+### Eklendi
+- **VS Code eklentileri Marketplace'te ve Open VSX'te.** Yeni iş akışı `.github/workflows/yayin-vscode.yml`:
+  `eklenti-theaipanel-v*` ya da `eklenti-theaiworkers-v*` etiketiyle eklentiyi derler, sınar, `.vsix` paketler ve iki
+  pazara yükler (gizli anahtar varsa onunla, yoksa Trusted Publishing). Etiket önekleri Python paketlerinin `v*` ve
+  `theaiworkers-v*` etiketleriyle çakışmaz. Kurulum: [docs/vscode.md](docs/vscode.md). Python paketlerinde değişiklik
+  yok.
+
 ## [0.12.1] - 2026-12-18
 
 VS Code Aşama 2: iki gerçek VS Code eklentisi (The AI Panel 0.1.0, TheAIWorkers 0.1.0) ve onların gerektirdiği

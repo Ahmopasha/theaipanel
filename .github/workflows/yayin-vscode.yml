@@ -1,0 +1,132 @@
+name: Yayin (VS Code eklentileri)
+
+# "eklenti-theaipanel-v*" ya da "eklenti-theaiworkers-v*" etiketi push edildiginde: o eklentiyi derle, sina, .vsix
+# paketle; VS Code Marketplace'e ve Open VSX'e yukle. Python paketlerinin "v*" ve "theaiworkers-v*" etiketleriyle
+# karismaz. Onek bilerek "v" ile baslamaz: GitHub'da "v*" deseni "vscode-..." gibi etiketleri de yakalar.
+#
+# Kimlik dogrulama (gizli anahtar varsa o, yoksa Trusted Publishing):
+# - Marketplace: depo gizli anahtari VSCE_PAT varsa onunla; yoksa "vsce publish --oidc" (Marketplace'te publisher'in
+#   "Trusted Publishing" sekmesine bu depo, bu dosya ve "vscode-marketplace" ortami eklenir).
+# - Open VSX: depo gizli anahtari OVSX_PAT varsa onunla (ilk surum boyle yuklenmeli; ad alani yoksa olusturulur);
+#   yoksa "ovsx publish --trusted-publishing" (open-vsx.org'da Trusted Publishers'a bu depo, bu dosya ve "open-vsx"
+#   ortami eklenir).
+# Ayni surum ikinci kez yuklenmez (--skip-duplicate): yarida kalan bir yayin yeniden calistirilabilir.
+
+on:
+  push:
+    tags: ["eklenti-theaipanel-v*", "eklenti-theaiworkers-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      eklenti: ${{ steps.etiket.outputs.eklenti }}
+      dosya: ${{ steps.etiket.outputs.dosya }}
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "22"
+      # Etiket eklentinin surumuyle ayni olmali (eklenti-theaipanel-v0.1.0 ↔ vscode/theaipanel/package.json "0.1.0").
+      # On surum (0.2.0-beta gibi) Marketplace'te gecersiz oldugu icin yayimlanmaz.
+      - name: Etiket ve surum eslesmesi
+        id: etiket
+        run: |
+          case "$GITHUB_REF_NAME" in
+            eklenti-theaipanel-v*) eklenti=theaipanel ;;
+            eklenti-theaiworkers-v*) eklenti=theaiworkers ;;
+            *) echo "Bilinmeyen etiket: $GITHUB_REF_NAME"; exit 1 ;;
+          esac
+          surum=$(node -p "require('./$eklenti/package.json').version")
+          test "eklenti-$eklenti-v$surum" = "$GITHUB_REF_NAME" || { echo "Etiket $GITHUB_REF_NAME, eklenti surumu $surum"; exit 1; }
+          case "$surum" in *-*) echo "On surum yayimlanmaz: $surum"; exit 1;; esac
+          echo "eklenti=$eklenti" >> "$GITHUB_OUTPUT"
+          echo "dosya=$eklenti-$surum.vsix" >> "$GITHUB_OUTPUT"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run denetle
+      - run: npm test
+      # Gercek VS Code icindeki sinama (npm run test:vscode) ekran istedigi icin Mac'te, etiketten once kosulur.
+      - run: npm run paketle
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: vsix
+          path: vscode/dist/${{ steps.etiket.outputs.dosya }}
+          if-no-files-found: error
+
+  marketplace:
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: vscode-marketplace
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: vsix
+          path: vsix/
+      - name: Marketplace'e yukle
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          DOSYA: ${{ github.workspace }}/vsix/${{ needs.derle.outputs.dosya }}
+        run: |
+          if [ -n "$VSCE_PAT" ]; then
+            npx vsce publish --skip-duplicate --packagePath "$DOSYA"
+          else
+            unset VSCE_PAT
+            npx vsce publish --oidc --skip-duplicate --packagePath "$DOSYA"
+          fi
+
+  openvsx:
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: open-vsx
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: vsix
+          path: vsix/
+      - name: Open VSX'e yukle
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          DOSYA: ${{ github.workspace }}/vsix/${{ needs.derle.outputs.dosya }}
+          EKLENTI: ${{ needs.derle.outputs.eklenti }}
+        run: |
+          ad_alani=$(node -p "require('./$EKLENTI/package.json').publisher")
+          if [ -n "$OVSX_PAT" ]; then
+            # Ad alani yoksa (ilk yayin) olustur; varsa dokunma.
+            kod=$(curl -s -o /dev/null -w '%{http_code}' "https://open-vsx.org/api/$ad_alani")
+            if [ "$kod" = "404" ]; then npx ovsx create-namespace "$ad_alani"; fi
+            npx ovsx publish "$DOSYA" --skip-duplicate
+          else
+            unset OVSX_PAT
+            npx ovsx publish "$DOSYA" --trusted-publishing --skip-duplicate
+          fi

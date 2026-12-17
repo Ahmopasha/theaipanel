@@ -224,5 +224,56 @@ class TestEklentiKaynaklari(unittest.TestCase):
         self.assertIn("THEAIPANEL_TARAYICI_YOK", vsortak)
 
 
+class TestEklentiYayinAkisi(unittest.TestCase):
+    """VS Code Aşama 3: eklentiler kendi etiketleriyle Marketplace'e ve Open VSX'e yayımlanır."""
+
+    AKIS = KOK / ".github" / "workflows"
+
+    def test_tags_do_not_collide_with_python_releases(self):
+        import fnmatch
+        metin = (self.AKIS / "yayin-vscode.yml").read_text(encoding="utf-8")
+        self.assertIn('tags: ["eklenti-theaipanel-v*", "eklenti-theaiworkers-v*"]', metin)
+        desenler = ("eklenti-theaipanel-v*", "eklenti-theaiworkers-v*")
+        # GitHub'da "v*" deseni "vscode-..." etiketini de yakalar; bu yüzden önek "v" ile başlamaz.
+        for etiket in ("v0.12.1", "theaiworkers-v0.1.3"):
+            self.assertFalse(any(fnmatch.fnmatchcase(etiket, d) for d in desenler), etiket)
+        for etiket in ("eklenti-theaipanel-v0.1.0", "eklenti-theaiworkers-v0.1.0"):
+            self.assertFalse(fnmatch.fnmatchcase(etiket, "v*"), etiket)
+            self.assertFalse(fnmatch.fnmatchcase(etiket, "theaiworkers-v*"), etiket)
+
+    def test_version_check_and_publish_steps(self):
+        metin = (self.AKIS / "yayin-vscode.yml").read_text(encoding="utf-8")
+        self.assertIn('"eklenti-$eklenti-v$surum"', metin)          # etiket = package.json sürümü
+        self.assertEqual(re.findall(r"environment: (\S+)", metin), ["vscode-marketplace", "open-vsx"])
+        self.assertEqual(metin.count("id-token: write"), 2)          # yalnız yükleme işlerinde
+        self.assertIn("vsce publish --oidc", metin)
+        self.assertIn("ovsx publish \"$DOSYA\" --trusted-publishing", metin)
+        yukleme = [s for s in metin.splitlines() if "npx " in s and " publish" in s]
+        self.assertEqual(len(yukleme), 4)
+        self.assertTrue(all("--skip-duplicate" in s for s in yukleme))
+        # Gizli anahtarlar yalnız ortam değişkeni olarak verilir, komut satırına yazılmaz.
+        self.assertNotIn("-p $", metin)
+        self.assertNotIn("--pat", metin)
+
+    def test_publish_tools_are_pinned_in_the_lockfile(self):
+        paket = json.loads((VSCODE / "package.json").read_text(encoding="utf-8"))
+        self.assertIn("@vscode/vsce", paket["devDependencies"])
+        self.assertIn("ovsx", paket["devDependencies"])
+        kilit = json.loads((VSCODE / "package-lock.json").read_text(encoding="utf-8"))
+        self.assertIn("node_modules/ovsx", kilit["packages"])
+        surum = kilit["packages"]["node_modules/@vscode/vsce"]["version"]
+        self.assertGreaterEqual(int(surum.split(".")[0]), 4)        # --oidc vsce 4.0.0 ile geldi
+
+    def test_marketplace_metadata(self):
+        for ad in EKLENTILER:
+            p = json.loads((VSCODE / ad / "package.json").read_text(encoding="utf-8"))
+            self.assertTrue(p["repository"]["url"].startswith("https://github.com/"))
+            self.assertTrue(p["icon"].endswith(".png"))              # Marketplace SVG simge kabul etmez
+            self.assertNotIn("-", p["version"])
+            readme = (VSCODE / ad / "README.md").read_text(encoding="utf-8")
+            for hedef in re.findall(r"\]\(([^)]+)\)", readme):     # klasör içi göreli bağlantı Marketplace'te kırılır
+                self.assertTrue(hedef.startswith(("https://", "#")), hedef)
+
+
 if __name__ == "__main__":
     unittest.main()
