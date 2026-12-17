@@ -149,11 +149,14 @@ class TestPlan(_Taban):
 
     def test_data_guard_hits_are_shown_on_the_screen(self):
         (self.kok / "src" / "a.py").write_text("ANAHTAR = 'sk-ant-api03-" + "x" * 40 + "'\n", encoding="utf-8")
-        self.cfg["guard"] = {"patterns": [r"sk-ant-[A-Za-z0-9-]+"]}
+        self.cfg["data_guard"] = {"enabled": True, "patterns": ["sk-ant-"]}          # desenler düz metindir
         p = planlar.duzenle(_plan())
         d = planlar.denetle(p, self.kok, self.cfg)
+        self.assertEqual([b["ad"] for b in d["veri"]], ["src/a.py"], "korunan desen gerçekten bulunur")
         ekran = planlar.ekran({"baslik": "x", "depo": str(self.kok)}, p, d)
         self.assertIn("Kim ne alır", ekran)
+        self.assertIn("VERİ KORUMA", ekran)
+        self.assertIn("src/a.py:1", ekran)
         self.assertIn("Panel kod ya da test çalıştırmaz", ekran)
 
 

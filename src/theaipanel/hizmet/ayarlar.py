@@ -403,8 +403,18 @@ def calisma_ayarlari_bilgisi(ad: str, cfg: dict, isler) -> dict:
     (run.json): sayfa onu gösterir; ayarlar.yaml farklıysa "celiski" alanı farkı söyler."""
     from .calismalar import calisma_yolu, kilitli_mi
     run_dir = calisma_yolu(ad)
-    birlesik = config.work_config(cfg, run_dir)
-    meta = _calisma_kaydi(run_dir)
+    # Gösterilen ayarlar ile sürüm aynı içerikten olmalı: sürüm okumadan önce ve sonra alınır; arada başka bir sekme
+    # kaydettiyse yeniden okunur. Yoksa eski ayarlar yeni sürümle gösterilir ve sonraki kayıt araya gireni ezer.
+    for _deneme in range(5):
+        surum = _ayar_surumu(run_dir)
+        birlesik = config.work_config(cfg, run_dir)
+        meta = _calisma_kaydi(run_dir)
+        if _ayar_surumu(run_dir) == surum:
+            break
+    else:
+        raise HizmetHatasi(HataTuru.CAKISMA, _("ayarlar okunurken sürekli değişiyor; sayfayı yenileyin",
+                                               "the settings keep changing while being read; reload the page"),
+                           kod="degisti")
     celiski = []
     if meta:
         for k in _KAYIT_ALANLARI:
@@ -414,7 +424,7 @@ def calisma_ayarlari_bilgisi(ad: str, cfg: dict, isler) -> dict:
     kilitli = isler.calisiyor_mu(ad) or kilitli_mi(run_dir)
     return {**ayarlar_bilgisi(birlesik), "yol": str(run_dir / config.CALISMA_AYARI),
             "kendi_ayari": config.calisma_ayarlari(run_dir) is not None, "kilitli": kilitli,
-            "celiski": celiski, "surum": _ayar_surumu(run_dir)}
+            "celiski": celiski, "surum": surum}
 
 
 def calisma_ayarlarini_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
@@ -432,11 +442,16 @@ def calisma_ayarlarini_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
     eski_sayfa = _("Bu çalışmanın ayarları siz bu sayfadayken değişti; kaydedilmedi. Sayfayı yenileyip yeniden deneyin.",
                    "This work's settings changed while you were on this page; not saved. Reload the page and try "
                    "again.")
-    if isinstance(beklenen, str) and beklenen != _ayar_surumu(run_dir):
+    # Sayfanın gördüğü sürüm zorunlu: sürümsüz bir kayıt, başka bir sekmenin (ya da MCP'nin) kaydını görmeden ezerdi.
+    if not isinstance(beklenen, str):
+        raise HizmetHatasi(HataTuru.GECERSIZ_ISTEK, _("sayfanın gördüğü ayar sürümü eksik; sayfayı yenileyin",
+                                                      "the page's settings version is missing; reload the page"),
+                           kod="surum_eksik")
+    if beklenen != _ayar_surumu(run_dir):
         raise HizmetHatasi(HataTuru.CAKISMA, eski_sayfa, kod="degisti")
     try:
         with calisma_kilidi(run_dir):
-            if isinstance(beklenen, str) and beklenen != _ayar_surumu(run_dir):
+            if beklenen != _ayar_surumu(run_dir):
                 raise HizmetHatasi(HataTuru.CAKISMA, eski_sayfa, kod="degisti")
             eski = config.calisma_ayarlari(run_dir) or {k: cfg.get(k) for k in config.CALISMA_ANAHTARLARI}
             config.calisma_ayarlarini_yaz(run_dir, yeni)

@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-dependencies = ["theaipanel>=0.11.1,<0.12", "PyYAML>=6"]
+dependencies = ["theaipanel>=0.11.2,<1", "PyYAML>=6"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: MacOS",

@@ -28,7 +28,7 @@ jobs:
           surum=$(python -c "import re,pathlib;print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('workers/src/theaiworkers/__init__.py').read_text()).group(1))")
           test "theaiworkers-v$surum" = "$GITHUB_REF_NAME" || { echo "Etiket $GITHUB_REF_NAME, paket surumu $surum"; exit 1; }
           case "$surum" in *dev*) echo "Gelistirme surumu yayimlanmaz: $surum"; exit 1;; esac
-      # Kurulum ag ister; testler istemez. theaipanel ayni etiketteki kaynaktan kurulur (bagimlilik >=0.11.1,<0.12).
+      # Kurulum ag ister; testler istemez. theaipanel ayni etiketteki kaynaktan kurulur (bagimlilik >=0.11.2,<1; cekirdek uyumu CEKIRDEK_SURUMU ile denetlenir).
       - run: python -m pip install "build==1.2.2.post1"
       - run: python -m build workers --outdir workers/dist
       - run: python -m pip install .

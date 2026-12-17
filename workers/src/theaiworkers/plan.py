@@ -215,8 +215,38 @@ def tahmini_cagri(plan: dict) -> dict:
     return {"en_az": en_az, "en_cok": 2 * en_az}
 
 
-def denetle(plan: dict, kok: pathlib.Path, cfg: dict) -> dict:
-    """Kural tabanlı denetim. Dosyaları okur (yalnız metin; hiçbir şey çalıştırmaz)."""
+def girdiler(gorev: dict | None, plan: dict) -> list[dict]:
+    """Modellere giden serbest metinler ve kimin aldığı: görev tanımı, bölüm başlığı/açıklaması/riskleri, rollerin
+    görev tanımları. Veri taraması ve Kapı 1 ekranı bu listeyi kullanır; istemler (istemler.py) aynı alanlardan
+    kurulur. Dosya içerikleri ayrıca (dosya adlarıyla) taranır."""
+    danisman = plan["ekip"].get("danisman")
+    dan = [_("danışman", "advisor")] if danisman else []
+    etiket = {}                                       # bölüm → onu yapan işçinin etiketi (roller() ile aynı)
+    for r in plan["ekip"]["isciler"]:
+        for bid in r["bolumler"]:
+            etiket[bid] = _(f"işçi ({', '.join(r['bolumler'])})", f"worker ({', '.join(r['bolumler'])})")
+    liste = []
+    if gorev is not None:
+        metin = f"{gorev.get('baslik') or ''}\n{gorev.get('aciklama') or ''}".strip()
+        if metin:
+            liste.append({"ad": _("görev tanımı", "task text"), "alicilar": sorted(set(etiket.values())) + dan,
+                          "metin": metin})
+    for b in plan["bolumler"]:
+        parca = [b["baslik"] or "", b["aciklama"] or ""] + [f"- {x}" for x in b["riskler"]]
+        liste.append({"ad": _(f"{b['id']} açıklaması", f"{b['id']} text"), "alicilar": [etiket[b["id"]]] + dan,
+                      "metin": "\n".join(x for x in parca if x)})
+    for r in plan["ekip"]["isciler"]:
+        if r.get("gorev"):
+            e = _(f"işçi ({', '.join(r['bolumler'])})", f"worker ({', '.join(r['bolumler'])})")
+            liste.append({"ad": _(f"{e} rol tanımı", f"{e} role text"), "alicilar": [e], "metin": r["gorev"]})
+    if danisman and danisman.get("gorev"):
+        liste.append({"ad": _("danışman rol tanımı", "advisor role text"), "alicilar": dan, "metin": danisman["gorev"]})
+    return liste
+
+
+def denetle(plan: dict, kok: pathlib.Path, cfg: dict, gorev: dict | None = None) -> dict:
+    """Kural tabanlı denetim. Dosyaları okur (yalnız metin; hiçbir şey çalıştırmaz). gorev verilirse görev tanımı da
+    modele giden metinler arasında listelenir ve taranır."""
     hatalar: list[str] = []
     uyarilar: list[str] = []
     dosyalar: dict[str, str | None] = {}
@@ -279,11 +309,12 @@ def denetle(plan: dict, kok: pathlib.Path, cfg: dict) -> dict:
     alicilar = []
     for etiket, r in roller_:
         alicilar.append({"rol": etiket, "arac": r["arac"], "model": r.get("model"), "veri": veri_notu(r["arac"])})
+    serbest = girdiler(gorev, plan)
     metinler = {y: m for y, m in icerikler.items()}
-    for b in plan["bolumler"]:
-        metinler[f"{b['id']} açıklaması"] = b["aciklama"] or ""
+    for g in serbest:
+        metinler[g["ad"]] = g["metin"]
     return {"hatalar": hatalar, "uyarilar": uyarilar, "dosyalar": dosyalar, "alicilar": alicilar,
-            "veri": c.veri_taramasi(metinler, cfg), "tahmini_cagri": tahmini_cagri(plan)}
+            "girdiler": serbest, "veri": c.veri_taramasi(metinler, cfg), "tahmini_cagri": tahmini_cagri(plan)}
 
 
 def ekran(gorev: dict, plan: dict, denetim: dict) -> str:
@@ -302,6 +333,12 @@ def ekran(gorev: dict, plan: dict, denetim: dict) -> str:
     s += ["", _("Kim ne alır:", "Who receives what:")]
     for a in denetim["alicilar"]:
         s.append(f"  {a['rol']}: {a['arac']}{' / ' + a['model'] if a.get('model') else ''}. {a['veri']}")
+    if denetim.get("girdiler"):
+        s += ["", _("Modellere giden metinler (dosya içeriklerine ek olarak; olduğu gibi gönderilir):",
+                    "Texts sent to the models (besides the file contents; sent as shown):")]
+        for g in denetim["girdiler"]:
+            s.append(f"  [{g['ad']} → {', '.join(g['alicilar'])}]")
+            s += [f"    {satir}" for satir in g["metin"].splitlines()]
     t = denetim["tahmini_cagri"]
     s.append(_(f"Tahmini model çağrısı: {t['en_az']} (yinelemelerle en çok {t['en_cok']}).",
                f"Estimated model calls: {t['en_az']} (at most {t['en_cok']} with retries)."))

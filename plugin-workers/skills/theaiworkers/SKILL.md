@@ -33,7 +33,11 @@ Speak to the user in their language. TheAIWorkers' own screens and dialogs are i
 6. **Gate 2.** `workers_result` gives the patch, the advisor's risk notes and the workers' reports. Summarise them,
    say that no tests were run, then the user chooses: `workers_apply` (the server asks in its own dialog, then writes
    the files to the working tree; no commit), `workers_revise` with the user's own note for one section, or
-   `workers_reject` (the repository is untouched).
+   `workers_reject` (the repository is untouched). If `kesildi` is true the patch was cut: tell the user which files
+   are not shown (`kesilen_dosyalar`) and that the full patch is in `yama_dosyasi` on their disk.
+7. **Half-finished apply.** If `workers_apply` reports that it stopped half way, tell the user which files changed.
+   The user chooses: `workers_apply` again (writes the rest) or `workers_rollback` (restores the written files; files
+   the user changed by hand are left alone). The task cannot be rejected until one of the two is done.
 
 ## Rules
 
@@ -44,5 +48,5 @@ Speak to the user in their language. TheAIWorkers' own screens and dialogs are i
   browser yourself.
 - Never commit, push or run the tests for the user unless they ask you to, and then only in your own sandbox.
 - Without MCP tools, use the `theaiworkers` commands (`new`, `split`, `plan`, `review`, `approve`, `run`, `show`,
-  `revise`, `apply`, `reject`, `status`); the approval prompts then appear in the user's terminal, so let the user
+  `revise`, `apply`, `rollback`, `reject`, `status`); the approval prompts then appear in the user's terminal, so let the user
   run `approve` and `apply` themselves.

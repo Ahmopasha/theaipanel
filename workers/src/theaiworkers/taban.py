@@ -5,8 +5,8 @@ GEREKEN_CEKIRDEK = 1
 
 try:
     from theaipanel import cekirdek as c
-except ImportError as e:          # panel yok ya da 0.11.1'den eski
-    raise SystemExit("theaiworkers, theaipanel 0.11.1 ya da daha yenisini gerektirir: pipx install theaipanel "
+except ImportError as e:          # panel yok ya da 0.11.1'den eski (çekirdek yok)
+    raise SystemExit("theaiworkers, theaipanel 0.11.2 ya da daha yenisini gerektirir: pipx install theaipanel "
                      f"(ayrıntı: {e})") from e
 
 if getattr(c, "CEKIRDEK_SURUMU", None) != GEREKEN_CEKIRDEK:

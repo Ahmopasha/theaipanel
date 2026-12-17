@@ -226,11 +226,14 @@ class TestUctanUca(SunucuTabani):
         self.assertEqual((kod, r.get("kod")), (422, "gonderim_onayi"), r)
         self.assertTrue(r["alicilar"] and all("adapter" in a and "veri" in a for a in r["alicilar"]))
         self.assertEqual(sorted(x.name for x in self.works.iterdir()), once, "onaysiz istek klasor olusturmaz")
-        iz = r["alicilar_izi"]
-        kod, r, _ = self.istek("POST", "/api/calismalar", {**govde, "gonderim_onayi": "eski-liste"})
+        iz, imza = r["alicilar_izi"], r["imza"]
+        self.assertIn("Tur sınırı", r["hata"], "karar modu ve tur sınırı onayda görünür")
+        kod, r, _ = self.istek("POST", "/api/calismalar", {**govde, "gonderim_onayi": "eski-liste", "imza": imza})
         self.assertEqual((kod, r.get("kod"), r.get("alicilar_izi")), (422, "gonderim_onayi", iz), r)
         self.assertIn("değişti", r["hata"])                        # gösterilen liste güncel değilse yeniden sorulur
         kod, r, _ = self.istek("POST", "/api/calismalar", {**govde, "gonderim_onayi": iz})
+        self.assertEqual((kod, r.get("kod")), (422, "gonderim_onayi"), "içerik imzasız onay sayılmaz")
+        kod, r, _ = self.istek("POST", "/api/calismalar", {**govde, "gonderim_onayi": iz, "imza": imza})
         self.assertEqual(kod, 201, r)
         ad = r["ad"]
         i = self.bekle(r["is"])
@@ -325,6 +328,11 @@ class TestUctanUca(SunucuTabani):
         self.assertEqual(taslak.with_name("draft.panel.md").read_text(encoding="utf-8"), st["metin"],
                          "ikinci düzenleme panel hâlinin üzerine yazmaz")
         kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/bitir", ham_govde=b"")
+        self.assertEqual((kod, r.get("kod")), (400, "niyet_eksik"), "boş gövdeli bitirme kabul edilmez")
+        kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/bitir", {"niyet": "son_kabul"})
+        self.assertEqual((kod, r.get("kod")), (400, "surum_eksik"), "son kabulde görülen taslak sürümü zorunlu")
+        kod, r, _ = self.istek("POST", f"/api/calisma/{ad}/bitir", {"niyet": "son_kabul",
+                                                                   "beklenen_sha256": r2["sha256"]})
         is_sonucu = self.bekle(r["is"])
         self.assertEqual(is_sonucu["cikis_kodu"], 0)
         is_metni = "\n".join(is_sonucu.get("satirlar") or [])
@@ -493,15 +501,21 @@ class TestUctanUca(SunucuTabani):
         b = self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]
         self.assertEqual((b["ayarlar"]["max_rounds"], b["kilitli"]), (2, False))
         kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=4)})
+        self.assertEqual((kod, r.get("kod")), (400, "surum_eksik"), "sayfanın gördüğü sürüm zorunlu")
+        kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=4),
+                                                                      "surum": b["surum"]})
         self.assertEqual(kod, 200, r)
+        b = self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]
         self.assertEqual(self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]["ayarlar"]["max_rounds"], 4)
         self.assertEqual(self.istek("GET", f"/api/calisma/{iki}/ayarlar")[1]["ayarlar"]["max_rounds"], 7,
                          "bir calismanin ayari digerini etkilemez")
         with calisma_kilidi(self.works / bir):
             self.assertTrue(self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]["kilitli"])
-            kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=9)})
+            kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=9),
+                                                                          "surum": b["surum"]})
             self.assertEqual((kod, r.get("kod")), (409, "calisiyor"))
-        kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=0)})
+        kod, r, _ = self.istek("PUT", f"/api/calisma/{bir}/ayarlar", {"ayarlar": dict(b["ayarlar"], max_rounds=0),
+                                                                      "surum": b["surum"]})
         self.assertEqual(kod, 422)
         self.assertEqual(self.istek("GET", f"/api/calisma/{bir}/ayarlar")[1]["ayarlar"]["max_rounds"], 4)
         # Başlatılan çalışma kendi ayarlarıyla koşar (tur sınırı çalışma kaydına geçer).

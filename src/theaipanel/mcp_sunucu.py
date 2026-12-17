@@ -38,6 +38,7 @@ import traceback
 import urllib.parse
 
 from . import __version__
+from .asama import Asama, oku as oku_asama
 from . import dil
 from .config import rubric_names
 from .dil import _, kisi
@@ -563,14 +564,17 @@ class Sunucu:
         cfg = {**self.cfg, "gate": "manual", "_kapi_elle": True}   # MCP'den başlayan çalışmada kapı hep elle
         with self.kapi(ad):
             taslak, metin, brief, imza = hz._ozet(run_dir, olcut)  # onay bu içeriğe bağlı (ölçüt dahil)
-            iz = hz.alici_izi(self._saglayicilar(run_dir=run_dir))   # ve bu alıcılara
+            calisma_cfg = hz.calisma_cfg(cfg, run_dir)
+            iz = hz.gonderim_izi(calisma_cfg)    # ve bu alıcılara, karar moduna ve tur sınırına
+            with dil.kisi_icin():
+                kosul = hz.gonderim_kosullari(calisma_cfg)
             self.onayla(kisi(f"'{ad}' çalışması '{olcut}' ölçütüyle incelemeye gönderilecek.\n"
                           f"Metin: {taslak.name}, {len(metin.split())} sözcük; görev tanımı {len(brief.split())} sözcük "
-                          f"(özet {imza[:12]}).\n{self._veri_metni(kisiye=True, run_dir=run_dir)}\nMetin, görev tanımı ve ölçüt bu sağlayıcılara gider; "
+                          f"(özet {imza[:12]}).\n{kosul}\n{self._veri_metni(kisiye=True, run_dir=run_dir)}\nMetin, görev tanımı ve ölçüt bu sağlayıcılara gider; "
                           f"bir tur kullanım hakkı harcar. Başlatılsın mı?",
                           f"The work '{ad}' will be reviewed with the rubric '{olcut}'.\n"
                           f"Text: {taslak.name}, {len(metin.split())} words; brief {len(brief.split())} words "
-                          f"(digest {imza[:12]}).\n{self._veri_metni(run_dir=run_dir)}\nThe text, brief and rubric go to these "
+                          f"(digest {imza[:12]}).\n{kosul}\n{self._veri_metni(run_dir=run_dir)}\nThe text, brief and rubric go to these "
                           f"providers; a round uses quota. Start?"),
                         kisi("Evet, gönder ve başlat", "Yes, send and start"))
             # Onay, pencerede gösterilen alıcı listesine bağlıdır: soru açıkken hakem eklenir ya da çıkarılırsa
@@ -585,11 +589,14 @@ class Sunucu:
                         self._koruma_onayi(e, kisi("metin, görev tanımı ya da ölçüt", "the text, brief or rubric"))
                         govde = {**govde, "onay": True}
                     elif kod == "gonderim_onayi":
-                        self.onayla(kisi(f"Onayladığınız listeden sonra roller değişti. Metin, görev tanımı ve ölçüt "
-                                         f"artık şu rollere gönderilecek:\n{self._veri_metni(kisiye=True, run_dir=run_dir)}"
-                                         f"\nBaşlatılsın mı?",
-                                         f"The roles changed after you confirmed. The text, brief and rubric will "
-                                         f"now be sent to:\n{self._veri_metni(run_dir=run_dir)}\nStart?"),
+                        with dil.kisi_icin():
+                            kosul = hz.gonderim_kosullari(hz.calisma_cfg(cfg, run_dir))
+                        self.onayla(kisi(f"Onayladığınız gönderimden sonra roller, karar modu ya da tur sınırı değişti."
+                                         f"\n{kosul}\nMetin, görev tanımı ve ölçüt artık şu rollere gönderilecek:\n"
+                                         f"{self._veri_metni(kisiye=True, run_dir=run_dir)}\nBaşlatılsın mı?",
+                                         f"The roles, the gate mode or the round limit changed after you confirmed."
+                                         f"\n{kosul}\nThe text, brief and rubric will now be sent to:\n"
+                                         f"{self._veri_metni(run_dir=run_dir)}\nStart?"),
                                     kisi("Evet, gönder ve başlat", "Yes, send and start"))
                         govde = {**govde, "gonderim_onayi": e.ek.get("alicilar_izi")}
                     else:
@@ -614,7 +621,9 @@ class Sunucu:
             kararlar = b.get("kararlar")
             if not isinstance(kararlar, dict):
                 raise ValueError(_("bu çalışmada karar bekleyen bir karar adımı yok", "this work has no open decision gate"))
-            gosterilen = self._karar_ozeti(ad, kararlar["round"])   # form bu içerikten; kayıtta değişmemiş olmalı
+            # Form bu içerikten kurulur; özet de aynı okumadan (kararlar["sha256"]). Dosyayı ikinci kez okuyup özet
+            # almak, arada web'den yapılan bir kaydı eski formla ezdirebilirdi.
+            gosterilen = kararlar.get("sha256") or ""
             if not gosterilen:
                 raise ValueError(_("karar dosyası okunamadı", "the decisions file could not be read"))
             oneri_plan = {str(m.get("id")): m for m in a.get("plan") or [] if isinstance(m, dict)}
@@ -752,7 +761,7 @@ class Sunucu:
             once = self._kapi_durumu(ad)
             iz = hz.islem_izi(run_dir, self.cfg)     # onay bu aşamaya, kararlara, alıcılara ve karar moduna bağlı
             d, n, ozet = once
-            if meta.get("awaiting_shortening") or meta.get("awaiting_final_length"):
+            if oku_asama(meta)[0] in (Asama.KISALTMA, Asama.BITIS_KISALTMASI):
                 d = "kisaltma"
             if d not in drm.KARAR_DURUMLARI and self._uygulanmamis_karar(ad):
                 raise Onaysiz(_("son turun karar dosyası bu oturumda kullanıcıya sorulmadan kaydedilmiş (or. yarım kalan "

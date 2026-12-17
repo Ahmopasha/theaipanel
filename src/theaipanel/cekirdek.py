@@ -2,7 +2,9 @@
 
 Kardeş ürün panelin başka bir modülünü doğrudan içe aktarmaz; yalnızca buradakileri kullanır. Böylece bir CLI bayrağı
 ya da yalıtım kuralı değişince yalnız panel güncellenir, adaptörler hiçbir zaman kopyalanmaz. Buradaki adlardan biri
-değişir ya da kalkarsa CEKIRDEK_SURUMU artırılır; kardeş ürün açılışta sürümü denetler.
+değişir ya da kalkarsa CEKIRDEK_SURUMU artırılır; kardeş ürün açılışta sürümü denetler. Yeni bir ad eklemek sürümü
+artırmaz (eski kardeş ürün onu kullanmaz); yeni adı kullanan kardeş ürün, paket bağımlılığının alt sınırıyla o adı
+getiren panel sürümünü ister (theaiworkers 0.1.1: theaipanel>=0.11.2).
 
 Panelin kendi davranışını değiştirmez: bu modül yalnızca var olanları bir araya toplar.
 """
@@ -13,7 +15,7 @@ from . import gunluk, kullanim
 from .adapters import ADAPTERS, catalog, make_adapter
 from .adapters.base import CallResult, FailureKind, call_with_retry
 from .config import arac_yollarini_hazirla, expand, load_config, user_config_dir
-from .dil import _, ajan_icin, istem, kisi, kisi_icin, set_language
+from .dil import _, ajan_icin, install_argparse, istem, kisi, kisi_icin, set_language
 from .fs import atomik_yaz, atomik_yaz_json, atomik_yaz_metin
 from .guard import maskele, scan
 from .hizmet.hatalar import HataTuru, HizmetHatasi
@@ -22,6 +24,7 @@ from .jsonx import parse_and_validate
 from .kilit import Kilitli, calisma_kilidi, kilitli_mi
 from .mcp_sunucu import Onaysiz, Sunucu as McpSunucu
 from .mcp_sunucu import _arac as mcp_araci
+from .ortam import kabuk_ortamini_ekle
 
 CEKIRDEK_SURUMU = 1
 
@@ -29,7 +32,8 @@ __all__ = [
     "CEKIRDEK_SURUMU", "PANEL_SURUMU",
     "ADAPTERS", "catalog", "make_adapter", "CallResult", "FailureKind", "call_with_retry",
     "arac_yollarini_hazirla", "expand", "load_config", "user_config_dir",
-    "_", "ajan_icin", "istem", "kisi", "kisi_icin", "set_language",
+    "_", "ajan_icin", "install_argparse", "istem", "kisi", "kisi_icin", "set_language",
+    "kabuk_ortamini_ekle",
     "atomik_yaz", "atomik_yaz_json", "atomik_yaz_metin",
     "maskele", "scan", "veri_taramasi",
     "HataTuru", "HizmetHatasi", "IsYoneticisi",

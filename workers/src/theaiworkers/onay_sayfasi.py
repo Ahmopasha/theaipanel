@@ -14,6 +14,7 @@ import http.server
 import json
 import secrets
 import socket
+import threading
 
 from . import gorev, hizmet
 from .taban import _, c
@@ -46,7 +47,17 @@ pre{background:#2a2a28}button{background:#222;color:#eee}button.ana{background:#
 """
 
 JS = r"""
-const t = new URLSearchParams(location.hash.slice(1)).get("t") || "";
+// Belirteç adresin # parçasından bir kez alınır, sekmenin oturum belleğine konur ve adres çubuğundan (ve tarayıcı
+// geçmişinden) silinir; sayfa yenilenince oturum belleğinden okunur.
+const t = (() => {
+  const adresten = new URLSearchParams(location.hash.slice(1)).get("t");
+  if (adresten) {
+    try { sessionStorage.setItem("theaiworkers-belirtec", adresten); } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.search);
+    return adresten;
+  }
+  try { return sessionStorage.getItem("theaiworkers-belirtec") || ""; } catch (e) { return ""; }
+})();
 const liste = document.getElementById("liste");
 async function api(yol, govde) {
   const r = await fetch(yol, {method: govde ? "POST" : "GET", headers: Object.assign({"X-Theaiworkers-Belirtec": t},
@@ -85,10 +96,37 @@ yukle(); setInterval(yukle, 15000);
 """
 
 
+class Bekleyenler:
+    """MCP sunucusunun onay sayfasına bıraktığı onaylar (görev → istek). MCP ve HTTP iş parçacıkları aynı anda
+    kullanır: her erişim kilit altında."""
+
+    def __init__(self):
+        self._kilit = threading.Lock()
+        self._v: dict[str, dict] = {}
+
+    def koy(self, ad: str, istek: dict) -> None:
+        with self._kilit:
+            self._v[ad] = istek
+
+    def al(self, ad: str) -> dict | None:
+        with self._kilit:
+            return self._v.get(ad)
+
+    def sil(self, ad: str, tur: str | None = None) -> None:
+        """tur verilirse yalnız o türdeki istek silinir (arada yenisi konduysa ona dokunulmaz)."""
+        with self._kilit:
+            if tur is None or (self._v.get(ad) or {}).get("tur") == tur:
+                self._v.pop(ad, None)
+
+    def __contains__(self, ad) -> bool:
+        with self._kilit:
+            return ad in self._v
+
+
 class Uygulama:
-    def __init__(self, cfg: dict, isler, bekleyen: dict | None = None):
+    def __init__(self, cfg: dict, isler, bekleyen: Bekleyenler | None = None):
         self.cfg, self.isler = cfg, isler
-        self.bekleyen = bekleyen if bekleyen is not None else {}
+        self.bekleyen = bekleyen if bekleyen is not None else Bekleyenler()
         self.belirtec = secrets.token_urlsafe(32)
         self.port = 0
 
@@ -119,28 +157,32 @@ class Uygulama:
             sonuc["plan"] = lambda iz: hizmet.plan_onayla(self.cfg, ad, iz)
         if v["asama"] == "sonuc_hazir" and (v.get("sonuc") or {}).get("dosyalar"):
             sonuc["uygula"] = lambda iz: hizmet.uygula(self.cfg, ad, iz)
-        b = self.bekleyen.get(ad)
+        if v["asama"] == "sonuc_hazir" and (v.get("uygulama") or {}).get("yarim"):
+            sonuc["geri_al"] = lambda iz: hizmet.geri_al(self.cfg, ad, iz)
+        b = self.bekleyen.al(ad)
         if b:
             sonuc[b["tur"]] = b["islem"]
         return sonuc
 
     def onaylar(self) -> list[dict]:
         dugmeler = {"plan": "Ekip planını onayla", "uygula": "Dosyaları çalışma ağacına yaz",
+                    "geri_al": "Yazılanları geri al",
                     "bol": "Gönderimi onayla", "incele": "Gönderimi onayla", "duzelt": "Gönderimi onayla"}
-        basliklar = {"plan": "Kapı 1 · ekip planı", "uygula": "Kapı 2 · uygulama", "bol": "Bölümleme",
-                     "incele": "Plan incelemesi", "duzelt": "Düzeltme"}
+        basliklar = {"plan": "Kapı 1 · ekip planı", "uygula": "Kapı 2 · uygulama", "geri_al": "Yarım uygulamayı geri al",
+                     "bol": "Bölümleme", "incele": "Plan incelemesi", "duzelt": "Düzeltme"}
         sonuc = []
         with c.kisi_icin():
             for g in gorev.listele(self.cfg):
                 if g["asama"] in gorev.BITMIS or self.isler.calisiyor_mu(g["ad"]):
                     continue
-                for tur, islem in self.islemler(g["ad"]).items():
+                islemler = self.islemler(g["ad"])
+                for tur, islem in islemler.items():
                     e = self._ekran(islem)
                     if e is None:
                         continue
                     sonuc.append({"gorev": g["ad"], "tur": tur, "ekran": e[0], "iz": e[1],
                                   "baslik": f"{basliklar.get(tur, tur)} · {g['ad']}", "dugme": dugmeler.get(tur, "Onayla"),
-                                  "reddedilebilir": tur in ("plan", "uygula")})
+                                  "reddedilebilir": tur in ("plan", "uygula") and "geri_al" not in islemler})
         return sonuc
 
     def onayla(self, ad: str, tur: str, iz: str) -> str:
@@ -151,8 +193,7 @@ class Uygulama:
             raise c.HizmetHatasi(c.HataTuru.CAKISMA, "Görev başka bir işte.")
         with c.kisi_icin():
             sonuc = islem(iz)
-        if self.bekleyen.get(ad, {}).get("tur") == tur:
-            self.bekleyen.pop(ad, None)
+        self.bekleyen.sil(ad, tur)
         if isinstance(sonuc, tuple):                    # arka plan işi: (görev klasörü, iş)
             d, is_ = sonuc
             try:
@@ -160,7 +201,8 @@ class Uygulama:
             except c.Kilitli as e:
                 raise c.HizmetHatasi(c.HataTuru.CAKISMA, "Görev başka bir işte.") from e
             return "Onaylandı; arka planda başladı."
-        return {"plan": "Ekip planı onaylandı.", "uygula": "Dosyalar yazıldı. Testleri şimdi siz çalıştırın."}.get(
+        return {"plan": "Ekip planı onaylandı.", "uygula": "Dosyalar yazıldı. Testleri şimdi siz çalıştırın.",
+                "geri_al": sonuc.get("mesaj", "Geri alındı.") if isinstance(sonuc, dict) else "Geri alındı."}.get(
             tur, "Onaylandı.")
 
 
@@ -242,7 +284,7 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                     return self._json(409, {"hata": "Görev başka bir işte."})
                 with c.kisi_icin():
                     hizmet.reddet(self.uyg.cfg, veri["gorev"])
-                self.uyg.bekleyen.pop(veri["gorev"], None)
+                self.uyg.bekleyen.sil(veri["gorev"])
                 return self._json(200, {"mesaj": "Görev kapatıldı."})
         except c.HizmetHatasi as e:
             kod = e.ek.get("kod")
@@ -257,7 +299,7 @@ class _Sunucu(http.server.ThreadingHTTPServer):
     address_family = socket.AF_INET
 
 
-def kur(cfg: dict, isler=None, bekleyen: dict | None = None, port: int = 0):
+def kur(cfg: dict, isler=None, bekleyen: Bekleyenler | None = None, port: int = 0):
     uyg = Uygulama(cfg, isler if isler is not None else c.IsYoneticisi(), bekleyen)
     sunucu = _Sunucu(("127.0.0.1", port), type("BagliIsleyici", (Isleyici,), {"uyg": uyg}))
     uyg.port = sunucu.server_address[1]

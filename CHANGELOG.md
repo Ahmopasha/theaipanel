@@ -4,6 +4,40 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 
 ## [Yayımlanmadı]
 
+## [0.11.2] - 2026-12-17
+
+0.11.1 ve TheAIWorkers 0.1.0'ın iki dış incelemesinin bulguları; TheAIWorkers 0.1.1 ile birlikte. İncelemenin
+14 senaryosu `tests/test_inceleme_0112.py` içinde gerileme testi olarak var. Çalışma ve görev klasörlerinin
+biçimi değişmedi.
+
+### Düzeltildi (TheAIWorkers 0.1.1)
+- **Uygulamadan önce doğrulama.** Taban kopyaları, adaylar ve `sonuc.patch` kayıtlı özetlerine karşı denetlenir;
+  biri değiştiyse ya da eksikse depoya hiçbir şey yazılmaz. Planın kapsamındaki her dosya (yalnız değişenler
+  değil) onaydaki hâliyle karşılaştırılır.
+- **Yarım uygulama dürüstçe bildirilir.** İlk yazmadan önce bir kurtarma kaydı tutulur ve her yazmadan sonra
+  güncellenir. Uygulama yarıda kalırsa hangi dosyaların yazıldığı ve hangilerinin kaldığı söylenir; yeniden
+  denemek kalanları yazar. Yeni `workers_rollback` aracı ve `theaiworkers rollback` komutu yazılanları geri alır,
+  elle değiştirilmiş dosyalara dokunmaz. Yarım uygulama varken ret ve düzeltme turu reddedilir.
+- **Kapı 1 modellere giden bütün metinleri gösterir.** Görev tanımı, bölüm açıklamaları, riskler ve rol metinleri
+  alıcılarıyla birlikte listelenir ve veri korumasından geçer. Plan onay izi başlık ve açıklamayı da kapsar.
+- **Yamanın tamamı ve kesilme bilgisi.** Sonuç, yamanın özetini ve boyunu verir; ekranda ya da MCP'de yama
+  kesildiyse bu ve kesilen dosyalar söylenir.
+- **Satır sonları korunur.** Kopyalar çeviri yapılmadan okunur; tabanı CRLF olan dosyaya LF dönen aday CRLF'ye
+  çevrilir.
+- Onay sayfası bekleyen onayları kilitle tutar ve adres çubuğundaki anahtarı (`#t=`) siler. MCP şemasında araç
+  adları (`agy` dâhil) listelenir. Komut satırı bozuk YAML'ı açıkça söyler ve Türkçe yardım metni kullanır.
+- `theaipanel` bağımlılığı `>=0.11.2,<1`; uyum `CEKIRDEK_SURUMU` ile denetlenir. `mcp` ve `ui` kabuk ortamını
+  (PATH) yükler.
+
+### Düzeltildi (Panel)
+- **Karar onayı gösterilen sürüme bağlı.** MCP'de karar kaydı, formun okuduğu sürüm özetiyle denetlenir.
+- **Gönderim onayı karar modu ve tur sınırını da kapsar.** Onaydan sonra biri değişirse inceleme başlamaz; onay
+  ekranı bu koşulları söyler. Web'de ilk gönderim tek bir imzayla denetlenir; imzasız onay sayılmaz.
+- **Ayar kaydı yarışı.** Çalışma ayarları tutarlı bir okumayla gösterilir; kayıt sürüm bilgisi olmadan yapılmaz.
+- **Boş bitirme isteği reddedilir.** Bitirme niyet ister; son kabul, kabul edilen taslağın sürümünü ister.
+- `cekirdek`, `install_argparse` ve `kabuk_ortamini_ekle`'yi dışa aktarır. MCP'nin devam aracı aşamayı ortak
+  okuyucudan alır. CI, `workers/src` üzerinde ruff çalıştırır ve `./workers` paketini kurup dener.
+
 ### Eklendi
 - **TheAIWorkers eklentisi pazar yerinde.** `theaiworkers` 0.1.0 PyPI'da; eklentisi (`plugin-workers/`) aynı
   `ahmopasha` pazarından theaipanel'den ayrı kurulur: Claude Code'da `/plugin install theaiworkers@ahmopasha`,

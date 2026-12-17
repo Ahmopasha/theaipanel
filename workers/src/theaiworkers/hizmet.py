@@ -95,25 +95,100 @@ def _yaz_kopya(d: pathlib.Path, alt: str, yol: str, metin: str) -> None:
 
 
 def _oku_kopya(d: pathlib.Path, alt: str, yol: str) -> str | None:
+    """Görev klasöründeki kopya; bayt olarak okunur (satır sonları çevrilmez: CRLF dosya CRLF kalır)."""
     hedef = d / alt / depo.yol_dogrula(yol)
     try:
-        return hedef.read_text(encoding="utf-8")
+        return hedef.read_bytes().decode("utf-8")
     except FileNotFoundError:
         return None
+    except (OSError, UnicodeDecodeError) as e:
+        raise hata(H.ISLENEMEZ, _(f"görev klasöründeki {alt}/{yol} okunamadı: {e}",
+                                  f"could not read {alt}/{yol} in the task folder: {e}")) from e
+
+
+def _kopya_bozuk(alt: str, yollar: list[str]):
+    raise hata(H.CAKISMA, _(f"Görev klasöründeki {alt}/ kopyası kayıtlı özetiyle eşleşmiyor ya da eksik: "
+                            f"{', '.join(yollar)}. Hiçbir model çağrılmadı, çalışma ağacına hiçbir dosya yazılmadı.",
+                            f"The {alt}/ copy in the task folder is missing or does not match its recorded digest: "
+                            f"{', '.join(yollar)}. No model was called and no file was written to the working tree."),
+               kod="kopya_degisti", dosyalar=yollar)
 
 
 def _taban(d: pathlib.Path, v: dict) -> dict[str, str | None]:
-    return {y: (_oku_kopya(d, "taban", y) if sha is not None else None) for y, sha in v["onay"]["dosyalar"].items()}
+    """Plan onayındaki içerikler. Her kopya onayda kaydedilen özetle doğrulanır: görev klasöründe sonradan
+    değiştirilmiş bir kopya ne bir modele gider ne de farkın başlangıcı olur."""
+    taban, bozuk = {}, []
+    for y, sha in v["onay"]["dosyalar"].items():
+        if sha is None:                                   # onay anında yoktu: yeni dosya
+            taban[y] = None
+            continue
+        metin = _oku_kopya(d, "taban", y)
+        if depo.ozet(metin) != sha:
+            bozuk.append(y)
+        taban[y] = metin
+    if bozuk:
+        _kopya_bozuk("taban", sorted(bozuk))
+    return taban
 
 
 def _aday(d: pathlib.Path, v: dict) -> dict[str, str]:
-    aday = {}
+    """İşçilerin önerdiği içerikler. Her kopya, işçi yanıtı kaydedilirken yazılan özetle doğrulanır: eksik ya da
+    sonradan değişmiş bir kopya varsa hiçbiri kullanılmaz."""
+    aday, bozuk = {}, []
     for b in v["bolum_durumu"].values():
-        for y in (b.get("dosyalar") or {}):
+        for y, sha in (b.get("dosyalar") or {}).items():
             metin = _oku_kopya(d, "aday", y)
-            if metin is not None:
+            if metin is None or depo.ozet(metin) != sha:
+                bozuk.append(y)
+            else:
                 aday[y] = metin
+    if bozuk:
+        _kopya_bozuk("aday", sorted(bozuk))
     return aday
+
+
+def _yama_oku(d: pathlib.Path) -> str | None:
+    try:
+        return (d / "sonuc.patch").read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _ozet_metin(metin: str) -> str:
+    return hashlib.sha256(metin.encode("utf-8")).hexdigest()
+
+
+def _dogrulanmis_yama(d: pathlib.Path, v: dict) -> tuple[dict, dict, str, list[dict]]:
+    """(taban, aday, yama, dosya özeti). Kopyalar kayıtlı özetlerle doğrulanır; yama aynı içeriklerden yeniden
+    üretilir ve onaya sunulan yamayla (ve diskteki sonuc.patch ile) karşılaştırılır. Biri tutmazsa durur."""
+    taban, aday = _taban(d, v), _aday(d, v)
+    metin, ozet = yama.birlesik(taban, aday)
+    if _ozet_metin(metin) != v["sonuc"]["yama_ozeti"]:
+        _degisti(_("aday dosyaları", "the candidate files"))
+    disk = _yama_oku(d)
+    if disk is None or _ozet_metin(disk) != v["sonuc"]["yama_ozeti"]:
+        _degisti(_("yama dosyası", "the patch file"))
+    return taban, aday, metin, ozet
+
+
+def _satir_sonu_koru(once: str | None, yeni: str) -> str:
+    """Dosya baştan sona CRLF ise ve model yalnız LF döndürdüyse yeni içerik de CRLF olur: gereksiz fark çıkmasın."""
+    if once and "\r\n" in once and once.count("\n") == once.count("\r\n") and "\r" not in yeni:
+        return yeni.replace("\n", "\r\n")
+    return yeni
+
+
+def _yarim(v: dict) -> dict | None:
+    u = v.get("uygulama") or {}
+    return u if u.get("yarim") else None
+
+
+def _yarim_degil(v: dict) -> None:
+    if _yarim(v):
+        raise hata(H.CAKISMA, _("Uygulama yarıda kaldı: önce kalan dosyaları yazın (uygulamayı yeniden onaylayın) "
+                                "ya da yazılanları geri alın (rollback).",
+                                "Applying stopped half way: first write the remaining files (approve the apply "
+                                "again) or roll back the written ones (rollback)."), kod="yarim")
 
 
 # --- okuma --------------------------------------------------------------------------------------------------------
@@ -136,6 +211,16 @@ def _siradaki(v: dict) -> str:
     if a == "calisiyor":
         return _("Çalışıyor ya da yarıda kaldı; çalıştır komutu kaldığı yerden sürdürür.",
                  "Running, or stopped half way; run continues where it stopped.")
+    if a == "sonuc_hazir" and _yarim(v):
+        u = _yarim(v)
+        yazilan = sorted(y for y, k in u["dosyalar"].items() if k.get("yazildi"))
+        kalan = sorted(y for y, k in u["dosyalar"].items() if not k.get("yazildi"))
+        return _(f"Uygulama yarıda kaldı. Çalışma ağacında değişen dosyalar: {', '.join(yazilan) or '-'}; yazılmayan: "
+                 f"{', '.join(kalan) or '-'}. Kalanları yazmak için uygulamayı yeniden onaylayın ya da yazılanları geri "
+                 "alın (rollback).",
+                 f"Applying stopped half way. Changed in the working tree: {', '.join(yazilan) or '-'}; not written: "
+                 f"{', '.join(kalan) or '-'}. Approve the apply again to write the rest, or roll back the written "
+                 "files (rollback).")
     if a == "sonuc_hazir":
         return _("Kapı 2: yamayı ve risk notlarını okuyun; uygulayın, düzeltme isteyin ya da reddedin. Testler "
                  "çalıştırılmadı.",
@@ -143,6 +228,15 @@ def _siradaki(v: dict) -> str:
     if a == "uygulandi":
         return _("Yama çalışma ağacına yazıldı; testleri siz çalıştırın, commit'i siz yapın.",
                  "The patch is in the working tree; run the tests and commit yourself.")
+    birakilan = (v.get("uygulama") or {}).get("birakilan")
+    if birakilan:
+        return _(f"Görev reddedildi. Yarım uygulama geri alındı; şu dosyalar sonradan elle değiştiği için olduğu gibi "
+                 f"bırakıldı: {', '.join(birakilan)}.",
+                 f"The task was rejected. The half-finished apply was rolled back; these files were changed by hand "
+                 f"afterwards and were left as they are: {', '.join(birakilan)}.")
+    if (v.get("uygulama") or {}).get("geri_alindi"):
+        return _("Görev reddedildi; yarım uygulama geri alındı, depo plan onayındaki hâline döndü.",
+                 "The task was rejected; the half-finished apply was rolled back to the state at plan approval.")
     return _("Görev reddedildi; depoya dokunulmadı.", "The task was rejected; the repository was not touched.")
 
 
@@ -182,11 +276,9 @@ def sonuc(cfg: dict, ad: str) -> dict:
     v = gorev.oku(d)
     if not v.get("sonuc"):
         raise hata(H.CAKISMA, _("henüz sonuç yok", "no result yet"), kod="asama", asama=v["asama"])
-    try:
-        metin = (d / "sonuc.patch").read_text(encoding="utf-8")
-    except OSError:
-        metin = ""
+    metin = _yama_oku(d) or ""
     return {"ad": v["ad"], "asama": v["asama"], "yama": metin, "yama_dosyasi": str(d / "sonuc.patch"),
+            "yama_ozeti": v["sonuc"].get("yama_ozeti"), "yama_boyu": len(metin),
             "dosyalar": v["sonuc"].get("dosyalar"), "danisman": v["sonuc"].get("danisman"),
             "raporlar": {b: s.get("rapor") for b, s in v["bolum_durumu"].items()},
             "test_onerisi": (v.get("plan") or {}).get("test_onerisi"),
@@ -235,7 +327,8 @@ def bol_hazirla(cfg: dict, ad: str, yonetici, iz: str | None = None):
 
     def hesap():
         icerik = _icerikler(kok, v["dosyalar"])
-        veri = c.veri_taramasi({**{y: m for y, m in icerik.items() if m}, "gorev": v.get("aciklama") or ""}, cfg)
+        veri = c.veri_taramasi({**{y: m for y, m in icerik.items() if m},
+                                "gorev": f"{v.get('baslik') or ''}\n{v.get('aciklama') or ''}"}, cfg)
         izi = _iz("bol", rol, {y: depo.ozet(m) for y, m in icerik.items()}, v.get("baslik"), v.get("aciklama"), veri)
         return icerik, veri, izi
 
@@ -308,7 +401,7 @@ def plan_kaydet(cfg: dict, ad: str, ham) -> dict:
         except planlar.PlanHatasi as e:
             raise hata(H.ISLENEMEZ, _("Plan biçimi hatalı.", "The plan is malformed."), kod="plan_hatali",
                        hatalar=e.hatalar) from e
-        denetim = planlar.denetle(p, _kok(v), cfg)
+        denetim = planlar.denetle(p, _kok(v), cfg, v)
         v.update(plan=p, plan_ozeti=planlar.ozet(p), denetim=denetim, onay=None, plan_incelemesi=None)
         gorev.asama_gec(d, v, "plan_bekliyor", olay_yol=p["yol"], plan_ozeti=v["plan_ozeti"][:16])
         c.gunluk.ekle(d, "plan_kaydedildi", yol=p["yol"], hata=len(denetim["hatalar"]), uyari=len(denetim["uyarilar"]))
@@ -326,7 +419,7 @@ def plan_incele_hazirla(cfg: dict, ad: str, iz: str | None = None):
     if not rol:
         raise hata(H.GECERSIZ_ISTEK, _("planda yönetici yok", "the plan has no manager"))
     metin = json.dumps(v["plan"], ensure_ascii=False, indent=1)
-    veri = c.veri_taramasi({"plan": metin, "gorev": v.get("aciklama") or ""}, cfg)
+    veri = c.veri_taramasi({"plan": metin, "gorev": f"{v.get('baslik') or ''}\n{v.get('aciklama') or ''}"}, cfg)
     izi = _iz("incele", v["plan_ozeti"], v.get("aciklama"), veri)
     if iz != izi:
         _onay_iste("incele", _kisiye(lambda: _gonderim_ekrani(
@@ -357,13 +450,13 @@ def plan_onayla(cfg: dict, ad: str, iz: str | None = None) -> dict:
             raise hata(H.CAKISMA, _("plan zaten onaylı", "the plan is already approved"), kod="asama", asama=v["asama"])
         p = v["plan"]
         kok = _kok(v)
-        denetim = planlar.denetle(p, kok, cfg)
+        denetim = planlar.denetle(p, kok, cfg, v)
         if denetim["hatalar"]:
             raise hata(H.ISLENEMEZ, _("Planda hata var; onaylanamaz.", "The plan has errors; it cannot be approved."),
                        kod="plan_hatali", hatalar=denetim["hatalar"])
         inceleme = v.get("plan_incelemesi") if (v.get("plan_incelemesi") or {}).get("plan_ozeti") == v["plan_ozeti"] else None
         izi = _iz("plan", v["plan_ozeti"], denetim["dosyalar"], v.get("head"), denetim["alicilar"], denetim["veri"],
-                  inceleme)
+                  inceleme, v.get("baslik"), v.get("aciklama"))
 
         def ekran():
             metin = planlar.ekran(v, p, denetim)
@@ -430,18 +523,25 @@ def _calistir(cfg: dict, d: pathlib.Path, out) -> int:
     if v["asama"] != "calisiyor":
         gorev.asama_gec(d, v, "calisiyor")
     p = v["plan"]
-    taban = _taban(d, v)
+    taban = _taban(d, v)              # onaydaki içerikle aynı mı? Değilse hiçbir model çağrılmaz.
     for bolum in p["bolumler"]:
         durum_ = v["bolum_durumu"].get(bolum["id"]) or {}
         if durum_.get("durum") == "tamam":
             continue
         rol = planlar.isci(p, bolum["id"])
         duzeltme = durum_.get("duzeltme")
-        if duzeltme:   # önceki öneri (varsa) üzerinden: işçi kendi yamasını düzeltir
-            icerik = {y: (_oku_kopya(d, "aday", y) if _oku_kopya(d, "aday", y) is not None else taban.get(y))
-                      for y in bolum["dosyalar"]}
-        else:
-            icerik = {y: taban.get(y) for y in bolum["dosyalar"]}
+        icerik = {y: taban.get(y) for y in bolum["dosyalar"]}
+        if duzeltme:   # önceki öneri (varsa) üzerinden: işçi kendi yamasını düzeltir (kopyası kayıtlı özetle doğrulanır)
+            onceki_oneri = durum_.get("dosyalar") or {}
+            bozuk = []
+            for y in bolum["dosyalar"]:
+                if y in onceki_oneri:
+                    metin = _oku_kopya(d, "aday", y)
+                    if metin is None or depo.ozet(metin) != onceki_oneri[y]:
+                        bozuk.append(y)
+                    icerik[y] = metin
+            if bozuk:
+                _kopya_bozuk("aday", bozuk)
         etiket = f"isci-{bolum['id']}"
         try:
             veri = _cagir(cfg, d, rol, etiket, istemler.isci(v, bolum, rol, icerik, duzeltme), istemler.ISCI_SEMASI,
@@ -454,8 +554,9 @@ def _calistir(cfg: dict, d: pathlib.Path, out) -> int:
         yazilan = {}
         for f in veri["dosyalar"]:
             y = depo.yol_dogrula(f["yol"])
-            _yaz_kopya(d, "aday", y, f["icerik"])
-            yazilan[y] = depo.ozet(f["icerik"])
+            metin = _satir_sonu_koru(icerik.get(y), f["icerik"])
+            _yaz_kopya(d, "aday", y, metin)
+            yazilan[y] = depo.ozet(metin)
         # Düzeltmede bu kez yazılmayan ama önceki öneride olan dosyalar adayda kalır.
         onceki = (durum_.get("dosyalar") or {}) if duzeltme else {}
         v["bolum_durumu"][bolum["id"]] = {"durum": "tamam", "rapor": veri["rapor"][:4000],
@@ -490,6 +591,7 @@ def duzelt_hazirla(cfg: dict, ad: str, bolum_id: str, not_: str, iz: str | None 
     d = gorev.klasor(cfg, ad)
     v = gorev.oku(d)
     _asama(v, "sonuc_hazir")
+    _yarim_degil(v)
     p = v["plan"]
     bolum = next((b for b in p["bolumler"] if b["id"] == bolum_id), None)
     if bolum is None:
@@ -514,6 +616,7 @@ def duzelt_hazirla(cfg: dict, ad: str, bolum_id: str, not_: str, iz: str | None 
     def is_(out) -> int:
         v2 = gorev.oku(d)
         _asama(v2, "sonuc_hazir")
+        _yarim_degil(v2)
         if (v2.get("sonuc") or {}).get("yama_ozeti") != v["sonuc"]["yama_ozeti"]:
             _degisti(_("yama", "the patch"))
         eski = v2["bolum_durumu"].get(bolum_id) or {}
@@ -525,11 +628,55 @@ def duzelt_hazirla(cfg: dict, ad: str, bolum_id: str, not_: str, iz: str | None 
     return d, is_
 
 
+EKRAN_YAMA = 20_000     # onay ekranında gösterilen yamanın en çok uzunluğu (karakter); tamamı diskte
+
+
+def _yama_onizleme(d: pathlib.Path, s: dict) -> list[str]:
+    """Onay ekranındaki yama: özet ve boy her zaman, metin (uzunsa başı) ve kesildiyse bunun açık notu.
+    İki farklı öneri aynı ekranı vermez: özet ve içerik farklıdır."""
+    metin = _yama_oku(d)
+    if metin is None:
+        return [_("Yama dosyası okunamadı.", "The patch file could not be read.")]
+    satirlar = [_(f"Yama: {len(metin)} karakter, özet {s['yama_ozeti'][:16]}  ({d / 'sonuc.patch'})",
+                  f"Patch: {len(metin)} characters, digest {s['yama_ozeti'][:16]}  ({d / 'sonuc.patch'})"), ""]
+    if len(metin) <= EKRAN_YAMA:
+        return satirlar + [metin.rstrip("\n")]
+    gosterilen = metin[:EKRAN_YAMA].rsplit("\n", 1)[0]
+    eksik = yama_kesik_dosyalar(metin, len(gosterilen))
+    return satirlar + [gosterilen, "", _(
+        f"YAMA KESİLDİ: ilk {len(gosterilen)} / {len(metin)} karakter gösterildi. Eksik ya da yarım kalan dosyalar: "
+        f"{', '.join(eksik)}. Onaylamadan önce tam yamayı yukarıdaki dosyadan okuyun.",
+        f"PATCH TRUNCATED: showing the first {len(gosterilen)} of {len(metin)} characters. Files missing or cut: "
+        f"{', '.join(eksik)}. Read the full patch in the file above before you approve.")]
+
+
+def _diff_yolu(satir: str) -> str:
+    return satir[len("diff --git a/"):].split(" b/", 1)[0]
+
+
+def yama_kesik_dosyalar(metin: str, uzunluk: int) -> list[str]:
+    """Yama `uzunluk` karakterde kesilince farkı eksik ya da yarım kalan dosyalar."""
+    if uzunluk >= len(metin):
+        return []
+    gorunen = [_diff_yolu(x) for x in metin[:uzunluk].splitlines() if x.startswith("diff --git a/")]
+    kalan = [_diff_yolu(x) for x in metin[uzunluk:].splitlines() if x.startswith("diff --git a/")]
+    yarim = [gorunen[-1]] if gorunen and not metin[uzunluk:].lstrip("\n").startswith("diff --git a/") else []
+    return sorted(set(yarim + kalan))
+
+
 def _uygulama_ekrani(d: pathlib.Path, v: dict) -> str:
     s = v["sonuc"]
     satirlar = [_(f"Görev: {v.get('baslik')}", f"Task: {v.get('baslik')}"),
-                _(f"Depo: {v.get('depo')}", f"Repository: {v.get('depo')}"), "",
-                _("Değişecek dosyalar:", "Files to change:")]
+                _(f"Depo: {v.get('depo')}", f"Repository: {v.get('depo')}"), ""]
+    u = _yarim(v)
+    if u:
+        yazilan = sorted(y for y, k in u["dosyalar"].items() if k.get("yazildi"))
+        kalan = sorted(y for y, k in u["dosyalar"].items() if not k.get("yazildi"))
+        satirlar += [_("Önceki uygulama yarıda kaldı.", "The previous apply stopped half way."),
+                     _(f"  Yazılmış: {', '.join(yazilan) or '-'}", f"  Written: {', '.join(yazilan) or '-'}"),
+                     _(f"  Onaylarsanız yazılacak: {', '.join(kalan) or '-'}",
+                       f"  Written if you approve: {', '.join(kalan) or '-'}"), ""]
+    satirlar.append(_("Değişecek dosyalar:", "Files to change:"))
     for f in s["dosyalar"]:
         satirlar.append(f"  {f['yol']}  +{f['eklenen']} -{f['silinen']}" + (_("  (yeni)", "  (new)") if f["yeni"] else ""))
     dn = s.get("danisman")
@@ -553,13 +700,27 @@ def _uygulama_ekrani(d: pathlib.Path, v: dict) -> str:
                  f"  git apply --check {d / 'sonuc.patch'}"]
     if oneri:
         satirlar.append(_(f"Önerilen test: {oneri}", f"Suggested test: {oneri}"))
-    satirlar += ["", _("Onaylarsanız dosyalar çalışma ağacına yazılır; commit yapılmaz.",
-                       "If you approve, the files are written to the working tree; no commit is made.")]
+    satirlar += [""] + _yama_onizleme(d, s)
+    satirlar += ["", _("Onaylarsanız yalnız bu yama, doğrulanmış kopyalardan çalışma ağacına yazılır; commit yapılmaz. "
+                       "Plandaki dosyalardan biri plan onayından sonra değiştiyse hiçbir dosya yazılmaz.",
+                       "If you approve, exactly this patch is written to the working tree from the verified copies; "
+                       "no commit is made. If any file of the plan changed after the plan was approved, nothing is "
+                       "written.")]
     return "\n".join(satirlar)
 
 
+def _depo_ozetleri(kok: pathlib.Path, yollar) -> dict[str, str | None]:
+    try:
+        return {y: depo.ozet(depo.oku(kok, y)) for y in yollar}
+    except depo.DepoHatasi as e:
+        raise hata(H.ISLENEMEZ, str(e)) from e
+
+
 def uygula(cfg: dict, ad: str, iz: str | None = None) -> dict:
-    """Kapı 2. Başlangıçtaki dosyalar o arada değiştiyse hiçbir dosya yazılmaz."""
+    """Kapı 2. Yazmadan önce her şey denetlenir: aday ve taban kopyaları kayıtlı özetleriyle, yeniden üretilen yama
+    onaylanan yamayla, plandaki bütün dosyalar plan onayındaki içerikleriyle. Biri tutmazsa hiçbir dosya yazılmaz.
+    İlk yazmadan önce kurtarma kaydı tutulur; her yazılan dosya işaretlenir. Yarıda kalırsa görev bunu gösterir:
+    aynı onayla kalanlar yazılır ya da `geri_al` yazılanları geri alır."""
     d = gorev.klasor(cfg, ad)
     with gorev.kilit(d):
         v = gorev.oku(d)
@@ -568,52 +729,134 @@ def uygula(cfg: dict, ad: str, iz: str | None = None) -> dict:
         if not s.get("dosyalar"):
             raise hata(H.CAKISMA, _("yamada değişiklik yok; uygulanacak bir şey yok", "the patch is empty; nothing to apply"),
                        kod="bos")
-        izi = _iz("uygula", s["yama_ozeti"], s.get("danisman"))
+        u = _yarim(v)
+        izi = _iz("uygula", s["yama_ozeti"], s.get("danisman"),
+                  sorted(y for y, k in u["dosyalar"].items() if k.get("yazildi")) if u else None)
         if iz != izi:
             _onay_iste("uygula", _kisiye(lambda: _uygulama_ekrani(d, v)), izi)
-        metin = (d / "sonuc.patch").read_text(encoding="utf-8")
-        if hashlib.sha256(metin.encode("utf-8")).hexdigest() != s["yama_ozeti"]:
-            _degisti(_("yama dosyası", "the patch file"))
+        _taban_, aday, _metin, ozet = _dogrulanmis_yama(d, v)
+        hedefler = [f["yol"] for f in ozet]
+        sonra = {y: depo.ozet(aday[y]) for y in hedefler}
+        onayli = v["onay"]["dosyalar"]
         kok = _kok(v)
-        aday = _aday(d, v)
-        hedefler = [f["yol"] for f in s["dosyalar"]]
-        degisen = []
-        once = {}
-        for y in hedefler:
-            try:
-                simdiki = depo.ozet(depo.oku(kok, y))
-            except depo.DepoHatasi as e:
-                raise hata(H.ISLENEMEZ, str(e)) from e
-            once[y] = simdiki
-            if simdiki != v["onay"]["dosyalar"].get(y):
-                degisen.append(y)
+        kapsam = sorted(set(onayli) | set(hedefler))      # yamanın hedefleri ve planın okuduğu bütün dosyalar
+        simdiki = _depo_ozetleri(kok, kapsam)
+        degisen = [y for y in kapsam
+                   if simdiki[y] != onayli.get(y) and not (u and y in sonra and simdiki[y] == sonra[y])]
         if degisen:
             raise hata(H.CAKISMA, _(f"Plan onaylandıktan sonra çalışma ağacında değişen dosyalar var: {', '.join(degisen)}. "
                                     "Hiçbir dosya yazılmadı.",
                                     f"Files changed in the working tree after the plan was approved: {', '.join(degisen)}. "
                                     "No file was written."), kod="degisti", dosyalar=degisen)
-        yazilan = {}
+        # Kurtarma kaydı: ilk yazmadan önce. Süreç yarıda ölse de görev hangi dosyaların yazılabileceğini bilir.
+        kayit = {y: {"once": onayli.get(y), "sonra": sonra[y], "yazildi": simdiki[y] == sonra[y]} for y in hedefler}
+        v["uygulama"] = {"yarim": True, "dosyalar": kayit, "at": simdi()}
+        gorev.yaz(d, v)
         try:
             for y in hedefler:
+                if kayit[y]["yazildi"]:
+                    continue
                 depo.yaz(kok, y, aday[y])
-                sonra = depo.ozet(depo.oku(kok, y))
-                if sonra != depo.ozet(aday[y]):
+                if depo.ozet(depo.oku(kok, y)) != sonra[y]:
                     raise OSError(_(f"{y} yazıldıktan sonra içeriği farklı", f"{y} differs after writing"))
-                yazilan[y] = {"once": once[y], "sonra": sonra}
+                kayit[y]["yazildi"] = True
+                gorev.yaz(d, v)
         except (OSError, depo.DepoHatasi) as e:
-            v["uygulama"] = {"yarim": True, "dosyalar": yazilan, "hata": str(e)[:300], "at": simdi()}
+            v["uygulama"]["hata"] = str(e)[:300]
             gorev.yaz(d, v)
-            c.gunluk.ekle(d, "uygulama_yarim", dosya_sayisi=len(yazilan))
-            raise hata(H.ISLENEMEZ, _(f"Uygulama yarıda kaldı ({len(yazilan)} dosya yazıldı): {e}",
-                                      f"Applying stopped half way ({len(yazilan)} files written): {e}"),
-                       yazilan=sorted(yazilan)) from e
+            yazilan = sorted(y for y, k in kayit.items() if k["yazildi"])
+            kalan = sorted(y for y, k in kayit.items() if not k["yazildi"])
+            c.gunluk.ekle(d, "uygulama_yarim", yazilan=yazilan, kalan=kalan)
+            raise hata(H.ISLENEMEZ, _(
+                f"Uygulama yarıda kaldı: {e}. Çalışma ağacında değişen dosyalar: {', '.join(yazilan) or '-'}; "
+                f"yazılmayan: {', '.join(kalan)}. Kalanları yazmak için uygulamayı yeniden onaylayın ya da "
+                "yazılanları geri alın (rollback).",
+                f"Applying stopped half way: {e}. Changed in the working tree: {', '.join(yazilan) or '-'}; not "
+                f"written: {', '.join(kalan)}. Approve the apply again to write the rest, or roll back the written "
+                "files (rollback)."), kod="yarim", yazilan=yazilan, kalan=kalan) from e
         v["kabul"] = {"iz": izi, "at": simdi()}
-        v["uygulama"] = {"dosyalar": yazilan, "at": simdi()}
-        gorev.asama_gec(d, v, "uygulandi", dosya_sayisi=len(yazilan))
+        v["uygulama"] = {"dosyalar": kayit, "at": simdi()}
+        gorev.asama_gec(d, v, "uygulandi", dosya_sayisi=len(kayit))
     sonuc_ = durum(cfg, ad)
     sonuc_["mesaj"] = _("Yama çalışma ağacına yazıldı. Testleri şimdi siz çalıştırın; commit'i siz yapın.",
                         "The patch is in the working tree. Run the tests now; commit yourself.")
     return sonuc_
+
+
+def _geri_alma_plani(kok: pathlib.Path, u: dict) -> tuple[list[str], list[str], list[str]]:
+    """(geri alınacak, zaten eski hâlinde, elle değişmiş) dosyalar. Yalnız yamanın yazdığı içerikte duran dosya
+    geri alınır; kullanıcının sonradan değiştirdiği dosyaya dokunulmaz."""
+    simdiki = _depo_ozetleri(kok, sorted(u["dosyalar"]))
+    geri, eski, elle = [], [], []
+    for y, k in sorted(u["dosyalar"].items()):
+        if simdiki[y] == k["once"]:
+            eski.append(y)
+        elif simdiki[y] == k["sonra"]:
+            geri.append(y)
+        else:
+            elle.append(y)
+    return geri, eski, elle
+
+
+def geri_al(cfg: dict, ad: str, iz: str | None = None) -> dict:
+    """Yarım kalan uygulamanın yazdığı dosyaları plan onayındaki içeriklerine döndürür (yeni açılan dosyayı siler).
+    Kullanıcının sonradan değiştirdiği dosyalar ezilmez, bırakılır ve listelenir. Sonra görev Kapı 2'ye döner."""
+    d = gorev.klasor(cfg, ad)
+    with gorev.kilit(d):
+        v = gorev.oku(d)
+        _asama(v, "sonuc_hazir")
+        u = _yarim(v)
+        if not u:
+            raise hata(H.CAKISMA, _("geri alınacak yarım bir uygulama yok", "there is no half-finished apply to roll back"),
+                       kod="yarim_yok")
+        kok = _kok(v)
+        geri, eski, elle = _geri_alma_plani(kok, u)
+        izi = _iz("geri_al", v["sonuc"]["yama_ozeti"], geri, eski, elle)
+        if iz != izi:
+            ekran = [_(f"Görev: {v.get('baslik')}", f"Task: {v.get('baslik')}"),
+                     _(f"Depo: {v.get('depo')}", f"Repository: {v.get('depo')}"), "",
+                     _("Yarım kalan uygulama geri alınacak.", "The half-finished apply will be rolled back."),
+                     _(f"  Plan onayındaki hâline dönecek: {', '.join(geri) or '-'}",
+                       f"  Restored to the state at plan approval: {', '.join(geri) or '-'}"),
+                     _(f"  Zaten eski hâlinde: {', '.join(eski) or '-'}", f"  Already unchanged: {', '.join(eski) or '-'}")]
+            if elle:
+                ekran.append(_(f"  Sonradan elle değiştiği için DOKUNULMAYACAK: {', '.join(elle)}",
+                               f"  Changed by hand afterwards, so LEFT AS IT IS: {', '.join(elle)}"))
+            ekran += ["", _("Commit yapılmaz; hiçbir model çağrılmaz.", "No commit is made; no model is called.")]
+            _onay_iste("geri_al", "\n".join(ekran), izi)
+        taban = _taban(d, v)
+        try:
+            for y in geri:
+                if taban.get(y) is None:
+                    depo.sil(kok, y)
+                    if depo.oku(kok, y) is not None:
+                        raise OSError(_(f"{y} silinemedi", f"{y} could not be removed"))
+                else:
+                    depo.yaz(kok, y, taban[y])
+                    if depo.ozet(depo.oku(kok, y)) != u["dosyalar"][y]["once"]:
+                        raise OSError(_(f"{y} geri yazıldıktan sonra içeriği farklı", f"{y} differs after restoring"))
+        except (OSError, depo.DepoHatasi) as e:
+            c.gunluk.ekle(d, "geri_alma_yarim", hata=str(e)[:300])
+            raise hata(H.ISLENEMEZ, _(f"Geri alma yarıda kaldı: {e}. Aynı komutla yeniden deneyin.",
+                                      f"Rolling back stopped half way: {e}. Run the same command again."),
+                       kod="yarim") from e
+        v["uygulama"] = {"geri_alindi": True, "geri_alinan": geri, "birakilan": elle, "at": simdi()}
+        gorev.yaz(d, v)
+        c.gunluk.ekle(d, "uygulama_geri_alindi", geri_alinan=geri, birakilan=elle)
+    sonuc_ = durum(cfg, ad)
+    sonuc_["mesaj"] = (_(f"Geri alındı: {', '.join(geri) or '-'}.", f"Rolled back: {', '.join(geri) or '-'}.")
+                       + (_(f" Elle değiştiği için bırakıldı: {', '.join(elle)}.",
+                            f" Left because changed by hand: {', '.join(elle)}.") if elle else ""))
+    return sonuc_
+
+
+def ret_denetle(cfg: dict, ad: str) -> None:
+    """Ret sorulmadan önce: görev bitmişse ya da uygulama yarıda kaldıysa ("depoya dokunulmaz" doğru olmaz) durur."""
+    v = gorev.oku(gorev.klasor(cfg, ad))
+    if v["asama"] in gorev.BITMIS:
+        raise hata(H.CAKISMA, _(f"görev zaten bitti ({v['asama']})", f"the task already ended ({v['asama']})"),
+                   kod="asama", asama=v["asama"])
+    _yarim_degil(v)
 
 
 def reddet(cfg: dict, ad: str) -> dict:
@@ -623,6 +866,7 @@ def reddet(cfg: dict, ad: str) -> dict:
         if v["asama"] in gorev.BITMIS:
             raise hata(H.CAKISMA, _(f"görev zaten bitti ({v['asama']})", f"the task already ended ({v['asama']})"),
                        kod="asama", asama=v["asama"])
+        _yarim_degil(v)
         gorev.asama_gec(d, v, "reddedildi")
     return durum(cfg, ad)
 

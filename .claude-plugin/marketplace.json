@@ -12,7 +12,7 @@
     {
       "name": "theaipanel",
       "description": "Have a draft reviewed by The AI Panel: several isolated reviewer models, an editor that merges their findings, and decision gates that stay with you. Needs the theaipanel command (pipx install theaipanel).",
-      "version": "0.11.1",
+      "version": "0.11.2",
       "author": {
         "name": "Ahmopasha"
       },
@@ -24,7 +24,7 @@
     {
       "name": "theaiworkers",
       "description": "Split a code task into sections for isolated worker models and get a patch with risk notes from an advisor model. Two approval gates stay with you; it runs no code or tests. Needs the theaiworkers command.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "Ahmopasha"
       },

@@ -10,8 +10,15 @@ veri koruma, kullanım kaydı, MCP sunucusu) kullanır.
 - **İki onay kapısı.** Kapı 1: ekip planı (bölümler, roller, modeller, görev tanımları, riskler, tahmini çağrı
   sayısı). Kapı 2: yama ve risk notları; uygulayın, bir bölümü notla düzelttirin ya da reddedin.
 - **Onay gösterilene bağlıdır.** Onaydan sonra plan, dosyalar ya da yama değiştiyse işlem yapılmaz.
-- **Depoya yalnız uygulamada yazılır.** Plan onaylandıktan sonra çalışma ağacında değişen bir dosya varsa hiçbir
-  dosya yazılmaz.
+- **Depoya yalnız uygulamada yazılır.** Plandaki dosyalardan biri (yamada değişmeyen ama işçiye gösterilen dosyalar
+  dahil) plan onaylandıktan sonra çalışma ağacında değiştiyse hiçbir dosya yazılmaz. Yazılan içerik, onay
+  ekranında gösterilen yamanın kendisidir: görev klasöründeki kopyalar kayıtlı özetleriyle doğrulanır, yama aynı
+  içeriklerden yeniden üretilip onaylananla karşılaştırılır.
+- **Yarım kalan uygulama gizlenmez.** İlk yazmadan önce kurtarma kaydı tutulur. Yazma yarıda kalırsa görev hangi
+  dosyaların değiştiğini gösterir; uygulamayı yeniden onaylayıp kalanları yazabilir ya da `theaiworkers rollback`
+  ile yazılanları geri alabilirsiniz (sonradan elle değiştirdiğiniz dosyaya dokunulmaz). Bu durumda görev
+  reddedilemez.
+- **Satır sonları korunur.** CRLF bir dosya CRLF kalır.
 
 ## Kurulum
 
@@ -19,7 +26,7 @@ veri koruma, kullanım kaydı, MCP sunucusu) kullanır.
 pipx install theaiworkers
 ```
 
-theaipanel 0.11.1 ya da daha yenisi (0.12'den eski) gerekir; birlikte kurulur.
+theaipanel 0.11.2 ya da daha yenisi gerekir; birlikte kurulur. İki paketin uyumunu panelin çekirdek sürümü (`CEKIRDEK_SURUMU`) belirler: uyumsuz bir panelle `theaiworkers` açılışta durur ve ikisini birlikte güncellemenizi söyler.
 
 Eklenti olarak (theaipanel eklentisinden ayrı kurulur):
 
@@ -38,7 +45,11 @@ theaiworkers approve 2026-12-15_giris-duzelt                 # Kapı 1
 theaiworkers run 2026-12-15_giris-duzelt
 theaiworkers show 2026-12-15_giris-duzelt                    # yama ve risk notları
 theaiworkers apply 2026-12-15_giris-duzelt                   # Kapı 2 (ya da revise / reject)
+theaiworkers rollback 2026-12-15_giris-duzelt                # yalnız uygulama yarıda kaldıysa
 ```
+
+Şimdilik her işçi yalnız kendi bölümünün dosyalarını görür ve bölümler sırayla çalışır; bir bölümün başka bir
+bölümün dosyasını salt okunur görmesi (bağlam dosyaları) ve bölümler arası sıra 0.2.0'da gelecek.
 
 Ekip planı örneği (`ekip.yaml`):
 

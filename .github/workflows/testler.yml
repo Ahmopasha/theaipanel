@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install "ruff==0.17.7"
-      - run: python -m ruff check src tests scripts
+      - run: python -m ruff check src tests scripts workers/src
       # Web arayüzünün JavaScript modülleri: sözdizimi hatası yayına sızmasın (ubuntu-latest'te Node kurulu gelir).
       - run: for f in $(find src/theaipanel/ui/static -name '*.js'); do node --check "$f" || exit 1; done
 
@@ -44,8 +44,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      # Kurulum (pip install .) ag ister; testler istemez.
-      - run: python -m pip install .
+      # Kurulum (pip install .) ag ister; testler istemez. TheAIWorkers da kurulu paket olarak denenir: testler depodaki
+      # workers/src'yi arama yoluna koydugu icin paketleme hatasini yakalamaz; kurulu komut depo disindan denetlenir.
+      - run: python -m pip install . ./workers
+      - name: Kurulu theaiworkers paketi
+        working-directory: ${{ runner.temp }}
+        run: |
+          theaiworkers --version
+          python -c "import theaiworkers, theaipanel.cekirdek as c; assert 'site-packages' in theaiworkers.__file__, theaiworkers.__file__; assert hasattr(c, 'kabuk_ortamini_ekle')"
       - run: python -m unittest discover -s tests -t .
 
   windows:
@@ -59,7 +65,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
-      - run: python -m pip install .
+      - run: python -m pip install . ./workers
       - run: python -m unittest discover -s tests -t .
 
   macos:
@@ -76,5 +82,5 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install .
+      - run: python -m pip install . ./workers
       - run: python -m unittest discover -s tests -t .

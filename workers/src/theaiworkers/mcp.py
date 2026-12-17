@@ -13,14 +13,29 @@ import pathlib
 import sys
 import threading
 
-from . import __version__, ayarlar, depo, gorev, hizmet
+from . import __version__, ayarlar, depo, gorev, hizmet, onay_sayfasi
 from .taban import _, c
+
+MAX_YAMA = 60_000            # workers_result'ın sohbete döndürdüğü yamanın en çok uzunluğu (karakter)
 
 _GOREV = {"task": {"type": "string", "description": "Task name as returned by workers_new, e.g. 2026-12-15_fix-login"}}
 _ROL = {"type": "object", "properties": {
-    "arac": {"type": "string", "description": "adapter: claude, codex, gemini, kimi, ollama, …"},
+    # Panelde kayıtlı adaptör adları (ör. Antigravity'nin adı "agy"): şema bunları sayar, ajan uydurmasın.
+    "arac": {"type": "string", "enum": sorted(c.ADAPTERS),
+             "description": "adapter name: " + ", ".join(sorted(c.ADAPTERS))},
     "model": {"type": "string"}, "gorev": {"type": "string", "description": "the role's task text"},
     "effort": {"type": "string"}, "reasoning_effort": {"type": "string"}}, "required": ["arac"]}
+
+
+def kabuk_ortamini_ekle() -> None:
+    """Masaüstü uygulamasından (Dock, VS Code, Claude Desktop) açılınca PATH kısa olur: kabuğun PATH'i eklenir ki
+    claude, codex, agy ve kimi bulunsun. Panelin işlevi çekirdekten kullanılır."""
+    ekle = getattr(c, "kabuk_ortamini_ekle", None)
+    if ekle is not None:
+        try:
+            ekle()
+        except Exception:      # PATH okunamazsa sunucu yine açılır; plan denetimi eksik aracı söyler
+            pass
 
 
 def _komut() -> str:
@@ -60,7 +75,9 @@ ARACLAR = [
     c.mcp_araci("workers_run", "Run the approved plan in the background: one isolated worker per section, then the "
                 "advisor reads the patch. No code or tests are run. Resumes where it stopped.", _GOREV, ["task"]),
     c.mcp_araci("workers_result", "The patch (unified diff), the advisor's risk notes and the workers' reports. "
-                "Tell the user that no tests were run. Uses no quota.", _GOREV, ["task"], salt_okunur=True),
+                "A long patch is cut: then kesildi is true, kesilen_dosyalar lists the files not fully shown and the "
+                "full patch is in yama_dosyasi on the user's disk; tell the user. Tell the user that no tests were "
+                "run. Uses no quota.", _GOREV, ["task"], salt_okunur=True),
     c.mcp_araci("workers_revise", "Gate 2, revise: redo one section with the user's note, then the advisor reads the "
                 "new patch. The server asks the user to confirm. Runs in the background.",
                 {**_GOREV, "section": {"type": "string"}, "note": {"type": "string", "description": "the user's words"}},
@@ -68,7 +85,11 @@ ARACLAR = [
     c.mcp_araci("workers_apply", "Gate 2, apply: the server shows the changed files and risk notes and asks the user. "
                 "On approval the files are written to the working tree. No commit, no push, no tests.",
                 _GOREV, ["task"]),
-    c.mcp_araci("workers_reject", "Close the task without touching the repository. The server asks the user.",
+    c.mcp_araci("workers_rollback", "After an apply stopped half way: restore the files it wrote to their state at "
+                "plan approval (files the user changed by hand since are left alone). The server shows the list and "
+                "asks the user.", _GOREV, ["task"]),
+    c.mcp_araci("workers_reject", "Close the task without touching the repository. The server asks the user. Not "
+                "possible while an apply is half done (finish it with workers_apply or undo it with workers_rollback).",
                 _GOREV, ["task"]),
 ]
 
@@ -79,7 +100,7 @@ class Sunucu(c.McpSunucu):
 
     def __init__(self, cfg, giris, cikis, kok):
         super().__init__(cfg, giris, cikis, kok)
-        self.bekleyen: dict[str, dict] = {}       # görev → onay sayfasında bekleyen istek (bölümleme vb.)
+        self.bekleyen = onay_sayfasi.Bekleyenler()  # görev → onay sayfasında bekleyen istek (kilitli)
         self._sayfa = None
 
     def komut_adi(self) -> str:
@@ -114,17 +135,17 @@ class Sunucu(c.McpSunucu):
                 raise
             ekran, iz = e.ek["ekran"], e.ek["iz"]
         if not self.elicitation:
-            self.bekleyen[ad] = {"tur": tur, "islem": islem, "iz": iz, "ekran": ekran}
+            self.bekleyen.koy(ad, {"tur": tur, "islem": islem, "iz": iz, "ekran": ekran})
         etiket = {"plan": "Ekip planını onaylıyorum", "uygula": "Dosyaları çalışma ağacına yaz",
+                  "geri_al": "Yazılanları geri al",
                   "bol": "Gönderimi onaylıyorum", "incele": "Gönderimi onaylıyorum",
                   "duzelt": "Gönderimi onaylıyorum"}.get(tur, "Onaylıyorum")
         with self.kapi(ad):
             self.onayla(ekran, etiket)
-        self.bekleyen.pop(ad, None)
+        self.bekleyen.sil(ad, tur)
         return islem(iz)
 
     def _karar_sayfasi(self) -> str:
-        from . import onay_sayfasi
         try:
             with self._ui_kilidi:
                 if self._sayfa is None:
@@ -173,8 +194,9 @@ class Sunucu(c.McpSunucu):
         if is_ is not None:
             s = is_.sozluk()
             v["is"] = {**s, "satirlar": s["satirlar"][-30:]}
-        if ad in self.bekleyen:
-            v["onay_bekliyor"] = self.bekleyen[ad]["tur"]
+        bekleyen = self.bekleyen.al(ad)
+        if bekleyen:
+            v["onay_bekliyor"] = bekleyen["tur"]
         return v
 
     def _a_workers_new(self, a: dict) -> dict:
@@ -220,7 +242,17 @@ class Sunucu(c.McpSunucu):
 
     def _a_workers_result(self, a: dict) -> dict:
         s = hizmet.sonuc(self.cfg, self._ad(a))
-        s["yama"] = s["yama"][:60_000]
+        s["kesildi"] = len(s["yama"]) > MAX_YAMA
+        if s["kesildi"]:
+            # Kesilen yama sessizce eksik dosya göstermesin: tam boy, özet, eksik dosyalar ve yerel dosya söylenir.
+            kisa = s["yama"][:MAX_YAMA].rsplit("\n", 1)[0] + "\n"
+            s["kesilen_dosyalar"] = hizmet.yama_kesik_dosyalar(s["yama"], len(kisa))
+            s["yama"] = kisa
+            s["not"] = _(f"Yama {s['yama_boyu']} karakter; ilk {len(kisa)} karakter döndü. Tam yama kullanıcının "
+                         f"diskinde: {s['yama_dosyasi']}. Eksik dosyalar: {', '.join(s['kesilen_dosyalar'])}.",
+                         f"The patch is {s['yama_boyu']} characters; the first {len(kisa)} are returned. The full "
+                         f"patch is on the user's disk: {s['yama_dosyasi']}. Files not fully shown: "
+                         f"{', '.join(s['kesilen_dosyalar'])}.")
         return s
 
     def _a_workers_revise(self, a: dict) -> dict:
@@ -233,16 +265,24 @@ class Sunucu(c.McpSunucu):
         ad = self._ad(a)
         return self._onayli(ad, "uygula", lambda iz: hizmet.uygula(self.cfg, ad, iz))
 
+    def _a_workers_rollback(self, a: dict) -> dict:
+        ad = self._ad(a)
+        if self.isler.calisiyor_mu(ad):
+            raise c.HizmetHatasi(c.HataTuru.CAKISMA, _("görev başka bir işte", "the task is busy"), kod="mesgul")
+        return self._onayli(ad, "geri_al", lambda iz: hizmet.geri_al(self.cfg, ad, iz))
+
     def _a_workers_reject(self, a: dict) -> dict:
         ad = self._ad(a)
         if self.isler.calisiyor_mu(ad):
             raise c.HizmetHatasi(c.HataTuru.CAKISMA, _("görev başka bir işte", "the task is busy"), kod="mesgul")
+        hizmet.ret_denetle(self.cfg, ad)
         with self.kapi(ad):
             self.onayla(c.kisi(f"{ad} görevi kapatılsın mı? Depoya dokunulmaz."), "Görevi kapat")
         return hizmet.reddet(self.cfg, ad)
 
 
 def calistir(cfg: dict) -> int:
+    kabuk_ortamini_ekle()
     cikis = sys.stdout.buffer
     sys.stdout = sys.stderr
     giris = (satir.decode("utf-8", errors="replace") for satir in sys.stdin.buffer)

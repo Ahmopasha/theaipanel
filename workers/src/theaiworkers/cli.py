@@ -45,9 +45,15 @@ def _onayli(islem, girdi=input):
 
 
 def _yukle_plan(yol: str):
+    """Plan dosyası (JSON ya da YAML). Okunamayan ya da bozuk dosyada ValueError (iletisiyle)."""
     import yaml
-    metin = pathlib.Path(yol).expanduser().read_text(encoding="utf-8")
-    return json.loads(metin) if yol.endswith(".json") else yaml.safe_load(metin)
+    try:
+        metin = pathlib.Path(yol).expanduser().read_text(encoding="utf-8")
+        return json.loads(metin) if yol.endswith(".json") else yaml.safe_load(metin)
+    except yaml.YAMLError as e:
+        raise ValueError(_(f"YAML biçimi bozuk: {e}", f"invalid YAML: {e}")) from None
+    except UnicodeDecodeError as e:
+        raise ValueError(_("dosya UTF-8 değil", "the file is not UTF-8")) from e
 
 
 def _yaz(veri) -> None:
@@ -68,7 +74,10 @@ def _durum_yaz(v: dict) -> None:
 
 
 def main(argv=None, girdi=input) -> int:
+    import yaml
     c.set_language()
+    if hasattr(c, "install_argparse"):
+        c.install_argparse()                       # argparse'ın kendi iletileri de Türkçe
     ap = argparse.ArgumentParser(prog="theaiworkers", description=_(
         "Kod görevini bölümlere ayırıp yalıtılmış işçi modellere yaptırır; yamayı ve risk notlarını sunar. Kod ya da "
         "test çalıştırmaz, commit ve push yapmaz.",
@@ -107,6 +116,9 @@ def main(argv=None, girdi=input) -> int:
     p.add_argument("--note", required=True)
     p = alt.add_parser("apply", help=_("Kapı 2: yamayı çalışma ağacına yaz", "gate 2: write the patch to the working tree"))
     p.add_argument("task")
+    p = alt.add_parser("rollback", help=_("yarım kalan uygulamanın yazdığı dosyaları geri al",
+                                         "roll back the files a half-finished apply wrote"))
+    p.add_argument("task")
     p = alt.add_parser("reject", help=_("görevi kapat (depoya dokunmaz)", "close the task (repository untouched)"))
     p.add_argument("task")
     p = alt.add_parser("status", help=_("görevler ya da bir görevin durumu", "tasks, or one task's state"))
@@ -117,7 +129,15 @@ def main(argv=None, girdi=input) -> int:
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--no-browser", action="store_true")
     a = ap.parse_args(argv)
-    cfg = ayarlar.yukle(a.config)
+    if a.komut in ("mcp", "ui"):                   # masaüstü uygulamasından açıldıysa PATH eksik olabilir
+        from .mcp import kabuk_ortamini_ekle
+        kabuk_ortamini_ekle()
+    try:
+        cfg = ayarlar.yukle(a.config)
+    except (OSError, UnicodeError, yaml.YAMLError) as e:
+        print(_(f"HATA: panelin yapılandırma dosyası okunamadı: {e}",
+                f"ERROR: could not read the panel's config file: {e}"), file=sys.stderr)
+        return CIKIS_HATA
     try:
         return _komut(a, cfg, girdi)
     except c.HizmetHatasi as e:
@@ -209,7 +229,13 @@ def _komut(a, cfg: dict, girdi) -> int:
         v = _onayli(lambda iz: hizmet.uygula(cfg, a.task, iz), girdi)
         print(v["mesaj"])
         return 0
+    if k == "rollback":
+        v = _onayli(lambda iz: hizmet.geri_al(cfg, a.task, iz), girdi)
+        print(v["mesaj"])
+        print(v["siradaki"])
+        return 0
     if k == "reject":
+        hizmet.ret_denetle(cfg, a.task)
         if not _sor(_("Görev kapatılsın mı? Depoya dokunulmaz. [e/H]: ", "Close the task? The repository is untouched. [y/N]: "), girdi):
             return CIKIS_RET
         hizmet.reddet(cfg, a.task)

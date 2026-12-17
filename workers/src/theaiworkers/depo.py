@@ -45,6 +45,9 @@ def head(kok: pathlib.Path) -> str | None:
             if not icerik.startswith("gitdir:"):
                 return None
             git = (kok / icerik.split(":", 1)[1].strip()).resolve()
+            # gitdir yalnız bu deponun içine ya da bir üst deponun .git klasörüne (worktree, alt modül) işaret edebilir.
+            if not any(p.name == ".git" for p in (git, *git.parents)) and kok.resolve() not in (git, *git.parents):
+                return None
         bas = (git / "HEAD").read_text(encoding="utf-8").strip()
         if not bas.startswith("ref:"):
             return bas[:64] or None
@@ -156,3 +159,15 @@ def yaz(kok: pathlib.Path, goreli: str, metin: str) -> None:
         d.mkdir()
     yol = tam_yol(kok, goreli)                             # klasörler açıldıktan sonra yeniden denetlenir
     c.atomik_yaz_metin(yol, metin)                          # var olan dosyanın izni korunur
+
+
+def sil(kok: pathlib.Path, goreli: str) -> None:
+    """Yalnız geri almada: uygulamanın yeni açtığı dosyayı siler (sembolik bağ ve depo dışı reddedilir)."""
+    yol = tam_yol(kok, goreli)
+    try:
+        bilgi = yol.lstat()
+    except FileNotFoundError:
+        return
+    if not stat.S_ISREG(bilgi.st_mode):
+        raise DepoHatasi(_(f"{goreli} normal dosya değil", f"{goreli} is not a regular file"))
+    yol.unlink()
