@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import pathlib
 
@@ -61,16 +62,50 @@ def current_final_draft(run_dir: pathlib.Path) -> pathlib.Path:
     return round_dir(run_dir, n) / f"draft{meta['draft_suffix']}"
 
 
-def last_result(run_dir: pathlib.Path, final_draft: pathlib.Path | None = None) -> dict | None:
-    """Son holdout kaydı; final_draft verilirse yalnızca aynı içerik (sha256) için."""
+def istem_ozeti(istem: str) -> str:
+    return hashlib.sha256(istem.encode("utf-8")).hexdigest()
+
+
+def rol_izi(entry: dict) -> str:
+    """Bağımsız hakemin rol ayarı (araç, model, çaba, yedek model): sonucun yeniden kullanımı buna da bağlıdır."""
+    alanlar = {k: entry.get(k) for k in ("adapter", "model", "effort", "reasoning_effort", "fallback_model",
+                                         "fallback_effort")}
+    return hashlib.sha256(json.dumps(alanlar, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def _kaydin_istem_ozeti(run_dir: pathlib.Path, rec: dict) -> str | None:
+    """Kaydın gönderdiği istemin özeti. Eski kayıtlarda (0.12.3.1 öncesi) alan yok: saklanan istem dosyasından okunur."""
+    if rec.get("istem_sha256"):
+        return rec["istem_sha256"]
+    try:
+        return istem_ozeti((run_dir / "holdout" / f"prompt-{rec['at']}.md").read_text(encoding="utf-8"))
+    except (OSError, KeyError, UnicodeDecodeError):
+        return None
+
+
+def last_result(run_dir: pathlib.Path, final_draft: pathlib.Path | None = None, *,
+                entry: dict | None = None) -> dict | None:
+    """Son holdout kaydı. final_draft verilirse yalnızca bu taslağın BUGÜNKÜ incelemesiyle aynı girdiyi görmüş kayıt:
+    taslak aynı olsa da görev tanımı, ölçüt ya da yazarın kararları değiştiyse (gönderilecek istem farklıysa) eski
+    rapor bu taslağın sonucu sayılmaz; geçmişte (holdout_runs, holdout/report-*.json) kalır. entry verilirse rol ayarı
+    (araç, model, çaba) da aynı olmalıdır."""
     runs = load_run(run_dir).get("holdout_runs") or []
     if final_draft is not None:
         digest = sha256(final_draft)
         runs = [r for r in runs if r.get("draft_sha256") == digest]
+        if runs:
+            try:
+                guncel = istem_ozeti(build_prompt(run_dir, final_draft))
+            except (OSError, ValueError, KeyError):     # istem kurulamıyor (ör. dosya eksik): eşleşme gösterilemez
+                guncel = None
+            runs = [r for r in runs if guncel and _kaydin_istem_ozeti(run_dir, r) == guncel]
+        if entry is not None:
+            iz = rol_izi(entry)
+            runs = [r for r in runs if r.get("rol_izi") in (None, iz)]     # eski kayıtta rol izi yok
     return runs[-1] if runs else None
 
 
-def build_prompt(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict) -> str:
+def build_prompt(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict | None = None) -> str:
     meta = load_run(run_dir)
     k = round_no(final_draft.parent)
     document = read(final_draft)
@@ -111,7 +146,10 @@ def run_holdout(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out
     except (ValueError, RuntimeError, OSError) as e:   # ör. istem argüman sınırını aşıyor
         res, ok, error, model, effort = None, False, str(e)[:300], entry.get("model"), entry.get("effort")
         record_extra = {}
+    # istem_sha256 ve rol_izi: bu sonucun hangi görev (görev tanımı, ölçüt, yazar kararları) ve hangi rol ayarıyla
+    # üretildiği. Taslak aynı kalsa da biri değişirse sonuç yeniden kullanılmaz (last_result).
     record = {"at": stamp, "draft": final_draft.relative_to(run_dir).as_posix(), "draft_sha256": sha256(final_draft),
+              "istem_sha256": istem_ozeti(prompt), "rol_izi": rol_izi(entry),
               "adapter": entry["adapter"], "model": model, "effort": effort, "ok": ok, "error": error,
               **record_extra}
     if ok:
@@ -153,10 +191,12 @@ def write_holdout_md(run_dir: pathlib.Path, review: dict, record: dict) -> pathl
            f"**Model:** {record.get('model')} / {record.get('effort') or '?'} · **Draft:** `{record['draft']}` "
            f"(sha256 {record['draft_sha256'][:12]}) · **Date:** {record['at']}  "),
          _(f"**Karar:** {deger(review['verdict'])}", f"**Verdict:** {deger(review['verdict'])}"), "",
-         _("Bu hakem döngüde hiç kullanılmadı ve yalnızca son taslağı gördü. Bulguları madde listesini, karar adımını ve metni "
-           "değiştirmez; döngü kendiliğinden yeniden başlamaz. Bir bulguyu işlemek isterseniz ayrıca karar verin.",
-           "This reviewer saw only the final draft and took no part in the review loop. The findings leave the "
-           "ledger, decision gate and draft untouched. To act on a finding, make a separate decision."), "",
+         _("Bu hakem döngüde hiç kullanılmadı ve diğer modellerin raporlarını görmedi. Son taslağı görev tanımınız, "
+           "ölçütünüz ve önceki kararlarınızla birlikte değerlendirdi. Bulguları madde listesini, karar adımını ve "
+           "metni değiştirmez; döngü kendiliğinden yeniden başlamaz. Bir bulguyu işlemek isterseniz ayrıca karar verin.",
+           "This reviewer took no part in the review loop and did not see the other models' reports. It assessed "
+           "the final draft together with your brief, your rubric and your earlier decisions. The findings leave "
+           "the ledger, decision gate and draft untouched. To act on a finding, make a separate decision."), "",
          _("## Özet", "## Summary"), "", review.get("summary") or "-", ""]
     if review.get("strengths"):
         L += [_("## Güçlü yanlar", "## Strengths"), ""] + [f"- {s}" for s in review["strengths"]] + [""]
@@ -180,8 +220,9 @@ def write_holdout_md(run_dir: pathlib.Path, review: dict, record: dict) -> pathl
 
 
 def maybe_run_at_conclusion(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out=print) -> None:
-    """loop.conclude'dan: açıksa ve bu taslak için henüz çalışmadıysa bir kez çalıştırır."""
-    if not is_enabled(load_run(run_dir), cfg) or last_result(run_dir, final_draft):
+    """loop.conclude'dan: açıksa ve bu taslak, bu görev (görev tanımı, ölçüt, yazar kararları) ve bu rol ayarı için
+    henüz çalışmadıysa bir kez çalıştırır. Görev ya da rol değiştiyse eski rapor geçmişte kalır, hakem yeniden çalışır."""
+    if not is_enabled(load_run(run_dir), cfg) or last_result(run_dir, final_draft, entry=holdout_cfg(cfg)):
         return
     try:
         run_holdout(run_dir, final_draft, cfg, out)

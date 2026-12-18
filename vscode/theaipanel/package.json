@@ -2,7 +2,7 @@
   "name": "theaipanel",
   "displayName": "The AI Panel",
   "description": "Have a draft reviewed by a panel of isolated AI reviewers, inside VS Code. Interface in Turkish.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "ahmopasha",
   "license": "MIT",
   "icon": "media/simge.png",

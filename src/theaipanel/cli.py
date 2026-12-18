@@ -306,7 +306,8 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar (--now ile)")
 
     p = sub.add_parser("verify", help="yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri "
-                                      "doğrulanmış olarak kaydeder (kullanım hakkı harcar)")
+                                      "doğrulanmış olarak kaydeder (kullanım hakkı harcar; yalnızca kaynak depodan "
+                                      "kurulumda çalışır)")
     p.add_argument("--tools", dest="araclar", default=None, metavar="araçlar",
                    help="yalnızca bu araçları sınar ve kaydeder (virgülle, ör. codex,agy)")
 
@@ -892,7 +893,17 @@ def cmd_dogrula(cfg, araclar: str | None = None) -> int:
                              record_verified)
     tests = PACKAGE_DIR.parent.parent / "tests"
     if not (tests / "test_real.py").is_file():
-        print(_("Gerçek CLI testleri yalnızca kaynak deposundan çalışır (tests/ klasörü bulunamadı).", "Real CLI tests only run from the source repository (tests/ folder not found)."))
+        print(_("Gerçek CLI testleri yalnızca kaynak depodan kurulumda çalışır: pipx ya da pip ile kurulan pakette "
+                "tests/ klasörü yoktur.",
+                "Real CLI tests only run from a source checkout: the pipx or pip package has no tests/ folder."))
+        print(_("Çalıştırmak için depoyu indirip içinden kurun:\n"
+                "  git clone https://github.com/Ahmopasha/theaipanel && cd theaipanel\n"
+                "  python3 -m venv .venv && .venv/bin/pip install -e .\n"
+                "  .venv/bin/theaipanel verify",
+                "To run them, clone the repository and install from it:\n"
+                "  git clone https://github.com/Ahmopasha/theaipanel && cd theaipanel\n"
+                "  python3 -m venv .venv && .venv/bin/pip install -e .\n"
+                "  .venv/bin/theaipanel verify"))
         return 2
     secili = {x.strip() for x in (araclar or "").split(",") if x.strip()}
     surumler = installed_versions(cfg)

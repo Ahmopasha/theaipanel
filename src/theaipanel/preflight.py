@@ -92,9 +92,11 @@ def run_preflight(cfg: dict, timeout: float = 180) -> bool:
                  _("DOĞRULANMADI", "UNVERIFIED") if ver else _("okunamadı", "unavailable"))
         print(f"{cli:<8} {str(ver or '-'):<14} {str(known or '-'):<14} {state}")
     if drift(cfg, installed, verified):
+        from .conditions import kaynak_kurulum_notu
         print(_("Sürüm değişti: yalıtım yeni sürümde sınanmadı. theaipanel verify (gerçek testler, kullanım hakkı harcar)",
                 "Version drift: isolation is untested on the installed version. "
                 "Run theaipanel verify (real tests, uses quota)."))
+        print(kaynak_kurulum_notu())
     if any(r["name"] == "holdout*" for r in rows):
         print(_("\n* holdout: bağımsız hakem kurulu ama kapalı; çalışma başına açılır "
                 "(theaipanel holdout <calisma> --on)",

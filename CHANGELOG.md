@@ -1,6 +1,53 @@
 # Sürüm notları
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
+0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
+numaraları).
+
+## [0.12.3.1] - 2026-12-18
+
+Düzeltme sürümü: 0.12.2'yi inceleyen iki dış incelemenin bulduğu hatalar. Üçü yazarın kararını ve panelin verdiği sözü
+doğrudan ilgilendiriyordu; incelemeyi yapanın yazdığı üç test 0.12.2'de başarısız oluyordu, şimdi geçiyor ve test
+takımına girdi (`tests/test_panel_kararlari.py`). Yeni özellik yok; çalışma klasörlerinin biçimi değişmedi.
+TheAIWorkers değişmedi (0.1.4). VS Code eklentileri 0.1.1.
+
+### Düzeltildi
+- **Tarayıcıdaki eski karar taslağı, daha yeni kararların üzerine yazılabiliyordu.** Karar sayfası kaydedilmemiş
+  seçimleri tarayıcıda saklar. Kararlar o arada başka bir yerde (başka sekme, ajan aracı, komut satırı) kaydedildiyse
+  sayfa eski taslağı güncel kaydın üzerine uygulayıp güncel sürüm kimliğiyle gönderiyordu; sunucu bu isteği eskimiş
+  diye tanıyamıyor, yeni kararlar ve kendi maddeleriniz kaybolabiliyordu. Artık taslağın dayandığı sürüm güncel
+  kayıtla karşılaştırılır. Uyuşmuyorsa güncel kayıt gösterilir, iki sürümün farkları madde madde listelenir ve siz
+  «Güncel kayıtla devam et» ya da «Kaydetmediğim seçimleri uygula» demeden hiçbir şey kaydedilmez. Uygularsanız
+  güncel kayıttaki kendi maddeleriniz silinmez. Aynı sürümden gelen taslak eskisi gibi geri yüklenir.
+- **Düzelticinin «uyguladım» dediği ama metinde bulunmayan değişiklik uygulanmış sayılıyordu.** Düzeltici iki
+  değişiklikten yalnızca birini yapıp ikisini de yaptığını bildirdiğinde panel ikisini de «uygulandı» diye kaydediyor
+  ve sonraki turun hakemlerine yapılmayan değişikliği «metne işlendi» diye bildiriyordu. Artık düzelticinin bildirdiği
+  cümle düzeltilmiş metinde yoksa yalnızca o madde «doğrulanamadı» olur ve açık kalır; öteki maddeler etkilenmez.
+  Sonraki hakemlere bu madde «işlendi» diye değil, ayrı bir başlıkta «metinde yapılıp yapılmadığını denetle» diye
+  verilir. Cümle bildirilmeyen işlerde (ör. silme) bu denetim yapılamaz, beyan olduğu gibi alınır.
+- **Görev tanımı değişse de bağımsız hakemin eski raporu son kabule taşınıyordu.** Rapor yalnızca taslağın özetine
+  bağlıydı; okur ya da ölçüt değişip metin aynı kaldığında eski görev için yazılmış bulgular yeni son kabul raporunda
+  görünüyor, hakem yeniden çalışmıyordu. Artık rapor, hakeme giden istemin tamamına (görev tanımı, ölçüt, önceki
+  kararlarınız) ve rol ayarına (araç, model, çaba) da bağlıdır; biri değiştiyse eski rapor geçmişte kalır ve bağımsız
+  hakem açıksa güncel görevle yeniden çalışır. Eski sürümün kayıtları saklanan istem dosyasıyla karşılaştırılır.
+- **Bütün kararlar verildikten sonra «Kalan 0 öneriyi kabul et / reddet» düğmeleri ekranda kalıyordu.** Düğmelerin
+  kabı `display: flex` aldığı için gizleme özelliği etkisizdi. Artık `hidden` özelliği bütün arayüzde geçerli.
+- **`theaipanel update` pipx kurulumunu bulamayabiliyordu.** pipx hata akışına bir uyarı yazdığında geçerli JSON
+  okunamıyor ve araç «pipx ile kurulmamış» sayılıyordu. JSON artık yalnızca standart çıktıdan okunur. pipx var ama
+  listesi okunamıyorsa bu «kurulu değil» diye gösterilmez: kurulu sürümlerin bilinmediği söylenir, hiçbir paket
+  güncellenmez ve komut 1 ile çıkar.
+- **VS Code eklentileri (0.1.1): sekmenin CSP anahtarı kriptografik kaynaktan.** `vscode/ortak/kopru.ts` nonce'u
+  `Math.random()` ile üretiyordu; artık `crypto.randomBytes` kullanılıyor.
+
+### Değişti
+- **Son kabulde önce bütünün farkı.** Son kabul ekranı ve `son-kabul.md` artık ilk metniniz ile son taslak arasındaki
+  farkla başlar; kabul düğmeleri onun altındadır ve «Sıra sizde» penceresi kapanınca odak bu farka gider. Eskiden
+  yalnızca son turun farkı gösteriliyordu; önceki turlarda yapılan değişiklik son kabulde görünmüyordu.
+- **`theaipanel verify` kaynak kurulum ister ve bunu söyler.** Gerçek yalıtım testleri pakete girmez; sürüm uyarısı,
+  komutun yardım metni, hata iletisi ve README'deki komut tablosu artık bunu ve nasıl çalıştırılacağını yazar.
+- **Bağımsız hakem raporundaki ifade netleşti.** «Yalnızca son taslağı gördü» yerine: diğer modellerin raporlarını
+  görmedi; son taslağı görev tanımınız, ölçütünüz ve önceki kararlarınızla birlikte değerlendirdi.
+- `son-kabul.md` içindeki fark blokları, metnin kendi kod çitleri (```) yüzünden erken kapanmaz.
 
 ## [0.12.2] - 2026-12-18
 

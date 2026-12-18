@@ -180,8 +180,10 @@ def _for_reviewer(text: str) -> str:
 def reviewer_rules_text(ledger: list[dict], n: int) -> str:
     """Hakem istemi için "çalışma kuralları": kullanıcının n. turdan önce verdiği kararlar
     (reddedilen ve kabul edilen kayıtlar) ve yazarın verdiği bilgiler. Hakem raporları ve editör
-    raporu girmez; yalnızca kullanıcının karar verdiği kayıtlar. Karar yoksa ''."""
-    rejected, accepted, info = [], [], []
+    raporu girmez; yalnızca kullanıcının karar verdiği kayıtlar. Karar yoksa ''.
+    Kabul edilen bir düzeltme yalnızca metne işlendiği gösterildiyse "işlendi" diye bildirilir; işlendiği
+    doğrulanamayanlar ayrı başlıkta, hakemin denetlemesi istenerek verilir."""
+    rejected, accepted, unverified, info = [], [], [], []
     for e in ledger:
         if e.get("source") == "orkestrator":
             continue
@@ -204,7 +206,10 @@ def reviewer_rules_text(ledger: list[dict], n: int) -> str:
                                    f"- {e['title']} (round {h['round']}). Reason: {why}"))
         elif e["status"] != "reddedildi" and (h.get("applied") or e["status"] == "cozuldu"):
             accepted.append(istem(f"- {e['title']} (tur {h['round']})", f"- {e['title']} (round {h['round']})"))
-    if not (rejected or accepted or info):
+        elif e["status"] != "reddedildi" and h.get("uygulama") == "dogrulanamadi":
+            # Düzeltici uyguladığını bildirdi ya da sonuç bildirmedi; metin doğrulamadı. Hakeme "işlendi" denmez.
+            unverified.append(istem(f"- {e['title']} (tur {h['round']})", f"- {e['title']} (round {h['round']})"))
+    if not (rejected or accepted or unverified or info):
         return ""
     lines = [istem("## Çalışma kuralları (yazarın önceki turlardaki kararları)",
                    "## Working rules (author decisions from previous rounds)"),
@@ -225,6 +230,16 @@ def reviewer_rules_text(ledger: list[dict], n: int) -> str:
                   istem("Bunların geri alınmasını önerme. Düzeltmenin kendisinde yeni bir hata görürsen bildir.",
                         "Do not suggest undoing these corrections. Report any new error in a correction itself."),
                   *accepted, ""]
+    if unverified:
+        lines += [istem("### Yazarın onayladığı ama metne işlendiği doğrulanamayan düzeltmeler",
+                        "### Corrections approved by the author whose application could not be verified"),
+                  istem("Yazar bunları onayladı ama panel metne işlendiklerini doğrulayamadı. Her birinin metinde "
+                        "gerçekten yapılıp yapılmadığını denetle. Yapılmamışsa ya da eksik yapılmışsa bulgu olarak "
+                        "bildir; yapılmışsa bir şey yazma.",
+                        "The author approved these, but the panel could not verify that they were applied. Check "
+                        "whether each one was really made in the text. Report a finding if it is missing or "
+                        "incomplete. Otherwise omit it."),
+                  *unverified, ""]
     if info:
         lines += [istem("### Yazarın verdiği bilgiler", "### Information supplied by the author"),
                   istem("Bunları doğru kabul et; aksini gösteren bir kanıtın yoksa sorgulama.",

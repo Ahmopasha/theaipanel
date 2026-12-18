@@ -93,12 +93,12 @@ class TestAkis(unittest.TestCase):
                 komut = self.venvler / ad / "bin" / ad
                 venvs[ad] = {"metadata": {"main_package": {
                     "package_version": surum, "app_paths": [{"__Path__": str(komut), "__type__": "Path"}]}}}
-            return 0, json.dumps({"pipx_spec_version": "0.1", "venvs": venvs})
+            return 0, json.dumps({"pipx_spec_version": "0.1", "venvs": venvs}), ""
         if argv[1:3] == ["upgrade", "theaipanel"]:
             self.pipx["theaipanel"] = "0.12.2"
         if argv[1:3] == ["upgrade", "theaiworkers"]:
             self.pipx["theaiworkers"] = "0.1.4"
-        return 0, ""
+        return 0, "", ""
 
     def _calistir(self, *, getir, girdi=lambda _s: "e", **kw):
         out = io.StringIO()
@@ -163,6 +163,39 @@ class TestAkis(unittest.TestCase):
         self.assertIn("pipx'e sorulacak", metin)
         self.assertIn(["upgrade", "theaipanel"], [c[1:] for c in self.cagrilar])
 
+    def test_pipx_json_is_read_from_stdout_only(self):
+        """0.12.3.1: pipx hata akışına uyarı yazsa da (içinde { olsa da) kurulum bulunur; JSON yalnız stdout'tan."""
+        self._venv("theaipanel", "0.12.1")
+        self.pipx = {"theaipanel": "0.12.1"}
+        asil = self._komut
+
+        def komut(argv, sure=0):
+            kod, cikti, _hata = asil(argv, sure)
+            if argv[1:] == ["list", "--json"]:
+                return kod, "bir uyarı satırı\n" + cikti + "\n", 'UYARI: {"eski": "ortam"} yeniden kurulmalı'
+            return kod, cikti, _hata
+        self._komut = komut
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), sadece_bak=True)
+        self.assertEqual(kod, 0)
+        self.assertIn("theaipanel    0.12.1 → 0.12.2  [güncellenecek]", metin)
+        self.assertNotIn("okunamadı", metin)
+
+    def test_unreadable_pipx_is_not_reported_as_not_installed(self):
+        """pipx var ama listesi okunamıyor: "pipx ile kurulmamış" denmez, sürümlerin bilinmediği söylenir, çıkış 1."""
+        self._venv("theaipanel", "0.12.1")
+        for yanit in ((1, "", "pipx: bozuk ortam"), (0, "JSON değil", ""), (0, '{"venvs": []}', "")):
+            with self.subTest(yanit=yanit):
+                self.cagrilar.clear()
+                self._komut = lambda argv, sure=0, yanit=yanit: (self.cagrilar.append(list(argv)) or yanit)
+                kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+                self.assertEqual(kod, 1)
+                self.assertIn("pipx kurulumları okunamadı", metin)
+                self.assertIn("kurulu sürüm bilinmiyor", metin)
+                self.assertNotIn("pipx ile kurulmamış", metin)
+                self.assertNotIn("Yapılacak bir şey yok.", metin)
+                self.assertFalse([c for c in self.cagrilar if c[1:2] == ["upgrade"]], "bilinmeyen kurulum güncellenmez")
+        self.assertEqual(guncelle.pipx_kurulumlari(None), {}, "pipx yoksa kurulum da yoktur; bu bir okuma hatası değil")
+
     def test_failed_step_is_reported_and_exit_code_is_1(self):
         self._venv("theaipanel", "0.12.1")
         self.pipx = {"theaipanel": "0.12.1"}
@@ -171,7 +204,7 @@ class TestAkis(unittest.TestCase):
         def komut(argv, sure=0):
             if argv[1:2] == ["upgrade"]:
                 self.cagrilar.append(list(argv))
-                return 1, "ağ hatası"
+                return 1, "", "ağ hatası"
             return asil(argv, sure)
         self._komut = komut
         kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)

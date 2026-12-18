@@ -1,7 +1,7 @@
 // Tarayıcının kendi ES modülleri; derleme adımı yok. Test için birleştirme: tests/test_ui_istemci.py.
 import { T } from "./metinler.js";
 import { baglanti, bildirim, dil, dugme, dugmeBekliyor, oge, yazi } from "./dom.js";
-import { BASLIK, markdown } from "./markdown.js";
+import { BASLIK, farkGorunumu, markdown } from "./markdown.js";
 
 
 const kok = document.getElementById("uygulama");
@@ -592,6 +592,44 @@ function raporGerekceleri(metin) {
   return gerekceler;
 }
 
+function kullaniciMaddesiIzi(madde) {
+  return JSON.stringify(KULLANICI_ALANLARI.map((alan) => String(madde?.[alan] ?? "").trim()));
+}
+
+// Güncel kayıt (belge) ile tarayıcıdaki kaydedilmemiş taslak arasındaki farklar, okunur satırlar olarak.
+// Yalnızca taslağın gerçekten taşıdığı alanlar karşılaştırılır; taslakta seçilmemiş karar fark sayılmaz.
+function taslakFarklari(belge, taslak) {
+  const duz = (deger) => String(deger ?? "").trim();
+  const goster = (alan, deger) => {
+    if (!duz(deger)) return yazi(alan === "decision" ? "secilmedi" : "bos_deger");
+    return ["decision", "severity"].includes(alan) && Object.hasOwn(T[dil], deger) ? yazi(deger) : "«" + duz(deger) + "»";
+  };
+  const satirlar = [];
+  for (const [grup, kimlik] of [["plan", "id"], ["ask", "ledger_id"]]) {
+    const taslakta = new Map((Array.isArray(taslak[grup]) ? taslak[grup] : []).map((madde) => [madde?.[kimlik], madde]));
+    for (const madde of belge[grup]) {
+      const eski = taslakta.get(madde[kimlik]);
+      if (!eski) continue;
+      for (const alan of PLAN_ALANLARI) {
+        if (!Object.hasOwn(eski, alan) || duz(eski[alan]) === duz(madde[alan])) continue;
+        satirlar.push(metinDoldur("fark_satiri", {
+          madde: [maddeKimligi(madde), madde.title].filter(Boolean).join(" "),
+          alan: yazi(alan === "decision" ? "karar" : alan),
+          guncel: goster(alan, madde[alan]), taslak: goster(alan, eski[alan]),
+        }));
+      }
+    }
+  }
+  if (Array.isArray(taslak.user_items)) {
+    const adlar = (maddeler) => maddeler.map((madde) => "«" + duz(madde?.action) + "»").join(", ") || yazi("yok");
+    if (JSON.stringify(belge.user_items.map(kullaniciMaddesiIzi)) !== JSON.stringify(taslak.user_items.map(kullaniciMaddesiIzi))) {
+      satirlar.push(metinDoldur("fark_kendi_maddeleri",
+        {guncel: adlar(belge.user_items), taslak: adlar(taslak.user_items)}));
+    }
+  }
+  return satirlar;
+}
+
 function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi) {
   let belge;
   const gerekceler = raporGerekceleri(rapor);
@@ -631,7 +669,9 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
   });
 
   let topluGuncelle = () => {};
-  function kartlariGoster(veri, taslak) {
+  // taslak: tarayıcıda saklanan kaydedilmemiş seçimler. ustune: taslak eski bir kayıttan türediyse (çakışma) ve
+  // kullanıcı "seçimlerimi uygula" dediyse true; o zaman güncel kayıttaki kendi maddeleri silinmez, taslaktakiler eklenir.
+  function kartlariGoster(veri, taslak, ustune = false) {
     topluGuncelle = () => {};
     // Editörün önerisi kendiliğinden uygulanmaz: kullanıcının henüz seçmediği plan maddeleri seçimsiz gelir.
     const bekleyen = new Set(veri.onay_bekleyen ?? []);
@@ -658,7 +698,15 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
           if (eski) for (const alan of PLAN_ALANLARI) if (Object.hasOwn(eski, alan)) madde[alan] = eski[alan];
         }
       }
-      if (Array.isArray(taslak.user_items)) belge.user_items = taslak.user_items.map((madde) => ({...madde}));
+      if (Array.isArray(taslak.user_items)) {
+        const taslaktaki = taslak.user_items.map((madde) => ({...madde}));
+        if (ustune) {
+          const var_olan = new Set(belge.user_items.map(kullaniciMaddesiIzi));
+          belge.user_items.push(...taslaktaki.filter((madde) => !var_olan.has(kullaniciMaddesiIzi(madde))));
+        } else {
+          belge.user_items = taslaktaki;
+        }
+      }
     }
     kartlar.replaceChildren();
     if (!belge.plan.length && !belge.ask.length) kartlar.append(oge("p", yazi("madde_yok"), "bos"));
@@ -738,8 +786,41 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
   eylemler.append(kaydetTus, devamTus);
   eylemler.append(bitirTus);
   const taslak = taslakAdi ? taslakOku(taslakAdi) : null;
-  kartlariGoster(kararlar, taslak);
-  if (taslak && taslak.round === belge.round) {
+  const ayniTur = Boolean(taslak) && taslak.round === kararlar.round;
+  // Taslak, sayfanın şimdi gördüğü kayıttan mı türedi? Kararlar o arada başka bir yerde (başka sekme, ajan aracı,
+  // komut satırı) değiştiyse taslağın dayandığı sürüm güncel kayıttan farklıdır: eski seçimler güncel kaydın üzerine
+  // kendiliğinden uygulanmaz ve güncel sürüm kimliğiyle gönderilmez (sunucu o isteği eskimiş diye tanıyamazdı).
+  const eskiSurum = ayniTur && (taslak.beklenen_sha256 ?? null) !== (kararlar.sha256 ?? null);
+  kartlariGoster(kararlar, eskiSurum ? null : taslak);
+  const farklar = eskiSurum ? taslakFarklari(belge, taslak) : [];
+  let cakismaKutusu = null;
+  if (eskiSurum && farklar.length) {
+    // Çakışma: güncel kayıt önde gösterilir, kaydedilmemiş seçimler tarayıcıda durur. Kullanıcı iki sürümü
+    // karşılaştırıp seçene kadar form kapalıdır: ne eski seçimler ne de güncel kayıt kendiliğinden kaydedilir.
+    kirliTaslaklar.add(taslakAdi);
+    alanlar.disabled = true;
+    cakismaKutusu = oge("div", null, "uyari taslak-cakismasi");
+    cakismaKutusu.setAttribute("role", "alert");
+    const liste = oge("ul");
+    for (const satir of farklar) liste.append(oge("li", satir));
+    const coz = (uygula) => {
+      kullaniciKartlari.replaceChildren();
+      if (uygula) {
+        kartlariGoster(kararlar, taslak, true);
+        taslakYaz(taslakAdi, gidenBelge());         // artık güncel sürüme dayanan bir taslak
+      } else {
+        taslakSil(taslakAdi);
+        kartlariGoster(kararlar);
+      }
+      cakismaKutusu.remove();
+      alanlar.disabled = false;
+      durumKutusu.textContent = yazi(uygula ? "taslak_uygulandi" : "taslak_atildi");
+    };
+    const secenekler = oge("div", null, "eylemler");
+    secenekler.append(dugme("guncel_kayitla_devam", () => coz(false), "birincil"),
+      dugme("secimlerimi_uygula", () => coz(true)));
+    cakismaKutusu.append(oge("p", yazi("taslak_cakismasi")), oge("p", yazi("taslak_farklari")), liste, secenekler);
+  } else if (ayniTur && !eskiSurum) {
     kirliTaslaklar.add(taslakAdi);
     const atTus = dugme("taslagi_at", () => {
       taslakSil(taslakAdi);
@@ -749,7 +830,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
     });
     durumKutusu.replaceChildren(yazi("taslak_geri_yuklendi") + " ", atTus);
   } else if (taslakAdi) {
-    taslakSil(taslakAdi);
+    taslakSil(taslakAdi);        // başka turun taslağı ya da güncel kayıtla aynı seçimler
   }
   let taslakZamani;
   function taslakKaydet() {
@@ -770,7 +851,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
     }
   });
   alanlar.append(kartlar, kullaniciBaslik, kullaniciKartlari, ekleTus, eylemler);
-  form.append(oge("h2", yazi("karar_kapisi")), bildirimler, alanlar);
+  form.append(oge("h2", yazi("karar_kapisi")), bildirimler, ...(cakismaKutusu ? [cakismaKutusu] : []), alanlar);
   const gonder = onayliGonderim(form, alanlar, hataKutusu);
   form.addEventListener("submit", (olay) => {
     olay.preventDefault();
@@ -1033,7 +1114,9 @@ const KARAR_DURUMLARI = ["kapida", "hakem_eksik", "karar_bekliyor", "yazar_bilgi
 async function kararPenceresi(veri) {
   if (document.querySelector(".pencere-arkasi")) return;
   await onayPenceresi(veri.mesaj || yazi(durumAnahtari(veri.durum)), [["tamam"]], yazi("sira_sizde"));
-  const hedef = document.querySelector(".kararlar h2, .calisma-icerigi .eylemler button, .calisma-icerigi button");
+  // Son kabulde odak önce bütünün farkına gider (kabul düğmeleri hemen altında); öteki adımlarda ilk eyleme.
+  const hedef = document.querySelector(
+    ".kararlar h2, .bastan-sona h2, .calisma-icerigi .eylemler button, .calisma-icerigi button");
   if (hedef) {
     if (hedef.tagName === "H2") hedef.tabIndex = -1;
     hedef.focus();
@@ -1045,6 +1128,24 @@ const YAZAR_NOTU = /\[YAZAR:[^\]]*\]/g;
 
 function yazarNotuSayisi(metin) {
   return (metin.match(YAZAR_NOTU) ?? []).length;
+}
+
+// Son kabul ekranının ilk bölümü: ilk metin ile son taslak arasındaki fark (bütün turların toplamı). Belgelerdeki
+// "Son kabul" sekmesi yalnızca son turun farkını ayrıntılı verir; önceki turlarda değişen burada görünür.
+function bastanSonaPaneli(fark) {
+  const bolum = oge("section", null, "panel bastan-sona");
+  bolum.append(oge("h2", yazi("bastan_sona")), oge("p", yazi("bastan_sona_aciklama"), "bolum-aciklamasi"));
+  if (fark) {
+    const govde = oge("div", null, "markdown");
+    const gorunum = farkGorunumu(fark.replace(/\n$/, "").split("\n"));
+    gorunum.tabIndex = 0;           // uzun fark kendi içinde kayar: klavyeyle de kaydırılabilsin
+    gorunum.setAttribute("aria-label", yazi("bastan_sona"));
+    govde.append(gorunum);
+    bolum.append(govde);
+  } else {
+    bolum.append(oge("p", yazi("bastan_sona_ayni"), "bos"));
+  }
+  return bolum;
 }
 
 // Son kabul ekranında son taslağı tarayıcıda düzenleme. Kaydedilmemiş metin tarayıcıda taslak olarak saklanır;
@@ -1355,6 +1456,10 @@ async function calismaSayfasi(ad, signal) {
 
     const govde = document.createDocumentFragment();
     let eylemAlanlari = null;
+    // Son kabulde önce bütünün farkı: karar düğmeleri onun altında durur.
+    if (veri.durum === "son_kabul" && typeof veri.bastan_sona_fark === "string") {
+      govde.append(bastanSonaPaneli(veri.bastan_sona_fark));
+    }
     if (veri.durum === "hazirlik") {
       govde.append(baslatmaFormu(olcutler, iseBasla));
     } else if (["kapida", "karar_bekliyor", "yazar_bilgisi"].includes(veri.durum) && veri.kararlar) {

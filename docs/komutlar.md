@@ -70,7 +70,7 @@ komutlar:
     report        kim ne yaptı: rol ve model başına bulgu, kabul, ret, açık, süre ve çağrı sayısı
     holdout       bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır
     verify        yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri doğrulanmış
-                  olarak kaydeder (kullanım hakkı harcar)
+                  olarak kaydeder (kullanım hakkı harcar; yalnızca kaynak depodan kurulumda çalışır)
     doctor        model çağırmadan araçların kurulumunu ve rollerin hazır olup olmadığını denetler
     adapters      panelin desteklediği yapay zekâ araçlarını ve kurulu olup olmadıklarını listeler
     ui            web arayüzünü açar (yalnızca bu bilgisayardan erişilir)
@@ -326,7 +326,7 @@ seçenekler:
 
 
 ====================================================================================================
-theaipanel verify — yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri doğrulanmış olarak kaydeder (kullanım hakkı harcar)
+theaipanel verify — yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri doğrulanmış olarak kaydeder (kullanım hakkı harcar; yalnızca kaynak depodan kurulumda çalışır)
 ====================================================================================================
 
 kullanım: theaipanel verify [-h] [--tools araçlar] [--allow-sleep]

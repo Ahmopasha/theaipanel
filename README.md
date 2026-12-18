@@ -303,7 +303,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
 | `theaipanel ollama status\|install\|start\|stop\|models\|pull <model>\|rm <model>\|uninstall [--models] [--yes]` | yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler; yalnızca kendi indirdiğini siler, yalnızca kendi kurduğu Ollama'yı kaldırır (önce sorar) |
 | `theaipanel preflight [--timeout saniye]` | her rol için kısa bir deneme çağrısı yapar (kullanım hakkı harcar) |
-| `theaipanel verify [--tools araçlar]` | gerçek yalıtım testlerini çalıştırır (kullanım hakkı harcar) |
+| `theaipanel verify [--tools araçlar]` | gerçek yalıtım testlerini çalıştırır (kullanım hakkı harcar). Yalnızca kaynak depodan kurulumda çalışır: pipx ya da pip ile kurulan pakette bu testler yoktur (bkz. [CONTRIBUTING.md](CONTRIBUTING.md)) |
 
 </details>
 

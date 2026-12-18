@@ -4,7 +4,17 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 
 const require = createRequire(import.meta.url);
-const {istegiDogrula, sekmeHtml, gidilecekYol, gorevAdi, EN_BUYUK_GOVDE} = require("../../build/test/kopru.cjs");
+const {istegiDogrula, sekmeHtml, gidilecekYol, gorevAdi, nonceUret, EN_BUYUK_GOVDE} = require("../../build/test/kopru.cjs");
+
+test("CSP nonce'u kriptografik kaynaktan gelir: yeterince uzun, CSP'ye uygun ve her seferinde farklı", () => {
+  const uretilen = new Set();
+  for (let i = 0; i < 200; i++) {
+    const nonce = nonceUret();
+    assert.match(nonce, /^[A-Za-z0-9_-]{24}$/);      // 18 bayt = 144 bit, base64url
+    uretilen.add(nonce);
+  }
+  assert.equal(uretilen.size, 200);
+});
 
 test("yalnız /api altındaki adreslere izin verilir", () => {
   for (const yol of ["/api/durum", "/api/calisma/2026-12-18_deneme", "/api/calisma/a%20b/kararlar", "/api/is/123?x=1"]) {

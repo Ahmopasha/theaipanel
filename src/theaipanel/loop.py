@@ -20,7 +20,7 @@ from .ledger import add_user_items, apply_editor, apply_user, next_ledger_no, st
 from .prompts import render
 from .quotes import author_markers
 from .length import check_length, count_words, length_record
-from .shorten import load_protected, present, shorten, update_protected
+from .shorten import load_protected, present, reported_sentences, shorten, update_protected
 from .report import assign_plan_ids
 from .round import (ROUND_GLOB, runs_dir, blocking_severities, load_json, load_reviews, load_run, read,
                     recover_gate, rerun_failed_reviews, round_dir, round_no, run_editor, run_reviews, sha256,
@@ -181,11 +181,26 @@ _RAPOR_SATIRI = re.compile(r"^\s*[-*]?\s*(P-[A-Za-z0-9-]+)\s*:\s*(uygulanamad[ı
                            r"uygulad[ıi]m|uyguland[ıi]|applied)\b", re.I | re.M)
 
 
+def cumlesi_bulunmayanlar(rapor: str, maddeler: list[dict], sonra: str) -> dict[str, list[str]]:
+    """Düzelticinin raporladığı ama düzeltilmiş metinde bulunmayan cümleler: kayıt kimliği → cümleler.
+    Düzeltici her madde için eklediği ya da değiştirdiği cümlenin son hâlini bildirir (`P-01 cümle: «...»`);
+    o cümle metinde yoksa "uygulandı" beyanını metin doğrulamıyor demektir."""
+    kimlik = {m["id"]: m["ledger_id"] for m in maddeler}
+    eksik: dict[str, list[str]] = {}
+    for pid, cumle in reported_sentences(rapor or ""):
+        if pid in kimlik and not present(cumle, sonra):
+            eksik.setdefault(kimlik[pid], []).append(cumle)
+    return eksik
+
+
 def madde_durumlari(rapor: str, maddeler: list[dict], once: str, sonra: str) -> dict[str, str]:
     """Düzelticinin her madde için sonucu: kayıt kimliği → uygulandi | uygulanamadi | dogrulanamadi.
     Kullanıcının kabulü, düzelticinin uygulaması ve doğrulama ayrı kayıtlardır: düzeltici başarıyla dönmesi maddenin
     uygulandığını göstermez. Taslak hiç değişmediyse hiçbir madde uygulanmış sayılmaz; raporda "uygulanamadı" denen
-    madde açık kalır; raporda sonucu olmayan madde (değişikliğin hangi maddeye ait olduğu bilinmiyor) doğrulanamadı."""
+    madde açık kalır; raporda sonucu olmayan madde (değişikliğin hangi maddeye ait olduğu bilinmiyor) doğrulanamadı.
+    Düzeltici "uygulandı" deyip bir cümle bildirdiyse ve o cümle düzeltilmiş metinde yoksa beyanı metin doğrulamıyor:
+    yalnızca o madde doğrulanamadı sayılır (öteki maddeler etkilenmez). Cümle bildirilmeyen maddede (ör. silme) bu
+    denetim yapılamaz; beyan olduğu gibi alınır."""
     if once == sonra:
         return {m["ledger_id"]: "uygulanamadi" for m in maddeler}
     bildirilen: dict[str, str] = {}
@@ -194,14 +209,31 @@ def madde_durumlari(rapor: str, maddeler: list[dict], once: str, sonra: str) -> 
         # Aynı madde için çelişen satırlar: olumsuz olan geçerli (uygulandığı gösterilemedi).
         if olumsuz or pid not in bildirilen:
             bildirilen[pid] = "uygulanamadi" if olumsuz else "uygulandi"
-    return {m["ledger_id"]: bildirilen.get(m["id"], "dogrulanamadi") for m in maddeler}
+    durumlar = {m["ledger_id"]: bildirilen.get(m["id"], "dogrulanamadi") for m in maddeler}
+    for lid in cumlesi_bulunmayanlar(rapor, maddeler, sonra):
+        if durumlar.get(lid) == "uygulandi":
+            durumlar[lid] = "dogrulanamadi"
+    return durumlar
 
 
-def _uygulama_ozeti(maddeler: list[dict], durumlar: dict[str, str], out=print) -> None:
-    for durum, metin in (("uygulanamadi", _("uygulanamadı (madde açık kalıyor)", "not applied (the item stays open)")),
-                         ("dogrulanamadi", _("doğrulanamadı (düzeltici bu madde için sonuç bildirmedi)",
-                                             "unverified (the reviser reported no result for this item)"))):
-        adlar = [f"{m['id']} ({m['ledger_id']})" for m in maddeler if durumlar.get(m["ledger_id"]) == durum]
+def _uygulama_ozeti(maddeler: list[dict], durumlar: dict[str, str], out=print, *, rapor: str = "",
+                    sonra: str = "") -> None:
+    """Uygulanamayan ve doğrulanamayan maddeleri ekrana yazar. rapor ve sonra verilirse doğrulanamayanlar nedenine
+    göre ayrılır: düzeltici sonuç bildirmedi / bildirdiği cümle metinde yok."""
+    cumlesiz = set(cumlesi_bulunmayanlar(rapor, maddeler, sonra)) if rapor else set()
+    gruplar = (
+        ("uygulanamadi", False, _("uygulanamadı (madde açık kalıyor)", "not applied (the item stays open)")),
+        ("dogrulanamadi", False, _("doğrulanamadı (düzeltici bu madde için sonuç bildirmedi)",
+                                   "unverified (the reviser reported no result for this item)")),
+        ("dogrulanamadi", True, _("doğrulanamadı (düzeltici uyguladığını bildirdi ama bildirdiği cümle metinde yok; "
+                                  "madde açık kalıyor, sonraki hakemlerden denetlemeleri istenecek)",
+                                  "unverified (the reviser reported it as applied but the reported sentence is "
+                                  "missing from the draft; the item stays open and the next reviewers will be "
+                                  "asked to check it)")),
+    )
+    for durum, cumle_yok, metin in gruplar:
+        adlar = [f"{m['id']} ({m['ledger_id']})" for m in maddeler
+                 if durumlar.get(m["ledger_id"]) == durum and (m["ledger_id"] in cumlesiz) == cumle_yok]
         if adlar:
             out(f"  {metin}: {', '.join(adlar)}")
 
@@ -281,7 +313,7 @@ def resume_author_input(run_dir: pathlib.Path, cfg: dict, out=print) -> bool:
         durumlar = madde_durumlari(read(rd / f"revision{tag}.md"), filled, before, after)
         out(_(f"  {changed} satır değişti → {rd.name}/changes{tag}.diff",
               f"  {changed} lines changed → {rd.name}/changes{tag}.diff"))
-        _uygulama_ozeti(filled, durumlar, out)
+        _uygulama_ozeti(filled, durumlar, out, rapor=read(rd / f"revision{tag}.md"), sonra=after)
     ledger = load_json(run_dir / "ledger.json", [])
     filled_ids = {a["ledger_id"] for a in filled}
     apply_user(ledger, n, [u for u in user if u["ledger_id"] in filled_ids])
@@ -607,14 +639,40 @@ def conclude(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg:
     return request_final_acceptance(run_dir, final_draft, reason, out, neden=neden)
 
 
+def _fenced_text(text: str) -> list[str]:
+    text = text.rstrip()
+    if not text:
+        return [_("(değişiklik yok)", "(no changes)"), ""]
+    # Metnin kendi kod çitleri (```), farkı saran çiti kapatmasın: çit, metindeki en uzun çitten uzun seçilir.
+    longest = max((len(m.group(1)) for m in re.finditer(r"(?m)^[ +-]? {0,3}(`{3,})", text)), default=2)
+    fence = "`" * (longest + 1)
+    return [f"{fence}diff", text, fence, ""]
+
+
 def _fenced(path: pathlib.Path) -> list[str]:
-    text = read(path).rstrip()
-    return ["```diff", text, "```", ""] if text else [_("(değişiklik yok)", "(no changes)"), ""]
+    return _fenced_text(read(path))
+
+
+def bastan_sona_fark(run_dir: pathlib.Path, final_draft: pathlib.Path) -> str | None:
+    """İlk metin (tur 1'in taslağı) ile son taslak arasındaki fark: bütün turlardaki düzeltmelerin, kısaltmaların ve
+    son kabuldeki elle düzenlemelerin toplamı. Son turun farkı tek başına önceki turlarda değişeni göstermez.
+    Değişiklik yoksa ''; ilk taslak okunamıyorsa None."""
+    meta = load_run(run_dir)
+    first = round_dir(run_dir, 1) / f"draft{meta['draft_suffix']}"
+    try:
+        before, after = read(first), read(final_draft)
+    except (OSError, UnicodeDecodeError):
+        return None
+    rel = lambda p: p.relative_to(run_dir).as_posix()
+    return "".join(difflib.unified_diff(
+        before.splitlines(keepends=True), after.splitlines(keepends=True),
+        fromfile=_(f"ilk metin ({rel(first)})", f"first text ({rel(first)})"),
+        tofile=_(f"son taslak ({rel(final_draft)})", f"final draft ({rel(final_draft)})")))
 
 
 def write_final_review(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str) -> pathlib.Path:
-    """son-kabul.md: son revizyonun ve kısaltmaların öncesi/sonrası farkı, korunan cümlelerin durumu,
-    kalan [YAZAR] işaretleri ve açık maddeler."""
+    """son-kabul.md: ilk metinden son taslağa bütün fark, son revizyonun ve kısaltmaların öncesi/sonrası farkı,
+    korunan cümlelerin durumu, kalan [YAZAR] işaretleri ve açık maddeler."""
     meta = load_run(run_dir)
     k = round_no(final_draft.parent)
     rd = round_dir(run_dir, k - 1)
@@ -637,6 +695,15 @@ def write_final_review(run_dir: pathlib.Path, final_draft: pathlib.Path, reason:
            "\"Son taslağı düzenle\" düğmesi).",
            "Read the diffs below before accepting. Shortening can remove text beyond the approved plan items. "
            "If you want to undo a change, edit the final draft before accepting."), ""]
+
+    # Önce bütünün farkı: yalnızca son turun farkı, önceki turlarda değişeni göstermez.
+    whole = bastan_sona_fark(run_dir, final_draft)
+    if whole is not None:
+        L += [_("## Baştan sona: ilk metin → son taslak", "## Start to finish: first text → final draft"), "",
+              _("Bütün turlardaki değişikliklerin toplamı. Aşağıdaki 1. ve 2. bölüm yalnızca son turu gösterir.",
+                "The sum of the changes from every round. Sections 1 and 2 below show only the last round."), ""]
+        L += _fenced_text(whole) if whole else [_("İlk metin ile son taslak aynı: hiçbir değişiklik yok.",
+                                                   "The first text and the final draft are identical."), ""]
 
     L += [_("## 1. Son düzeltme (onaylı maddeler)", "## 1. Latest revision (approved items)"), ""]
     if (rd / "changes.diff").exists():
@@ -751,8 +818,9 @@ def final_acceptance_message(run_dir: pathlib.Path, info: dict, out=print) -> in
     rel = gosterim_yolu(run_dir / "son-kabul.md")
     out(_(f"\nSon kabul bekleniyor: {info['reason']}. Çalışma henüz bitmedi.",
           f"\nAwaiting final acceptance: {info['reason']}. The work is still open."))
-    out(_(f"Önce {rel}'yi okuyun (son düzeltmenin ve kısaltmanın farkı, korunan cümleler).",
-          f"First read {rel} (revision and shortening diffs, protected sentences)."))
+    out(_(f"Önce {rel}'yi okuyun (ilk metinden son taslağa bütün fark, son düzeltmenin ve kısaltmanın farkı, "
+          f"korunan cümleler).",
+          f"First read {rel} (the full first-to-final diff, revision and shortening diffs, protected sentences)."))
     if info.get("unverified"):
         out(_(f"Son turda uygulanan {len(info['unverified'])} kritik/önemli madde hiçbir hakem turunda sınanmadı:",
               f"The last round applied {len(info['unverified'])} critical or major item(s) still awaiting review:"))
@@ -1034,7 +1102,7 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
             return 1
         changed = write_diff(rd, before, after, meta["draft_name"])
         out(_(f"  {changed} satır değişti → {rd.name}/changes.diff", f"  {changed} lines changed → {rd.name}/changes.diff"))
-        _uygulama_ozeti(normal, durumlar, out)
+        _uygulama_ozeti(normal, durumlar, out, rapor=read(rd / "revision.md") if normal else "", sonra=after)
         nd = round_dir(run_dir, n + 1)
         next_draft = nd / f"draft{meta['draft_suffix']}"
         # Sıradaki aşama, taslak yazılmadan ÖNCE bu turun kaydına yazılır (tek kayıt: hangi taslağa ait olduğu

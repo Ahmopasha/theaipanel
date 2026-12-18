@@ -3,6 +3,8 @@
 // Sekme yalnız /api/ altındaki adreslere, yalnız bilinen yöntemlerle ve sınırlı boyutta istek gönderebilir. Başlık,
 // anahtar ya da adres sekmeden alınmaz: eklenti bunları kendisi koyar (bkz. sunucu.ts).
 
+import {randomBytes} from "node:crypto";
+
 export const YONTEMLER = ["GET", "POST", "PUT", "DELETE"] as const;
 export type Yontem = (typeof YONTEMLER)[number];
 export const EN_BUYUK_GOVDE = 4 * 1024 * 1024;
@@ -46,11 +48,10 @@ export function gidilecekYol(yol: string | undefined): string {
   return yol && /^\/[A-Za-z0-9%._~/-]*$/.test(yol) ? yol : "/";
 }
 
+/** Sekmenin CSP nonce'u: işletim sisteminin kriptografik rastgele kaynağından 144 bit. Nonce tahmin edilemez
+ *  olmalıdır; sözde rastgele sayı üreteci bu iş için uygun değildir. base64url: yalnız harf, rakam, "-" ve "_". */
 export function nonceUret(): string {
-  const harfler = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let s = "";
-  for (let i = 0; i < 32; i++) s += harfler.charAt(Math.floor(Math.random() * harfler.length));
-  return s;
+  return randomBytes(18).toString("base64url");
 }
 
 function htmlKacis(s: string): string {

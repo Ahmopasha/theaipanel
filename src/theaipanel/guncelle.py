@@ -126,12 +126,18 @@ def pipx_bul() -> str | None:
     return None
 
 
-def _calistir(argv: list[str], sure: int = KOMUT_SURESI) -> tuple[int, str]:
+def _calistir(argv: list[str], sure: int = KOMUT_SURESI) -> tuple[int, str, str]:
+    """(çıkış kodu, standart çıktı, hata çıktısı). İkisi ayrı tutulur: JSON yalnızca standart çıktıdan okunur
+    (pipx hata akışına uyarı yazabilir)."""
     try:
         p = subprocess.run(argv, capture_output=True, text=True, timeout=sure, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return 1, str(e)
-    return p.returncode, (p.stdout + p.stderr).strip()
+        return 1, "", str(e)
+    return p.returncode, p.stdout.strip(), p.stderr.strip()
+
+
+class PipxOkunamadi(Exception):
+    """pipx var ama kurulum listesi okunamadı. "Kurulu değil" ile aynı şey değildir: sürümler bilinmiyor."""
 
 
 def _ic_surum(venv: pathlib.Path, paket: str) -> str | None:
@@ -147,16 +153,24 @@ def _ic_surum(venv: pathlib.Path, paket: str) -> str | None:
 
 
 def pipx_kurulumlari(pipx: str | None, calistir_komut=_calistir) -> dict[str, dict]:
-    """AILE'den pipx ile kurulanlar: {ad: {surum, komut, panel_surumu}}. panel_surumu: ortamdaki theaipanel."""
+    """AILE'den pipx ile kurulanlar: {ad: {surum, komut, panel_surumu}}. panel_surumu: ortamdaki theaipanel.
+    pipx yoksa {} (pipx ile kurulu bir şey olamaz). pipx var ama listesi okunamıyorsa PipxOkunamadi: çağıran bunu
+    "kurulu değil" diye göstermez."""
     if not pipx:
         return {}
-    kod, cikti = calistir_komut([pipx, "list", "--json"], 60)
+    kod, cikti, hata = calistir_komut([pipx, "list", "--json"], 60)
     if kod != 0:
-        return {}
+        raise PipxOkunamadi(_(f"pipx list çıkış kodu {kod}: {(hata or cikti)[-300:]}",
+                              f"pipx list exited with {kod}: {(hata or cikti)[-300:]}"))
     try:
-        venvs = json.loads(cikti[cikti.index("{"):])["venvs"]
+        # Yalnızca standart çıktı; JSON'dan önce ya da sonra başka satır varsa (uyarı) atlanır.
+        veri, _son = json.JSONDecoder().raw_decode(cikti[cikti.index("{"):])
+        venvs = veri["venvs"]
+        if not isinstance(venvs, dict):
+            raise TypeError
     except (ValueError, KeyError, TypeError):
-        return {}
+        raise PipxOkunamadi(_("pipx list --json çıktısı okunamadı (beklenen JSON değil)",
+                              "could not read the output of pipx list --json (not the expected JSON)")) from None
     sonuc = {}
     for ad in AILE:
         try:
@@ -298,7 +312,11 @@ def _onay(soru: str, girdi) -> bool:
 def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=input, out=print,
              calistir_komut=_calistir, getir: Callable[[str], bytes] | None = None) -> int:
     pipx = pipx_bul()
-    kurulu = pipx_kurulumlari(pipx, calistir_komut)
+    okunamadi = None        # pipx var ama listesi okunamadı: "kurulu değil" denmez, sürümler bilinmiyor denir
+    try:
+        kurulu = pipx_kurulumlari(pipx, calistir_komut)
+    except PipxOkunamadi as e:
+        kurulu, okunamadi = {}, str(e)
     yeni = {ad: pypi_bilgisi(ad, getir) for ad in AILE}
 
     out(_("Pazar yerimizdeki araçlar (kurulu → PyPI'daki en yeni):",
@@ -327,11 +345,22 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
                     # Kendi ortamındaki theaipanel de güncellensin; aralık theaiworkers'ın bağımlılığından gelir.
                     argv.append("--pip-args=--upgrade-strategy=eager")
                 adimlar.append(Adim(f"pipx upgrade {ad}", argv, PIPX_SURESI))
+        elif okunamadi:
+            out(f"  {ad:<13} " + _(f"kurulu sürüm bilinmiyor → {son_metin}", f"installed version unknown → {son_metin}"))
         elif _pipx_disi(ad):
             out(f"  {ad:<13} " + _(f"pipx ile kurulmamış; kurduğunuz yolla güncelleyin (ör. pip install -U {ad})",
                                    f"not installed with pipx; update it the way you installed it "
                                    f"(e.g. pip install -U {ad})"))
         # Hiç kurulu değilse satır yazılmaz: kullanıcı onu kullanmıyor.
+
+    if okunamadi:
+        uyarilar.append(_(
+            f"pipx kurulumları okunamadı ({okunamadi}). Bu, araçların kurulu olmadığı anlamına gelmez: kurulu "
+            f"sürümler bilinmiyor ve pipx'teki paketler bu çalıştırmada güncellenmeyecek. `pipx list` komutunu "
+            f"kendiniz çalıştırıp hatayı görün; düzelince yeniden deneyin.",
+            f"Could not read the pipx installs ({okunamadi}). This does not mean the tools are missing: the "
+            f"installed versions are unknown and the pipx packages will not be updated in this run. Run "
+            f"`pipx list` yourself to see the error, then try again."))
 
     # Uyum: theaiworkers'ın en yeni sürümünün istediği theaipanel aralığı.
     isciler = yeni.get("theaiworkers")
@@ -416,6 +445,10 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
             out(f"  - {satir}")
 
     if not adimlar:
+        if okunamadi:
+            out("\n" + _("pipx okunamadığı için paketler denetlenemedi; başka yapılacak bir şey yok.",
+                          "The packages could not be checked because pipx could not be read; nothing else to do."))
+            return 1
         out("\n" + _("Yapılacak bir şey yok.", "Nothing to do."))
         return 0
     if sadece_bak:
@@ -425,18 +458,24 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
         out(_("Vazgeçildi; hiçbir şey değiştirilmedi.", "Cancelled; nothing was changed."))
         return 0
 
-    hata = False
+    hata = bool(okunamadi)
     for a in adimlar:
         out(_(f"• {a.aciklama} ...", f"• {a.aciklama} ..."))
-        kod, cikti = calistir_komut(a.argv, a.sure)
+        kod, cikti, hata_ciktisi = calistir_komut(a.argv, a.sure)
         if kod == 0:
             out("  " + _("tamam", "done"))
         else:
             hata = True
-            out("  " + _(f"YAPILAMADI (çıkış {kod}): {cikti[-400:]}", f"FAILED (exit {kod}): {cikti[-400:]}"))
+            ayrinti = "\n".join(x for x in (cikti, hata_ciktisi) if x)[-400:]
+            out("  " + _(f"YAPILAMADI (çıkış {kod}): {ayrinti}", f"FAILED (exit {kod}): {ayrinti}"))
 
-    son = pipx_kurulumlari(pipx, calistir_komut)
     out("\n" + _("Şimdi kurulu:", "Installed now:"))
+    try:
+        son = pipx_kurulumlari(pipx, calistir_komut)
+    except PipxOkunamadi as e:
+        son, hata = {}, True
+        out("  " + _(f"pipx kurulumları okunamadı ({e}); kurulu sürümler bilinmiyor.",
+                     f"could not read the pipx installs ({e}); installed versions are unknown."))
     if son:
         for ad, k in son.items():
             ek = _(f" (içindeki theaipanel {k['panel_surumu']})", f" (its theaipanel {k['panel_surumu']})") \

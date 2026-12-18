@@ -2,7 +2,7 @@
   "name": "theaiworkers",
   "displayName": "TheAIWorkers",
   "description": "Split a code task into sections for isolated AI workers; review the patch in VS Code's diff view. Interface in Turkish.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "ahmopasha",
   "license": "MIT",
   "icon": "media/simge.png",

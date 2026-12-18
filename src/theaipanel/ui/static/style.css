@@ -82,6 +82,12 @@
   box-sizing: border-box;
 }
 
+/* hidden özelliği her öğede geçerli: display veren bir sınıf (flex, grid) gizlenen öğeyi yeniden göstermesin
+   (ör. bütün kararlar verilince "Kalan 0 öneriyi kabul et" düğmeleri). */
+[hidden] {
+  display: none !important;
+}
+
 ::selection {
   background: var(--vurgu);
   color: var(--dugme-metin);
@@ -297,6 +303,20 @@ a.birincil:hover, button.birincil:enabled:hover {
 
 .hata:not(:empty), .bildirim:not(:empty) {
   margin-block: 0 var(--bosluk-md);
+}
+
+/* Karar adımı: tarayıcıdaki kaydedilmemiş seçimler güncel kayıtla çakışıyor (fark listesi ve iki seçenek). */
+.taslak-cakismasi {
+  white-space: normal;
+}
+
+.taslak-cakismasi p {
+  margin: 0 0 var(--bosluk-sm);
+}
+
+.taslak-cakismasi ul {
+  margin: 0 0 var(--bosluk-md);
+  padding-inline-start: var(--bosluk-lg);
 }
 
 .hata:not(:empty) {
@@ -1185,6 +1205,12 @@ h2[tabindex="-1"]:focus {
 
 .fark-dosya, .fark-konum {
   color: var(--soluk);
+}
+
+/* Son kabul: ilk metin → son taslak farkı. Uzun fark kendi içinde kayar; kabul düğmeleri ekranda kalır. */
+.bastan-sona .markdown pre.fark {
+  max-height: 28rem;
+  overflow-y: auto;
 }
 
 /* Karar adımı: kaç maddeye karar verildiği (yapışkan bildirim alanının başında, kaydırınca da görünür). */

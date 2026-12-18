@@ -147,7 +147,16 @@ def drift_warning(lines: list[str]) -> list[str]:
               "is untested on the installed version:"),
             *[f"  - {ln}" for ln in lines],
             _("  Yalıtımı sınayıp kaydetmek için: theaipanel verify  (gerçek CLI testleri, kullanım hakkı harcar)",
-              "  Run theaipanel verify to test and record isolation (real CLI tests, uses quota).")]
+              "  Run theaipanel verify to test and record isolation (real CLI tests, uses quota)."),
+            "  " + kaynak_kurulum_notu()]
+
+
+def kaynak_kurulum_notu() -> str:
+    """`verify` testleri pakete girmez (tests/ klasörü): pipx ya da pip ile kurulan panelde çalışmaz."""
+    return _("verify yalnızca kaynak depodan kurulumda çalışır; pipx ya da pip ile kurulan pakette bu testler yoktur "
+             "(depoyu indirip içinde `pip install -e .` ile kurun, bkz. CONTRIBUTING.md).",
+             "verify runs only from a source checkout; the pipx or pip package does not include these tests "
+             "(clone the repository and install it with `pip install -e .`, see CONTRIBUTING.md).")
 
 
 def record_verified(cfg: dict, path: pathlib.Path | None = None, only: set[str] | None = None) -> dict:

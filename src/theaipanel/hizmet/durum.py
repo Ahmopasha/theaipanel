@@ -232,11 +232,29 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
         "brief": _oku(run_dir / "brief.md", run_dir),
         "kararlar": kararlar,
         "son_taslak": _son_taslak(run_dir, meta) if d == "son_kabul" else None,
+        # Son kabulde önce bütünün farkı gösterilir (ilk metin → son taslak; son-kabul.md'deki bölümle aynı fark).
+        "bastan_sona_fark": _bastan_sona_fark(run_dir, meta) if d == "son_kabul" else None,
         "hakem_raporu": ({"gelen": (meta.get("awaiting_reviewers") or {}).get("got", 0),
                           "gereken": (meta.get("awaiting_reviewers") or {}).get("need", 1)}
                          if d == "hakem_eksik" else None),
     })
     return bilgi
+
+
+def _bastan_sona_fark(run_dir: pathlib.Path, meta: dict) -> str | None:
+    """İlk metin ile son taslak arasındaki fark (unified diff); değişiklik yoksa '', gösterilemiyorsa None."""
+    from ..loop import bastan_sona_fark
+    rel = (meta.get("awaiting_final_acceptance") or {}).get("final_draft")
+    yol = run_dir / rel if isinstance(rel, str) and rel else None
+    try:
+        if yol is None or yol.is_symlink() or not yol.is_file() or run_dir.resolve() not in yol.resolve().parents:
+            return None
+        ilk = run_dir / "tur-01" / f"draft{meta.get('draft_suffix') or ''}"
+        if ilk.is_symlink() or not ilk.is_file():
+            return None
+        return bastan_sona_fark(run_dir, yol)
+    except (OSError, RuntimeError, KeyError, ValueError):
+        return None
 
 
 def _son_taslak(run_dir: pathlib.Path, meta: dict) -> dict | None:
