@@ -159,13 +159,19 @@ def main(argv=None, girdi=input) -> int:
     p.add_argument("--dry-run", dest="goster", action="store_true",
                    help=_("bulunanları yazar, hiçbir şeyi değiştirmez", "lists what was found, changes nothing"))
     p.add_argument("--yes", action="store_true", help=_("sormaz", "does not ask"))
+    p = alt.add_parser("update", help=_(
+        "pazar yerimizdeki araçları (theaiworkers, theaipanel, eklentileri) tek komutla günceller; önce gösterir ve "
+        "sorar", "updates our marketplace's tools (theaiworkers, theaipanel, plugins) in one go; shows and asks first"))
+    p.add_argument("--check", dest="sadece_bak", action="store_true",
+                   help=_("yalnızca gösterir, hiçbir şeyi değiştirmez", "only shows, changes nothing"))
+    p.add_argument("--yes", action="store_true", help=_("sormaz", "does not ask"))
     p = alt.add_parser("doctor", help=_(
         "model çağırmadan kurulumu denetler: sürümler, panel çekirdeği, ajan araçları, entegrasyonlar ve VS Code'da "
         "çift kayıt",
         "checks the setup without calling a model: versions, panel core, agent tools, integrations, VS Code duplicates"))
     p.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    if a.komut in ("integrate", "uninstall", "doctor"):
+    if a.komut in ("integrate", "uninstall", "doctor", "update"):
         return _kurulum(a, girdi)
     if a.komut in ("mcp", "ui"):                   # masaüstü uygulamasından açıldıysa PATH eksik olabilir
         from .mcp import kabuk_ortamini_ekle
@@ -227,6 +233,12 @@ def _kurulum(a, girdi) -> int:
                 return 0
         return c.entegre_et(cfg, araclar, beceri=not a.yalniz_mcp, mcp=not a.yalniz_beceri, force=a.force,
                             goster=a.goster, urun=URUN)
+    if a.komut == "update":
+        if not a.sadece_bak and not a.yes and not sys.stdin.isatty() and girdi is input:
+            print(_("Soru sorulamıyor. Önce görmek için: theaiworkers update --check; onaylıyorsanız --yes ekleyin.",
+                    "Cannot ask. To see first: theaiworkers update --check; add --yes if you agree."))
+            return CIKIS_KULLANIM
+        return c.guncelle(cfg, sadece_bak=a.sadece_bak, evet=a.yes, girdi=girdi)
     if a.komut == "uninstall":
         if not a.goster and not a.yes and not sys.stdin.isatty() and girdi is input:
             print(_("Soru sorulamıyor. Önce görmek için: theaiworkers uninstall --dry-run; onaylıyorsanız --yes "

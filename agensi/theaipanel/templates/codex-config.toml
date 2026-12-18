@@ -1,0 +1,7 @@
+# Add to Codex's config.toml (usually ~/.codex/config.toml), or run
+#   codex mcp add theaipanel -- theaipanel mcp
+# and then add only the tool_timeout_sec line under the table it creates.
+[mcp_servers.theaipanel]
+command = "theaipanel"
+args = ["mcp"]
+tool_timeout_sec = 900

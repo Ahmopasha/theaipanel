@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "theaiworkers": {
+      "command": "theaiworkers",
+      "args": ["mcp"],
+      "toolTimeoutMs": 900000
+    }
+  }
+}

@@ -57,8 +57,9 @@ Kimi desktop app.
   data-guard warning of that command; pass it only after the user has seen the warning and said yes.
 - **Commands you may run:** `doctor`, `adapters`, `new`, `review --gate manual`, `continue`, `status`, `report`, and
   `finish` after the user's acceptance. Run `brief`, `holdout` and `preflight` only when the user asks for that
-  command; `preflight` and `holdout --now` use quota. Never run `init`, `setup` or `verify`, and never edit
-  `config.yaml`. If the panel is not set up, tell the user to run `theaipanel setup` themselves.
+  command; `preflight` and `holdout --now` use quota. Never run `init`, `setup`, `verify` or `update`, and never
+  edit `config.yaml`. If the panel is not set up, tell the user to run `theaipanel setup` themselves; if they want
+  to update it, tell them to run `theaipanel update` themselves (it installs software).
 - **Local models.** `theaipanel ollama status` and `theaipanel ollama models` only read; you may run them. Never run
   the other `ollama` commands (`install`, `start`, `stop`, `pull`, `rm`, `uninstall`): they install software or
   download and delete large model files. If the user wants one, tell them to run it in their own terminal or to use

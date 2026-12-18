@@ -2,14 +2,28 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 
-## [Yayımlanmadı]
+## [0.12.2] - 2026-12-18
+
+Tek komutla güncelleme (`theaipanel update`) ve VS Code eklentilerinin yayın iş akışı; TheAIWorkers 0.1.4 ile birlikte
+(`theaiworkers update`, theaipanel>=0.12.2). Çalışma ve görev klasörlerinin biçimi değişmedi.
 
 ### Eklendi
+- **`theaipanel update`: tek komutla güncelleme** (0.12.2, TheAIWorkers 0.1.4 ile). Pazar yerimizdeki araçları
+  birlikte günceller: pipx'teki `theaipanel` ve `theaiworkers` (yalnızca bunlar; `pipx upgrade-all` kullanılmaz),
+  theaiworkers'ın kendi ortamındaki theaipanel (theaiworkers'ın istediği aralıkta), sürümü eski Claude Code
+  eklentileri (kurulu anahtarla, eski `theaipanel@theaipanel` dahil), Codex pazar yeri ve içeriği eskimiş `integrate`
+  kopyaları. Önce kurulu ve en yeni sürümleri, yapılacakları gösterir, tek onay ister; `--check` yalnızca gösterir,
+  `--yes` sormaz. En yeni sürümü PyPI'ın herkese açık JSON'undan okur (yalnızca paket adı gider); okuyamazsa pipx'e
+  bırakır. Antigravity, Kimi masaüstü ve VS Code için yapılacakları ve ajan oturumlarını yeniden açmayı sonunda
+  söyler. `theaiworkers update` aynı işi yapar. Beceri dosyası: ajan `update`'i kendisi çalıştırmaz, kullanıcıya
+  söyler. Testler `tests/test_guncelle.py`.
+- **Agensi'de iki beceri.** The AI Panel ([listeleme](https://www.agensi.io/skills/the-ai-panel-multi-model-text-review)) ve TheAIWorkers ([listeleme](https://www.agensi.io/skills/theaiworkers-multi-model-code-team))
+  becerileri Agensi'de ücretsiz yayında. Paketlerin kaynağı `agensi/`: SKILL.md'ye gereksinim bölümü, kurulum, MCP
+  bağlama ve veri gizliliği belgeleri, MCP ayar şablonları.
 - **VS Code eklentileri Marketplace'te ve Open VSX'te.** Yeni iş akışı `.github/workflows/yayin-vscode.yml`:
   `eklenti-theaipanel-v*` ya da `eklenti-theaiworkers-v*` etiketiyle eklentiyi derler, sınar, `.vsix` paketler ve iki
   pazara yükler (gizli anahtar varsa onunla, yoksa Trusted Publishing). Etiket önekleri Python paketlerinin `v*` ve
-  `theaiworkers-v*` etiketleriyle çakışmaz. Kurulum: [docs/vscode.md](docs/vscode.md). Python paketlerinde değişiklik
-  yok.
+  `theaiworkers-v*` etiketleriyle çakışmaz. Kurulum: [docs/vscode.md](docs/vscode.md).
 
 ## [0.12.1] - 2026-12-18
 

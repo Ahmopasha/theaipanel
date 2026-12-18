@@ -5,7 +5,8 @@ ya da yalıtım kuralı değişince yalnız panel güncellenir, adaptörler hiç
 değişir ya da kalkarsa CEKIRDEK_SURUMU artırılır; kardeş ürün açılışta sürümü denetler. Yeni bir ad eklemek sürümü
 artırmaz (eski kardeş ürün onu kullanmaz); yeni adı kullanan kardeş ürün, paket bağımlılığının alt sınırıyla o adı
 getiren panel sürümünü ister (theaiworkers 0.1.1: theaipanel>=0.11.2; theaiworkers 0.1.2: theaipanel>=0.12.0;
-theaiworkers 0.1.3: theaipanel>=0.12.1, hazir_satiri'nin baslik parametresi için).
+theaiworkers 0.1.3: theaipanel>=0.12.1, hazir_satiri'nin baslik parametresi için; theaiworkers 0.1.4:
+theaipanel>=0.12.2, guncelle için).
 
 Panelin kendi davranışını değiştirmez: bu modül yalnızca var olanları bir araya toplar.
 """
@@ -31,6 +32,7 @@ from .entegre import TUM_ARACLAR, Urun
 from .entegre import calistir as entegre_et
 from .entegre import secimi_sor as entegre_secimi_sor
 from .kaldir import entegrasyon_durumu, entegrasyonu_kaldir
+from .guncelle import calistir as guncelle
 from .ui.sunucu import ebeveyni_izle, hazir_satiri
 
 CEKIRDEK_SURUMU = 1
@@ -51,6 +53,8 @@ __all__ = [
     # 0.12.0: kurulum, kaldırma ve tanılama ortak (theaiworkers integrate/uninstall/doctor bunları kullanır)
     "Urun", "TUM_ARACLAR", "entegre_et", "entegre_secimi_sor", "entegrasyonu_kaldir", "entegrasyon_durumu",
     "vscode", "hazir_satiri", "ebeveyni_izle",
+    # 0.12.2: pazar yerindeki araçları tek komutla güncelleme (theaiworkers update)
+    "guncelle",
 ]
 
 

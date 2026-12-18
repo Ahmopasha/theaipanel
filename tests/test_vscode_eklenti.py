@@ -209,11 +209,16 @@ class TestEklentiKaynaklari(unittest.TestCase):
             self.assertIn(f'{anahtar}: "{etiket}"', metinler, anahtar)
 
     def test_minimum_versions_match_the_python_packages(self):
+        # Eklentinin istediği en düşük sürüm paketin sürümünü geçemez. Eşit olması gerekmez: 0.12.2 (update komutu)
+        # eklentinin kullandığı bir şeyi değiştirmedi, eklenti 0.12.1 istemeye devam eder.
         from theaipanel import __version__ as panel
+        from theaipanel.guncelle import surum_demeti
         from theaiworkers import __version__ as workers
-        self.assertIn(f'enAzSurum: "{panel}"', (VSCODE / "theaipanel" / "src" / "extension.ts").read_text(encoding="utf-8"))
-        self.assertIn(f'enAzSurum: "{workers}"',
-                      (VSCODE / "theaiworkers" / "src" / "extension.ts").read_text(encoding="utf-8"))
+        for ad, surum in (("theaipanel", panel), ("theaiworkers", workers)):
+            m = re.search(r'enAzSurum: "([^"]+)"', (VSCODE / ad / "src" / "extension.ts").read_text(encoding="utf-8"))
+            self.assertIsNotNone(m, ad)
+            self.assertLessEqual(surum_demeti(m.group(1)), surum_demeti(surum), ad)
+            self.assertGreaterEqual(surum_demeti(m.group(1)), surum_demeti("0.12.1" if ad == "theaipanel" else "0.1.3"), ad)
 
     def test_mcp_provider_declared_and_avoids_duplicates(self):
         for ad in EKLENTILER:

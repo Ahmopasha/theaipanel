@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "theaipanel": {
+      "command": "theaipanel",
+      "args": ["mcp"],
+      "toolTimeoutMs": 900000
+    }
+  }
+}

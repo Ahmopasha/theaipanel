@@ -1,0 +1,264 @@
+"""0.12.2 / theaiworkers 0.1.4: `theaipanel update` (ve `theaiworkers update`): pazar yerimizdeki araçları tek komutla
+günceller. Ağ ve alt süreçler sahtedir: PyPI yanıtı `getir`, pipx/claude/codex `calistir_komut` ile verilir."""
+from __future__ import annotations
+
+import io
+import json
+import os
+import pathlib
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from unittest import mock
+
+from theaipanel import cli, guncelle
+
+
+def _pypi(surumler: dict[str, str], gerekenler: dict[str, list] | None = None):
+    def getir(url: str) -> bytes:
+        ad = url.rstrip("/").split("/")[-2]
+        if ad not in surumler:
+            raise OSError("yok")
+        return json.dumps({"info": {"version": surumler[ad],
+                                    "requires_dist": (gerekenler or {}).get(ad, [])}}).encode()
+    return getir
+
+
+class TestSurum(unittest.TestCase):
+    def test_compare_and_ranges(self):
+        self.assertEqual(guncelle.surum_demeti("0.12.1"), (0, 12, 1))
+        self.assertEqual(guncelle.surum_demeti("0.13.0rc1"), (0, 13, 0))
+        self.assertTrue(guncelle.aralikta_mi("0.12.2", ">=0.12.2,<1"))
+        self.assertFalse(guncelle.aralikta_mi("0.12.1", ">=0.12.2,<1"))
+        self.assertFalse(guncelle.aralikta_mi("1.0.0", ">=0.12.2,<1"))
+        self.assertTrue(guncelle.aralikta_mi("0.12.9", "~=0.12.2"))
+        self.assertFalse(guncelle.aralikta_mi("0.13.0", "~=0.12.2"))
+
+    def test_dependency_range_from_requires_dist(self):
+        gerek = ["PyYAML>=6", "theaipanel<1,>=0.12.2", "pytest; extra == 'test'"]
+        self.assertEqual(guncelle.bagimlilik_araligi(gerek, "theaipanel"), "<1,>=0.12.2")
+        self.assertEqual(guncelle.bagimlilik_araligi(["theaipanel (>=0.12.2,<1)"], "theaipanel"), ">=0.12.2,<1")
+        self.assertIsNone(guncelle.bagimlilik_araligi(gerek, "theaipanelx"))
+        self.assertIsNone(guncelle.bagimlilik_araligi(["theaipanel>=1; extra == 'x'"], "theaipanel"))
+
+    def test_pypi_unreadable_is_none(self):
+        def bozuk(_url):
+            raise OSError("ağ yok")
+        self.assertIsNone(guncelle.pypi_bilgisi("theaipanel", bozuk))
+        self.assertIsNone(guncelle.pypi_bilgisi("theaipanel", lambda _u: b"{bozuk"))
+        self.assertEqual(guncelle.pypi_bilgisi("theaipanel", _pypi({"theaipanel": "0.12.2"}))["surum"], "0.12.2")
+
+
+class TestAkis(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.ev = pathlib.Path(self._td.name)
+        self.bin = self.ev / "bin"
+        self.bin.mkdir()
+        for ad in ("pipx", "claude", "codex"):
+            (self.bin / ad).write_text("#!/bin/sh\n")
+            (self.bin / ad).chmod(0o755)
+        ortam = {"HOME": str(self.ev), "PATH": str(self.bin) + ":/usr/bin:/bin", "CODEX_HOME": str(self.ev / ".codex"),
+                 "KIMI_CODE_HOME": str(self.ev / ".kimi-code")}
+        p = mock.patch.dict(os.environ, ortam)
+        p.start()
+        self.addCleanup(p.stop)
+        self.addCleanup(self._td.cleanup)
+        self.venvler = self.ev / "pipx" / "venvs"
+        self.cagrilar: list[list[str]] = []
+        self.pipx = {"theaipanel": "0.12.1", "theaiworkers": "0.1.3"}
+
+    def _venv(self, ad: str, surum: str, panel: str | None = None, beceri: str | None = None) -> str:
+        site = self.venvler / ad / "lib" / "python3.12" / "site-packages"
+        (self.venvler / ad / "bin").mkdir(parents=True, exist_ok=True)
+        site.mkdir(parents=True, exist_ok=True)
+        (site / f"{ad}-{surum}.dist-info").mkdir(exist_ok=True)
+        if panel:
+            (site / f"theaipanel-{panel}.dist-info").mkdir(exist_ok=True)
+        if beceri is not None:
+            alt = site / ("theaipanel/veri/beceri" if ad == "theaipanel" else f"{ad}/veri")
+            alt.mkdir(parents=True, exist_ok=True)
+            (alt / "SKILL.md").write_text(beceri, encoding="utf-8")
+        komut = self.venvler / ad / "bin" / ad
+        komut.write_text("#!/bin/sh\n")
+        komut.chmod(0o755)
+        return str(komut)
+
+    def _komut(self, argv, sure=0):
+        self.cagrilar.append(list(argv))
+        if argv[1:] == ["list", "--json"]:
+            venvs = {}
+            for ad, surum in self.pipx.items():
+                komut = self.venvler / ad / "bin" / ad
+                venvs[ad] = {"metadata": {"main_package": {
+                    "package_version": surum, "app_paths": [{"__Path__": str(komut), "__type__": "Path"}]}}}
+            return 0, json.dumps({"pipx_spec_version": "0.1", "venvs": venvs})
+        if argv[1:3] == ["upgrade", "theaipanel"]:
+            self.pipx["theaipanel"] = "0.12.2"
+        if argv[1:3] == ["upgrade", "theaiworkers"]:
+            self.pipx["theaiworkers"] = "0.1.4"
+        return 0, ""
+
+    def _calistir(self, *, getir, girdi=lambda _s: "e", **kw):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            kod = guncelle.calistir({}, girdi=girdi, out=print, calistir_komut=self._komut, getir=getir, **kw)
+        return kod, out.getvalue()
+
+    def test_check_shows_versions_and_changes_nothing(self):
+        self._venv("theaipanel", "0.12.1")
+        self._venv("theaiworkers", "0.1.3", panel="0.12.1")
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2", "theaiworkers": "0.1.4"}), sadece_bak=True)
+        self.assertEqual(kod, 0)
+        self.assertIn("theaipanel    0.12.1 → 0.12.2  [güncellenecek]", metin)
+        self.assertIn("(içindeki theaipanel 0.12.1)", metin)
+        self.assertIn("--check: hiçbir şey değiştirilmedi", metin)
+        self.assertFalse([c for c in self.cagrilar if "upgrade" in c])
+
+    def test_upgrades_only_our_packages_after_one_confirmation(self):
+        self._venv("theaipanel", "0.12.1")
+        self._venv("theaiworkers", "0.1.3", panel="0.12.1")
+        sorular = []
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2", "theaiworkers": "0.1.4"}),
+                                    girdi=lambda s: sorular.append(s) or "e")
+        self.assertEqual(kod, 0)
+        self.assertEqual(len(sorular), 1)
+        yukseltmeler = [c[1:] for c in self.cagrilar if c[1:2] == ["upgrade"]]
+        self.assertEqual(yukseltmeler, [["upgrade", "theaipanel"],
+                                        ["upgrade", "theaiworkers", "--pip-args=--upgrade-strategy=eager"]])
+        self.assertFalse([c for c in self.cagrilar if "upgrade-all" in c])
+        self.assertIn("theaiworkers  0.1.4", metin)
+        self.assertIn("yeniden açın", metin)
+
+    def test_no_means_nothing_changes(self):
+        self._venv("theaipanel", "0.12.1")
+        self.pipx = {"theaipanel": "0.12.1"}
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), girdi=lambda _s: "h")
+        self.assertEqual(kod, 0)
+        self.assertIn("Vazgeçildi", metin)
+        self.assertFalse([c for c in self.cagrilar if "upgrade" in c])
+
+    def test_workers_inner_panel_behind_triggers_eager_upgrade(self):
+        self._venv("theaipanel", "0.12.2")
+        self._venv("theaiworkers", "0.1.4", panel="0.12.1")
+        self.pipx = {"theaipanel": "0.12.2", "theaiworkers": "0.1.4"}
+        kod, _metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2", "theaiworkers": "0.1.4"}), evet=True)
+        self.assertEqual(kod, 0)
+        self.assertIn(["upgrade", "theaiworkers", "--pip-args=--upgrade-strategy=eager"],
+                      [c[1:] for c in self.cagrilar])
+
+    def test_up_to_date_has_nothing_to_do(self):
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertEqual(kod, 0)
+        self.assertIn("Yapılacak bir şey yok", metin)
+
+    def test_pypi_unreachable_still_lets_pipx_check(self):
+        self._venv("theaipanel", "0.12.1")
+        self.pipx = {"theaipanel": "0.12.1"}
+        kod, metin = self._calistir(getir=_pypi({}), evet=True)
+        self.assertEqual(kod, 0)
+        self.assertIn("pipx'e sorulacak", metin)
+        self.assertIn(["upgrade", "theaipanel"], [c[1:] for c in self.cagrilar])
+
+    def test_failed_step_is_reported_and_exit_code_is_1(self):
+        self._venv("theaipanel", "0.12.1")
+        self.pipx = {"theaipanel": "0.12.1"}
+        asil = self._komut
+
+        def komut(argv, sure=0):
+            if argv[1:2] == ["upgrade"]:
+                self.cagrilar.append(list(argv))
+                return 1, "ağ hatası"
+            return asil(argv, sure)
+        self._komut = komut
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual(kod, 1)
+        self.assertIn("YAPILAMADI", metin)
+
+    def test_stale_plugins_are_updated_under_their_installed_key(self):
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        eklentiler = self.ev / ".claude" / "plugins"
+        eklentiler.mkdir(parents=True)
+        (eklentiler / "installed_plugins.json").write_text(json.dumps({"plugins": {
+            "theaipanel@theaipanel": [{"version": "0.9.0", "scope": "user"}],
+            "baska@baska": [{"version": "1.0.0"}]}}))
+        codex = self.ev / ".codex"
+        (codex / "plugins" / "cache" / "ahmopasha" / "theaipanel" / "0.12.1").mkdir(parents=True)
+        (codex / "config.toml").write_text('[plugins."theaipanel@ahmopasha"]\nenabled = true\n'
+                                           '[plugins."baska@x"]\nenabled = true\n')
+        kod, _metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual(kod, 0)
+        argler = [c[1:] for c in self.cagrilar]
+        self.assertIn(["plugin", "marketplace", "update", "theaipanel"], argler)
+        self.assertIn(["plugin", "update", "theaipanel@theaipanel"], argler)
+        self.assertIn(["plugin", "marketplace", "upgrade", "ahmopasha"], argler)
+        self.assertFalse([a for a in argler if "baska" in " ".join(a)])
+
+    def test_current_plugins_are_left_alone(self):
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        eklentiler = self.ev / ".claude" / "plugins"
+        eklentiler.mkdir(parents=True)
+        (eklentiler / "installed_plugins.json").write_text(json.dumps({"plugins": {
+            "theaipanel@ahmopasha": [{"version": "0.12.2"}]}}))
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertIn("Yapılacak bir şey yok", metin)
+        self.assertFalse([c for c in self.cagrilar if "plugin" in c])
+
+    def test_integrate_copies_refreshed_with_the_new_command(self):
+        komut = self._venv("theaipanel", "0.12.2", beceri="---\nname: theaipanel\n---\nyeni\n")
+        self.pipx = {"theaipanel": "0.12.2"}
+        kopya = self.ev / ".claude" / "skills" / "theaipanel"
+        kopya.mkdir(parents=True)
+        (kopya / "SKILL.md").write_text("---\nname: theaipanel\n---\neski\n", encoding="utf-8")
+        kod, _metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual(kod, 0)
+        self.assertIn([komut, "integrate", "--skill-only", "--force", "--tools", "claude"], self.cagrilar)
+
+    def test_identical_integrate_copy_is_not_touched(self):
+        metin_ = "---\nname: theaipanel\n---\naynı\n"
+        self._venv("theaipanel", "0.12.2", beceri=metin_)
+        self.pipx = {"theaipanel": "0.12.2"}
+        kopya = self.ev / ".claude" / "skills" / "theaipanel"
+        kopya.mkdir(parents=True)
+        (kopya / "SKILL.md").write_text(metin_, encoding="utf-8")
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertIn("Yapılacak bir şey yok", metin)
+
+    def test_not_installed_with_pipx_gets_a_hint(self):
+        self.pipx = {}
+        (self.bin / "theaipanel").write_text("#!/bin/sh\n")
+        (self.bin / "theaipanel").chmod(0o755)
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), sadece_bak=True)
+        self.assertIn("pipx ile kurulmamış", metin)
+        self.assertIn("pip install -U theaipanel", metin)
+
+
+class TestKomutSatiri(unittest.TestCase):
+    def test_cli_refuses_without_a_terminal_unless_yes_or_check(self):
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch.object(sys.stdin, "isatty", return_value=False), \
+                mock.patch.object(guncelle, "calistir", return_value=0) as calistir:
+            self.assertEqual(cli.main(["update"]), 2)
+            calistir.assert_not_called()
+            self.assertEqual(cli.main(["update", "--check"]), 0)
+            self.assertEqual(cli.main(["update", "--yes"]), 0)
+        self.assertIn("theaipanel update --check", out.getvalue())
+        self.assertEqual(calistir.call_args.kwargs, {"sadece_bak": False, "evet": True})
+
+    def test_workers_update_uses_the_shared_core(self):
+        from theaipanel import cekirdek
+        self.assertIs(cekirdek.guncelle, guncelle.calistir)
+        from theaiworkers import cli as wcli
+        with mock.patch.object(cekirdek, "guncelle", return_value=0) as g, \
+                mock.patch.object(sys.stdin, "isatty", return_value=True):
+            self.assertEqual(wcli.main(["update", "--check"], girdi=lambda _s: "h"), 0)
+        self.assertTrue(g.call_args.kwargs["sadece_bak"])
+
+
+if __name__ == "__main__":
+    unittest.main()

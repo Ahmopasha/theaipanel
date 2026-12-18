@@ -32,6 +32,8 @@ Bilgisayarınızda kapladığı yer:
   Ollama ve modeller            yalnızca siz kurup indirirseniz; modeller ~/.ollama/models altında, model başına
                                 birkaç GB'tan onlarca GB'a. Panel yalnızca kendi kurduğu Ollama'yı ve indirdiği
                                 modelleri kaldırır: theaipanel ollama uninstall --models
+Güncellemek için (önce gösterir ve sorar; yalnızca görmek için --check):
+  theaipanel update              theaipanel, theaiworkers, eklentileri ve integrate kopyaları
 Kaldırmak için (her biri önce gösterir ve sorar; önce görmek için --dry-run):
   theaipanel uninstall           integrate kurulumu (araç araç seçilir)
   theaipanel uninstall --data    yalnızca panel çalışmaları (Çöp Sepeti'ne)
@@ -77,6 +79,8 @@ komutlar:
                   Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı)
     uninstall     panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç sorar (önce
                   listeler; klasörler Çöp Sepeti'ne taşınır)
+    update        pazar yerimizdeki araçları (theaipanel, theaiworkers, eklentileri) tek komutla günceller;
+                  önce gösterir ve sorar
     mcp           paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)
     ollama        yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler, siler (önce boyutu
                   söyler ve sorar)
@@ -418,6 +422,18 @@ seçenekler:
                    program (her adım ayrıca sorulur; çalışmalar kalır)
   --dry-run        bulunanları yazar, hiçbir şeyi değiştirmez
   --yes            integrate kurulumu için sormaz (çalışmalar, modeller, ayarlar ve program için yine sorar)
+
+
+====================================================================================================
+theaipanel update — pazar yerimizdeki araçları (theaipanel, theaiworkers, eklentileri) tek komutla günceller; önce gösterir ve sorar
+====================================================================================================
+
+kullanım: theaipanel update [-h] [--check] [--yes]
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+  --check     yalnızca kurulu ve en yeni sürümleri, yapılacakları gösterir; hiçbir şeyi değiştirmez
+  --yes       sormaz
 
 
 ====================================================================================================

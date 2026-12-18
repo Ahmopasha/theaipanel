@@ -151,6 +151,8 @@ Bilgisayarınızda kapladığı yer:
   Ollama ve modeller            yalnızca siz kurup indirirseniz; modeller ~/.ollama/models altında, model başına
                                 birkaç GB'tan onlarca GB'a. Panel yalnızca kendi kurduğu Ollama'yı ve indirdiği
                                 modelleri kaldırır: theaipanel ollama uninstall --models
+Güncellemek için (önce gösterir ve sorar; yalnızca görmek için --check):
+  theaipanel update              theaipanel, theaiworkers, eklentileri ve integrate kopyaları
 Kaldırmak için (her biri önce gösterir ve sorar; önce görmek için --dry-run):
   theaipanel uninstall           integrate kurulumu (araç araç seçilir)
   theaipanel uninstall --data    yalnızca panel çalışmaları (Çöp Sepeti'ne)
@@ -359,6 +361,12 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--yes", action="store_true",
                    help="integrate kurulumu için sormaz (çalışmalar, modeller, ayarlar ve program için yine sorar)")
 
+    p = sub.add_parser("update", help="pazar yerimizdeki araçları (theaipanel, theaiworkers, eklentileri) tek komutla "
+                                      "günceller; önce gösterir ve sorar")
+    p.add_argument("--check", dest="sadece_bak", action="store_true",
+                   help="yalnızca kurulu ve en yeni sürümleri, yapılacakları gösterir; hiçbir şeyi değiştirmez")
+    p.add_argument("--yes", action="store_true", help="sormaz")
+
     sub.add_parser("mcp", help="paneli ajan araçları için MCP sunucusu olarak çalıştırır (stdio)")
 
     p = sub.add_parser("ollama", help="yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler, siler "
@@ -492,6 +500,19 @@ def _cmd_kaldir(args, _parser) -> int:
                            evet=args.yes, araclar=araclar)
 
 
+def _cmd_guncelle(args, _parser) -> int:
+    from .guncelle import calistir as guncelle_calistir
+    try:
+        cfg = load_config(args.config, allow_missing=True)
+    except (OSError, UnicodeError, yaml.YAMLError):
+        cfg = {}                                     # yalnızca araç yolları (bins) için okunur
+    if not args.sadece_bak and not args.yes and not sys.stdin.isatty():
+        print(_("Soru sorulamıyor. Önce görmek için: theaipanel update --check; onaylıyorsanız --yes ekleyin.",
+                "Cannot ask. To see first: theaipanel update --check; add --yes if you agree."))
+        return 2
+    return guncelle_calistir(cfg, sadece_bak=args.sadece_bak, evet=args.yes)
+
+
 def _cmd_ollama(args, _parser) -> int:
     from .yerel_komut import calistir as yerel_calistir
     try:
@@ -532,6 +553,7 @@ _YAPILANDIRMASIZ = {
     "setup": lambda args, _p: run_setup(args.config, preset=args.on_ayar, yes=args.yes, force=args.force),
     "entegre": _cmd_entegre,
     "uninstall": _cmd_kaldir,
+    "update": _cmd_guncelle,
     "ollama": _cmd_ollama,
     "doctor": _cmd_doctor,
     "adaptorler": _cmd_doctor,

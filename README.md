@@ -59,6 +59,13 @@ için aynı örneği gerçek CLI'larla çalıştırıp `tur-01/editor.md`'yi `ce
 Gerçek CLI'larla: `theaipanel doctor` → `theaipanel setup --force` → `theaipanel preflight`.
 Adım adım: [docs/hizli-baslangic.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md).
 
+**Güncellemek:** `theaipanel update`. Pazar yerimizdeki her şeyi tek komutla günceller: pipx'teki `theaipanel` ve
+`theaiworkers` (başka programlara dokunmaz; `pipx upgrade-all` kullanmaz), Claude Code ve Codex eklentileri,
+`integrate` ile kopyalanmış beceri dosyaları. Önce kurulu ve en yeni sürümleri, yapılacakları gösterir ve bir kez
+sorar; yalnızca görmek için `--check`. Yeni sürümü PyPI'ın herkese açık sürüm bilgisinden okur (giden tek şey paket
+adıdır). Bitince açık ajan oturumlarını yeniden açın. Antigravity, Kimi masaüstü ve VS Code için ne yapacağınızı
+sonunda yazar.
+
 ## Web arayüzü
 
 ```bash
@@ -111,6 +118,10 @@ eklenir: aracın ne zaman ve nasıl paneli çağıracağını anlatan bir **bece
 sunan **MCP sunucusu**. Kurulum projeye değil kullanıcıya yapılır: bir kez kurarsınız, o araçta açtığınız her projede
 çalışır.
 
+**Agensi'de:** Beceri, SKILL.md standardını kullanan ajanlar için [Agensi](https://www.agensi.io/skills/the-ai-panel-multi-model-text-review)'de de ücretsiz listeleniyor
+(kurulum ve MCP ayar şablonlarıyla; kaynağı `agensi/` klasöründe). TheAIWorkers'ın becerisi:
+[Agensi](https://www.agensi.io/skills/theaiworkers-multi-model-code-team). İki durumda da `theaipanel` ya da `theaiworkers` programının kurulu olması gerekir.
+
 **Eklenti olarak (önerilen):** Claude Code, Codex, Antigravity ve Kimi masaüstü için panel bir eklenti olarak da
 kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır (`theaipanel` komutu yine kurulu
 olmalı).
@@ -130,7 +141,7 @@ Eklenti panelin kendisini içermez: önce `pipx install theaipanel` ile `theaipa
 Eklentiyi pazarın eski adıyla (`theaipanel@theaipanel`) kurduysanız Claude Code'da çalışmaya devam eder; Codex'te
 yeniden kurun: `codex plugin remove theaipanel@theaipanel`, `codex plugin marketplace upgrade`,
 `codex plugin add theaipanel@ahmopasha`. PyPI'daki 0.9.0'ın `theaipanel uninstall` yardımı pazarın eski adını yazar;
-`pipx upgrade theaipanel` ile güncelleyin.
+`theaipanel update` ile güncelleyin (eski sürümlerde: `pipx upgrade theaipanel`).
 
 > *In English:* This repository is a plugin marketplace named `ahmopasha`. First install the panel itself with
 > `pipx install theaipanel`, then in Claude Code run `/plugin marketplace add Ahmopasha/theaipanel` and
@@ -257,7 +268,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 
 | Ne için | Komutlar |
 |---|---|
-| Kurulum ve ayarlar | `setup` · `init` · `doctor` · `adapters` · `preflight` · `verify` |
+| Kurulum ve ayarlar | `setup` · `init` · `doctor` · `adapters` · `preflight` · `verify` · `update` |
 | Bir metni inceletmek | `new` · `review` · `continue` · `brief` · `finish` · `status` · `report` · `holdout` |
 | Çalışmaları düzenlemek | `archive` · `unarchive` · `delete` · `restore` · `trash` |
 | Web arayüzü ve ajan araçları | `ui` · `integrate` · `uninstall` · `skill` · `mcp` |
@@ -287,6 +298,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel ui [--port N] [--no-browser]` | yerel web arayüzünü açar |
 | `theaipanel integrate [--tools claude,codex,agy,kimi] [--skill-only\|--mcp-only] [--dry-run] [--force]` | ajan araçlarına beceri dosyası ve MCP sunucusu ekler (seçimi size sorar) |
 | `theaipanel uninstall [--tools ...] [--data] [--models] [--self] [--dry-run] [--yes]` | seçeneksiz: `integrate` ile kurulanları araç araç numaralı listeler, hangilerinden kaldırılacağını sorar (`1,3` ya da `hepsi`; `--tools claude,codex` ile sormadan seçilir; ortak beceri klasörü onu kullanan bütün araçlar seçilince kaldırılır). `--data`: yalnızca çalışmalar klasöründeki panel çalışmaları. `--models`: yalnızca panelin indirdiği modeller. `--self`: panelin kendisi (integrate kurulumu, ayarlar, önbellek, pipx ile kurulduysa program; çalışmalar kalır). Her bölüm ayrıca sorar; klasörler Çöp Sepeti'ne |
+| `theaipanel update [--check] [--yes]` | pazar yerimizdeki araçları tek komutla günceller: pipx'teki theaipanel ve theaiworkers, Claude Code ve Codex eklentileri, `integrate` kopyaları (önce gösterir ve sorar; `--check` yalnızca gösterir) |
 | `theaipanel skill [--write klasör] [--force]` | beceri dosyasını (SKILL.md) basar ya da bir klasöre yazar |
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
 | `theaipanel ollama status\|install\|start\|stop\|models\|pull <model>\|rm <model>\|uninstall [--models] [--yes]` | yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler; yalnızca kendi indirdiğini siler, yalnızca kendi kurduğu Ollama'yı kaldırır (önce sorar) |

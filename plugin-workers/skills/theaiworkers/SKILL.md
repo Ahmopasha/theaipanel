@@ -47,6 +47,8 @@ Speak to the user in their language. TheAIWorkers' own screens and dialogs are i
   can run `theaiworkers ui` or the matching command in their own terminal. Never start `theaiworkers ui` or open a
   browser yourself.
 - Never commit, push or run the tests for the user unless they ask you to, and then only in your own sandbox.
+- Never run `theaiworkers update`, `integrate` or `uninstall` yourself: they install or remove software. If the
+  user wants one, tell them to run it in their own terminal.
 - Without MCP tools, use the `theaiworkers` commands (`new`, `split`, `plan`, `review`, `approve`, `run`, `show`,
   `revise`, `apply`, `rollback`, `reject`, `status`); the approval prompts then appear in the user's terminal, so let the user
   run `approve` and `apply` themselves.
