@@ -1,0 +1,65 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin temel yedekleme adımlarını içeriyor ancak kritik eksiklikler ve hatalar var. Disk alanı hesaplaması yanlış, geri yükleme sırasında doğrulama eksik, komutlar tamamlanmamış ve bazı adımlar riskli.",
+  "strengths": [
+    "Net ve basit bir yapıya sahip",
+    "Yedekleme ve geri yükleme süreçlerini tanımlıyor"
+  ],
+  "findings": [
+    {
+      "id": "A-1",
+      "severity": "kritik",
+      "category": "doğruluk",
+      "location": "Kapasite",
+      "quote": "Sunucu günde yaklaşık 40 GB yeni veri üretir. 14 günlük yedek için toplam 460 GB alan yeterlidir.",
+      "problem": "40 GB/gün * 14 gün = 560 GB olmalı. 460 GB hesaplaması hatalı ve yetersiz alan tahmini risk oluşturur.",
+      "suggestion": "Hesaplamayı 40 GB/gün * 14 gün = 560 GB olarak düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "A-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Geri yükleme",
+      "quote": "Geri yükleme için ilgili günün klasörünü /srv/dosyalar/ altına kopyalamanız yeterlidir.",
+      "problem": "Geri yükleme sırasında yedeklerin bütünlüğünü doğrulayan adımlar eksik. Örneğin SHA256SUM ile doğrulama yok.",
+      "suggestion": "Geri yükleme adımlarına 'sha256sum -c /mnt/yedek/$(date +%F)/checksum.sha256' gibi bir doğrulama adımı ekleyin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "A-3",
+      "severity": "major",
+      "category": "doğruluk",
+      "location": "Adımlar",
+      "quote": "Yedeğin sağlama toplamını sha256sum ile doğrulayın.",
+      "problem": "sha256sum komutu için dosya yolu belirtilmemiş. Komut tam olarak çalışmayabilir.",
+      "suggestion": "Komutu 'sha256sum -c /mnt/yedek/$(date +%F)/checksum.sha256' olarak tamamlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "A-4",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Adımlar",
+      "quote": "Sistemi kapatın.",
+      "problem": "Sistemi kapatmak riskli bir adım. Yedekleme sırasında sistem kapatılmadan da yapılabilir mi? Alternatifler açıklanmamış.",
+      "suggestion": "Sistemi kapatmadan yedekleme yapmanın mümkün olup olmadığını açıklayın. Örneğin 'rsync -a --inplace' gibi bir alternatif önerin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "A-5",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Adımlar",
+      "quote": "rm -rf /mnt/yedek/*",
+      "problem": "rm -rf komutu çok güçlü. Kullanıcıya 'bu komutu kullanmadan önce bir kez kontrol etmek için bir alternatif önerilmemiştir.",
+      "suggestion": "Komutu 'ls /mnt/yedek/*' ile kontrol etmeyi önerin. Örneğin 'ls /mnt/yedek/* && rm -rf /mnt/yedek/*' şeklinde.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

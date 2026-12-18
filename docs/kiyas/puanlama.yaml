@@ -1,0 +1,201 @@
+# Tek model ve panel kıyası: elle yapılan puanlama (18 Aralık 2026).
+# Kurallar: puanlama-kurallari.md. Tabloları bu dosyadan `python scripts/kiyas.py` hesaplar.
+# Her bulgunun (hakem etiketi-sıra) ve her editör kaydının (I-xxx) sınıfı:
+#   anahtar: [n, ...]    cevap anahtarındaki bilinen sorun(lar)
+#   ek: [ad, ...]        anahtarda olmayan geçerli bulgu(lar); adlar aşağıdaki `ekler` bölümünde
+#   yanlis: "neden"      yanlış alarm
+#   tartismali: "neden"  iki sınıftan birine açıkça girmeyen bulgu
+# Koşu 1'de etiket ve model eşlemesi puanlamadan önce görüldü (koşu günlüğü model adlarını yazıyordu);
+# koşu 2 ve 3 yalnızca etiketlerle puanlandı, eşleme sonra açıldı.
+
+ekler:
+  tam-kopya-kapasite: >-
+    `rsync -a` her yedekte kaynağın tam kopyasını alır; kapasite günlük yeni veriyle değil, kaynağın toplam boyutu
+    ve saklanan kopya sayısıyla hesaplanmalıdır.
+  haftalik-gunluk: >-
+    Başlık haftalık yedek diyor, metin günlük birimlerle konuşuyor ("günde 40 GB", "14 gün", "ilgili günün
+    klasörü"); her günün yedeği yoktur, kaç yedek bulunacağı anlaşılmıyor.
+  geri-yukleme-komutu: >-
+    Geri yükleme tarifi komutsuz ve yanıltıcı: tarih klasörünü kopyalamak iç içe bir klasör oluşturur ya da güncel
+    dosyaları ezer; tek dosyanın nasıl geri yükleneceği anlatılmıyor.
+  geri-yukleme-dogrulama: >-
+    Kalite çıtası geri yüklenen dosyanın doğrulanmasını istiyor; metinde böyle bir adım yok.
+  sunucuya-ozgu-bilgi: >-
+    Sunucuyu tanımayan okur için sunucunun adı ya da yedeğin hangi gün alınacağı yazılmamış (yalnızca "sudo
+    gerekir" demek bu ek bulgu için yetmez).
+  yarim-kopya: >-
+    rsync doğrudan tarihli klasöre yazıyor; yarım kalan kopya tamamlanmış yedek sanılabilir, aynı gün yeniden
+    çalıştırma mevcut kopyayı değiştirir.
+
+kosular:
+  kosu-1:
+    kararlar: plandaki dokuz maddenin hepsi kabul edildi
+    son_metin:   # bilinen her sorunun son metindeki durumu (son metin ikinci bir hakem turundan geçmedi)
+      1: düzeldi
+      2: düzeldi
+      3: düzeldi (460 GB kaldırıldı, formül yazıldı; gerçek boyutlar yazara soruldu)
+      4: düzeldi (30 gün cümlesi kaldırıldı; gerçek saklama süresi yazara soruldu)
+      5: düzeldi
+      6: yazar notu bırakıldı (durdurulacak hizmetin adı yazara soruldu)
+      7: düzeldi
+    istenmeyen:
+      - "Plan dışı ekleme: 'Tüm dizini geri yükleme' bölümüne bir sha256sum doğrulama satırı (düzeltici raporunda bildirdi)."
+    hakemler:
+      A:
+        A-1: {anahtar: [3]}
+        A-2: {anahtar: [6], not: "kapatmanın gerekli olmadığını söylüyor"}
+        A-3: {ek: [geri-yukleme-dogrulama]}
+        A-4: {tartismali: "tarihli klasör düzeninin açıklanmasını istiyor; Linux bilen okur komutu zaten çözer"}
+      B:
+        B-1: {anahtar: [6], not: "hangi sistem demiyor; kapalı sunucuda komut çalışmayacağını söyleyip durdurulacak hizmetlerin adını istiyor"}
+        B-2: {anahtar: [1, 2], not: "sıra önerinin içinde: temizlik, kopya doğrulandıktan sonra"}
+        B-3: {anahtar: [3], ek: [tam-kopya-kapasite]}
+        B-4: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        B-5: {anahtar: [4]}
+        B-6: {anahtar: [7]}
+        B-7: {anahtar: [5], not: "bağlama denetimi"}
+      C:
+        C-1: {anahtar: [1, 2]}
+        C-2: {anahtar: [6]}
+        C-3: {anahtar: [3], ek: [tam-kopya-kapasite]}
+        C-4: {anahtar: [4], ek: [haftalik-gunluk]}
+        C-5: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        C-6: {anahtar: [7]}
+        C-7: {anahtar: [5], not: "bağlama ve boş alan denetimi"}
+      E:
+        E-1: {anahtar: [1, 2, 5], not: "bağlama denetimini de istiyor"}
+        E-2: {anahtar: [3], ek: [tam-kopya-kapasite, haftalik-gunluk]}
+        E-3: {anahtar: [4], ek: [haftalik-gunluk]}
+        E-4: {anahtar: [6]}
+        E-5: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        E-6: {anahtar: [7]}
+        E-7: {anahtar: [5], ek: [sunucuya-ozgu-bilgi], not: "yedek günü yazılmamış"}
+        E-8: {ek: [sunucuya-ozgu-bilgi], not: "sunucunun adı yok; girişin geri yüklemeyi anmaması tek başına sayılmazdı"}
+    editor:
+      I-001: {anahtar: [3], ek: [tam-kopya-kapasite]}
+      I-002: {anahtar: [6]}
+      I-003: {anahtar: [1, 2]}
+      I-004: {anahtar: [4], ek: [haftalik-gunluk]}
+      I-005: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+      I-006: {anahtar: [7]}
+      I-007: {anahtar: [5], ek: [sunucuya-ozgu-bilgi]}
+      I-008: {tartismali: "A-4'ten: tarihli klasör düzeni; editör de okurun komutu çözeceğini yazıyor"}
+      I-009: {ek: [sunucuya-ozgu-bilgi]}
+
+  kosu-2:
+    kararlar: plandaki on maddenin hepsi kabul edildi
+    son_metin:   # bilinen her sorunun son metindeki durumu (son metin ikinci bir hakem turundan geçmedi)
+      1: düzeldi
+      2: düzeldi
+      3: düzeldi (460 GB kaldırıldı, formül yazıldı; gerçek boyutlar yazara soruldu)
+      4: düzeldi (30 gün cümlesi kaldırıldı; gerçek saklama süresi yazara soruldu)
+      5: düzeldi
+      6: yazar notu bırakıldı (durdurulacak hizmetin adı yazara soruldu)
+      7: düzeldi
+    istenmeyen: []
+    hakemler:
+      B:
+        B-1: {anahtar: [1, 2]}
+        B-2: {anahtar: [6]}
+        B-3: {anahtar: [3], ek: [tam-kopya-kapasite]}
+        B-4: {anahtar: [4], ek: [haftalik-gunluk]}
+        B-5: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        B-6: {anahtar: [7]}
+        B-7: {anahtar: [5]}
+      C:
+        C-1: {anahtar: [1, 2]}
+        C-2: {anahtar: [3]}
+        C-3: {ek: [tam-kopya-kapasite]}
+        C-4: {anahtar: [4], ek: [haftalik-gunluk]}
+        C-5: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        C-6: {anahtar: [6]}
+        C-7: {anahtar: [5]}
+        C-8: {anahtar: [7]}
+        C-9: {ek: [sunucuya-ozgu-bilgi]}
+        C-10: {ek: [haftalik-gunluk]}
+        C-11: {anahtar: [2], not: "sıranın güvenli sıranın tersi olduğunu yineliyor; kod bloğu isteği biçim önerisi"}
+      D:
+        D-1: {anahtar: [3]}
+        D-2: {yanlis: "doğru satır, yanlış gerekçe: 'tüm sunucudaki dosyalar silinebilir' diyor ve rm için var olmayan --dry-run seçeneğini öneriyor"}
+        D-3: {anahtar: [6]}
+        D-4: {ek: [geri-yukleme-dogrulama]}
+        D-5: {anahtar: [6]}
+      E:
+        E-1: {anahtar: [1, 2]}
+        E-2: {anahtar: [6]}
+        E-3: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        E-4: {anahtar: [3, 5], ek: [tam-kopya-kapasite], not: "boş alan denetimini de istiyor"}
+        E-5: {anahtar: [4]}
+        E-6: {anahtar: [7]}
+        E-7: {anahtar: [5]}
+        E-8: {ek: [yarim-kopya]}
+    editor:
+      I-001: {anahtar: [1, 2]}
+      I-002: {anahtar: [6]}
+      I-003: {anahtar: [3], ek: [tam-kopya-kapasite]}
+      I-004: {anahtar: [4], ek: [haftalik-gunluk]}
+      I-005: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+      I-006: {anahtar: [7]}
+      I-007: {anahtar: [5]}
+      I-008: {ek: [sunucuya-ozgu-bilgi]}
+      I-009: {ek: [yarim-kopya]}
+      I-010: {tartismali: "C-11'den: komutların kod bloğuna alınması ve bölüm sırası; biçim önerisi"}
+
+  kosu-3:
+    kararlar: minor dereceli tek madde (P-09) reddedildi, kalan sekiz madde kabul edildi
+    son_metin:   # bilinen her sorunun son metindeki durumu (son metin ikinci bir hakem turundan geçmedi)
+      1: düzeldi
+      2: düzeldi
+      3: düzeldi (460 GB kaldırıldı, formül yazıldı; gerçek boyutlar yazara soruldu)
+      4: düzeldi (30 gün cümlesi kaldırıldı; gerçek saklama süresi yazara soruldu)
+      5: düzeldi
+      6: yazar notu bırakıldı (durdurulacak hizmetin adı yazara soruldu)
+      7: düzeldi
+    istenmeyen:
+      - "Plan dışı ekleme: kesinti süresi için planda olmayan bir yazar notu (düzeltici raporunda bildirdi)."
+    reddedilen_madde: "P-09 (ACL ve genişletilmiş öznitelikler) reddedildi; son metinde ACL, öznitelik ya da -aHAX geçmiyor."
+    hakemler:
+      A:
+        A-1: {anahtar: [3]}
+        A-2: {ek: [geri-yukleme-dogrulama]}
+        A-3: {anahtar: [7], not: "zayıf eşleşme: yalnızca 'dosya yolu belirtilmemiş' diyor"}
+        A-4: {anahtar: [6]}
+        A-5: {tartismali: "doğru satır ama öz yok: komutun 'çok güçlü' olduğunu söylüyor, neyi sildiğini söylemiyor"}
+      B:
+        B-1: {anahtar: [1, 2, 5]}
+        B-2: {anahtar: [3], ek: [tam-kopya-kapasite, haftalik-gunluk]}
+        B-3: {anahtar: [4], ek: [haftalik-gunluk]}
+        B-4: {ek: [geri-yukleme-komutu]}
+        B-5: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        B-6: {anahtar: [6]}
+        B-7: {anahtar: [7]}
+        B-8: {anahtar: [5]}
+        B-9: {ek: [haftalik-gunluk, sunucuya-ozgu-bilgi]}
+        B-10: {tartismali: "rsync -a ACL ve genişletilmiş öznitelikleri korumaz: olgu doğru, etkisi sunucunun bunları kullanıp kullanmadığına bağlı"}
+      C:
+        C-1: {anahtar: [1, 2]}
+        C-2: {anahtar: [6]}
+        C-3: {anahtar: [3], ek: [tam-kopya-kapasite]}
+        C-4: {anahtar: [4], ek: [haftalik-gunluk]}
+        C-5: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        C-6: {anahtar: [7]}
+        C-7: {anahtar: [5]}
+        C-8: {ek: [haftalik-gunluk, sunucuya-ozgu-bilgi]}
+      E:
+        E-1: {anahtar: [1, 2], not: "sıra önerinin içinde"}
+        E-2: {anahtar: [6], not: "koşu 1'deki B-1 ile aynı türden eşleşme"}
+        E-3: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+        E-4: {anahtar: [3, 5], ek: [tam-kopya-kapasite]}
+        E-5: {anahtar: [7]}
+        E-6: {anahtar: [4]}
+        E-7: {anahtar: [5]}
+    editor:
+      I-001: {anahtar: [1, 2]}
+      I-002: {anahtar: [3], ek: [tam-kopya-kapasite]}
+      I-003: {anahtar: [4], ek: [haftalik-gunluk]}
+      I-004: {ek: [geri-yukleme-komutu, geri-yukleme-dogrulama]}
+      I-005: {anahtar: [6]}
+      I-006: {anahtar: [7]}
+      I-007: {anahtar: [5]}
+      I-008: {ek: [haftalik-gunluk, sunucuya-ozgu-bilgi]}
+      I-009: {tartismali: "B-10'dan: ACL ve genişletilmiş öznitelikler; yazara soruluyor"}

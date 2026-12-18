@@ -1,0 +1,188 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "180 kişilik kontenjan ortak oturumlara ve atölyelere sığmıyor. Panel ile kapanış aynı salonda çakışıyor ve yayın ayarı ölçülen yükleme hızını aşıyor. Bütçenin onaylanabilmesi için ikram açığı, gider toplamı ve kaporanın finansmanı düzeltilmeli.",
+  "strengths": [
+    "Salon kapasiteleri, yazılı tahsis bilgisi ve teknik prova saati belirtilmiş.",
+    "Programın salonlara, hazırlık işlerinin tarihlere ve sorumlulara göre tablolanması bilgiyi bulmayı kolaylaştırıyor.",
+    "Gelir kaynakları ve gider kalemleri ayrı tablolarda gösterilmiş. İkram ve tişört gibi kalemler için adet ve birim fiyat da verilmiş.",
+    "İnternet kesintisi için yerel kayıt öngörülmüş. Üç saatlik kaydın yaklaşık 8 GB tutacağı hesabı doğru."
+  ],
+  "findings": [
+    {
+      "id": "C-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "1. Yer ve salonlar, 2. Katılım ve kayıt, 3. Program",
+      "quote": "Açılış konuşmasını, paneli ve kapanışı bütün katılımcılar Büyük Amfi'de birlikte izler.",
+      "problem": "Büyük Amfi 120 koltuklu, kayıt kontenjanı ise 180 kişi. Kontenjan dolduğunda üç ortak oturumun her birinde 60 katılımcıya yer kalmaz.",
+      "suggestion": "Ortak oturumlar için kayıt kontenjanını karşılayan bir salon ayırın veya kontenjanı mevcut kapasiteye indirin. Seçilen kapasiteyi program, kayıt ve bütçe tablolarına işleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-2",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "2. Katılım ve kayıt, 3. Program",
+      "quote": "Her katılımcı gün içinde en az bir atölyeye katılır.",
+      "problem": "İki adet 30 kişilik sınıfta, iki zaman diliminde toplam 120 atölye yeri var. Her yer farklı bir katılımcıya ayrılsa bile 180 kişilik kontenjanın 60'ı atölyeye katılamaz.",
+      "suggestion": "Atölye kapasitesini kesin kontenjana eşitleyin. Program tablosunda oturum başına kapasiteyi, görev takviminde ise tercihlerin nasıl yerleştirileceğini ve atölye saatlerinin katılımcılara ne zaman bildirileceğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "3. Program, 5. Bütçe / Gider",
+      "quote": "| İkram: öğle yemeği ve kahve arası (150 kişi × 600 TL) | 90.000 TL |",
+      "problem": "İkram 180 katılımcının ve 21 gönüllünün tamamına vaat ediliyor. Bütçe 51 kişi eksik. 201 kişilik ikram 120.600 TL tutar. Diğer gider kalemleri aynı kalırsa toplam gider 340.600 TL'ye çıkar ve öngörülen geliri 28.600 TL aşar.",
+      "suggestion": "Kesin katılımcı ve gönüllü sayısı üzerinden ikram siparişini, gideri ve kaporayı güncelleyin. Oluşan bütçe açığının hangi kaynakla karşılanacağını veya hangi giderlerin azaltılacağını gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-4",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "5. Bütçe / Gelir, 7. Görevler ve takvim",
+      "quote": "| 12 Nisan Pazartesi | İkram firmasına %50 kapora ödenmesi (45.000 TL) | Mert |",
+      "problem": "Kapora 12 Nisan'da ödenecek, ilk planlı tahsilat ise 26–30 Nisan'daki sponsor ödemeleri. Kayıt ücretleri etkinlik sabahı, dekanlık desteği etkinlik sonrasında alınacak. Mert'in kaporayı karşılayabileceği bir başlangıç bakiyesi veya avans gösterilmiyor.",
+      "suggestion": "Bütçeye başlangıç bakiyesini ve tarihli tahsilat ve ödeme tablosunu ekleyin. Kaporayı karşılayacak kaynağı 12 Nisan için doğrulayın veya ödeme vadesini tedarikçiyle tahsilat sonrasına taşıyın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-5",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "3. Program / Büyük Amfi",
+      "quote": "| 15:00–16:30 | Panel: Açık kaynakla kariyer | | |\n| 16:15–17:00 | Kapanış ve teşekkür | | |",
+      "problem": "Panel ve kapanış 16.15–16.30 arasında aynı salona atanmış. Her iki oturumun da tabloda verilen saatlerde yürütülmesi mümkün değil.",
+      "suggestion": "Panelin bitişi ile kapanışın başlangıcını çakışmayacak biçimde belirleyin. Canlı yayın saatlerini ve toplam yayın süresini güncellenen programa göre hesaplayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-6",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "1. Yer ve salonlar, 6. Canlı yayın",
+      "quote": "Yayın 1080p\nçözünürlükte ve 6 Mbps bit hızıyla Büyük Amfi'nin kablolu ağından yapılır.",
+      "problem": "Planlanan 6 Mbps yayın hızı, bağlantının ölçülen 5 Mbps yükleme hızını iletim yükü hesaba katılmadan bile aşıyor. Bu bağlantı belirtilen ayarda yayını sürdüremez.",
+      "suggestion": "Yayın için yeterli yükleme kapasitesi olan bir bağlantı doğrulayın veya bit hızını ölçülen kapasitenin güvenli biçimde taşıyabileceği düzeye indirin. 7 Mayıs provasında seçilen ayarlarla uçtan uca yayın testi yapın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-7",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "5. Bütçe / Gider",
+      "quote": "| **Toplam gider** | **312.000 TL** |",
+      "problem": "Yazılı gider satırları 310.000 TL ediyor. Mevcut rakamlara göre gelir giderden 2.000 TL fazla olduğu için tablonun altındaki eşitlik iddiası hatalı.",
+      "suggestion": "İkram ve kapasite düzeltmeleri işlendikten sonra gider toplamını yeniden hesaplayın. Gelir ile gider arasındaki farkı bütçe tablosunda açıkça gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-8",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "7. Görevler ve takvim / Program kitapçığı",
+      "quote": "| 28 Nisan Çarşamba | Program kitapçığının baskıya verilmesi | Ece |\n| 30 Nisan Cuma | Konuşma özetlerinin ve biyografilerin konuşmacılardan toplanması | Ece |",
+      "problem": "Kitapçığa girecek özet ve biyografilerin toplanması, baskıya verme tarihinden iki gün sonraya konmuş. Ece bu sırayla kitapçığı eksiksiz olarak baskıya veremez.",
+      "suggestion": "İçerik teslimini ve son kontrolü baskıdan önceye alın. Basılı kitapçıkların 8 Mayıs öncesinde teslim alınacağı tarihi de görev tablosuna ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-9",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "4. Gönüllüler, 7. Görevler ve takvim",
+      "quote": "Gönüllü eğitimi 5 Mayıs Perşembe günü saat 18:00'de Büyük Amfi'de yapılır.",
+      "problem": "5 Mayıs 2027 Çarşamba, 6 Mayıs ise Perşembe. Tarih ve gün adı farklı günlere işaret ediyor. Eğitime katılım görev alma koşulu olduğu için bu hata etkinlik günü görevlendirmesini etkileyebilir.",
+      "suggestion": "Eğitimin hangi gün yapılacağını kesinleştirin. Gönüllüler bölümünde ve görev tablosunda aynı tarih, gün ve saati kullanın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-10",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "6. Canlı yayın, 7. Görevler ve takvim, 8. Riskler",
+      "quote": "| 8 Mayıs Cumartesi | Canlı yayın | Deniz |",
+      "problem": "Görev tablosu canlı yayını Deniz'e, yayın bölümü ise Selin'e veriyor. Kesinti halinde yerel kayıttan devam etme görevi de Selin'e yazılmış. Ekip yayını kimin yöneteceğini iki farklı şekilde okuyabilir.",
+      "suggestion": "Canlı yayının birincil sorumlusunu ilgili bölümlerde aynı kişi olarak belirtin. İki kişi görev alacaksa prova, yayın yönetimi ve kesinti kararını kimin üstleneceğini görev satırlarına yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-11",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "3. Program, 4. Gönüllüler, 7. Görevler ve takvim",
+      "quote": "Gönüllü ekibi 21 kişidir: 12 kişi kayıt masasında ve salonlarda, 3 kişi teknik destekte, 4 kişi ikramda, 2 kişi\nfotoğraf çekiminde görev alır.",
+      "problem": "Kayıt masası ve salonlar için ortak bir ekip sayısı verilmiş. Gönüllüler görev yerlerini ve başlangıç saatlerini çıkaramıyor. Kayıt masasında kaç kişinin çalışacağı belirlenmediği için 30 dakikada 180 kişiyi karşılayacak ve 160 ödemeyi alacak düzen de kurulamıyor.",
+      "suggestion": "Gönüllü çizelgesinde görev yerini, vardiya saatini ve ekip sorumlusunu gösterin. Kayıt ve tahsilat için kaç masa açılacağını belirleyip kayıt süresini buna göre doğrulayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-12",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "2. Katılım ve kayıt / Yedek liste",
+      "quote": "Kontenjan dolarsa yedek liste tutulur.",
+      "problem": "Asıl kaydın hangi aşamada kesinleşeceği, gelmeyen katılımcının yerinin ne zaman boş sayılacağı ve yedeklerin hangi sırayla çağrılacağı belirtilmemiş. Kayıt ekibi bu kararları etkinlik sabahı vermek zorunda kalabilir.",
+      "suggestion": "Ücretli ve ücretsiz kontenjanlar için yerin nasıl kesinleşeceğini, yedek çağırma sırasını, son saati ve listeyi güncelleyecek kişiyi kayıt bölümüne ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-13",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "5. Bütçe / Gider, 7. Görevler ve takvim",
+      "quote": "| Ses, ışık ve kamera kiralama | 72.000 TL |\n| Şehir dışından gelen konuşmacıların yol ve konaklaması (6 kişi × 10.000 TL) | 60.000 TL |",
+      "problem": "Ekipman kiralama ve konuşmacı rezervasyonları bütçede bulunuyor. Görev takviminde bu işleri kimin ne zaman yapacağı ve kiralık ekipmanın 7 Mayıs provasına yetişmesi için ne zaman teslim alınacağı eksik.",
+      "suggestion": "Ekipman siparişi ve teslimi ile ulaşım ve konaklama rezervasyonları için görev tablosuna sorumlu ve son tarih ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-14",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "5. Bütçe, 8. Riskler / Sponsor kaybı",
+      "quote": "| Sponsorlardan biri çekilir. | Açık, beklenmeyen giderler kalemiyle kapatılır. | Ece |",
+      "problem": "En küçük sponsorluk 40.000 TL, beklenmeyen gider payı 20.000 TL. Bu payın tamamı harcanmasa bile en küçük sponsor kaybında dahi açık kalır.",
+      "suggestion": "Her sponsor kaybının yaratacağı açığı güncellenmiş bütçeyle hesaplayın. Hangi giderin erteleneceğini veya hangi ek gelirin açığı karşılayacağını ve karar tarihini risk tablosuna yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-15",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "8. Riskler / Dekanlık desteği",
+      "quote": "| Dekanlık desteği gecikir. | Destek toplam gelirin dörtte biri kadardır; gecikirse kiralama firmasından vade istenir. | Mert |",
+      "problem": "100.000 TL'lik destek, 312.000 TL toplam gelirin yaklaşık %32,1'idir. Kiralama kalemi 72.000 TL olduğundan vade uzatımının etkisini değerlendirmek için diğer ödemelerin vadeleri ve eldeki nakit de bilinmeli.",
+      "suggestion": "Destek oranını düzeltin. Beklenen destek ödeme tarihini, gecikmede vadesi ötelenebilecek tutarı ve bu sırada kalan ödemelerin hangi kaynaktan karşılanacağını nakit takvimine yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-16",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "5. Bütçe / Kayıt gelirleri, 8. Riskler / Düşük kayıt",
+      "quote": "| Kayıtlar kontenjanın altında kalır. | Duyuru yinelenir, bölüm e-posta listesine yazılır. | Deniz |",
+      "problem": "32.000 TL kayıt geliri, 160 ücretin tamamının etkinlik sabahı tahsil edilmesine bağlı. Duyuru tekrarına rağmen tahsilat düşük kalırsa hangi giderlerin hâlâ ayarlanabileceği ve bütçenin nasıl karşılanacağı belirsiz.",
+      "suggestion": "Düşük tahsilat senaryosunda kayıt gelirini ve katılımcı sayısına göre ayarlanabilecek giderleri birlikte hesaplayın. Kesin sipariş tarihlerine göre bütçeyi gözden geçirecek kişiyi ve karar tarihini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Plan, görev tanımındaki amaca ulaşmakta ancak iki kritik teknik detay ve bir eksiklik var. Bu sorunlar düzeltilmeden bütçe onayı ve etkinlik planlaması tam olarak güvenli olmayabilir.",
+  "strengths": [
+    "Ayrıntılı zaman çizelgesi ile görev dağılımı açık ve izlenebilir",
+    "Bütçe gelir-gider dengesi tam olarak hesaplanmış",
+    "Risk yönetimi bölümünde her riskin belirli bir sorumlusu ve önlemi var"
+  ],
+  "findings": [
+    {
+      "id": "B-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "6. Canlı yayın",
+      "quote": "Aynı anda yerel kayıt da alınır: 6 Mbps ile 3 saatlik kayıt yaklaşık 8 GB yer tutar",
+      "problem": "Kablolu ağ hızı 5 Mbps olarak belirtilmişken, canlı yayın 6 Mbps hızında yapılacağı ifade edilmiş. Bu tutarsızlık etkinlik sırasında video kalitesi veya bağlantı kesilmesine neden olabilir.",
+      "suggestion": "İnternet hızı 6 Mbps'e çıkarılmalı veya yayın bit hızı 5 Mbps'e düşürülmelidir. Alternatif olarak kablolu ağın hızı ölçümü tekrarlanmalı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "B-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "8. Riskler",
+      "quote": "Her oturum için bir yedek konuşmacı belirlendi.",
+      "problem": "Yedek konuşmacıların nasıl seçilip onaylandığı açıklanmamış. Bu, riskin gerçekleşmesi durumunda planın uygulanabilirliğini etkiler.",
+      "suggestion": "Yedek konuşmacıların seçimi ve onay süreci açıklanmalı. Örneğin 'konuşmacılarla önceden anlaşmalı' gibi bir not eklenebilir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "B-3",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "5. Bütçe",
+      "quote": "Beklenmeyen giderler | 20.000 TL",
+      "problem": "Beklenmeyen giderlerin 20.000 TL olduğu belirtilmiş ancak bu miktarın etkinlik öncesindeki tahminlere göre yeterli olup olmadığına dair bir açıklama yok.",
+      "suggestion": "Beklenmeyen giderlerin belirlenme kriteri ve bu miktarın yeterliliği açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

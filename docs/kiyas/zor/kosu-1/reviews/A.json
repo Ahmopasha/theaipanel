@@ -1,0 +1,55 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Belge amacına uygun, net ve yapısal olarak iyi hazırlanmış; ancak bazı küçük eksiklikler ve potansiyel hatalar var.",
+  "strengths": [
+    "Amaç ve okur için net bir planlama sunar.",
+    "Görev dağılımı, bütçe ve risk yönetimi detaylı olarak açıklanmıştır.",
+    "Zaman çizelgesi ve görev takvimi açık ve uygulanabilir şekilde düzenlenmiştir."
+  ],
+  "findings": [
+    {
+      "id": "A-1",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "3. Program",
+      "quote": "Her katılımcı gün içinde en az bir atölyeye katılır.",
+      "problem": "Atölye tercihlerinin nasıl yönetileceği ve katılımcıların atölyelere nasıl dağıldığı açıklanmamıştır.",
+      "suggestion": "Atölye tercihlerine göre katılımcıların otomatik veya manuel olarak atölyelere yerleştirileceği bir sistem açıklanmalıdır.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "A-2",
+      "severity": "minor",
+      "category": "doğruluk",
+      "location": "6. Canlı yayın",
+      "quote": "6 Mbps ile 3 saatlik kayıt yaklaşık 8 GB yer tutar, bu yüzden 32 GB'lık bir kart yeterlidir.",
+      "problem": "Verilen hesaplama 6 Mbps için 8 GB değil, yaklaşık 8.1 GB olmalıdır.",
+      "suggestion": "Hesaplama netleştirilmeli ve 32 GB'lık kartın yeterli olup olmadığı tekrar değerlendirilmelidir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "A-3",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "4. Gönüllüler",
+      "quote": "Eğitime katılmayan gönüllü etkinlik günü görev almaz.",
+      "problem": "Gönüllülerin eğitime katılamaması durumunda alternatif görev安排 açıklanmamıştır.",
+      "suggestion": "Eğitime katılamayan gönüllüler için alternatif planlar veya yedek gönüllüler belirtilmelidir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "A-4",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "8. Riskler",
+      "quote": "Yerel kayıt sürer; görüntüler etkinlikten sonra yüklenir.",
+      "problem": "Yerel kaydın nasıl yükleneceği veya yüklemeye sorumlu kişi belirtilmemiştir.",
+      "suggestion": "Yerel kayıt yüklemesine sorumlu kişi ve süreç açıklanmalıdır.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

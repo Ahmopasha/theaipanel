@@ -1,0 +1,134 @@
+{
+  "verdict": "ret",
+  "summary": "Metin kısa ve düzenli, ama yordam güvenli değil. Görev tanımındaki üç başarısızlık ölçütünün üçü de gerçekleşiyor. (1) Veri kaybı: Adım 2, yeni yedek alınmadan önce mevcut tüm yedekleri siliyor. (2) Yer yetmezliği: Kapasite hesabı aritmetik olarak yanlış (40 × 14 = 560 GB, 460 değil). Üstelik hesap günlük yeni veriye dayanıyor; oysa her rsync çalıştırması tam kopya üretiyor. (3) Beklenen yedeğin bulunamaması: Geri yükleme bölümü 30 günlük yedek vaat ediyor; metnin kendisi 14 gün diyor, yordam ise yalnızca tek bir yedek bırakıyor. Okur 'Sistemi kapatın', sağlama toplamı doğrulaması ve geri yükleme adımını kimseye sormadan uygulayamaz. Kalite çıtasının istediği tek dosya geri yükleme ve doğrulama adımı da hiç yok. Bölüm yapısı korunabilir, ama adımların, kapasite hesabının ve geri yükleme bölümünün baştan yazılması gerekiyor.",
+  "strengths": [
+    "Bölümler (Kapasite, Adımlar, Geri yükleme) kısa ve kolay taranıyor; wiki sayfası için uygun bir iskelet var.",
+    "Yedek klasörleri `$(date +%F)` ile ISO tarih biçiminde adlandırılıyor. Bu biçim sıralanabilir ve geri yüklemede doğru günü bulmayı kolaylaştırır.",
+    "`rsync -a` kullanımı izinleri, sahiplikleri ve zaman damgalarını koruyor. Kaynak dizindeki sondaki `/` doğru kullanılmış.",
+    "Kaynak ve hedef yollar (`/srv/dosyalar/`, `/mnt/yedek/`) açıkça yazılmış.",
+    "Yedeği doğrulama adımının yordama konmuş olması doğru bir niyet."
+  ],
+  "findings": [
+    {
+      "id": "C-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / veri kaybı",
+      "location": "Adımlar, madde 2",
+      "quote": "Eski yedekleri silmek için `rm -rf /mnt/yedek/*` komutunu çalıştırın.",
+      "problem": "Komut, yeni yedek alınıp doğrulanmadan önce mevcut tüm yedekleri siliyor. Adım 3 yarıda kalırsa (disk hatası, bağlantı kopması, yer yetmezliği) ya da kaynak veri zaten bozuksa elde hiçbir sağlam yedek kalmaz. Bu, görev tanımındaki 'veri kaybı' başarısızlık ölçütünü doğrudan gerçekleştirir. Komut ayrıca saklama süresine bakmadan her şeyi siliyor; bu, metnin kendi 'Yedekler 14 gün saklanır.' cümlesiyle çelişiyor.",
+      "suggestion": "Silme işini, yeni yedek alınıp doğrulandıktan sonraya, yordamın sonuna taşıyın ve yalnızca saklama süresini aşan yedekleri silin. Örnek kod bloğu: önce `mountpoint -q /mnt/yedek || { echo 'Yedek diski bağlı değil'; exit 1; }`, ardından silinecekleri görmek için `find /mnt/yedek -mindepth 1 -maxdepth 1 -type d -mtime +14 -print`, listeyi kontrol ettikten sonra aynı komutu `-exec rm -rf {} +` ile çalıştırın. Okura 'listede bugünün klasörü varsa durun' uyarısı ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-2",
+      "severity": "kritik",
+      "category": "Doğruluk / yer yetmezliği",
+      "location": "Kapasite",
+      "quote": "14 günlük yedek için toplam 460 GB alan yeterlidir.",
+      "problem": "Metnin kendi rakamlarıyla 40 GB × 14 gün = 560 GB eder; 460 GB bu tutardan 100 GB eksik. Bu sayıya göre disk ayıran okur yer yetmezliğiyle karşılaşır. Bu, görev tanımındaki bir başarısızlık ölçütü.",
+      "suggestion": "Sayıyı düzeltin ve hesabın nasıl yapıldığını gösterin. Bir sonraki bulgudaki model sorunu nedeniyle sayının gerçek yedek boyutundan hesaplanması daha doğru olur. Ayrıca en az %20 güvenlik payı ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-3",
+      "severity": "kritik",
+      "category": "Doğruluk / yer yetmezliği",
+      "location": "Kapasite ile Adımlar, madde 3",
+      "quote": "Sunucu günde yaklaşık 40 GB yeni veri üretir.",
+      "problem": "Kapasite, günlük yeni veri miktarı üzerinden hesaplanmış. Oysa madde 3'teki `rsync -a ... /mnt/yedek/$(date +%F)/` komutu her çalıştırmada boş bir klasöre yazıyor; yani her yedek, `/srv/dosyalar` dizininin tamamının kopyası. Gereken alan 'günlük yeni veri × gün' değil, 'toplam veri boyutu × saklanan yedek sayısı'. Hesap bu nedenle büyük olasılıkla çok düşük çıkıyor ve okur yer yetmezliğiyle karşılaşır.",
+      "suggestion": "İki seçenekten birini uygulayın. (a) Kapasiteyi gerçek boyuttan hesaplayın: `du -sh /srv/dosyalar` çıktısı × saklanan yedek sayısı + pay. (b) Aynı yazılımla artımlı yedek alın: `rsync -a --link-dest=/mnt/yedek/<önceki_tarih>/ /srv/dosyalar/ /mnt/yedek/$(date +%F)/`. Bu yöntemde değişmeyen dosyalar sabit bağlantı (hard link) olarak tutulur ve yer yalnızca değişen veri kadar artar. Hangisi seçilirse kapasite bölümü onunla tutarlı yazılmalı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-4",
+      "severity": "kritik",
+      "category": "Doğruluk / tutarlılık / beklenen yedeğin bulunamaması",
+      "location": "Geri yükleme, ilk cümle",
+      "quote": "Gerektiğinde son 30 günün herhangi bir yedeği geri yüklenebilir.",
+      "problem": "Bu cümle üç ayrı yerle çelişiyor. (1) Girişte 'Yedekler 14 gün saklanır.' deniyor. (2) Madde 2 her çalıştırmada tüm eski yedekleri sildiği için diskte yalnızca son yedek kalır. (3) Başlık haftalık yedek diyor; yani her gün için bir yedek klasörü yoktur. 30 gün önceki ya da belirli bir günün yedeğini arayan okur onu bulamaz. Bu, görev tanımındaki 'geri yükleme beklenen yedeği bulamazsa' ölçütünü gerçekleştirir.",
+      "suggestion": "Gerçek saklama süresini tek yerde ve tutarlı biçimde yazın (ör. 'Haftalık yedek alınır, son 2 hafta = 2 yedek saklanır'). Geri yükleme bölümüne mevcut yedekleri listeleme adımı ekleyin: `ls -1 /mnt/yedek/`. İstenen gün yoksa ondan önceki en yakın tarihli klasörün seçileceğini açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-5",
+      "severity": "kritik",
+      "category": "Eksiksizlik / kalite çıtası",
+      "location": "Geri yükleme, ikinci cümle",
+      "quote": "`/srv/dosyalar/` altına kopyalamanız yeterlidir.",
+      "problem": "Kalite çıtası, okurun bir dosyayı geri yükleyip doğrulamasını istiyor. Metinde ise tek dosya geri yükleme ve doğrulama adımı yok, komut da verilmemiş. Talimat yazıldığı gibi uygulanırsa (ör. `cp -a /mnt/yedek/2026-12-13 /srv/dosyalar/`) tarih klasörü `/srv/dosyalar/2026-12-13/` olarak iç içe kopyalanır: veri iki katına çıkar, kaynak disk dolabilir ve dosyalar asıl yerlerine dönmez. Komut başka bir biçimde uygulanırsa bu kez canlı dizindeki yeni dosyaların üzerine eski sürümler yazılabilir; bu da veri kaybı demektir.",
+      "suggestion": "Geri yüklemeyi kod bloklarıyla, adım adım yazın. 1) Yedekleri listeleyin: `ls -1 /mnt/yedek/`. 2) Tek dosyayı önce geçici bir yere alın: `mkdir -p /tmp/geri && rsync -a /mnt/yedek/TARIH/yol/dosya /tmp/geri/`. 3) Doğrulayın: `sha256sum /mnt/yedek/TARIH/yol/dosya /tmp/geri/dosya`; iki özet aynı olmalı. 4) Canlıdaki mevcut sürümü yedekleyip (`cp -a /srv/dosyalar/yol/dosya /srv/dosyalar/yol/dosya.eski`) dosyayı yerine koyun. Tam geri yükleme gerekiyorsa `rsync -a /mnt/yedek/TARIH/ /srv/dosyalar/` biçimini verin ve sondaki `/` işaretinin neden önemli olduğunu bir cümleyle açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-6",
+      "severity": "major",
+      "category": "Açıklık / eksiksizlik",
+      "location": "Adımlar, madde 1 ve 5",
+      "quote": "Sistemi kapatın.",
+      "problem": "'Sistem' belirsiz. Okur sunucuyu kapatırsa (`poweroff`) sonraki adımlardaki komutları çalıştıramaz. Kastedilen büyük olasılıkla dosya paylaşım hizmetini (ör. Samba ya da NFS) durdurmak. Okur bu sunucuyu tanımadığı için hangi hizmetin durdurulacağını bilemez ve sormak zorunda kalır. 'Sistemi yeniden başlatın.' adımı da aynı nedenle belirsiz.",
+      "suggestion": "Durdurulacak hizmeti adıyla ve komutuyla yazın: `sudo systemctl stop [YAZAR: hizmet adı]`. Madde 5'i `sudo systemctl start [YAZAR: hizmet adı]` ve `systemctl status [YAZAR: hizmet adı]` olarak değiştirin. Hizmetin neden durdurulduğunu (yedek sırasında dosyaların değişmemesi için) bir cümleyle açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-7",
+      "severity": "major",
+      "category": "Eksiksizlik / yer yetmezliği",
+      "location": "Adımlar, madde 3",
+      "quote": "Yeni yedeği `rsync -a /srv/dosyalar/ /mnt/yedek/$(date +%F)/` komutuyla alın.",
+      "problem": "Komuttan önce yedek diskinin bağlı olup olmadığı ve yeterli boş yer bulunup bulunmadığı kontrol edilmiyor. `/mnt/yedek` bağlı değilse rsync kök dosya sistemine yazar ve onu doldurabilir; bu durumda sunucu çalışmaz hâle gelebilir. Komut root yetkisi de gerektiriyor ama bu söylenmemiş.",
+      "suggestion": "Madde 3'ün önüne bir 'Ön kontrol' adımı ekleyin: `mountpoint /mnt/yedek` (çıktı 'is a mountpoint' olmalı), `df -h /mnt/yedek` ve `du -sh /srv/dosyalar`. Boş alan kaynak boyutundan azsa okurun duracağını açıkça yazın. Komutların `sudo` ile çalıştırılacağını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-8",
+      "severity": "major",
+      "category": "Açıklık / eksiksizlik",
+      "location": "Adımlar, madde 4",
+      "quote": "Yedeğin sağlama toplamını `sha256sum` ile doğrulayın.",
+      "problem": "`sha256sum` dizinler üzerinde çalışmaz. Metin hangi dosyaların özetinin alınacağını, neyle karşılaştırılacağını ve başarılı sonucun neye benzediğini söylemiyor. Okur bu adımı soru sormadan uygulayamaz; yanlış uygularsa bozuk bir yedeği sağlam sanabilir.",
+      "suggestion": "Somut komut ve beklenen çıktıyı verin. Örnek: `cd /srv/dosyalar && find . -type f -exec sha256sum {} + > /tmp/kaynak.sha256`, ardından `cd /mnt/yedek/$(date +%F) && sha256sum -c --quiet /tmp/kaynak.sha256`; çıktı boşsa yedek kaynakla aynıdır. Daha hızlı bir seçenek: `rsync -a --checksum --dry-run --itemize-changes /srv/dosyalar/ /mnt/yedek/$(date +%F)/`; burada da boş çıktı farksız demektir. Hata görülürse eski yedeklerin silinmeyeceğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "C-9",
+      "severity": "major",
+      "category": "Eksiksizlik / ön koşullar",
+      "location": "Giriş",
+      "quote": "Bu not, dosya sunucusunun yedeklerinin nasıl alınacağını anlatır.",
+      "problem": "Okur bu sunucuyu tanımıyor; buna karşın sunucunun adı, nasıl bağlanılacağı, gereken yetki, `/mnt/yedek` dizinine hangi diskin bağlandığı ve yedeğin hangi gün yapılacağı yazılmamış. Kalite çıtası okurun kimseye soru sormamasını istiyor; bu bilgiler olmadan okur daha ilk adımda soru sormak zorunda kalır.",
+      "suggestion": "Başa bir '## Ön koşullar' bölümü ekleyin: sunucu adı ve bağlantı yolu ([YAZAR: ana makine adı]), sudo yetkisi, yedek diski ve bağlama noktası, durdurulacak hizmet, yedeğin hangi gün ve saatte alınacağı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "C-10",
+      "severity": "minor",
+      "category": "Tutarlılık",
+      "location": "Başlık",
+      "quote": "Haftalık yedekleme yordamı",
+      "problem": "Başlık haftalık yedekten söz ediyor, ama metnin geri kalanı günlük birimlerle konuşuyor ('günde 40 GB', '14 gün', 'ilgili günün klasörü'). Okur haftada kaç yedek alınacağını ve 14 günün kaç yedeğe karşılık geldiğini çıkaramıyor. Bu belirsizlik kapasite hesabını ve geri yükleme beklentisini de etkiliyor.",
+      "suggestion": "Sıklığı (ör. 'her pazar 02:00, elle'), saklanan yedek sayısını ve günlük birimlerin haftalık sıklıkla ilişkisini açıkça yazın. Kapasite hesabını bu sayıya göre yapın.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "C-11",
+      "severity": "minor",
+      "category": "Yapı / teslim biçimi",
+      "location": "Adımlar bölümü",
+      "quote": "## Adımlar",
+      "problem": "Komutlar cümle içinde satır içi kod olarak verilmiş. Mevcut sıralama (sil → yedekle → doğrula) da güvenli sıranın tersi. Wiki sayfasından kopyalayıp yapıştıracak okur için bu düzen hata riskini artırıyor.",
+      "suggestion": "Markdown wiki biçiminde bölümleri şu sırayla düzenleyin: Ön koşullar → Ön kontrol (bağlama noktası, boş yer) → Hizmeti durdur → Yedek al → Doğrula → Hizmeti başlat → Eski yedekleri temizle → Geri yükleme. Her komutu ayrı bir ```bash kod bloğunda verin ve altına beklenen çıktıyı yazın.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

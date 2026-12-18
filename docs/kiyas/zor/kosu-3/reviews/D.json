@@ -1,0 +1,201 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Plan iyi bölümlenmiş. Program, bütçe, takvim ve riskler ayrı tablolarda verilmiş ve hesapların çoğu gösterilmiş. Ancak birbiriyle çelişen sayılar ve tarihler yüzünden plan olduğu gibi uygulanamıyor. Görev tanımındaki üç başarısızlık ölçütünün üçü de gerçekleşiyor. Yer yetmiyor: 180 kişilik kontenjan 120 koltuklu amfiye sığmıyor, 4 atölyede yalnızca 120 yer var. Para yetmiyor: ikram 150 kişiye göre hesaplanmış, gider toplamı yanlış, 12 Nisan'daki kapora için o tarihte gelir yok, en küçük sponsorun açığı beklenmeyen giderler kalemini aşıyor. Bazı işler yapılamıyor: yayın bit hızı ölçülen yükleme hızını aşıyor, kitapçık özetler toplanmadan baskıya veriliyor. İki kişi aynı konuyu farklı anlayabilir: gönüllü eğitiminin günü tutarsız, canlı yayın iki farklı sorumluya atanmış, panel ile kapanış çakışıyor. Takvimde bütçedeki birçok kalemin işi ve sorumlusu yok. Bölüm başkanının soru sormadan onay verebilmesi için ödeme takvimi gerekiyor. Sorunların hepsi düzeltilebilir, ama sayıların birlikte yeniden kurulması gerekiyor.",
+  "strengths": [
+    "Belge mantıklı bir sırayla ilerliyor: yer, katılım, program, gönüllüler, bütçe, canlı yayın, takvim, riskler. Tablolar Markdown teslim biçimine uygun.",
+    "Bütçe kalemlerinin çoğunda birim × adet hesabı gösterilmiş. Gelir toplamı (312.000 TL), sponsor dağılımı, kayıt geliri, %50 kapora, tişört ve gönüllü sayısı (12+3+4+2=21) doğru.",
+    "Takvimdeki tarihlerin çoğu gün adıyla verilmiş. 5 Mayıs dışındaki gün adları 2027 takvimiyle uyumlu.",
+    "Yerel kayıt için depolama hesabı (6 Mbps × 3 saat ≈ 8,1 GB, 32 GB kart yeterli) doğru ve gerekçeli.",
+    "Risk tablosunda her riske bir önlem ve bir sorumlu atanmış.",
+    "Bazı kurallar açıkça yazılmış (ör. eğitime katılmayan gönüllünün görev almaması). Bu, yanlış anlamayı azaltıyor."
+  ],
+  "findings": [
+    {
+      "id": "D-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / Doğruluk",
+      "location": "Bölüm 3 (Program), Bölüm 1 ve 2 ile birlikte",
+      "quote": "Açılış konuşmasını, paneli ve kapanışı bütün katılımcılar Büyük Amfi'de birlikte izler.",
+      "problem": "Büyük Amfi 120 koltukludur, kontenjan ise 180 kişidir (Bölüm 2). Ortak oturumlarda gönüllüler ve konuşmacılar hariç 60 katılımcı yer bulamaz. Görev tanımındaki 'yer yetmez' başarısızlık ölçütü doğrudan gerçekleşiyor.",
+      "suggestion": "İki yoldan biri seçilip Bölüm 1 ve 2'ye yazılmalı. Birincisi: kontenjan, gönüllüler için pay bırakılarak amfi kapasitesine indirilir. Bu durumda kayıt geliri ve ikram sayısı da güncellenir. İkincisi: ortak oturumlar için bir taşma salonu belirlenir (ör. D-201/D-202'ye canlı aktarım). Bu salonun tahsiste yer aldığı ve aktarımı kimin kuracağı da yazılır.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-2",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / Doğruluk",
+      "location": "Bölüm 2 (Katılım ve kayıt)",
+      "quote": "Her katılımcı gün içinde en az bir atölyeye katılır.",
+      "problem": "Programda 4 atölye var, her biri 30 kişilik sınıfta yapılıyor: toplam 120 atölye yeri. 180 katılımcının her birinin en az bir atölyeye katılması için en az 180 yer gerekir. Kural uygulanamaz ve atölye listelerini çıkaracak kişi (Deniz) ne yapacağını bilemez.",
+      "suggestion": "Kural kaldırılmalı ya da kapasiteye uydurulmalı. Örneğin şöyle yazılabilir: 'Atölyelere toplam 120 kişi katılabilir; yerler kayıttaki tercih sırasına göre dağıtılır.' Bir başka yol, atölye oturumu ya da salon eklemektir. Tercih fazla olduğunda nasıl seçileceği Bölüm 2'ye eklenmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-3",
+      "severity": "kritik",
+      "category": "Doğruluk / Amaca uygunluk",
+      "location": "Bölüm 6 (Canlı yayın), Bölüm 1 ile çelişki",
+      "quote": "6 Mbps bit hızıyla Büyük Amfi'nin kablolu ağından yapılır",
+      "problem": "Bölüm 1'de amfinin kablolu ağının yükleme hızı 5 Mbps olarak ölçülmüş. 6 Mbps'lik yayın bu hatta sürdürülemez. Yaygın uygulamada yükleme hızının bit hızının belirgin biçimde üstünde olması beklenir. Planlandığı gibi yapılırsa yayın kesilir ya da donar. Sorun 7 Mayıs'taki teknik provada fark edilirse düzeltmeye zaman kalmaz.",
+      "suggestion": "Yayın bit hızı ölçülen hızın rahatça altına çekilmeli (ör. 720p, yaklaşık 3 Mbps). Yerel kayıt daha yüksek kalitede ayrı alınabilir. Alternatif olarak üniversitenin bilgi işlem birimiyle daha yüksek kapasiteli bir hat ayarlanmalı. Seçilen çözüm, gerekirse güncellenmiş depolama hesabıyla Bölüm 6'ya yazılmalı. Bağlantı testi de tarih ve sorumluyla takvime eklenmeli (ör. etkinlikten iki hafta önce).",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-4",
+      "severity": "kritik",
+      "category": "Doğruluk / Bütçe",
+      "location": "Bölüm 5 (Gider tablosu), Bölüm 3 ile çelişki",
+      "quote": "İkram: öğle yemeği ve kahve arası (150 kişi × 600 TL)",
+      "problem": "Bölüm 3'e göre ikram bütün katılımcılara ve gönüllülere verilir. Bu en az 180 + 21 = 201 kişi eder. Kurul da dahil edilirse sayı 210'a çıkar, konuşmacılar ise ayrıca gelir. Bütçe 150 kişiye göre yapılmış. Kişi başı 600 TL ile fark 30.600–36.000 TL'dir ve 20.000 TL'lik beklenmeyen giderler kalemini aşar. Kapora (90.000 TL'nin %50'si) de yanlış hesaplanmış olur. 'Para yetmez' başarısızlık ölçütü gerçekleşiyor.",
+      "suggestion": "İkram verilecek kişiler açıkça yazılmalı (katılımcılar, gönüllüler, kurul, konuşmacılar). Kişi sayısı, tutar ve kapora buna göre yeniden hesaplanmalı. Gelir artmıyorsa hangi kalemin kısılacağı belirtilmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-5",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / Bütçe",
+      "location": "Bölüm 7 (Takvim), 12 Nisan satırı; Bölüm 5 ile birlikte",
+      "quote": "İkram firmasına %50 kapora ödenmesi (45.000 TL)",
+      "problem": "Kapora 12 Nisan'da ödenecek. Planda o tarihte elde hiç gelir yok. Sponsorlar 26–30 Nisan'da öder, kayıt ücretleri etkinlik sabahı alınır, dekanlık desteği etkinlikten sonra gelir. Mert'in bu ödemeyi hangi parayla yapacağı belli değil, yani iş planlandığı gibi yapılamıyor.",
+      "suggestion": "Kapora tarihi sponsor ödemelerinden sonraya alınmalı (firma kabul ediyorsa) ya da kaporanın kaynağı yazılmalı (ör. topluluk kasası, dekanlık avansı). Kalan %50'nin ne zaman ödeneceği de takvime eklenmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-6",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / Takvim",
+      "location": "Bölüm 7 (Takvim), 28 ve 30 Nisan satırları",
+      "quote": "28 Nisan Çarşamba | Program kitapçığının baskıya verilmesi",
+      "problem": "Bölüm 3'e göre kitapçıkta konuşma özetleri ve biyografiler yer alır. Ancak bunların konuşmacılardan toplanması 30 Nisan'a, yani baskıdan iki gün sonraya planlanmış. Kitapçık bu sırayla hazırlanamaz.",
+      "suggestion": "Özet ve biyografi toplama tarihi baskıdan yeterince önceye çekilmeli (ör. 19 Nisan). Arada dizgi ve düzeltme için süre bırakılmalı. Baskının teslim alınacağı tarih de eklenmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-7",
+      "severity": "major",
+      "category": "Doğruluk / Açıklık",
+      "location": "Bölüm 4 (Gönüllüler) ve Bölüm 7 (Takvim)",
+      "quote": "Gönüllü eğitimi 5 Mayıs Perşembe günü saat 18:00'de Büyük Amfi'de yapılır.",
+      "problem": "Plan 7 Mayıs'ı Cuma kabul ediyor. Bu durumda 5 Mayıs Çarşamba'dır (2027 takviminde de öyledir). Tarih ile gün adı çelişiyor ve aynı hata takvim tablosunda da var. Eğitime katılmayan gönüllü görev alamadığı için, yanlış güne gelen gönüllüler ekipten düşer. Bu 'iki kişi farklı anlar' başarısızlık ölçütüne giriyor.",
+      "suggestion": "Her iki yerde de doğru gün yazılmalı: ya '5 Mayıs Çarşamba' ya da '6 Mayıs Perşembe'. Hangi tarih kastediliyorsa o.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-8",
+      "severity": "major",
+      "category": "Doğruluk / Açıklık",
+      "location": "Bölüm 7 (Takvim) ile Bölüm 6 ve 8 arasında çelişki",
+      "quote": "8 Mayıs Cumartesi | Canlı yayın | Deniz",
+      "problem": "Bölüm 6'da ve risk tablosunda canlı yayının sorumlusu Selin. Takvimde ise Deniz. Deniz aynı gün salonlardan ve kayıt masasından da sorumlu. İki kişi işi farklı anlayabilir: ya ikisi de yayını üstlenir ya da hiçbiri üstlenmez.",
+      "suggestion": "Tek bir sorumlu seçilmeli ve bütün bölümlerde aynı ad yazılmalı. Etkinlik günü aynı anda yürüyen işler farklı kişilere dağıtılmalı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-9",
+      "severity": "major",
+      "category": "Doğruluk / Program",
+      "location": "Bölüm 3 (Program tablosu)",
+      "quote": "16:15–17:00 | Kapanış ve teşekkür",
+      "problem": "Panel 15:00–16:30 arasında. Kapanış 16:15'te başlıyor. Aynı salonda 15 dakikalık bir çakışma var. Konuşmacılar, gönüllüler ve yayın ekibi saatleri farklı anlayabilir. Yayın süresi hesabı da bu saatlere dayanıyor.",
+      "suggestion": "Saatlerden biri düzeltilmeli (ör. panel 15:00–16:15 ya da kapanış 16:30–17:00). Bölüm 6'daki yayın süresi de buna göre kontrol edilmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-10",
+      "severity": "major",
+      "category": "Doğruluk / Bütçe",
+      "location": "Bölüm 5 (Gider tablosu)",
+      "quote": "**Toplam gider** | **312.000 TL**",
+      "problem": "Gider kalemlerinin toplamı 90.000 + 72.000 + 60.000 + 35.000 + 18.000 + 15.000 + 20.000 = 310.000 TL eder, 312.000 TL değil. Bu yüzden 'Gelir ve gider birbirine eşittir' cümlesi de yanlış. Bütçeyi onaylayacak kişi bu farkı fark edip soru sormak zorunda kalır. Bu, kalite çıtasına aykırı.",
+      "suggestion": "Toplam düzeltilmeli. 2.000 TL'lik fazla ya açıkça gösterilmeli ya da bir kaleme eklenmeli (ör. beklenmeyen giderler). İkram düzeltmesinden sonra tablo baştan yeniden toplanmalı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-11",
+      "severity": "major",
+      "category": "Eksiksizlik / Bütçe",
+      "location": "Bölüm 5 (Gelir açıklaması) ve Bölüm 8",
+      "quote": "Dekanlık desteği etkinlikten sonra, faturalar",
+      "problem": "Etkinlikten önce ve etkinlik günü en fazla 180.000 TL (sponsorlar) + 32.000 TL (kayıt) = 212.000 TL elde olur. Giderler ise yaklaşık 310.000 TL. Yaklaşık 98.000 TL'lik ödemenin etkinlikten sonraya kalması ya da avansla karşılanması gerekir. Planda hangi firmaların vadeli ödeme kabul ettiği yazmıyor. Risk tablosu bu durumu 'gecikirse' diye bir olasılık gibi ele alıyor, oysa planın kendisi böyle. Bölüm başkanı bu bilgi olmadan onay veremez.",
+      "suggestion": "Bölüm 5'e bir ödeme takvimi tablosu eklenmeli: kalem, tutar, ödeme tarihi, para kaynağı. Vadesi dekanlık ödemesinden sonraya kalan kalemler ve ilgili firmanın onayı açıkça gösterilmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-12",
+      "severity": "major",
+      "category": "Doğruluk / Riskler",
+      "location": "Bölüm 8 (Riskler), ilk satır",
+      "quote": "Açık, beklenmeyen giderler kalemiyle kapatılır.",
+      "problem": "En küçük sponsor 40.000 TL, en büyüğü 80.000 TL veriyor. Beklenmeyen giderler kalemi 20.000 TL. Hangi sponsor çekilirse çekilsin açık bu kalemle kapanmaz. Kalem başka beklenmeyen giderlere de ayrıldığı için, önlem kâğıt üzerinde bile işlemiyor.",
+      "suggestion": "Çekilme durumunda hangi kalemlerin hangi sırayla kısılacağı yazılmalı (ör. canlı yayın, tişört). Ek destek aranacaksa son tarih ve sorumlu belirtilmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-13",
+      "severity": "major",
+      "category": "Eksiksizlik / Bütçe",
+      "location": "Bölüm 2 (Katılım ve kayıt) ve Bölüm 5 (Gelir)",
+      "quote": "Kayıt ücreti 200 TL'dir ve etkinlik sabahı kayıt masasında alınır.",
+      "problem": "Bütçe 160 kişinin tamamının gelip ödeyeceğini varsayıyor. Ücret etkinlik sabahı alındığı için gelmeyen her kişi geliri azaltır, giderler ise sabit kalır. Nakit kimde toplanacak, nasıl kayda geçecek, ücretsiz yer hakkı nasıl doğrulanacak, belli değil. 'Kayıtlar kontenjanın altında kalır' riskinde de bütçeye etkisi ele alınmamış.",
+      "suggestion": "Ücretin kayıt sırasında çevrimiçi alınması düşünülmeli. Alınmayacaksa bütçede beklenen katılım oranına göre temkinli bir gelir yazılmalı. Etkinlik günü nakit toplamanın ve teslimin sorumlusu ile ücretsiz yerlerin nasıl doğrulanacağı belirtilmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "D-14",
+      "severity": "major",
+      "category": "Eksiksizlik / Takvim",
+      "location": "Bölüm 7 (Görevler ve takvim)",
+      "quote": "7. Görevler ve takvim",
+      "problem": "Kalite çıtasına göre okur her işin ne zaman ve kim tarafından yapılacağını bilmeli. Ancak bütçedeki birçok kalemin takvimde karşılığı yok: ses, ışık ve kamera kiralaması (72.000 TL), konuşmacı yol ve konaklama rezervasyonları (60.000 TL), tişört siparişi, canlı yayın kodlayıcısı ve operatörün ayarlanması, ikramın kalan ödemesi ve kesin kişi sayısının bildirilmesi, afiş ve yaka kartı baskısı, sponsor ödemelerinin takibi. Atölye listelerinin katılımcılara duyurulması, yedek listeden çağırma ve gönüllülerin görevlere atanması da eksik.",
+      "suggestion": "Bu işler tarih ve sorumluyla takvim tablosuna eklenmeli. Her bütçe kaleminin en az bir takvim satırıyla eşleşmesi kontrol edilmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-15",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "Bölüm 8 (Riskler), ikinci satır",
+      "quote": "Destek toplam gelirin dörtte biri kadardır",
+      "problem": "100.000 / 312.000 ≈ %32, yani yaklaşık üçte bir. 'Dörtte bir' ifadesi dekanlık desteğine bağımlılığı olduğundan küçük gösteriyor.",
+      "suggestion": "'Yaklaşık üçte biri (%32)' olarak düzeltilmeli. Gelir değişirse oran yeniden hesaplanmalı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-16",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Bölüm 1 (Yer ve salonlar)",
+      "quote": "Salon tahsisi 15 Mart'ta dekanlıktan yazılı olarak alındı.",
+      "problem": "Tahsisin hangi tarih ve saatleri kapsadığı yazılmamış. Plan amfiyi 5 Mayıs akşamı (eğitim) ve 7 Mayıs öğleden sonra (kurulum) için de kullanıyor. Yemek ve kahve arası fuayede verilecek, ama fuaye ayrılan yerler arasında yok. Tahsis bu günleri ya da fuayeyi kapsamıyorsa iş yapılamaz.",
+      "suggestion": "Tahsisin kapsadığı yerler (fuaye dahil) ile tarih ve saat aralıkları listelenmeli. Kapsamıyorsa ek tahsis alma işi takvime eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "D-17",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Giriş paragrafı ve sorumlu sütunları",
+      "quote": "Dokuz kişilik düzenleme kurulu ve gönüllüler işlerini bu belgeden izler",
+      "problem": "Sorumlular yalnızca ön adla geçiyor ve dokuz kurul üyesinden yalnızca dördü adlandırılmış. Kurula yeni katılan gönüllüler Mert, Ece, Deniz ve Selin'in kim olduğunu, kime nasıl ulaşacaklarını ve kendi görevlerini kimin atadığını bu belgeden öğrenemiyor.",
+      "suggestion": "Başa kısa bir 'Kurul ve görevler' tablosu eklenmeli: ad soyad, rol, iletişim kanalı. Belge ortak klasörde durduğu için iletişim kanalı olarak kişisel bilgi yerine topluluk grubu ya da e-postası tercih edilebilir. Gönüllü görev dağılımından kimin sorumlu olduğu da yazılmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

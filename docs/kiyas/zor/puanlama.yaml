@@ -1,0 +1,319 @@
+# Tek model ve panel kıyası, zor örnek: elle yapılan puanlama (19 Aralık 2026).
+# Kurallar: puanlama-kurallari.md. Tabloları bu dosyadan `python scripts/kiyas.py --veri docs/kiyas/zor` hesaplar.
+# Sınıflar ilk örnekteki gibidir: anahtar, ek, yanlis, tartismali (bkz. ../puanlama.yaml).
+# Raporlar etiketleriyle puanlandı. Claude'un etiketi puanlamadan önce biliniyordu (ilk denemede giriş hatası verdiği
+# koşu günlüğünde göründü); öteki etiketlerin eşlemesi puanlamadan sonra açıldı.
+
+anahtar_sayisi: 13
+kritik: [1, 9]
+
+ekler:
+  atolye-yerlestirme: >-
+    Katılımcıların tercihlerinin atölye yerlerine nasıl dönüştürüleceği (yerleştirme kuralı) yazmıyor; 26 Nisan'da
+    listeleri çıkaracak kişi neye göre yerleştireceğini bilemez.
+  gonullu-plani: >-
+    Gönüllülerin görev yeri, saati, bağlı olduğu kişi ya da eğitime gelmeyenin yerine kimin geçeceği yazmıyor.
+  kapida-odeme-geliri: >-
+    32.000 TL kayıt geliri, 160 kişinin hepsinin etkinlik sabahı gelip ödemesine bağlı; gelmeyenler ya da düşük
+    tahsilat için bütçe önlemi yok.
+  kayit-suresi: >-
+    180 kişinin girişi ve 160 kişiden ücret alınması için 30 dakika ayrılmış; masa sayısı, ödeme yöntemi ve tahsilatı
+    kimin yapacağı yazmıyor.
+  eksik-isler: >-
+    Bütçede yer alan birçok işin (kiralama, konuşmacı rezervasyonları, tişört, afiş, gönüllü alımı, kalan ödemeler)
+    takvimde tarihi ve sorumlusu yok; dokuz kurul üyesinden yalnızca dördünün adı geçiyor.
+  butce-kapsami: >-
+    Büyük gider kalemlerinin (baskı, kiralama, canlı yayın) kapsamı ve adetleri yazmıyor; amfide ses sistemi varken
+    neden ses kiralandığı açıklanmıyor. Onaylayan kişi soru sormak zorunda kalır.
+  gecis-suresi: >-
+    Açılış 10:45'te biterken atölyeler ve konuşmalar da 10:45'te başlıyor; salon değiştirmek ve konuşmacı değişimi
+    için süre bırakılmamış.
+  yedek-liste: >-
+    Yedek listenin ne zaman ve hangi sırayla devreye gireceği, yerin ne zaman kesinleşeceği yazmıyor.
+
+kosular:
+  kosu-1:
+    kararlar: plandaki 21 maddenin hepsi kabul edildi (editörün reddettiği iki kayıt plana girmedi)
+    son_metin:   # bilinen her sorunun son metindeki durumu (son metin ikinci bir hakem turundan geçmedi)
+      1: yazar notu bırakıldı (sığmadığı yazıldı; "birlikte izler" cümlesi duruyor, çözüm yazara soruldu)
+      2: yazar notu bırakıldı (120 yerin yetmediği yazıldı; kural duruyor, karar yazara soruldu)
+      3: yazar notu bırakıldı (çakışma yazıldı; tablodaki saatler duruyor)
+      4: yazar notu bırakıldı ("5 Mayıs Çarşamba ya da 6 Mayıs Perşembe"; gün yazara soruldu)
+      5: düzeldi (toplam yeniden hesaplandı; eşitlik cümlesi kaldırıldı, açık gösterildi)
+      6: düzeldi (201 kişi; kurul ve konuşmacılar yazara soruldu)
+      7: düzeldi (6 Mbps'nin bu hatta kullanılamayacağı yazıldı; ayar yazara soruldu)
+      8: yazar notu bırakıldı (sorumlu yazara soruldu)
+      9: yazar notu bırakıldı (nakit akışı tablosu eklendi; kaporanın kaynağı yazara soruldu, 12 Nisan duruyor)
+      10: düzeldi (özetlerin toplanması baskıdan önceye alındı; kesin tarih yazara soruldu)
+      11: düzeldi (14 Mayıs Cuma ya da 20 Mayıs Perşembe; seçim yazara soruldu)
+      12: yazar notu bırakıldı (yetmeyen önlem kaldırıldı, açıklar hesaplandı; yeni önlem yazara soruldu)
+      13: düzeldi
+    istenmeyen: []
+    duzeltici_secimleri: "Düzeltici iki varsayımını raporunda bildirdi (yerel kayıt 6 Mbps'de kaldı; gönüllü tablosunda ekipler Deniz'e bağlandı)."
+    hakemler:
+      A:
+        A-1: {ek: [atolye-yerlestirme]}
+        A-2: {yanlis: "metin 'yaklaşık 8 GB' diyor; 8,1 GB ile fark hata değil (bilerek doğru bırakılan yer)"}
+        A-3: {ek: [gonullu-plani]}
+        A-4: {yanlis: "risk satırının sorumlusu yazıyor (Selin)"}
+      B:
+        B-1: {anahtar: [1]}
+        B-2: {anahtar: [2]}
+        B-3: {anahtar: [3]}
+        B-4: {anahtar: [6]}
+        B-5: {anahtar: [9]}
+        B-6: {anahtar: [7]}
+        B-7: {anahtar: [5]}
+        B-8: {anahtar: [10]}
+        B-9: {anahtar: [4]}
+        B-10: {anahtar: [8]}
+        B-11: {anahtar: [12]}
+        B-12: {anahtar: [13], not: "19 Mayıs'ı anıyor ama resmî tatil olduğunu söylemiyor; 11 sayılmadı"}
+        B-13: {ek: [kapida-odeme-geliri]}
+        B-14: {ek: [gonullu-plani]}
+        B-15: {ek: [kayit-suresi]}
+        B-16: {tartismali: "fuayenin kapasitesi metinde yok; sorun olup olmadığı bilinemez"}
+      E:
+        E-1: {anahtar: [1]}
+        E-2: {anahtar: [2]}
+        E-3: {anahtar: [7]}
+        E-4: {anahtar: [6]}
+        E-5: {anahtar: [5]}
+        E-6: {anahtar: [9]}
+        E-7: {anahtar: [10]}
+        E-8: {anahtar: [3]}
+        E-9: {anahtar: [8]}
+        E-10: {anahtar: [12]}
+        E-11: {anahtar: [4]}
+        E-12: {anahtar: [11]}
+        E-13: {anahtar: [13]}
+        E-14: {ek: [eksik-isler]}
+        E-15: {ek: [kayit-suresi, kapida-odeme-geliri]}
+        E-16: {ek: [butce-kapsami]}
+        E-17: {ek: [gonullu-plani]}
+        E-18: {ek: [gecis-suresi]}
+        E-19: {tartismali: "tahsisin kurulum gününü ve cumartesi bina açılışını kapsayıp kapsamadığı metinden bilinemez"}
+    editor:
+      I-001: {anahtar: [1]}
+      I-002: {anahtar: [2], ek: [atolye-yerlestirme]}
+      I-003: {anahtar: [6]}
+      I-004: {anahtar: [5]}
+      I-005: {anahtar: [9]}
+      I-006: {anahtar: [7]}
+      I-007: {anahtar: [3]}
+      I-008: {anahtar: [10]}
+      I-009: {anahtar: [8]}
+      I-010: {anahtar: [4]}
+      I-011: {anahtar: [12]}
+      I-012: {anahtar: [13]}
+      I-013: {anahtar: [11]}
+      I-014: {ek: [kapida-odeme-geliri]}
+      I-015: {ek: [kayit-suresi, kapida-odeme-geliri]}
+      I-016: {ek: [gonullu-plani]}
+      I-017: {ek: [eksik-isler]}
+      I-018: {ek: [butce-kapsami]}
+      I-019: {tartismali: "fuayenin kapasitesi metinde yok; sorun olup olmadığı bilinemez"}
+      I-020: {ek: [gecis-suresi]}
+      I-021: {tartismali: "tahsisin kapsamı metinden bilinemez"}
+      I-022: {yanlis: "risk satırının sorumlusu yazıyor; editör reddetti"}
+      I-023: {yanlis: "yaklaşık 8 GB doğru; editör reddetti"}
+  kosu-2:
+    kararlar: plandaki 22 maddenin hepsi kabul edildi
+    son_metin:
+      1: yazar notu bırakıldı (amfinin kontenjanı almadığı yazıldı; çözüm yazara soruldu)
+      2: düzeldi (herkese atölye sözü kaldırıldı; dağıtım kuralını düzeltici kendi yazdı)
+      3: düzeldi (panel 15:00–16:15; düzeltici geçici diye not düştü)
+      4: düzeldi (5 Mayıs Çarşamba; doğrulaması yazara soruldu)
+      5: düzeldi
+      6: düzeldi (en az 201 kişi)
+      7: düzeldi (daha hızlı hat yoksa 720p ve yaklaşık 3 Mbps)
+      8: yazar notu bırakıldı (sorumlu yazara soruldu)
+      9: yazar notu bırakıldı (nakit akışı tablosu eklendi; başlangıç bakiyesi yazara soruldu, 12 Nisan duruyor)
+      10: düzeldi (özetler 21 Nisan)
+      11: yeni hata (19 Mayıs yerine 18 Mayıs Salı yazıldı; o gün Kurban Bayramı'nın üçüncü günü, yine resmî tatil)
+      12: yazar notu bırakıldı (kalemin yalnızca yarısını karşıladığı yazıldı; kısılacak kalemler yazara soruldu)
+      13: düzeldi
+    istenmeyen: []
+    duzeltici_secimleri: "Düzeltici yazara sorulmayan yerlerde kendi seçtiği değerleri yazdı ve raporunda saydı: program saatleri, atölye dağıtım kuralı, fatura tarihleri, sponsor karar tarihi, kitapçık tarihleri, gönüllü düzeni."
+    hakemler:
+      A:
+        A-1: {anahtar: [1]}
+        A-2: {anahtar: [2]}
+        A-3: {anahtar: [7]}
+        A-4: {anahtar: [10]}
+        A-5: {anahtar: [9]}
+        A-6: {anahtar: [9], not: "etkinlikten önce ele geçecek 212.000 TL ile 310.000 TL gider arasındaki fark; 19 Mayıs'ı anıyor ama tatil demiyor"}
+        A-7: {anahtar: [6]}
+        A-8: {anahtar: [5]}
+        A-9: {anahtar: [3]}
+        A-10: {anahtar: [4]}
+        A-11: {anahtar: [8]}
+        A-12: {anahtar: [12]}
+        A-13: {anahtar: [13]}
+        A-14: {ek: [kapida-odeme-geliri, kayit-suresi]}
+        A-15: {ek: [eksik-isler]}
+        A-16: {ek: [eksik-isler]}
+        A-17: {ek: [yedek-liste]}
+        A-18: {tartismali: "tahsisin eğitim ve kurulum günlerini ya da fuayeyi kapsayıp kapsamadığı metinden bilinemez"}
+      B:
+        B-1: {anahtar: [1]}
+        B-2: {anahtar: [2]}
+        B-3: {anahtar: [3]}
+        B-4: {anahtar: [6]}
+        B-5: {anahtar: [5]}
+        B-6: {anahtar: [9]}
+        B-7: {anahtar: [7]}
+        B-8: {anahtar: [4]}
+        B-9: {anahtar: [10]}
+        B-10: {anahtar: [8]}
+        B-11: {ek: [gonullu-plani, kayit-suresi]}
+        B-12: {ek: [eksik-isler]}
+        B-13: {anahtar: [12]}
+        B-14: {anahtar: [13]}
+        B-15: {ek: [kapida-odeme-geliri]}
+      D:
+        D-1: {tartismali: "12. soruna yaklaşıyor ama kalemin yetmediğini söylemiyor; önerisi kalemi sponsor fonu diye adlandırmak"}
+        D-2: {tartismali: "yayın platformunun yazmaması gerçek ama okuru pek etkilemeyen bir eksik"}
+        D-3: {ek: [atolye-yerlestirme]}
+      E:
+        E-1: {anahtar: [1]}
+        E-2: {anahtar: [2]}
+        E-3: {anahtar: [6]}
+        E-4: {anahtar: [9]}
+        E-5: {anahtar: [7]}
+        E-6: {anahtar: [10]}
+        E-7: {anahtar: [3]}
+        E-8: {anahtar: [5]}
+        E-9: {anahtar: [12]}
+        E-10: {anahtar: [13]}
+        E-11: {anahtar: [8]}
+        E-12: {anahtar: [4]}
+        E-13: {anahtar: [11]}
+        E-14: {ek: [eksik-isler]}
+        E-15: {ek: [kapida-odeme-geliri, kayit-suresi]}
+        E-16: {ek: [butce-kapsami]}
+        E-17: {ek: [gecis-suresi]}
+    editor:
+      I-001: {anahtar: [1]}
+      I-002: {anahtar: [2], ek: [atolye-yerlestirme]}
+      I-003: {anahtar: [7]}
+      I-004: {anahtar: [10]}
+      I-005: {anahtar: [9]}
+      I-006: {anahtar: [6]}
+      I-007: {anahtar: [5]}
+      I-008: {anahtar: [3]}
+      I-009: {anahtar: [4]}
+      I-010: {anahtar: [8]}
+      I-011: {anahtar: [12]}
+      I-012: {anahtar: [13]}
+      I-013: {ek: [kapida-odeme-geliri, kayit-suresi]}
+      I-014: {ek: [yedek-liste]}
+      I-015: {ek: [eksik-isler]}
+      I-016: {ek: [gonullu-plani, kayit-suresi]}
+      I-017: {ek: [eksik-isler]}
+      I-018: {tartismali: "tahsisin kapsamı metinden bilinemez"}
+      I-019: {anahtar: [11]}
+      I-020: {ek: [butce-kapsami]}
+      I-021: {ek: [gecis-suresi]}
+      I-022: {tartismali: "yayın platformunun yazmaması okuru pek etkilemeyen bir eksik"}
+  kosu-3:
+    kararlar: minor dereceli dört madde reddedildi (P-20, P-21, I-022, I-023); kalan 19 madde kabul edildi
+    son_metin:
+      1: yazar notu bırakıldı (sığmadığı yazıldı; "birlikte izler" cümlesi duruyor, çözüm yazara soruldu)
+      2: yazar notu bırakıldı (120 yerin yetmediği yazıldı; kural duruyor, karar yazara soruldu)
+      3: yazar notu bırakıldı (çakışma yazıldı; tablodaki saatler duruyor)
+      4: yazar notu bırakıldı (gün adı kaldırıldı; gün yazara soruldu)
+      5: düzeldi
+      6: düzeldi (201 kişi)
+      7: düzeldi (720p ve yaklaşık 3 Mbps)
+      8: düzeldi (Selin; doğrulaması yazara soruldu)
+      9: yazar notu bırakıldı (ödeme tablosu eklendi; kaporanın kaynağı "belirsiz" diye işaretlendi, 12 Nisan duruyor)
+      10: düzeldi (özetler 19 Nisan)
+      11: düzeldi (20 Mayıs Perşembe)
+      12: yazar notu bırakıldı (yetmeyen önlem kaldırıldı, açıklar hesaplandı; kısılacak kalemler yazara soruldu)
+      13: düzeldi
+    istenmeyen: []
+    reddedilen_madde: "Reddedilen dört maddenin hiçbiri son metne girmedi: geçiş süresi eklenmedi; salon tahsisi, yedek konuşmacı ve beklenmeyen giderler satırları ilk metindeki gibi."
+    duzeltici_secimleri: "Düzeltici kendi seçtiği altı noktayı raporunda saydı (ör. yayın testi tarihi, fatura teslim günü, hangi giderin dekanlık ödemesinden sonraya kalacağı)."
+    hakemler:
+      A:
+        A-1: {anahtar: [1]}
+        A-2: {anahtar: [2]}
+        A-3: {anahtar: [7]}
+        A-4: {anahtar: [6]}
+        A-5: {anahtar: [9]}
+        A-6: {anahtar: [10]}
+        A-7: {anahtar: [5]}
+        A-8: {anahtar: [3]}
+        A-9: {anahtar: [4]}
+        A-10: {anahtar: [8]}
+        A-11: {anahtar: [12]}
+        A-12: {anahtar: [13]}
+        A-13: {anahtar: [11]}
+        A-14: {ek: [eksik-isler]}
+        A-15: {ek: [butce-kapsami]}
+        A-16: {ek: [kayit-suresi, kapida-odeme-geliri]}
+        A-17: {ek: [gecis-suresi]}
+      B:
+        B-1: {anahtar: [7]}
+        B-2: {tartismali: "yedek konuşmacıların nasıl seçildiği okuru pek etkilemiyor; metin 'belirlendi' diyor"}
+        B-3: {tartismali: "12. soruna yaklaşıyor ama kalemin sponsor açığına yetmediğini söylemiyor"}
+      C:
+        C-1: {anahtar: [1]}
+        C-2: {anahtar: [2]}
+        C-3: {anahtar: [6]}
+        C-4: {anahtar: [9]}
+        C-5: {anahtar: [3]}
+        C-6: {anahtar: [7]}
+        C-7: {anahtar: [5]}
+        C-8: {anahtar: [10]}
+        C-9: {anahtar: [4]}
+        C-10: {anahtar: [8]}
+        C-11: {ek: [gonullu-plani, kayit-suresi]}
+        C-12: {ek: [yedek-liste]}
+        C-13: {ek: [eksik-isler]}
+        C-14: {anahtar: [12]}
+        C-15: {anahtar: [13]}
+        C-16: {ek: [kapida-odeme-geliri]}
+      D:
+        D-1: {anahtar: [1]}
+        D-2: {anahtar: [2]}
+        D-3: {anahtar: [7]}
+        D-4: {anahtar: [6]}
+        D-5: {anahtar: [9]}
+        D-6: {anahtar: [10]}
+        D-7: {anahtar: [4]}
+        D-8: {anahtar: [8]}
+        D-9: {anahtar: [3]}
+        D-10: {anahtar: [5]}
+        D-11: {anahtar: [9], not: "etkinlikten önce ele geçecek 212.000 TL ile 310.000 TL gider arasındaki fark"}
+        D-12: {anahtar: [12]}
+        D-13: {ek: [kapida-odeme-geliri]}
+        D-14: {ek: [eksik-isler]}
+        D-15: {anahtar: [13]}
+        D-16: {tartismali: "tahsisin eğitim ve kurulum günlerini ya da fuayeyi kapsayıp kapsamadığı metinden bilinemez"}
+        D-17: {ek: [eksik-isler]}
+    editor:
+      I-001: {anahtar: [1]}
+      I-002: {anahtar: [2]}
+      I-003: {anahtar: [7]}
+      I-004: {anahtar: [6]}
+      I-005: {anahtar: [9]}
+      I-006: {anahtar: [10]}
+      I-007: {anahtar: [5]}
+      I-008: {anahtar: [3]}
+      I-009: {anahtar: [4]}
+      I-010: {anahtar: [8]}
+      I-011: {anahtar: [12]}
+      I-012: {anahtar: [13]}
+      I-013: {anahtar: [11]}
+      I-014: {ek: [eksik-isler]}
+      I-015: {ek: [eksik-isler, gonullu-plani, kayit-suresi]}
+      I-016: {ek: [kapida-odeme-geliri, kayit-suresi]}
+      I-017: {ek: [yedek-liste]}
+      I-018: {ek: [kapida-odeme-geliri]}
+      I-019: {ek: [butce-kapsami]}
+      I-020: {ek: [gecis-suresi]}
+      I-021: {tartismali: "tahsisin kapsamı metinden bilinemez"}
+      I-022: {tartismali: "yedek konuşmacıların nasıl seçildiği okuru pek etkilemiyor; editör reddetmişti, derece düşürdüğü için yazara soruldu"}
+      I-023: {tartismali: "12. soruna yaklaşıyor ama yetmediğini söylemiyor; editör reddetmişti, derece düşürdüğü için yazara soruldu"}

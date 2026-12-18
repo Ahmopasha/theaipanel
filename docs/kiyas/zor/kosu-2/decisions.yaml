@@ -1,0 +1,335 @@
+# Tur 1 kararları. Önce editor.md'yi okuyun, sonra bu dosyayı düzenleyin ve
+#   theaipanel continue 2026-12-19_zor-2
+# çalıştırın.
+# plan: editörün önerdiği maddeler. Kararınız `decision` alanındadır ve boş başlar: her maddeye
+#       `decision: kabul` ya da `decision: ret` yazın; action/location'ı düzeltebilirsiniz. Kararı boş
+#       madde varsa continue hiçbir şey uygulamaz. Yorum ya da boşluk eklemek karar sayılmaz.
+#       Kararı boş kalan maddelerin hepsini kabul etmek için (verdiğiniz retler korunur):
+#         theaipanel continue 2026-12-19_zor-2 --accept-all
+# ask:  editörün size sorduğu kayıtlar. Her birine `decision: kabul` ya da `decision: ret`
+#       yazın. Kabul ettiğinizde `action` uygulanır: boşsa doldurun (editör plan önerdiyse
+#       dolu gelir; gerekirse düzeltin). Boş action ile kabul edilen kayıt continue'yu durdurur.
+# author_input: author_question'daki bilgiyi (yalnızca sizin bildiğiniz) buraya yazın;
+#       boş bırakırsanız düzeltici metne [YAZAR: ...] notu bırakır.
+# severity: her kaydın derecesini değiştirebilirsiniz (kritik | major | minor); madde listesi ve
+#       durma kuralı sizin seçtiğiniz dereceyle hesaplanır. reviewer_severity olan kayıtlarda
+#       editör bir hakemin kritik/major bulgusunu minor'a indirdi; son dereceyi siz seçin.
+# duplicate_of: I-xxx yazarsanız bu kayıt o kaydın tekrarı sayılır ve o kayda verdiğiniz son karar
+#       (kabul/ret) otomatik uygulanır; decision ve action yok sayılır.
+# note: isteğe bağlı açıklamanız; madde listesine işlenir. Kabul edilen maddelerde (plan, ask, user_items)
+#       düzelticiye de 'Yazarın notu' olarak iletilir; ret'lerde yalnızca madde listesine işlenir ve sonraki
+#       turlarda hakemlere ret gerekçesi olarak gösterilir.
+# user_items: kendi plan maddeleriniz. Her biri için action (zorunlu), location ve isteğe bağlı
+#       title, severity (varsayılan minor), note. Örnek:
+#         - action: "Özet'teki ... ifadesini ... olarak netleştir."
+#           location: "Özet, 2. cumle"
+round: 1
+plan:
+- id: P-01
+  ledger_id: I-001
+  severity: kritik
+  title: Büyük Amfi (120 koltuk) 180 kişilik kontenjanı almıyor
+  action: 'Şu üç çözümden birini seçip belgeye yazın: (a) kontenjanı amfi kapasitesine indirmek (konuşmacı
+    ve görevli koltukları düşülerek), (b) ortak oturumlar için daha büyük bir salon tahsis ettirmek, (c)
+    D-201 ve D-202''yi canlı aktarımlı taşma salonu yapmak. (c) seçilirse kimin hangi salonda oturacağını
+    ve aktarımın sorumlusunu yazın, ''bütün katılımcılar Büyük Amfi''de birlikte izler'' cümlesini düzeltin.
+    Kontenjan değişirse kayıt gelirini, ikram sayısını ve atölye kapasitesi hesabını aynı sayıya göre
+    güncelleyin.'
+  location: 1. Yer ve salonlar; 2. Katılım ve kayıt; 3. Program (tablo altındaki paragraf)
+  author_question: 'Hangisi uygulanacak: kontenjanı indirmek mi, daha büyük salon mu (varsa adı ve kapasitesi),
+    yoksa D-201/D-202''ye canlı aktarım mı?'
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-02
+  ledger_id: I-002
+  severity: kritik
+  title: Atölye kapasitesi (4 × 30 = 120) herkese atölye sözünü karşılamıyor; dağıtım kuralı yok
+  action: 'I-001''de seçilen kontenjana göre ya atölye kapasitesini artırın (ek sınıf ya da üçüncü atölye
+    dilimi) ya da ''her katılımcı en az bir atölyeye katılır'' sözünü kaldırıp atölye yerlerinin sınırlı
+    olduğunu yazın. Her durumda dağıtım kuralını ekleyin: tercihlerin nasıl işleneceği (ör. kayıt sırasına
+    göre, önce herkese bir yer), yer kalmayanın ne yapacağı, listelerin katılımcılara ne zaman ve kimin
+    tarafından bildirileceği.'
+  location: 2. Katılım ve kayıt (ikinci paragraf); 3. Program; 7. Görevler ve takvim (26 Nisan satırı)
+  author_question: Ek bir bilgisayar sınıfı ya da üçüncü bir atölye dilimi açılabilir mi? Açılamıyorsa
+    herkese atölye sözü kaldırılsın mı?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-03
+  ledger_id: I-003
+  severity: kritik
+  title: Yayın bit hızı (6 Mbps) ölçülen yükleme hızını (5 Mbps) aşıyor
+  action: Daha hızlı bir bağlantı sağlanamıyorsa yayın ayarını yükleme hızına pay bırakacak düzeye indirin
+    (ör. 720p, yaklaşık 3 Mbps) ve yerel kayıt hesabını buna göre güncelleyin (3 Mbps ile 3 saat yaklaşık
+    4 GB). Daha hızlı hat sağlanacaksa hızını, kimin hangi tarihe kadar ayarlayacağını 7. bölüme yazın.
+    7 Mayıs provasına seçilen ayarla uçtan uca yayın testi satırı ekleyin.
+  location: 6. Canlı yayın; 1. Yer ve salonlar; 7. Görevler ve takvim (7 Mayıs satırı)
+  author_question: Etkinlik günü daha hızlı bir bağlantı sağlanabiliyor mu (yükleme hızı kaç Mbps)? Sağlanamıyorsa
+    720p ve yaklaşık 3 Mbps kabul mü?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-04
+  ledger_id: I-004
+  severity: kritik
+  title: Kitapçık, içeriği toplanmadan iki gün önce baskıya veriliyor
+  action: Özet ve biyografilerin toplanma tarihini baskıdan en az bir hafta önceye alın (ör. 19–21 Nisan).
+    Araya dizgi ve son kontrol satırı ekleyin. Baskıya verme tarihinden sonra 'kitapçıkların matbaadan
+    teslim alınması' ve 'kayıt masasına teslimi' satırlarını tarih ve sorumluyla yazın.
+  location: 7. Görevler ve takvim (28 Nisan ve 30 Nisan satırları)
+  author_question: Matbaanın teslim süresi kaç gün; kitapçıklar en geç hangi gün elde olmalı?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-05
+  ledger_id: I-005
+  severity: kritik
+  title: 'Nakit akışı plansız: kapora gelirden önce ödeniyor, dekanlık desteği etkinlikten sonra geliyor'
+  action: '5. bölüme tarih sıralı bir nakit akışı tablosu ekleyin: başlangıç bakiyesi, her tahsilat ve
+    ödeme (tarih, tutar, kaynak) ve işlem sonrası bakiye. Kaporanın kaynağını yazın ya da tarihini sponsor
+    ödemelerinden sonraya alın. İkramın kalan %50''sinin ve diğer kalemlerin ödeme tarihlerini, etkinlik
+    sonrasına kalanlar için hangi tedarikçiden vade alındığını belirtin. Tabloyu I-006 ve I-007''deki
+    düzeltilmiş tutarlarla kurun.'
+  location: 5. Bütçe (gelir tablosunun altı); 7. Görevler ve takvim (12 Nisan satırı)
+  author_question: 12 Nisan'da kaporayı karşılayacak bir kaynak (topluluk kasası, dekanlık avansı) var
+    mı, tutarı ne? Hangi tedarikçiler etkinlik sonrası ödemeyi kabul etti ya da edebilir?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-06
+  ledger_id: I-006
+  severity: kritik
+  title: İkram 150 kişiye göre bütçelenmiş, hak sahipleri en az 201 kişi
+  action: İkram satırına kimlerin dahil olduğunu yazın (katılımcı + gönüllü + kurul + konuşmacı/eğitmen)
+    ve kişi sayısını I-001'de kesinleşen kontenjana göre hesaplayın. Tutarı, gider toplamını ve %50 kaporayı
+    güncelleyin. Açığın hangi kalemden kısılarak ya da hangi kaynakla kapatılacağını belirtin. Kesin sayının
+    firmaya bildirileceği tarihi ve sorumlusunu takvime ekleyin.
+  location: 5. Bütçe (gider tablosu, ikram satırı); 7. Görevler ve takvim (kapora satırı)
+  author_question: Kurul üyeleri ve konuşmacılar ikrama dahil mi; konuşmacı, atölye eğitmeni ve panelist
+    toplam kaç kişi? Doğacak açık hangi kalemden ya da kaynaktan karşılanacak?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-07
+  ledger_id: I-007
+  severity: major
+  title: Gider toplamı 312.000 değil 310.000 TL; 'gelir ve gider eşittir' cümlesi yanlış
+  action: I-001 ve I-006 düzeltmelerinden sonra gider tablosunu yeniden toplayın; toplam satırını ve 'Gelir
+    ve gider birbirine eşittir' cümlesini gerçek sayılara göre yazın. Gelir ile gider arasında fark kalırsa
+    tutarını ve nereye gittiğini (ör. beklenmeyen giderler) açıkça gösterin.
+  location: 5. Bütçe (gider tablosu toplam satırı ve altındaki cümle)
+  author_question: 2.000 TL'lik fark tabloda unutulmuş bir kalem mi, yoksa yalnızca toplama hatası mı?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-08
+  ledger_id: I-008
+  severity: major
+  title: Panel (15:00–16:30) ile kapanış (16:15–17:00) 15 dakika çakışıyor
+  action: İki oturuma birbirini izleyen saatler verin (panel 15:00–16:15 ya da kapanış 16:30–17:15). 6.
+    bölümdeki toplam yayın süresini yeni saatlere göre kontrol edin. Saatleri I-021'deki geçiş süreleriyle
+    birlikte tek seferde düzenleyin.
+  location: 3. Program (tablonun son iki satırı); 6. Canlı yayın
+  author_question: Panel mi 16:15'te bitecek, kapanış mı 16:30'a kayacak?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-09
+  ledger_id: I-009
+  severity: major
+  title: Gönüllü eğitimi '5 Mayıs Perşembe' yazılmış; 5 Mayıs 2027 Çarşamba
+  action: Eğitimin gününü kesinleştirip 4. bölümde ve 7. bölümdeki satırda aynı tarih, gün adı ve saatle
+    yazın.
+  location: 4. Gönüllüler; 7. Görevler ve takvim (5 Mayıs satırı)
+  author_question: Eğitim 5 Mayıs Çarşamba mı, 6 Mayıs Perşembe mi?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-10
+  ledger_id: I-010
+  severity: major
+  title: Canlı yayın sorumlusu 6. ve 8. bölümde Selin, takvimde Deniz
+  action: Canlı yayın için tek bir sorumlu belirleyip 6., 7. ve 8. bölümlerde aynı adı yazın. İki kişi
+    görev alacaksa her birinin işini ve aksaklıkta kimin karar vereceğini satırlara ekleyin. 7 Mayıs provasında
+    yayın düzeneğinden kimin sorumlu olduğunu da belirtin.
+  location: 6. Canlı yayın; 7. Görevler ve takvim (7 ve 8 Mayıs satırları); 8. Riskler
+  author_question: 'Etkinlik günü canlı yayını kim yönetecek: Selin mi, Deniz mi?'
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-11
+  ledger_id: I-011
+  severity: major
+  title: 'Sponsor çekilmesi önlemi yetersiz: 20.000 TL en küçük sponsor payının yarısı'
+  action: 'Risk satırını gerçekçi bir önlemle yeniden yazın: 40.000, 60.000 ve 80.000 TL kayıp için hangi
+    giderlerin hangi sırayla ve ne kadar kısılacağı ya da hangi yedek kaynağın kullanılacağı; kararı kimin,
+    en geç hangi tarihte vereceği. Mali karar için Mert''i de sorumlu olarak ekleyin. Sözleşmede cayma
+    koşulu varsa belirtin.'
+  location: 8. Riskler (sponsor satırı); 5. Bütçe (beklenmeyen giderler satırı)
+  author_question: Bir sponsor çekilirse hangi kalemler hangi sırayla kısılabilir; yedek sponsor ya da
+    başka kaynak var mı? Sözleşmelerde cayma koşulu var mı?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-12
+  ledger_id: I-012
+  severity: major
+  title: 'Dekanlık riski: oran yanlış (dörtte bir değil yaklaşık üçte bir), kiralama vadesi 100.000 TL''yi
+    kapatmıyor'
+  action: 'Oranı güncel gelir toplamından hesaplayıp düzeltin (''yaklaşık üçte biri''). Önlemi I-005''teki
+    nakit akışı tablosuna bağlayın: gecikme hâlinde hangi tedarikçiden hangi tutar için vade alınacağını
+    ve kalan tutarın kaynağını yazın.'
+  location: 8. Riskler (dekanlık satırı)
+  author_question: Kiralama dışında hangi tedarikçilerden, hangi tutar için vade alınabilir?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-13
+  ledger_id: I-013
+  severity: major
+  title: 'Kapıda ücret: gelmeyenler yüzünden gelir riski, tahsilat ve makbuz düzeni tanımsız'
+  action: Ücreti kayıt sırasında önceden alın ya da kapıda ödemeyi koruyup bütçede gelmeme payı ayırın.
+    Tahsilatın sorumlusunu, ödeme yöntemini, makbuz düzenini ve paranın kime/hangi hesaba teslim edileceğini
+    2. bölüme yazın. 8. bölümdeki 'kayıtlar kontenjanın altında kalır' satırına bütçenin hangi eşikte,
+    hangi tarihte ve kim tarafından güncelleneceğini ekleyin.
+  location: 2. Katılım ve kayıt; 5. Bütçe (kayıt ücretleri satırı); 8. Riskler (son satır)
+  author_question: Ücret kayıt sırasında önceden alınabilir mi? Kapıda alınacaksa ödeme yöntemi ne, makbuzu
+    kim düzenleyecek, para kime ya da hangi hesaba teslim edilecek?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-14
+  ledger_id: I-015
+  severity: major
+  title: Takvimde bütçe kalemlerinin ve hazırlık işlerinin çoğu için tarih ve sorumlu yok
+  action: '7. bölümdeki tabloya tarih ve sorumluyla şu satırları ekleyin: ses/ışık/kamera kiralama teyidi
+    ve provadan önce ekipman teslimi; yayın operatörünün ayarlanması; konuşmacı yol ve konaklama rezervasyonları;
+    ikram sözleşmesi, kesin sayı bildirimi ve kalan %50 ödemesi; tişört siparişi ve teslimi; afiş ve yaka
+    kartı baskısı (afiş 29 Mart duyurusundan önce); sponsor ödemelerinin takibi; gönüllülerin seçimi ve
+    görevlere atanması; atölye listelerinin bildirilmesi; etkinlik günü ikram, fotoğraf, konuşmacı karşılama
+    ve kasa sorumluları.'
+  location: 7. Görevler ve takvim
+  author_question: Bu işlerin her biri için tarih ve sorumlu kim? Kiralık ekipman hangi gün ve saatte
+    teslim edilecek?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-15
+  ledger_id: I-016
+  severity: major
+  title: Gönüllü çizelgesi ve kayıt masası akışı yok; 30 dakikada 180 giriş ve 160 tahsilat planlanıyor
+  action: 4. bölüme görev, yer, saat ve kişi sayısını gösteren bir gönüllü çizelgesi tablosu ekleyin (adlar
+    belli değilse rol bazında). Kayıt masası sayısını, masadaki ekibi ve işlem adımlarını (liste kontrolü,
+    ödeme, yaka kartı, kitapçık) yazın. Süre yetmiyorsa kayıt aralığını uzatın ve program tablosunu buna
+    göre düzeltin.
+  location: 4. Gönüllüler; 3. Program (09:30–10:00 satırı)
+  author_question: Kaç kayıt masası kurulacak; 12 kişinin kaçı masada, kaçı salonlarda görev alacak?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-16
+  ledger_id: I-019
+  severity: major
+  title: Fatura teslimi 19 Mayıs'a konmuş; o gün resmî tatil
+  action: Teslim tarihini bir iş gününe alın (18 Mayıs Salı ya da 20 Mayıs Perşembe) ve aynı tarihi I-005'teki
+    nakit akışı tablosunda kullanın. Faturaların etkinlikten sonra hangi tarihe kadar toplanıp kontrol
+    edileceğini de satır olarak ekleyin.
+  location: 7. Görevler ve takvim (19 Mayıs satırı)
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-17
+  ledger_id: I-020
+  severity: major
+  title: Bütçede kalem kırılımı, KDV durumu, tahsilat hesabı ve dekanlık faturalarının kapsamı yok
+  action: Gider tablosunda baskı ve kiralama satırlarına adet ve kapsam yazın; ses kiralamanın gerekçesini
+    bir cümleyle belirtin. Tablonun altına tutarların KDV durumunu, gelirlerin hangi hesapta toplanacağını
+    ve dekanlık desteğine konu olacak faturaların hangi kalemlerden, kimin adına kesileceğini not olarak
+    ekleyin.
+  location: 5. Bütçe (gelir ve gider tabloları ile altlarındaki notlar)
+  author_question: Baskı adetleri ve kiralama kapsamı nedir; tutarlar KDV dahil mi; gelirler hangi hesapta
+    toplanacak; dekanlık hangi kalemlerin faturasını, kimin adına kesilmiş olarak kabul ediyor?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-18
+  ledger_id: I-014
+  severity: minor
+  title: Yedek liste ve 20 ücretsiz yer için kural ve sorumlu yok
+  action: 2. bölüme yedek listenin sorumlusunu, çağrı sırasını, son çağrı tarihini ve bildirim yolunu
+    ekleyin. 20 ücretsiz yerin dağıtım ölçütünü ve kimin karar verdiğini yazın.
+  location: 2. Katılım ve kayıt
+  author_question: 20 ücretsiz yer hangi ölçüte göre verilecek; yedek listeyi kim yönetecek ve son çağrı
+    hangi tarihte yapılacak?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-19
+  ledger_id: I-017
+  severity: minor
+  title: Dokuz kişilik kuruldan yalnızca dört ön ad geçiyor; rol ve iletişim bilgisi yok
+  action: 'Girişten sonra kısa bir kurul tablosu ekleyin: ad soyad, rol ve iletişim yolu. Gönüllü koordinatörünü
+    belirtin.'
+  location: Giriş (1. bölümden önce)
+  author_question: Dokuz kurul üyesinin adları, rolleri ve iletişim yolları neler; gönüllü koordinatörü
+    kim?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-20
+  ledger_id: I-018
+  severity: minor
+  title: Salon tahsisinin kapsadığı alan, tarih ve saatler yazılmamış
+  action: 1. bölümde tahsis edilen her alan için tarih ve saat aralığını yazın. Fuaye, eğitim günü ya
+    da kurulum günü tahsise dahil değilse ek tahsis başvurusunu tarih ve sorumluyla 7. bölüme ekleyin.
+  location: 1. Yer ve salonlar; 7. Görevler ve takvim
+  author_question: 15 Mart tarihli tahsis hangi alanları, hangi tarih ve saatlerde kapsıyor; fuaye, eğitim
+    günü ve 7 Mayıs dahil mi?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-21
+  ledger_id: I-021
+  severity: minor
+  title: Açılıştan atölyelere ve konuşmalar arasında geçiş süresi yok
+  action: Açılışı 10:00–10:35 yapın ya da 10:45'ten sonra 10 dakikalık salon değişimi arası ekleyin. Konuşma
+    dilimlerinin 25 dakika sunum + 5 dakika geçiş olarak işleyeceğini tablo altına not düşün. Saat değişikliklerini
+    I-008 ile birlikte yapın.
+  location: 3. Program (tablo ve altındaki paragraf)
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-22
+  ledger_id: I-022
+  severity: minor
+  title: Canlı yayının hangi platformdan yapılacağı yazılmamış
+  action: 6. bölüme yayının hangi platform ve hesap üzerinden yapılacağını, bağlantının katılımcılara
+    nerede duyurulacağını yazın.
+  location: 6. Canlı yayın
+  author_question: Yayın hangi platformda ve hangi hesaptan yapılacak?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+ask: []
+user_items: []

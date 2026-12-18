@@ -1,0 +1,190 @@
+{
+  "round_verdict": "buyuk_revizyon",
+  "items": [
+    {
+      "ledger_id": "I-001",
+      "is_new": true,
+      "title": "`rm -rf /mnt/yedek/*` yeni yedek alınmadan önce bütün yedekleri siliyor",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / veri kaybı",
+      "merged_from": [
+        "A-5",
+        "B-1",
+        "C-1",
+        "E-1"
+      ],
+      "decision": "kabul",
+      "rationale": "Dört hakem de aynı sorunu gösteriyor ve haklılar. Komut süresi dolmamış yedekleri de siliyor; 3. adım başarısız olursa elde hiç yedek kalmıyor. Bu, 'veri kaybı' ölçütünü doğrudan tetikliyor ve '14 gün saklanır' cümlesiyle çelişiyor. A-5 aynı komutu 'minor' saymış; sorun yalnızca bir ön kontrol eksiği olmadığı için derece kritik, ve A'nın `ls ... && rm -rf ...` önerisi sorunu çözmüyor. Silme yönteminde hakemler ayrışıyor: C-1 `find -mtime +14` öneriyor, B-1 buna karşı çıkıyor. B haklı: `rsync -a` hedef klasörün değiştirilme zamanını kaynak dizinden kopyalar, yeni yedek 'eski' görünüp silinebilir. Bu yüzden klasör adına göre silme seçildi. E-1'in geçici ad önerisi de alındı; böylece yarım kalmış bir kopya geçerli yedek sanılmaz.",
+      "oscillation": false,
+      "plan": {
+        "action": "2. adımı kaldırın ve sırayı şöyle kurun: ön kontroller (I-007), hizmeti durdurma (I-005), kopyalama, doğrulama (I-006), hizmeti başlatma, en son eski yedekleri temizleme. Kopyayı önce `/mnt/yedek/YYYY-AA-GG.kismi/` adıyla alın; doğrulama geçince `mv` ile tarihli ada çevirin. Temizlik yalnızca doğrulama başarılıysa yapılsın ve yalnızca saklama süresini (I-003'te netleşecek değer) aşan klasörleri ada göre silsin. Önce silinecekleri listeleyen, sonra silen iki ayrı komut verin, örneğin:\n`esik=$(date -d '14 days ago' +%F)`\n`for d in /mnt/yedek/????-??-??; do [[ $(basename \"$d\") < $esik ]] && echo \"$d\"; done`\nListe doğruysa aynı döngüyü `echo` yerine `rm -rf -- \"$d\" \"$d.sha256\"` ile çalıştırın. 'Doğrulama başarısızsa ya da rsync hata verdiyse hiçbir şeyi silmeyin' uyarısını açıkça yazın.",
+        "location": "Adımlar, 2. adım (kaldırılacak) ve adım listesinin sonu (yeni temizlik adımı)",
+        "author_input_needed": null
+      }
+    },
+    {
+      "ledger_id": "I-002",
+      "is_new": true,
+      "title": "Kapasite hesabı hem aritmetik olarak hem de yöntem olarak yanlış",
+      "severity": "kritik",
+      "category": "Doğruluk / kapasite",
+      "merged_from": [
+        "A-1",
+        "B-2",
+        "C-3",
+        "E-4"
+      ],
+      "decision": "kabul",
+      "rationale": "40 × 14 = 560, 460 değil. Ancak A-1'in önerdiği gibi yalnızca sayıyı 560 yapmak yetmez. B, C ve E'nin gösterdiği gibi `rsync -a` her seferinde yeni klasöre tam kopya alır; gereken alan günlük yeni veriyle değil, `/srv/dosyalar`'ın toplam boyutu ve aynı anda duran kopya sayısıyla belirlenir. Okur bu rakama güvenirse 'yer yetmezse' ölçütü gerçekleşir. Kopya sayısı konusunda B '3' diyor; temizlik en sona alındığında (I-001) yeni kopya eskilerle birlikte durduğu için tepe değer 'saklanan kopya sayısı + 1'dir. Kesin sayı I-003 ve I-008'in yanıtına bağlı.",
+      "oscillation": false,
+      "plan": {
+        "action": "'Kapasite' bölümünü yeniden yazın. Sabit '460 GB' iddiasını kaldırın. Formülü verin: gerekli alan ≈ (saklanan yedek sayısı + 1) × `/srv/dosyalar` boyutu + büyüme payı. Kaynağın ölçülen boyutunu ve yedek diskinin toplam kapasitesini ölçüm tarihiyle birlikte yazın. Okurun kendi ölçebilmesi için `du -sh /srv/dosyalar` ve `df -h /mnt/yedek` komutlarını ekleyin. 'Boş alan kaynak boyutundan küçükse yedeğe başlamayın' durma koşulunu koyun (kontrol adımının kendisi I-007'de). Alan yetmiyorsa seçenek olarak rsync'in `--link-dest` seçeneğini bir cümleyle anın; bu yazılım değişikliği olmadığı için kapsam içindedir.",
+        "location": "Kapasite bölümü",
+        "author_input_needed": "`/srv/dosyalar`'ın güncel boyutu ve `/mnt/yedek`'in toplam kapasitesi nedir? 'Günde 40 GB' net büyüme mi, yoksa değişen veri mi? Her yedeğin tam kopya olması mı isteniyor?"
+      }
+    },
+    {
+      "ledger_id": "I-003",
+      "is_new": true,
+      "title": "Saklama süresi çelişiyor: girişte 14 gün, geri yüklemede 30 gün",
+      "severity": "kritik",
+      "category": "Tutarlılık",
+      "merged_from": [
+        "B-3",
+        "C-4",
+        "E-6"
+      ],
+      "decision": "kabul",
+      "rationale": "Üç hakem aynı çelişkiyi gösteriyor. 15–30 gün önceki bir yedeği arayan okur bulamaz; bu 'geri yükleme beklenen yedeği bulamazsa' ölçütüdür. Yedek haftalık alındığı için 'herhangi bir günün' yedeği de yoktur. Hangi sayının doğru olduğunu yalnızca yazar bilebilir.",
+      "oscillation": false,
+      "plan": {
+        "action": "Tek bir saklama süresi belirleyin ve giriş, kapasite, temizlik komutu ve geri yükleme bölümlerinde aynı değeri kullanın. 'Son 30 günün herhangi bir yedeği' cümlesini 'yalnızca yedek alınan tarihlere ait klasörler vardır; mevcut yedekleri `ls /mnt/yedek/` ile listeleyin' anlamında yeniden yazın. Okurun kaç klasör görmeyi beklemesi gerektiğini belirtin.",
+        "location": "Giriş paragrafı; Geri yükleme, 1. cümle",
+        "author_input_needed": "Gerçek saklama süresi 14 gün mü, 30 gün mü?"
+      }
+    },
+    {
+      "ledger_id": "I-004",
+      "is_new": true,
+      "title": "Geri yükleme tarifi yanlış yere kopyalatıyor; tek dosya geri yükleme ve doğrulama adımları yok",
+      "severity": "kritik",
+      "category": "Doğruluk / eksiksizlik",
+      "merged_from": [
+        "A-2",
+        "B-4",
+        "B-5",
+        "C-5",
+        "E-3"
+      ],
+      "decision": "kabul",
+      "rationale": "Günün klasörünü `/srv/dosyalar/` altına kopyalamak `/srv/dosyalar/YYYY-AA-GG/` diye iç içe bir kopya üretir. Dosyalar asıl yerine dönmez ve paylaşımda bir tam kopya kadar yer tüketilir. İçeriği doğrudan üzerine kopyalamak ise yedekten sonra değişmiş dosyaları ezer. Kalite çıtası tek bir dosyanın geri yüklenip doğrulanmasını istiyor; metinde bunun için komut yok. A-2 ve B-5 'major' vermiş; aynı bölümün iki yüzü oldukları için tek kayıtta birleştirildi ve derece kritik. A-2'nin önerdiği `checksum.sha256` dosyası şu an üretilmiyor; I-006'da üretilecek listeyle karşılanacak.",
+      "oscillation": false,
+      "plan": {
+        "action": "'Geri yükleme' bölümünü numaralı adımlara çevirin:\n1. `ls /mnt/yedek/` ile mevcut tarihleri listeleyip birini seçin.\n2. `ls -l /mnt/yedek/YYYY-AA-GG/yol/dosya` ile dosyayı yedekte bulun; yedekteki yolun `/srv/dosyalar/` altındaki yolla aynı olduğunu belirtin.\n3. Asıl konumda dosya varsa önce koruyun: `cp -a /srv/dosyalar/yol/dosya /srv/dosyalar/yol/dosya.eski`.\n4. Geri yükleyin: `rsync -a /mnt/yedek/YYYY-AA-GG/yol/dosya /srv/dosyalar/yol/dosya`.\n5. Doğrulayın: `sha256sum` ile yedekteki ve geri yüklenen dosyanın özetlerini karşılaştırın, yedeğin `.sha256` listesindeki (I-006) satırla eşleştiğini gösterin, `ls -l` ile sahip ve izinleri kontrol edin.\nTüm dizinin geri yüklenmesi için ayrı kısa bir alt bölüm yazın: hizmeti durdurun, önce geçici bir dizine açıp karşılaştırın, kaynak yolun sonundaki `/` işaretinin içeriği kopyaladığını açıklayın. İlk kez yedek alan okura yedekten hemen sonra bir deneme geri yüklemesi önerin.",
+        "location": "Geri yükleme bölümü, 2. cümle ve bölümün tamamı",
+        "author_input_needed": null
+      }
+    },
+    {
+      "ledger_id": "I-005",
+      "is_new": true,
+      "title": "'Sistemi kapatın' / 'Sistemi yeniden başlatın' adımları uygulanamıyor",
+      "severity": "kritik",
+      "category": "Doğruluk / açıklık",
+      "merged_from": [
+        "A-4",
+        "B-6",
+        "C-2",
+        "E-2"
+      ],
+      "decision": "kabul",
+      "rationale": "Adım harfiyen izlenirse sunucu kapanır, 2–4. adımlar çalıştırılamaz ve uzaktan bağlı okur erişimini kaybedebilir. Sunucuyu tanımayan okur neyin durdurulacağını tahmin edemez; bu 'kimseye soru sormaz' çıtasını bozar. A ve B 'major' vermiş; yordam ilk adımda tıkandığı ve gereksiz kesinti riski taşıdığı için C ve E'nin derecesi (kritik) benimsendi. A-4'ün `rsync -a --inplace` önerisi kabul edilmedi: bu seçenek açık dosyaların tutarlılığını sağlamaz.",
+      "oscillation": false,
+      "plan": {
+        "action": "1. adımı hizmeti adıyla durduran komutla değiştirin: `sudo systemctl stop <hizmet>`. 5. adımı `sudo systemctl start <hizmet>` ve ardından `systemctl status <hizmet>` ile çalıştığını doğrulama olarak yazın. Kesintinin neden gerektiğini (tutarlı kopya, doğrulanabilir sağlama toplamı) ve yaklaşık süresini bir cümleyle belirtin. 'Bir adım hata verirse de hizmeti yeniden başlatın' notunu ekleyin.",
+        "location": "Adımlar, 1. ve 5. adım",
+        "author_input_needed": "Yedek sırasında durdurulması gereken hizmet ya da hizmetlerin systemd adı nedir? Yoksa sunucunun gerçekten kapatılıp başka bir ortamdan yedek alınması mı kastediliyor?"
+      }
+    },
+    {
+      "ledger_id": "I-006",
+      "is_new": true,
+      "title": "Sağlama toplamı adımı çalıştırılabilir değil; rsync'in başarısı ve hedef klasör adı sabitlenmiyor",
+      "severity": "major",
+      "category": "Eksiksizlik / uygulanabilirlik",
+      "merged_from": [
+        "A-3",
+        "B-7",
+        "C-6",
+        "E-5"
+      ],
+      "decision": "kabul",
+      "rationale": "`sha256sum` dizin üzerinde çalışmaz ve referans özet olmadan hiçbir şeyi doğrulamaz; okur bu adımı sormadan tamamlayamaz. E 'kritik' vermiş. Adım izlendiğinde doğrudan veri kaybına yol açmadığı, okuru yalnızca tıkadığı için üç hakemin verdiği 'major' korundu. Yine de I-001'deki temizlik bu doğrulamaya bağlandığı için birlikte düzeltilmeli. A-3'ün önerdiği komut, hiç üretilmeyen bir `checksum.sha256` dosyasına dayanıyor; önce listenin üretilmesi gerekir. B-7'nin iki ek noktası da haklı: kopya gece yarısını geçerse `$(date +%F)` başka klasörü gösterir ve rsync çıkış kodu kontrol edilmiyor.",
+      "oscillation": false,
+      "plan": {
+        "action": "Adımların başında hedefi bir kez değişkene atayın ve her komutta onu kullanın: `HEDEF=/mnt/yedek/$(date +%F)`. rsync'ten hemen sonra `echo $?` ile çıkış kodunun 0 olduğunu kontrol ettirin. 4. adımı somut komutlarla yazın:\n`cd /srv/dosyalar && find . -type f -exec sha256sum {} + > \"$HEDEF.sha256\"`\n`cd \"$HEDEF.kismi\" && sha256sum -c --quiet \"$HEDEF.sha256\" && echo DOGRULANDI`\nBeklenen çıktıyı belirtin: yalnızca DOGRULANDI. FAILED satırı varsa yedek tamamlanmış sayılmaz, klasör `.kismi` adıyla kalır ve eski yedekler silinmez. Listenin hizmet durdurulmuşken üretilmesi gerektiğini ve yedeğin yanında saklandığını yazın; geri yükleme doğrulaması (I-004) bu listeyi kullanacak.",
+        "location": "Adımlar, 3. ve 4. adım",
+        "author_input_needed": null
+      }
+    },
+    {
+      "ledger_id": "I-007",
+      "is_new": true,
+      "title": "Ön koşullar eksik: yetki, `/mnt/yedek` bağlama kontrolü, boş alan kontrolü, hata durumunda ne yapılacağı",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "merged_from": [
+        "B-8",
+        "C-7",
+        "E-7"
+      ],
+      "decision": "kabul",
+      "rationale": "Üç hakem de aynı eksikleri sayıyor. `/mnt/yedek` bağlı değilse kopya kök dosya sistemine yazılır ve sunucunun diskini doldurur; bu 'yer yetmezse' ölçütüdür. Sunucuyu tanımayan okur `/mnt/yedek`'in ne olduğunu ve nasıl bağlandığını bilemez. C-7'deki rsync çıkış kodu kontrolü I-006'nın planında karşılanıyor.",
+      "oscillation": false,
+      "plan": {
+        "action": "'Adımlar'dan önce bir 'Ön koşullar' bölümü ekleyin:\n- Komutların root yetkisiyle çalıştırıldığını yazın (`sudo -i`).\n- `/mnt/yedek`'in ne olduğunu bir cümleyle tanımlayın ve `findmnt /mnt/yedek` çıktısında beklenen aygıtı ya da paylaşımı gösterin; bağlı değilse durulacağını ve nasıl bağlanacağını yazın.\n- `df -h /mnt/yedek` ile `du -sh /srv/dosyalar` çıktılarını karşılaştırtın; boş alan bir tam kopyaya yetmiyorsa durulacağını belirtin.\n- Hata durumunda yapılacakları yazın: hiçbir şeyi silmeyin, hizmeti yeniden başlatın.",
+        "location": "Giriş ile Adımlar arasında yeni 'Ön koşullar' bölümü",
+        "author_input_needed": "`/mnt/yedek` nedir (hangi aygıt ya da ağ paylaşımı) ve bağlı değilse hangi komutla bağlanır?"
+      }
+    },
+    {
+      "ledger_id": "I-008",
+      "is_new": true,
+      "title": "Yedekleme sıklığı ve zamanı gövdede hiç geçmiyor",
+      "severity": "major",
+      "category": "Açıklık / tutarlılık",
+      "merged_from": [
+        "B-9",
+        "C-8"
+      ],
+      "decision": "kabul",
+      "rationale": "Başlık 'haftalık' diyor, ama kapasite günlük veriyle, saklama gün cinsinden, geri yükleme 'herhangi bir gün' diye anlatılıyor. Okur yordamı hangi gün çalıştıracağını ve kaç klasör bulacağını çıkaramıyor. B 'minor' vermiş; sıklık hem kapasite formülünü (I-002) hem de beklenen yedek sayısını (I-003) belirlediği ve okuru soru sormaya ittiği için C'nin derecesi (major) benimsendi.",
+      "oscillation": false,
+      "plan": {
+        "action": "Giriş paragrafına sıklığı, zamanı ve saklamayı birlikte veren tek bir cümle ekleyin: yedeğin hangi gün ve saatte alındığı, elle mi alındığı, saklama süresi ve buna göre `/mnt/yedek/` altında kaç klasör bulunmasının beklendiği. Kapasite ve geri yükleme bölümlerindeki ifadeleri bu cümleyle uyumlu hale getirin.",
+        "location": "Başlık altındaki giriş paragrafı",
+        "author_input_needed": "Yedek hangi gün ve saatte alınıyor; elle mi, zamanlanmış görevle mi?"
+      }
+    },
+    {
+      "ledger_id": "I-009",
+      "is_new": true,
+      "title": "`rsync -a` ACL, genişletilmiş öznitelik ve sabit bağlantıları korumuyor",
+      "severity": "minor",
+      "category": "Doğruluk / rsync seçenekleri",
+      "merged_from": [
+        "B-10"
+      ],
+      "decision": "kabul",
+      "rationale": "Teknik olarak doğru: `-a` bu üçünü kapsamaz ve dosya sunucusu ACL kullanıyorsa geri yüklenen dosyaların izinleri eksik kalır. Bu sunucuda geçerli olup olmadığı metinden anlaşılmıyor ve hakemin güveni düşük; bu yüzden minor. Düzeltmenin yönü yazarın vereceği bilgiye bağlı.",
+      "oscillation": false,
+      "plan": {
+        "action": "Sunucu ACL, genişletilmiş öznitelik ya da sabit bağlantı kullanıyorsa yedekleme ve geri yükleme komutlarında `rsync -aHAX` kullanın ve yedek diskinin dosya sisteminin bunları desteklediğini doğrulayın. Kullanmıyorsa komutu olduğu gibi bırakın; istenirse '`-a` bu sunucu için yeterlidir' anlamında tek bir cümle eklenebilir.",
+        "location": "Adımlar, 3. adım (ve Geri yükleme'deki rsync komutları)",
+        "author_input_needed": "`/srv/dosyalar` altında POSIX ACL, genişletilmiş öznitelik ya da sabit bağlantı kullanılıyor mu?"
+      }
+    }
+  ],
+  "resolved": [],
+  "notes_for_user": "Gelen dört rapor da büyük revizyon istiyor ve görev tanımındaki üç başarısızlık ölçütünün de gerçekleştiğinde birleşiyor (beşinci rapor gelmedi): 2. adım bütün yedekleri yeni yedek alınmadan siliyor, kapasite hesabı yanlış, saklama süresi 14 ve 30 gün arasında çelişiyor. 26 bulgu 9 kayıtta toplandı ve hepsi kabul edildi; yordamın yeniden sıralanması ve geri yükleme bölümünün somut komutlarla baştan yazılması gerekiyor. Altı kayıt sizden bilgi bekliyor: gerçek saklama süresi, kaynak ve yedek diski boyutları, durdurulacak hizmetin adı, `/mnt/yedek`'in ne olduğu, yedeğin günü ve saati, ACL kullanımı."
+}

@@ -1,0 +1,180 @@
+# Tur 1 kararları. Önce editor.md'yi okuyun, sonra bu dosyayı düzenleyin ve
+#   theaipanel continue 2026-12-18_kosu-2
+# çalıştırın.
+# plan: editörün önerdiği maddeler. Kararınız `decision` alanındadır ve boş başlar: her maddeye
+#       `decision: kabul` ya da `decision: ret` yazın; action/location'ı düzeltebilirsiniz. Kararı boş
+#       madde varsa continue hiçbir şey uygulamaz. Yorum ya da boşluk eklemek karar sayılmaz.
+#       Kararı boş kalan maddelerin hepsini kabul etmek için (verdiğiniz retler korunur):
+#         theaipanel continue 2026-12-18_kosu-2 --accept-all
+# ask:  editörün size sorduğu kayıtlar. Her birine `decision: kabul` ya da `decision: ret`
+#       yazın. Kabul ettiğinizde `action` uygulanır: boşsa doldurun (editör plan önerdiyse
+#       dolu gelir; gerekirse düzeltin). Boş action ile kabul edilen kayıt continue'yu durdurur.
+# author_input: author_question'daki bilgiyi (yalnızca sizin bildiğiniz) buraya yazın;
+#       boş bırakırsanız düzeltici metne [YAZAR: ...] notu bırakır.
+# severity: her kaydın derecesini değiştirebilirsiniz (kritik | major | minor); madde listesi ve
+#       durma kuralı sizin seçtiğiniz dereceyle hesaplanır. reviewer_severity olan kayıtlarda
+#       editör bir hakemin kritik/major bulgusunu minor'a indirdi; son dereceyi siz seçin.
+# duplicate_of: I-xxx yazarsanız bu kayıt o kaydın tekrarı sayılır ve o kayda verdiğiniz son karar
+#       (kabul/ret) otomatik uygulanır; decision ve action yok sayılır.
+# note: isteğe bağlı açıklamanız; madde listesine işlenir. Kabul edilen maddelerde (plan, ask, user_items)
+#       düzelticiye de 'Yazarın notu' olarak iletilir; ret'lerde yalnızca madde listesine işlenir ve sonraki
+#       turlarda hakemlere ret gerekçesi olarak gösterilir.
+# user_items: kendi plan maddeleriniz. Her biri için action (zorunlu), location ve isteğe bağlı
+#       title, severity (varsayılan minor), note. Örnek:
+#         - action: "Özet'teki ... ifadesini ... olarak netleştir."
+#           location: "Özet, 2. cumle"
+round: 1
+plan:
+- id: P-01
+  ledger_id: I-001
+  severity: kritik
+  title: Yeni yedek alınmadan önce `rm -rf /mnt/yedek/*` ile tüm yedekler siliniyor
+  action: '2. adımı kaldırın. Temizliği, yeni yedek doğrulandıktan ve hizmet yeniden başlatıldıktan sonra
+    gelen son adım yapın. Yalnızca saklama süresini aşan tarihli klasörler silinsin: önce `ls -1 /mnt/yedek/`
+    ile klasörleri listeletin, `date -d ''14 days ago'' +%F` (süre I-004''e göre) ile eşik tarihi hesaplatın,
+    adı eşikten eski olan klasörleri önce ekrana yazdırıp okur kontrol ettikten sonra tek tek sildirin.
+    Silinecekleri klasör adındaki tarihe göre seçin; hakemlerin önerdiği `find -mtime` güvenilir olmayabilir,
+    çünkü `rsync -a` hedef klasörün değişiklik zamanını kaynağınkine eşitler. Şu uyarıları ekleyin: listede
+    bugünün klasörü varsa durun; doğrulama başarısızsa hiçbir şey silmeyin; en az bir doğrulanmış yedek
+    her zaman kalsın.'
+  location: Adımlar, 2. adım (kaldırılacak) ve yordamın sonuna eklenecek 'Eski yedekleri temizle' adımı
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-02
+  ledger_id: I-002
+  severity: kritik
+  title: '''Sistemi kapatın'' / ''Sistemi yeniden başlatın'' adımları uygulanamaz ve belirsiz'
+  action: 1. adımı 'yedek sırasında dosyalar değişmesin diye şu hizmeti durdurun' biçiminde, hizmetin
+    adı ve komutuyla yazın (`sudo systemctl stop <hizmet>`). 5. adımı `sudo systemctl start <hizmet>`
+    ve ardından `systemctl status <hizmet>` ile beklenen çıktıyı (active (running)) gösterecek şekilde
+    değiştirin. Hizmetin durdurulması gerekmiyorsa 1. ve 5. adımı tamamen kaldırın ve yedeğin sunucu çalışırken
+    alındığını bir cümleyle belirtin.
+  location: Adımlar, 1. ve 5. adım
+  author_question: '`/srv/dosyalar/` dizinine yazan hizmet(ler)in systemd adı nedir (ör. smbd, nfs-server)
+    ve yedek sırasında gerçekten durdurulmaları gerekiyor mu?'
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-03
+  ledger_id: I-003
+  severity: kritik
+  title: Kapasite hesabı hem aritmetik hem model olarak yanlış (460 GB)
+  action: 'Kapasite bölümünü ölçülen değerlerden yeniden yazın ve hesabı açıkça gösterin: gereken alan
+    = (`du -sh /srv/dosyalar` sonucu + bir sonraki yedeğe kadar beklenen büyüme) × (saklanan yedek sayısı
+    + 1) + yaklaşık %20 pay. ''+1'', temizlik doğrulamadan sonraya alındığı için yeni kopyanın eskilerle
+    aynı anda diskte durmasından gelir. Saklanan yedek sayısını I-004''teki politikadan alın. Yedek diski
+    bu hesaba yetmiyorsa aynı araçla `rsync --link-dest` kullanımı kapsam içinde bir seçenektir; o durumda
+    3. adım ve kapasite cümlesi birlikte, birbiriyle tutarlı yazılmalı.'
+  location: Kapasite bölümü (gerekirse Adımlar, 3. adım)
+  author_question: '`/srv/dosyalar/` dizininin şu anki toplam boyutu ve yedek diskinin toplam kapasitesi
+    nedir? ''Günde 40 GB'' net büyüme mi, yoksa değişen veri miktarı mı?'
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-04
+  ledger_id: I-004
+  severity: kritik
+  title: Saklama süresi ve yedekleme sıklığı tutarsız (haftalık / 14 gün / 30 gün / 'ilgili gün')
+  action: 'Girişte tek bir politika cümlesi yazın: yedeğin haftanın hangi günü ve saatinde alındığı, kaç
+    yedeğin (kaç haftanın) saklandığı. Kapasite, temizlik adımı ve Geri yükleme bölümünde aynı değeri
+    kullanın. ''Son 30 günün herhangi bir yedeği'' cümlesini silin; yerine yalnızca yedek alınan tarihlerin
+    klasörlerinin bulunduğunu, istenen tarih yoksa ondan önceki en yakın tarihli klasörün seçileceğini
+    yazın.'
+  location: Giriş paragrafı, Kapasite, Geri yükleme ilk cümle
+  author_question: Gerçek saklama süresi hangisi (14 gün mü, 30 gün mü) ve haftalık yedek hangi gün, hangi
+    saatte alınıyor?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-05
+  ledger_id: I-005
+  severity: kritik
+  title: 'Geri yükleme talimatı hatalı ve eksik: tek dosya geri yükleme ve doğrulama yok'
+  action: 'Bölümü örnek bir dosya yolu üzerinden adım adım yeniden yazın. (1) Mevcut yedekleri listele:
+    `ls -1 /mnt/yedek/`. (2) Dosyayı önce geçici bir yere al: `mkdir -p /tmp/geri && rsync -a /mnt/yedek/TARIH/yol/dosya
+    /tmp/geri/`. (3) Doğrula: `sha256sum /mnt/yedek/TARIH/yol/dosya /tmp/geri/dosya` ile iki özetin aynı
+    olduğunu göster (I-006''daki saklanan özet listesi varsa onunla da karşılaştır). (4) Canlıdaki mevcut
+    sürümü koru (`cp -a ... dosya.eski`), sonra dosyayı yerine koy. (5) Ayrı bir alt başlıkta tam geri
+    yükleme: hizmet durdurulur, `sudo rsync -a /mnt/yedek/TARIH/ /srv/dosyalar/` kullanılır; sondaki `/`
+    işaretinin neden gerekli olduğunu ve bu işlemin daha yeni dosyaların üzerine yazacağını uyarı olarak
+    belirtin.'
+  location: Geri yükleme bölümü (tamamı)
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-06
+  ledger_id: I-006
+  severity: major
+  title: '`sha256sum` ile doğrulama adımı uygulanabilir değil'
+  action: '4. adımı kopyalanıp çalıştırılabilir komutlarla yazın: hizmet durdurulmuşken kaynakta göreli
+    yollarla özet listesi üretin (`cd /srv/dosyalar && find . -type f -exec sha256sum {} + > <liste>`),
+    sonra yedek klasöründe `sha256sum -c --quiet <liste>` çalıştırın. Başarı ölçütünü açıkça yazın: çıktı
+    boş ve çıkış kodu 0. Listeyi `/tmp` yerine yedeğin yanında saklayın (ör. `/mnt/yedek/TARIH.sha256`)
+    ki geri yüklemede kullanılabilsin; temizlik adımı da bu dosyayı klasörüyle birlikte silsin. Eksik
+    dosya ya da uyuşmayan özet varsa yedeğin başarısız sayılacağını, temizlik adımına geçilmeyeceğini
+    belirtin.'
+  location: Adımlar, 4. adım
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-07
+  ledger_id: I-007
+  severity: major
+  title: 'Kopyalama öncesi kontroller eksik: bağlama noktası, boş alan, yetki'
+  action: 'Kopyalama adımının önüne bir ''Ön kontrol'' adımı ekleyin: `findmnt /mnt/yedek` çıktısında
+    beklenen aygıtın göründüğünü doğrulatın; bağlı değilse nasıl bağlanacağını yazın ve bağlanamıyorsa
+    okurun duracağını belirtin. Ardından `df -h /mnt/yedek` ve `du -sh /srv/dosyalar` ile boş alanı karşılaştırtın;
+    boş alan kaynak boyutundan (artı pay) azsa yordam durmalı. Komutların `sudo` ile çalıştırılacağını
+    bölümün başında söyleyin. Aynı bağlama kontrolü temizlik adımından önce de yinelensin.'
+  location: Adımlar, 3. adımdan önce (yeni 'Ön kontrol' adımı)
+  author_question: '`/mnt/yedek` altında hangi aygıt ya da dosya sistemi (aygıt adı, etiket veya UUID)
+    görünmeli ve bu disk `/etc/fstab` içinde tanımlı mı?'
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-08
+  ledger_id: I-008
+  severity: major
+  title: Sunucuyu tanımayan okur için ön koşul bilgileri yok
+  action: 'Girişten sonra kısa bir ''## Ön koşullar'' bölümü ekleyin: sunucunun ana makine adı, nasıl
+    bağlanılacağı (ör. SSH), gereken hesap ve `sudo` yetkisi. Aynı bölümde I-002, I-004 ve I-007''deki
+    bilgilere (durdurulacak hizmet, yedek günü, yedek diski) birer satırla yer verin.'
+  location: Giriş paragrafının ardına yeni 'Ön koşullar' bölümü
+  author_question: Sunucunun ana makine adı nedir, ona nasıl bağlanılıyor ve yedeği alacak kişi hangi
+    hesap ya da grup yetkisiyle çalışmalı?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-09
+  ledger_id: I-009
+  severity: major
+  title: Yarım kalan kopya tamamlanmış yedek sanılabilir; aynı gün yeniden çalıştırma mevcut kopyayı değiştirir
+  action: Tarihi yordamın başında bir kez değişkene alın (`TARIH=$(date +%F)`), böylece gece yarısını
+    aşan çalıştırmada ad değişmez. Kopyayı önce aynı diskte geçici bir klasöre yapın (ör. `/mnt/yedek/.gecici-$TARIH/`).
+    `rsync` hatasız bitip I-006'daki doğrulama geçtikten sonra `mv` ile `/mnt/yedek/$TARIH` adını verin.
+    O tarihli klasör zaten varsa üzerine yazmayın; yeni kopyaya saat ekli ayrı bir ad verin. Önceki başarısız
+    denemeden kalan geçici klasörle ne yapılacağını (silinip baştan başlanması) bir cümleyle yazın. Geri
+    yükleme bölümünde yalnızca nihai adlı klasörlerin geçerli yedek olduğunu belirtin.
+  location: Adımlar, 3. adım ve doğrulama sonrası; Geri yükleme bölümünde bir cümle
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-10
+  ledger_id: I-010
+  severity: minor
+  title: Komutlar satır içi kod olarak verilmiş; adım sırası güvenli sıranın tersi
+  action: 'Her komutu ayrı bir ```bash kod bloğunda verin ve altına beklenen çıktıyı ya da başarı ölçütünü
+    bir satırla yazın. Bölümleri şu sıraya koyun: Ön koşullar → Kapasite → Ön kontrol → Hizmeti durdur
+    → Yedek al → Doğrula → Hizmeti başlat → Eski yedekleri temizle → Geri yükleme.'
+  location: Belgenin tamamı, özellikle Adımlar bölümü
+  decision: kabul
+  duplicate_of: null
+  note: ''
+ask: []
+user_items: []

@@ -1,0 +1,64 @@
+{
+  "verdict": "ret",
+  "summary": "Metin, görev tanımındaki amaca ulaşmamakta ve okurun veri kaybetmesine neden olabilecek kritik hatalar içeriyor.",
+  "strengths": [
+    "Yedekleme sonrasında `sha256sum` ile doğrulama yapılması, veri bütünlüğünü sağlar."
+  ],
+  "findings": [
+    {
+      "id": "D-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Kapasite",
+      "quote": "Sunucu günde yaklaşık 40 GB yeni veri üretir. 14 günlük yedek için toplam 460 GB alan yeterlidir.",
+      "problem": "Hesaplama hatalı (40 GB/gün × 14 gün = 560 GB), bu durum yedeğin tamamlanamamasına ve veri kaybına neden olabilir.",
+      "suggestion": "Hesaplamayı 40 × 14 = 560 GB olarak düzeltin ve bu değeri belirtecek şekilde revizyon yapın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Adımlar 2",
+      "quote": "Eski yedekleri silmek için `rm -rf /mnt/yedek/*` komutunu çalıştırın.",
+      "problem": "Kullanıcı `rm -rf` komutunun sonucunda tüm sunucudaki dosyaların silinebileceği riskini bilmeden işlem yapabilir.",
+      "suggestion": "Komutun potansiyel zararlarını açıklayarak, örneğin `--dry-run` seçeneğiyle test etmeyi önerin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "D-3",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Adımlar 1",
+      "quote": "Sistemi kapatın.",
+      "problem": "Sistem kapatıldığında yedekleme işlemi tamamlanamaz, bu da yedekleme başarısızlığına neden olur.",
+      "suggestion": "Yedekleme sırasında sistem kapalı olmaması gerektiğini belirtin (örneğin, `rsync` ile canlı yedekleme yapın).",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "D-4",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "Geri yükleme",
+      "quote": "Geri yükleme için ilgili günün klasörünü `/srv/dosyalar/` altına kopyalamanız yeterlidir.",
+      "problem": "Geri yükleme sonrası verinin doğrulanması adımının eksik olması, geri yüklenen verinin bütünlüğünü garanti altına alamaz.",
+      "suggestion": "Geri yükleme sonrası `sha256sum` ile doğrulama yapılmasını açıklayarak ekleyin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "D-5",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Adımlar 5",
+      "quote": "Sistemi yeniden başlatın.",
+      "problem": "Yedekleme tamamlandıktan sonra sistem yeniden başlatmanın gerekli olup olmadığını açıklayamamaktadır.",
+      "suggestion": "Sistem yeniden başlatmanın gerekli olup olmadığını ve nedenini açıklayarak ekleyin.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

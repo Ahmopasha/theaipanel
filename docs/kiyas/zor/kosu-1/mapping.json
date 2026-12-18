@@ -1,0 +1,103 @@
+{
+  "A": {
+    "adapter": "ollama",
+    "model": "qwen3:14b",
+    "effort": null,
+    "ok": true,
+    "attempts": 1,
+    "duration_s": 71.3,
+    "usage": {
+      "prompt_tokens": 3938,
+      "completion_tokens": 1753
+    },
+    "verdict": "kucuk_revizyon"
+  },
+  "B": {
+    "adapter": "codex",
+    "model": "gpt-6.2-sol",
+    "effort": "max",
+    "ok": true,
+    "attempts": 1,
+    "duration_s": 280.86,
+    "usage": {
+      "input_tokens": 14090,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 13840,
+      "reasoning_output_tokens": 10358
+    },
+    "verdict": "buyuk_revizyon"
+  },
+  "C": {
+    "adapter": "kimi",
+    "model": "kimi-code/k3.1-pro",
+    "effort": "high",
+    "ok": false,
+    "attempts": 2,
+    "duration_s": 7.51,
+    "usage": null,
+    "verdict": null,
+    "error": "kimi çıkış 1: error: failed to run prompt: Prompt turn ended with reason: failed"
+  },
+  "D": {
+    "adapter": "claude",
+    "model": "claude-opus-5-5",
+    "effort": "xhigh",
+    "ok": false,
+    "attempts": 2,
+    "duration_s": 302.48,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 6498,
+      "cache_read_input_tokens": 1751,
+      "output_tokens": 17922,
+      "output_tokens_details": {
+        "thinking_tokens": 9921
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 6498,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 17922,
+          "cache_read_input_tokens": 1751,
+          "cache_creation_input_tokens": 6498,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 6498
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null,
+      "total_cost_usd": 0.4115138
+    },
+    "verdict": null,
+    "error": "şema hatası (findings/16): 'confidence' is a required property"
+  },
+  "E": {
+    "adapter": "agy",
+    "model": "gemini-4-neon-high",
+    "effort": "high",
+    "ok": true,
+    "attempts": 1,
+    "duration_s": 175.57,
+    "usage": {
+      "input_tokens": 14143,
+      "output_tokens": 24851,
+      "thinking_tokens": 19143,
+      "cache_read_tokens": 0,
+      "total_tokens": 38994
+    },
+    "verdict": "buyuk_revizyon"
+  }
+}

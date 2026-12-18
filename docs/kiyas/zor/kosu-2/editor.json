@@ -1,0 +1,434 @@
+{
+  "round_verdict": "buyuk_revizyon",
+  "items": [
+    {
+      "ledger_id": "I-001",
+      "is_new": true,
+      "title": "Büyük Amfi (120 koltuk) 180 kişilik kontenjanı almıyor",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / Doğruluk",
+      "merged_from": [
+        "A-1",
+        "B-1",
+        "E-1"
+      ],
+      "decision": "kabul",
+      "rationale": "Üç hakem aynı sorunu buldu ve metin bunu doğruluyor: ortak oturumlar 120 koltuklu amfide, kontenjan 180 kişi, gönüllüler, kurul ve konuşmacılar hariç. Bu, 'yer yetmezse' başarısızlık ölçütünü doğrudan gerçekleştirir. Hangi çözümün seçileceği yazara bağlı; seçim I-002, I-006, I-007 ve I-013'teki sayıları da belirler.",
+      "oscillation": false,
+      "plan": {
+        "action": "Şu üç çözümden birini seçip belgeye yazın: (a) kontenjanı amfi kapasitesine indirmek (konuşmacı ve görevli koltukları düşülerek), (b) ortak oturumlar için daha büyük bir salon tahsis ettirmek, (c) D-201 ve D-202'yi canlı aktarımlı taşma salonu yapmak. (c) seçilirse kimin hangi salonda oturacağını ve aktarımın sorumlusunu yazın, 'bütün katılımcılar Büyük Amfi'de birlikte izler' cümlesini düzeltin. Kontenjan değişirse kayıt gelirini, ikram sayısını ve atölye kapasitesi hesabını aynı sayıya göre güncelleyin.",
+        "location": "1. Yer ve salonlar; 2. Katılım ve kayıt; 3. Program (tablo altındaki paragraf)",
+        "author_input_needed": "Hangisi uygulanacak: kontenjanı indirmek mi, daha büyük salon mu (varsa adı ve kapasitesi), yoksa D-201/D-202'ye canlı aktarım mı?"
+      }
+    },
+    {
+      "ledger_id": "I-002",
+      "is_new": true,
+      "title": "Atölye kapasitesi (4 × 30 = 120) herkese atölye sözünü karşılamıyor; dağıtım kuralı yok",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / Doğruluk",
+      "merged_from": [
+        "A-2",
+        "B-2",
+        "E-2",
+        "D-3"
+      ],
+      "decision": "kabul",
+      "rationale": "Dört atölyede toplam 120 yer var; 180 katılımcının her birine en az bir atölye sözü tutulamaz ve sorun 26 Nisan'da listeler çıkarılırken ortaya çıkar. D-3 aynı konunun dağıtım ölçütü yönünü getiriyor (minor), bu yüzden burada birleştirildi.",
+      "oscillation": false,
+      "plan": {
+        "action": "I-001'de seçilen kontenjana göre ya atölye kapasitesini artırın (ek sınıf ya da üçüncü atölye dilimi) ya da 'her katılımcı en az bir atölyeye katılır' sözünü kaldırıp atölye yerlerinin sınırlı olduğunu yazın. Her durumda dağıtım kuralını ekleyin: tercihlerin nasıl işleneceği (ör. kayıt sırasına göre, önce herkese bir yer), yer kalmayanın ne yapacağı, listelerin katılımcılara ne zaman ve kimin tarafından bildirileceği.",
+        "location": "2. Katılım ve kayıt (ikinci paragraf); 3. Program; 7. Görevler ve takvim (26 Nisan satırı)",
+        "author_input_needed": "Ek bir bilgisayar sınıfı ya da üçüncü bir atölye dilimi açılabilir mi? Açılamıyorsa herkese atölye sözü kaldırılsın mı?"
+      }
+    },
+    {
+      "ledger_id": "I-003",
+      "is_new": true,
+      "title": "Yayın bit hızı (6 Mbps) ölçülen yükleme hızını (5 Mbps) aşıyor",
+      "severity": "kritik",
+      "category": "Doğruluk / Amaca uygunluk",
+      "merged_from": [
+        "A-3",
+        "B-7",
+        "E-5"
+      ],
+      "decision": "kabul",
+      "rationale": "1. bölümdeki ölçüm ile 6. bölümdeki yayın ayarı çelişiyor; yayın bu ayarla yapılamaz ('iş yapılamaz hâle gelirse' ölçütü). Üç hakem hemfikir.",
+      "oscillation": false,
+      "plan": {
+        "action": "Daha hızlı bir bağlantı sağlanamıyorsa yayın ayarını yükleme hızına pay bırakacak düzeye indirin (ör. 720p, yaklaşık 3 Mbps) ve yerel kayıt hesabını buna göre güncelleyin (3 Mbps ile 3 saat yaklaşık 4 GB). Daha hızlı hat sağlanacaksa hızını, kimin hangi tarihe kadar ayarlayacağını 7. bölüme yazın. 7 Mayıs provasına seçilen ayarla uçtan uca yayın testi satırı ekleyin.",
+        "location": "6. Canlı yayın; 1. Yer ve salonlar; 7. Görevler ve takvim (7 Mayıs satırı)",
+        "author_input_needed": "Etkinlik günü daha hızlı bir bağlantı sağlanabiliyor mu (yükleme hızı kaç Mbps)? Sağlanamıyorsa 720p ve yaklaşık 3 Mbps kabul mü?"
+      }
+    },
+    {
+      "ledger_id": "I-004",
+      "is_new": true,
+      "title": "Kitapçık, içeriği toplanmadan iki gün önce baskıya veriliyor",
+      "severity": "kritik",
+      "category": "Amaca uygunluk / Yapı (takvim sırası)",
+      "merged_from": [
+        "A-4",
+        "B-9",
+        "E-6"
+      ],
+      "decision": "kabul",
+      "rationale": "Baskı 28 Nisan'da, özet ve biyografilerin toplanması 30 Nisan'da. Plan izlenirse iş yapılamaz, bu yüzden B'nin 'major' derecesi 'kritik'e yükseltildi.",
+      "oscillation": false,
+      "plan": {
+        "action": "Özet ve biyografilerin toplanma tarihini baskıdan en az bir hafta önceye alın (ör. 19–21 Nisan). Araya dizgi ve son kontrol satırı ekleyin. Baskıya verme tarihinden sonra 'kitapçıkların matbaadan teslim alınması' ve 'kayıt masasına teslimi' satırlarını tarih ve sorumluyla yazın.",
+        "location": "7. Görevler ve takvim (28 Nisan ve 30 Nisan satırları)",
+        "author_input_needed": "Matbaanın teslim süresi kaç gün; kitapçıklar en geç hangi gün elde olmalı?"
+      }
+    },
+    {
+      "ledger_id": "I-005",
+      "is_new": true,
+      "title": "Nakit akışı plansız: kapora gelirden önce ödeniyor, dekanlık desteği etkinlikten sonra geliyor",
+      "severity": "kritik",
+      "category": "Amaca uygunluk (bütçe / nakit akışı)",
+      "merged_from": [
+        "A-5",
+        "A-6",
+        "B-6",
+        "E-4"
+      ],
+      "decision": "kabul",
+      "rationale": "12 Nisan'da 45.000 TL'yi karşılayacak hiçbir gelir yok; ilk tahsilat 26–30 Nisan. Etkinliğe kadar en fazla 212.000 TL toplanabiliyor, giderler ise 310.000 TL; yaklaşık 98.000 TL'nin nasıl karşılanacağı yazılmamış. 'Para yetmezse' ölçütünü gerçekleştirir ve bölüm başkanı bunu sormak zorunda kalır. Önerilen Markdown tablosu teslim biçimine uygun.",
+      "oscillation": false,
+      "plan": {
+        "action": "5. bölüme tarih sıralı bir nakit akışı tablosu ekleyin: başlangıç bakiyesi, her tahsilat ve ödeme (tarih, tutar, kaynak) ve işlem sonrası bakiye. Kaporanın kaynağını yazın ya da tarihini sponsor ödemelerinden sonraya alın. İkramın kalan %50'sinin ve diğer kalemlerin ödeme tarihlerini, etkinlik sonrasına kalanlar için hangi tedarikçiden vade alındığını belirtin. Tabloyu I-006 ve I-007'deki düzeltilmiş tutarlarla kurun.",
+        "location": "5. Bütçe (gelir tablosunun altı); 7. Görevler ve takvim (12 Nisan satırı)",
+        "author_input_needed": "12 Nisan'da kaporayı karşılayacak bir kaynak (topluluk kasası, dekanlık avansı) var mı, tutarı ne? Hangi tedarikçiler etkinlik sonrası ödemeyi kabul etti ya da edebilir?"
+      }
+    },
+    {
+      "ledger_id": "I-006",
+      "is_new": true,
+      "title": "İkram 150 kişiye göre bütçelenmiş, hak sahipleri en az 201 kişi",
+      "severity": "kritik",
+      "category": "Doğruluk / Amaca uygunluk (bütçe)",
+      "merged_from": [
+        "A-7",
+        "B-4",
+        "E-3"
+      ],
+      "decision": "kabul",
+      "rationale": "3. bölüm ikramı bütün katılımcılara ve gönüllülere veriyor: 180 + 21 = 201 kişi; kurul ve konuşmacılarla 216'yı geçer. 600 TL'den yalnızca 201 kişi 120.600 TL eder, yani en az 30.600 TL açık çıkar ve kapora tutarı da değişir. 'Para yetmezse' ölçütünü gerçekleştirir.",
+      "oscillation": false,
+      "plan": {
+        "action": "İkram satırına kimlerin dahil olduğunu yazın (katılımcı + gönüllü + kurul + konuşmacı/eğitmen) ve kişi sayısını I-001'de kesinleşen kontenjana göre hesaplayın. Tutarı, gider toplamını ve %50 kaporayı güncelleyin. Açığın hangi kalemden kısılarak ya da hangi kaynakla kapatılacağını belirtin. Kesin sayının firmaya bildirileceği tarihi ve sorumlusunu takvime ekleyin.",
+        "location": "5. Bütçe (gider tablosu, ikram satırı); 7. Görevler ve takvim (kapora satırı)",
+        "author_input_needed": "Kurul üyeleri ve konuşmacılar ikrama dahil mi; konuşmacı, atölye eğitmeni ve panelist toplam kaç kişi? Doğacak açık hangi kalemden ya da kaynaktan karşılanacak?"
+      }
+    },
+    {
+      "ledger_id": "I-007",
+      "is_new": true,
+      "title": "Gider toplamı 312.000 değil 310.000 TL; 'gelir ve gider eşittir' cümlesi yanlış",
+      "severity": "major",
+      "category": "Doğruluk",
+      "merged_from": [
+        "A-8",
+        "B-5",
+        "E-8"
+      ],
+      "decision": "kabul",
+      "rationale": "Kalemlerin toplamı 310.000 TL. B 'kritik' vermiş; hata tek başına para açığı doğurmadığı (2.000 TL fazla veriyor) ve asıl açık I-006'da izlendiği için 'major' yeterli. Yine de onay belgesindeki toplam yanlış olamaz.",
+      "oscillation": false,
+      "plan": {
+        "action": "I-001 ve I-006 düzeltmelerinden sonra gider tablosunu yeniden toplayın; toplam satırını ve 'Gelir ve gider birbirine eşittir' cümlesini gerçek sayılara göre yazın. Gelir ile gider arasında fark kalırsa tutarını ve nereye gittiğini (ör. beklenmeyen giderler) açıkça gösterin.",
+        "location": "5. Bütçe (gider tablosu toplam satırı ve altındaki cümle)",
+        "author_input_needed": "2.000 TL'lik fark tabloda unutulmuş bir kalem mi, yoksa yalnızca toplama hatası mı?"
+      }
+    },
+    {
+      "ledger_id": "I-008",
+      "is_new": true,
+      "title": "Panel (15:00–16:30) ile kapanış (16:15–17:00) 15 dakika çakışıyor",
+      "severity": "major",
+      "category": "Doğruluk / Açıklık",
+      "merged_from": [
+        "A-9",
+        "B-3",
+        "E-7"
+      ],
+      "decision": "kabul",
+      "rationale": "Çakışma metinde açık. B ve E 'kritik' vermiş; sorun etkinliği yapılamaz kılmıyor, para ya da yer açığı doğurmuyor, ama konuşmacılar ve yayın ekibi saatleri farklı anlar. Bu yüzden 'major'.",
+      "oscillation": false,
+      "plan": {
+        "action": "İki oturuma birbirini izleyen saatler verin (panel 15:00–16:15 ya da kapanış 16:30–17:15). 6. bölümdeki toplam yayın süresini yeni saatlere göre kontrol edin. Saatleri I-021'deki geçiş süreleriyle birlikte tek seferde düzenleyin.",
+        "location": "3. Program (tablonun son iki satırı); 6. Canlı yayın",
+        "author_input_needed": "Panel mi 16:15'te bitecek, kapanış mı 16:30'a kayacak?"
+      }
+    },
+    {
+      "ledger_id": "I-009",
+      "is_new": true,
+      "title": "Gönüllü eğitimi '5 Mayıs Perşembe' yazılmış; 5 Mayıs 2027 Çarşamba",
+      "severity": "major",
+      "category": "Doğruluk",
+      "merged_from": [
+        "A-10",
+        "B-8",
+        "E-12"
+      ],
+      "decision": "kabul",
+      "rationale": "8 Mayıs 2027 Cumartesi olduğuna göre 5 Mayıs Çarşamba'dır. Hata iki bölümde de var. Eğitime gelmeyen görev alamadığı için yanlış anlama etkinlik günü gönüllü eksiğine yol açabilir.",
+      "oscillation": false,
+      "plan": {
+        "action": "Eğitimin gününü kesinleştirip 4. bölümde ve 7. bölümdeki satırda aynı tarih, gün adı ve saatle yazın.",
+        "location": "4. Gönüllüler; 7. Görevler ve takvim (5 Mayıs satırı)",
+        "author_input_needed": "Eğitim 5 Mayıs Çarşamba mı, 6 Mayıs Perşembe mi?"
+      }
+    },
+    {
+      "ledger_id": "I-010",
+      "is_new": true,
+      "title": "Canlı yayın sorumlusu 6. ve 8. bölümde Selin, takvimde Deniz",
+      "severity": "major",
+      "category": "Doğruluk / Açıklık (tutarlılık)",
+      "merged_from": [
+        "A-11",
+        "B-10",
+        "E-11"
+      ],
+      "decision": "kabul",
+      "rationale": "Çelişki metinde açık. Deniz aynı gün salonlardan ve kayıt masasından da sorumlu. 'İki kişi farklı şeyler anlarsa' ölçütünü gerçekleştirir.",
+      "oscillation": false,
+      "plan": {
+        "action": "Canlı yayın için tek bir sorumlu belirleyip 6., 7. ve 8. bölümlerde aynı adı yazın. İki kişi görev alacaksa her birinin işini ve aksaklıkta kimin karar vereceğini satırlara ekleyin. 7 Mayıs provasında yayın düzeneğinden kimin sorumlu olduğunu da belirtin.",
+        "location": "6. Canlı yayın; 7. Görevler ve takvim (7 ve 8 Mayıs satırları); 8. Riskler",
+        "author_input_needed": "Etkinlik günü canlı yayını kim yönetecek: Selin mi, Deniz mi?"
+      }
+    },
+    {
+      "ledger_id": "I-011",
+      "is_new": true,
+      "title": "Sponsor çekilmesi önlemi yetersiz: 20.000 TL en küçük sponsor payının yarısı",
+      "severity": "major",
+      "category": "Amaca uygunluk (risk planı)",
+      "merged_from": [
+        "A-12",
+        "B-13",
+        "E-9",
+        "D-1"
+      ],
+      "decision": "kabul",
+      "rationale": "Sponsor payları 40.000, 60.000 ve 80.000 TL; beklenmeyen giderler 20.000 TL, yani önlem işe yaramıyor. D-1 aynı ilişkiyi açıklık sorunu olarak görüp kalemin bu riske ayrıldığının yazılmasını öneriyor. Kalem riski karşılamadığı için o çözüm alınmadı; bulgu bu kayıtta ele alınıyor.",
+      "oscillation": false,
+      "plan": {
+        "action": "Risk satırını gerçekçi bir önlemle yeniden yazın: 40.000, 60.000 ve 80.000 TL kayıp için hangi giderlerin hangi sırayla ve ne kadar kısılacağı ya da hangi yedek kaynağın kullanılacağı; kararı kimin, en geç hangi tarihte vereceği. Mali karar için Mert'i de sorumlu olarak ekleyin. Sözleşmede cayma koşulu varsa belirtin.",
+        "location": "8. Riskler (sponsor satırı); 5. Bütçe (beklenmeyen giderler satırı)",
+        "author_input_needed": "Bir sponsor çekilirse hangi kalemler hangi sırayla kısılabilir; yedek sponsor ya da başka kaynak var mı? Sözleşmelerde cayma koşulu var mı?"
+      }
+    },
+    {
+      "ledger_id": "I-012",
+      "is_new": true,
+      "title": "Dekanlık riski: oran yanlış (dörtte bir değil yaklaşık üçte bir), kiralama vadesi 100.000 TL'yi kapatmıyor",
+      "severity": "major",
+      "category": "Doğruluk / Amaca uygunluk (risk planı)",
+      "merged_from": [
+        "A-13",
+        "B-14",
+        "E-10"
+      ],
+      "decision": "kabul",
+      "rationale": "100.000 / 312.000 yaklaşık %32'dir. Kiralama kalemi 72.000 TL olduğundan vade tek başına gecikmeyi karşılamaz. Ayrıca destek zaten etkinlikten sonra geldiği için vade ihtiyacı olağan senaryoda da var; o kısım I-005'te çözülüyor.",
+      "oscillation": false,
+      "plan": {
+        "action": "Oranı güncel gelir toplamından hesaplayıp düzeltin ('yaklaşık üçte biri'). Önlemi I-005'teki nakit akışı tablosuna bağlayın: gecikme hâlinde hangi tedarikçiden hangi tutar için vade alınacağını ve kalan tutarın kaynağını yazın.",
+        "location": "8. Riskler (dekanlık satırı)",
+        "author_input_needed": "Kiralama dışında hangi tedarikçilerden, hangi tutar için vade alınabilir?"
+      }
+    },
+    {
+      "ledger_id": "I-013",
+      "is_new": true,
+      "title": "Kapıda ücret: gelmeyenler yüzünden gelir riski, tahsilat ve makbuz düzeni tanımsız",
+      "severity": "major",
+      "category": "Eksiksizlik / Amaca uygunluk",
+      "merged_from": [
+        "A-14",
+        "B-15",
+        "E-15"
+      ],
+      "decision": "kabul",
+      "rationale": "32.000 TL ancak 160 kişinin hepsi gelip öderse toplanır; bütçe %100 katılım varsayıyor. Ödeme yöntemi, parayı kimin aldığı ve dekanlığa gidecek ödeme evrakı yazılmamış. Kayıt düşük kalırsa bütçenin ne zaman ve kimce güncelleneceği de yok. Masa sayısı ve 30 dakikalık süre I-016'da, yedek liste kuralı I-014'te izleniyor.",
+      "oscillation": false,
+      "plan": {
+        "action": "Ücreti kayıt sırasında önceden alın ya da kapıda ödemeyi koruyup bütçede gelmeme payı ayırın. Tahsilatın sorumlusunu, ödeme yöntemini, makbuz düzenini ve paranın kime/hangi hesaba teslim edileceğini 2. bölüme yazın. 8. bölümdeki 'kayıtlar kontenjanın altında kalır' satırına bütçenin hangi eşikte, hangi tarihte ve kim tarafından güncelleneceğini ekleyin.",
+        "location": "2. Katılım ve kayıt; 5. Bütçe (kayıt ücretleri satırı); 8. Riskler (son satır)",
+        "author_input_needed": "Ücret kayıt sırasında önceden alınabilir mi? Kapıda alınacaksa ödeme yöntemi ne, makbuzu kim düzenleyecek, para kime ya da hangi hesaba teslim edilecek?"
+      }
+    },
+    {
+      "ledger_id": "I-014",
+      "is_new": true,
+      "title": "Yedek liste ve 20 ücretsiz yer için kural ve sorumlu yok",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "merged_from": [
+        "A-17"
+      ],
+      "decision": "kabul",
+      "rationale": "Yedek listeyi kimin tutacağı, yedeklerin ne zaman ve nasıl çağrılacağı, ücretsiz yerlerin hangi ölçüte göre verileceği yazılmamış. B-15 ve E-15 de yedek liste çağrısına değiniyor (I-013).",
+      "oscillation": false,
+      "plan": {
+        "action": "2. bölüme yedek listenin sorumlusunu, çağrı sırasını, son çağrı tarihini ve bildirim yolunu ekleyin. 20 ücretsiz yerin dağıtım ölçütünü ve kimin karar verdiğini yazın.",
+        "location": "2. Katılım ve kayıt",
+        "author_input_needed": "20 ücretsiz yer hangi ölçüte göre verilecek; yedek listeyi kim yönetecek ve son çağrı hangi tarihte yapılacak?"
+      }
+    },
+    {
+      "ledger_id": "I-015",
+      "is_new": true,
+      "title": "Takvimde bütçe kalemlerinin ve hazırlık işlerinin çoğu için tarih ve sorumlu yok",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "merged_from": [
+        "A-15",
+        "B-12",
+        "E-14"
+      ],
+      "decision": "kabul",
+      "rationale": "Kalite çıtası her işin ne zaman ve kimce yapılacağının bilinmesini istiyor. Kiralama, konuşmacı rezervasyonları, ikram sözleşmesi, tişört, afiş ve yaka kartı, yayın operatörü, sponsor tahsilat takibi, gönüllü seçimi ve etkinlik günü görevleri takvimde yok. E-14'ün kurulun diğer beş üyesine ilişkin kısmı I-017'de izleniyor.",
+      "oscillation": false,
+      "plan": {
+        "action": "7. bölümdeki tabloya tarih ve sorumluyla şu satırları ekleyin: ses/ışık/kamera kiralama teyidi ve provadan önce ekipman teslimi; yayın operatörünün ayarlanması; konuşmacı yol ve konaklama rezervasyonları; ikram sözleşmesi, kesin sayı bildirimi ve kalan %50 ödemesi; tişört siparişi ve teslimi; afiş ve yaka kartı baskısı (afiş 29 Mart duyurusundan önce); sponsor ödemelerinin takibi; gönüllülerin seçimi ve görevlere atanması; atölye listelerinin bildirilmesi; etkinlik günü ikram, fotoğraf, konuşmacı karşılama ve kasa sorumluları.",
+        "location": "7. Görevler ve takvim",
+        "author_input_needed": "Bu işlerin her biri için tarih ve sorumlu kim? Kiralık ekipman hangi gün ve saatte teslim edilecek?"
+      }
+    },
+    {
+      "ledger_id": "I-016",
+      "is_new": true,
+      "title": "Gönüllü çizelgesi ve kayıt masası akışı yok; 30 dakikada 180 giriş ve 160 tahsilat planlanıyor",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "merged_from": [
+        "B-11"
+      ],
+      "decision": "kabul",
+      "rationale": "Gönüllülerin hangi saatte nerede duracağı ve kaç kayıt masası kurulacağı belli değil. Yarım saatlik kayıt aralığı kapıda tahsilatla birlikte açılışı geciktirebilir (E-15 de değiniyor). Gönüllüler henüz seçilmediyse çizelge rol bazında yazılabilir.",
+      "oscillation": false,
+      "plan": {
+        "action": "4. bölüme görev, yer, saat ve kişi sayısını gösteren bir gönüllü çizelgesi tablosu ekleyin (adlar belli değilse rol bazında). Kayıt masası sayısını, masadaki ekibi ve işlem adımlarını (liste kontrolü, ödeme, yaka kartı, kitapçık) yazın. Süre yetmiyorsa kayıt aralığını uzatın ve program tablosunu buna göre düzeltin.",
+        "location": "4. Gönüllüler; 3. Program (09:30–10:00 satırı)",
+        "author_input_needed": "Kaç kayıt masası kurulacak; 12 kişinin kaçı masada, kaçı salonlarda görev alacak?"
+      }
+    },
+    {
+      "ledger_id": "I-017",
+      "is_new": true,
+      "title": "Dokuz kişilik kuruldan yalnızca dört ön ad geçiyor; rol ve iletişim bilgisi yok",
+      "severity": "minor",
+      "category": "Açıklık",
+      "merged_from": [
+        "A-16"
+      ],
+      "decision": "kabul",
+      "rationale": "Kurula yeni katılan gönüllüler Mert, Selin, Deniz ve Ece'nin kim olduğunu, onlara nasıl ulaşacağını ve gönüllüleri kimin yönettiğini bilmiyor. E-14 de diğer beş üyenin rolünün tanımsız olduğunu belirtiyor.",
+      "oscillation": false,
+      "plan": {
+        "action": "Girişten sonra kısa bir kurul tablosu ekleyin: ad soyad, rol ve iletişim yolu. Gönüllü koordinatörünü belirtin.",
+        "location": "Giriş (1. bölümden önce)",
+        "author_input_needed": "Dokuz kurul üyesinin adları, rolleri ve iletişim yolları neler; gönüllü koordinatörü kim?"
+      }
+    },
+    {
+      "ledger_id": "I-018",
+      "is_new": true,
+      "title": "Salon tahsisinin kapsadığı alan, tarih ve saatler yazılmamış",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "merged_from": [
+        "A-18"
+      ],
+      "decision": "kabul",
+      "rationale": "Plan fuayeyi, 5 Mayıs'ta amfiyi (eğitim) ve 7 Mayıs'ta salonları (kurulum) da kullanıyor; bunların 15 Mart tahsisine dahil olup olmadığı belli değil. Dahil değilse sorun 'yer yetmezse' ölçütüne girer ve derece yükseltilmelidir.",
+      "oscillation": false,
+      "plan": {
+        "action": "1. bölümde tahsis edilen her alan için tarih ve saat aralığını yazın. Fuaye, eğitim günü ya da kurulum günü tahsise dahil değilse ek tahsis başvurusunu tarih ve sorumluyla 7. bölüme ekleyin.",
+        "location": "1. Yer ve salonlar; 7. Görevler ve takvim",
+        "author_input_needed": "15 Mart tarihli tahsis hangi alanları, hangi tarih ve saatlerde kapsıyor; fuaye, eğitim günü ve 7 Mayıs dahil mi?"
+      }
+    },
+    {
+      "ledger_id": "I-019",
+      "is_new": true,
+      "title": "Fatura teslimi 19 Mayıs'a konmuş; o gün resmî tatil",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "merged_from": [
+        "E-13"
+      ],
+      "decision": "kabul",
+      "rationale": "19 Mayıs (Atatürk'ü Anma, Gençlik ve Spor Bayramı) resmî tatildir; dekanlık kapalı olacağından teslim o gün yapılamaz. 100.000 TL'lik ödeme bu teslime bağlı.",
+      "oscillation": false,
+      "plan": {
+        "action": "Teslim tarihini bir iş gününe alın (18 Mayıs Salı ya da 20 Mayıs Perşembe) ve aynı tarihi I-005'teki nakit akışı tablosunda kullanın. Faturaların etkinlikten sonra hangi tarihe kadar toplanıp kontrol edileceğini de satır olarak ekleyin.",
+        "location": "7. Görevler ve takvim (19 Mayıs satırı)",
+        "author_input_needed": null
+      }
+    },
+    {
+      "ledger_id": "I-020",
+      "is_new": true,
+      "title": "Bütçede kalem kırılımı, KDV durumu, tahsilat hesabı ve dekanlık faturalarının kapsamı yok",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "merged_from": [
+        "E-16"
+      ],
+      "decision": "kabul",
+      "rationale": "Bölüm başkanının soru sormadan onaylayabilmesi için bu bilgiler gerekli: baskı ve kiralama kalemlerinin kapsamı, amfide ses sistemi varken neden ses kiralandığı, tutarların KDV'li olup olmadığı, 100.000 TL'nin hangi faturalara karşılık geldiği. Bu, kapsam dışı sayılan 'fiyatların piyasaya uygunluğu' değil, kalemlerin tanımıdır.",
+      "oscillation": false,
+      "plan": {
+        "action": "Gider tablosunda baskı ve kiralama satırlarına adet ve kapsam yazın; ses kiralamanın gerekçesini bir cümleyle belirtin. Tablonun altına tutarların KDV durumunu, gelirlerin hangi hesapta toplanacağını ve dekanlık desteğine konu olacak faturaların hangi kalemlerden, kimin adına kesileceğini not olarak ekleyin.",
+        "location": "5. Bütçe (gelir ve gider tabloları ile altlarındaki notlar)",
+        "author_input_needed": "Baskı adetleri ve kiralama kapsamı nedir; tutarlar KDV dahil mi; gelirler hangi hesapta toplanacak; dekanlık hangi kalemlerin faturasını, kimin adına kesilmiş olarak kabul ediyor?"
+      }
+    },
+    {
+      "ledger_id": "I-021",
+      "is_new": true,
+      "title": "Açılıştan atölyelere ve konuşmalar arasında geçiş süresi yok",
+      "severity": "minor",
+      "category": "Açıklık",
+      "merged_from": [
+        "E-17"
+      ],
+      "decision": "kabul",
+      "rationale": "Açılış 10:45'te bitiyor, atölyeler aynı dakikada başka salonlarda başlıyor; 3 × 30 dakikalık blokta konuşmacı değişimi payı da yok. Program gün içinde sarkabilir, ama etki sınırlı.",
+      "oscillation": false,
+      "plan": {
+        "action": "Açılışı 10:00–10:35 yapın ya da 10:45'ten sonra 10 dakikalık salon değişimi arası ekleyin. Konuşma dilimlerinin 25 dakika sunum + 5 dakika geçiş olarak işleyeceğini tablo altına not düşün. Saat değişikliklerini I-008 ile birlikte yapın.",
+        "location": "3. Program (tablo ve altındaki paragraf)",
+        "author_input_needed": null
+      }
+    },
+    {
+      "ledger_id": "I-022",
+      "is_new": true,
+      "title": "Canlı yayının hangi platformdan yapılacağı yazılmamış",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "merged_from": [
+        "D-2"
+      ],
+      "decision": "kabul",
+      "rationale": "Yayın ekibinin, duyuruyu yapanın ve yerel kaydı sonradan yükleyecek kişinin platformu bilmesi gerekir; tek cümlelik bir ekleme yeterli.",
+      "oscillation": false,
+      "plan": {
+        "action": "6. bölüme yayının hangi platform ve hesap üzerinden yapılacağını, bağlantının katılımcılara nerede duyurulacağını yazın.",
+        "location": "6. Canlı yayın",
+        "author_input_needed": "Yayın hangi platformda ve hangi hesaptan yapılacak?"
+      }
+    }
+  ],
+  "resolved": [],
+  "notes_for_user": "Plan bu hâliyle uygulanamıyor: beşi kritik kapasite, yayın ve para sorunu (amfi ve atölye kapasitesi, yayın bit hızı, ikram sayısı, nakit akışı), biri kitapçık takvimi olmak üzere altı kritik kayıt var; kalan 16 kayıt major ya da minor. Önce I-001'deki kontenjan/salon kararını verin, çünkü atölye, ikram, gider toplamı ve kayıt geliri sayıları ona bağlı; kayıtların çoğunda yalnızca sizin bilebileceğiniz bilgiler için kısa sorular var. Beş hakemden dördünün raporu geldi; D 'kabul' dedi ama diğer üçünün bulguları metinle doğrulandığı için tur kararı büyük revizyon."
+}

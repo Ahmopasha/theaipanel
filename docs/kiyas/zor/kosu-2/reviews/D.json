@@ -1,0 +1,44 @@
+{
+  "verdict": "kabul",
+  "summary": "Metin görev tanımında belirtilen amaca ulaşmaktadır. Okur, etkinliğin nasıl planlandığını ve bütçeyi onaylayacak şekilde detaylı bilgilerle karşı karşıya kalır. Metin net, eksiksiz ve yapısal olarak iyi hazırlanmıştır.",
+  "strengths": [
+    "Metin, etkinliğin tüm önemli yönlerini kapsamlı bir şekilde açıklamaktadır (yer, kayıt, program, bütçe, risk yönetimi vb.).",
+    "Okurun ihtiyaç duyacağı tüm bilgiler açık ve anlaşılır bir şekilde sunulmuştur.",
+    "Bütçe ve giderlerin dengeli bir şekilde sunulması, bölüm başkanının onay sürecinde zorlanmasını önler."
+  ],
+  "findings": [
+    {
+      "id": "D-1",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "5. Bütçe",
+      "quote": "Beklenmeyen giderler | 20.000 TL",
+      "problem": "Beklenmeyen giderler kaleminin, risk yönetimi kapsamında belirtilen 'sponsor çekilmesi' senaryosuyla nasıl bağlandığı net değil.",
+      "suggestion": "Bütçe bölümünde 'beklenmeyen giderler' kaleminin, risk yönetimi bölümünde belirtilen 'sponsor çekilmesi' durumu için ayrılmış bir fon olduğunu açıkça belirtmek faydalı olur.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "D-2",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "6. Canlı yayın",
+      "quote": "Yayın 1080p çözünürlükte ve 6 Mbps bit hızıyla Büyük Amfi'nin kablolu ağından yapılır.",
+      "problem": "Canlı yayın için kullanılan platform veya dağıtım yöntemi (örneğin YouTube, Twitch, özel sunucu) belirtilmemiştir.",
+      "suggestion": "Canlı yayın için seçilen platform veya dağıtım yöntemi belirtilerek okurun daha iyi bir fikri olur.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "D-3",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "7. Görevler ve takvim",
+      "quote": "26 Nisan Pazartesi | Kaydın kapanması, atölye listelerinin çıkarılması | Deniz",
+      "problem": "Atölye listelerinin çıkarılması işleminin nasıl ve hangi kriterlere göre yapıldığı net değil.",
+      "suggestion": "Atölye listelerinin çıkarılması süreci (örneğin, kayıt sırasında tercihlerin analiz edilmesi) detaylandırılmalıdır.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

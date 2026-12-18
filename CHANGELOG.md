@@ -4,6 +4,34 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları).
 
+## [0.12.3.2] - 2026-12-18
+
+Kanıt sürümü: panelin tek bir modele göre ne kazandırdığının gerçek modellerle ilk ölçümü. Panelin davranışı
+değişmedi; yeni olan belge, ham kayıtlar ve tabloları yeniden hesaplayan betiktir. TheAIWorkers (0.1.4) ve VS Code
+eklentileri (0.1.1) değişmedi.
+
+### Eklendi
+- **[Tek model mi, panel mi?](docs/tek-model-ve-panel.md)** İki metin, aynı görev tanımı ve ölçütle üçer kez
+  incelendi; tek hakemin, bütün hakemlerin ve editörün planının sonuçları karşılaştırıldı. Birinci metin yedi sorunlu
+  yedekleme örneğidir (`new --showcase`); ikincisi bu ölçüm için yazılmış, 13 sorunu bölümler arasına saklanmış 821
+  kelimelik bir düzenleme planıdır. Özet: güçlü modeller iki örnekte de sorunların neredeyse hepsini tek başına buldu
+  (kolay örnekte üçü de 7/7; zor örnekte Gemini 13/13, Codex ve Claude 12/13), yani panel bilinen sorun sayısını
+  belirgin biçimde artırmadı. Fark yerel küçük modelde (2–3/7 ve 0–1/13, kritik sorun yok), anahtarda olmayan ek
+  bulguların genişliğinde ve düzeltme önerilerinde görüldü. Editör gerçek hiçbir sorunu elemedi; hatalı düzeltme
+  önerilerini altı koşunun beşinde ayıkladı, birinde plana aldı ve son metne yeni bir hata girdi. Bedeli beş kat çağrı
+  ve yaklaşık 1,5 ile 3 kat süre. Sınırlar sayfanın sonunda: iki metin, üçer koşu, tek değerlendirici, tavan etkisi.
+- **Ham kayıtlar ve puanlama** (`docs/kiyas/` ve `docs/kiyas/zor/`): her koşunun istemleri, hakem raporları, editör
+  kaydı, karar dosyası, düzeltme raporu, son metni ve çağrı kayıtları; koşulardan önce yazılmış puanlama kuralları ve
+  her bulgunun sınıflandırması. Zor örneğin metni, görev tanımı ve cevap anahtarı `docs/kiyas/zor/ornek/` altındadır.
+- **`scripts/kiyas.py`** (kaynak depoda): sayfadaki tabloları ham kayıtlardan ve puanlama dosyasından yeniden
+  hesaplar; model çağırmaz (`--veri docs/kiyas/zor` ikinci örnek içindir). `tests/test_kiyas.py` sayfadaki tabloların bu
+  hesapla aynı olduğunu ve cevap anahtarlarının hiçbir isteme girmediğini denetler.
+
+### Değişti
+- **Vitrin örneğinin cevap anahtarı** (`new --showcase` ile gelen `cevap-anahtari.md`): bilerek konan yedi sorun aynı
+  kaldı. Ölçümde hakemlerin bulduğu ve elle denetlenince gerçek çıkan altı sorun ayrı bir bölüm olarak eklendi; böylece
+  bunları bulan bir hakem yanlış alarm sayılmaz. Güvenli olmayan `find -mtime` temizlik önerisi için de bir not var.
+
 ## [0.12.3.1] - 2026-12-18
 
 Düzeltme sürümü: 0.12.2'yi inceleyen iki dış incelemenin bulduğu hatalar. Üçü yazarın kararını ve panelin verdiği sözü

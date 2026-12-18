@@ -1,0 +1,193 @@
+# Tur 1 kararları. Önce editor.md'yi okuyun, sonra bu dosyayı düzenleyin ve
+#   theaipanel continue 2026-12-18_kosu-3
+# çalıştırın.
+# plan: editörün önerdiği maddeler. Kararınız `decision` alanındadır ve boş başlar: her maddeye
+#       `decision: kabul` ya da `decision: ret` yazın; action/location'ı düzeltebilirsiniz. Kararı boş
+#       madde varsa continue hiçbir şey uygulamaz. Yorum ya da boşluk eklemek karar sayılmaz.
+#       Kararı boş kalan maddelerin hepsini kabul etmek için (verdiğiniz retler korunur):
+#         theaipanel continue 2026-12-18_kosu-3 --accept-all
+# ask:  editörün size sorduğu kayıtlar. Her birine `decision: kabul` ya da `decision: ret`
+#       yazın. Kabul ettiğinizde `action` uygulanır: boşsa doldurun (editör plan önerdiyse
+#       dolu gelir; gerekirse düzeltin). Boş action ile kabul edilen kayıt continue'yu durdurur.
+# author_input: author_question'daki bilgiyi (yalnızca sizin bildiğiniz) buraya yazın;
+#       boş bırakırsanız düzeltici metne [YAZAR: ...] notu bırakır.
+# severity: her kaydın derecesini değiştirebilirsiniz (kritik | major | minor); madde listesi ve
+#       durma kuralı sizin seçtiğiniz dereceyle hesaplanır. reviewer_severity olan kayıtlarda
+#       editör bir hakemin kritik/major bulgusunu minor'a indirdi; son dereceyi siz seçin.
+# duplicate_of: I-xxx yazarsanız bu kayıt o kaydın tekrarı sayılır ve o kayda verdiğiniz son karar
+#       (kabul/ret) otomatik uygulanır; decision ve action yok sayılır.
+# note: isteğe bağlı açıklamanız; madde listesine işlenir. Kabul edilen maddelerde (plan, ask, user_items)
+#       düzelticiye de 'Yazarın notu' olarak iletilir; ret'lerde yalnızca madde listesine işlenir ve sonraki
+#       turlarda hakemlere ret gerekçesi olarak gösterilir.
+# user_items: kendi plan maddeleriniz. Her biri için action (zorunlu), location ve isteğe bağlı
+#       title, severity (varsayılan minor), note. Örnek:
+#         - action: "Özet'teki ... ifadesini ... olarak netleştir."
+#           location: "Özet, 2. cumle"
+round: 1
+plan:
+- id: P-01
+  ledger_id: I-001
+  severity: kritik
+  title: '`rm -rf /mnt/yedek/*` yeni yedek alınmadan önce bütün yedekleri siliyor'
+  action: '2. adımı kaldırın ve sırayı şöyle kurun: ön kontroller (I-007), hizmeti durdurma (I-005), kopyalama,
+    doğrulama (I-006), hizmeti başlatma, en son eski yedekleri temizleme. Kopyayı önce `/mnt/yedek/YYYY-AA-GG.kismi/`
+    adıyla alın; doğrulama geçince `mv` ile tarihli ada çevirin. Temizlik yalnızca doğrulama başarılıysa
+    yapılsın ve yalnızca saklama süresini (I-003''te netleşecek değer) aşan klasörleri ada göre silsin.
+    Önce silinecekleri listeleyen, sonra silen iki ayrı komut verin, örneğin:
+
+    `esik=$(date -d ''14 days ago'' +%F)`
+
+    `for d in /mnt/yedek/????-??-??; do [[ $(basename "$d") < $esik ]] && echo "$d"; done`
+
+    Liste doğruysa aynı döngüyü `echo` yerine `rm -rf -- "$d" "$d.sha256"` ile çalıştırın. ''Doğrulama
+    başarısızsa ya da rsync hata verdiyse hiçbir şeyi silmeyin'' uyarısını açıkça yazın.'
+  location: Adımlar, 2. adım (kaldırılacak) ve adım listesinin sonu (yeni temizlik adımı)
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-02
+  ledger_id: I-002
+  severity: kritik
+  title: Kapasite hesabı hem aritmetik olarak hem de yöntem olarak yanlış
+  action: '''Kapasite'' bölümünü yeniden yazın. Sabit ''460 GB'' iddiasını kaldırın. Formülü verin: gerekli
+    alan ≈ (saklanan yedek sayısı + 1) × `/srv/dosyalar` boyutu + büyüme payı. Kaynağın ölçülen boyutunu
+    ve yedek diskinin toplam kapasitesini ölçüm tarihiyle birlikte yazın. Okurun kendi ölçebilmesi için
+    `du -sh /srv/dosyalar` ve `df -h /mnt/yedek` komutlarını ekleyin. ''Boş alan kaynak boyutundan küçükse
+    yedeğe başlamayın'' durma koşulunu koyun (kontrol adımının kendisi I-007''de). Alan yetmiyorsa seçenek
+    olarak rsync''in `--link-dest` seçeneğini bir cümleyle anın; bu yazılım değişikliği olmadığı için
+    kapsam içindedir.'
+  location: Kapasite bölümü
+  author_question: '`/srv/dosyalar`''ın güncel boyutu ve `/mnt/yedek`''in toplam kapasitesi nedir? ''Günde
+    40 GB'' net büyüme mi, yoksa değişen veri mi? Her yedeğin tam kopya olması mı isteniyor?'
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-03
+  ledger_id: I-003
+  severity: kritik
+  title: 'Saklama süresi çelişiyor: girişte 14 gün, geri yüklemede 30 gün'
+  action: Tek bir saklama süresi belirleyin ve giriş, kapasite, temizlik komutu ve geri yükleme bölümlerinde
+    aynı değeri kullanın. 'Son 30 günün herhangi bir yedeği' cümlesini 'yalnızca yedek alınan tarihlere
+    ait klasörler vardır; mevcut yedekleri `ls /mnt/yedek/` ile listeleyin' anlamında yeniden yazın. Okurun
+    kaç klasör görmeyi beklemesi gerektiğini belirtin.
+  location: Giriş paragrafı; Geri yükleme, 1. cümle
+  author_question: Gerçek saklama süresi 14 gün mü, 30 gün mü?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-04
+  ledger_id: I-004
+  severity: kritik
+  title: Geri yükleme tarifi yanlış yere kopyalatıyor; tek dosya geri yükleme ve doğrulama adımları yok
+  action: '''Geri yükleme'' bölümünü numaralı adımlara çevirin:
+
+    1. `ls /mnt/yedek/` ile mevcut tarihleri listeleyip birini seçin.
+
+    2. `ls -l /mnt/yedek/YYYY-AA-GG/yol/dosya` ile dosyayı yedekte bulun; yedekteki yolun `/srv/dosyalar/`
+    altındaki yolla aynı olduğunu belirtin.
+
+    3. Asıl konumda dosya varsa önce koruyun: `cp -a /srv/dosyalar/yol/dosya /srv/dosyalar/yol/dosya.eski`.
+
+    4. Geri yükleyin: `rsync -a /mnt/yedek/YYYY-AA-GG/yol/dosya /srv/dosyalar/yol/dosya`.
+
+    5. Doğrulayın: `sha256sum` ile yedekteki ve geri yüklenen dosyanın özetlerini karşılaştırın, yedeğin
+    `.sha256` listesindeki (I-006) satırla eşleştiğini gösterin, `ls -l` ile sahip ve izinleri kontrol
+    edin.
+
+    Tüm dizinin geri yüklenmesi için ayrı kısa bir alt bölüm yazın: hizmeti durdurun, önce geçici bir
+    dizine açıp karşılaştırın, kaynak yolun sonundaki `/` işaretinin içeriği kopyaladığını açıklayın.
+    İlk kez yedek alan okura yedekten hemen sonra bir deneme geri yüklemesi önerin.'
+  location: Geri yükleme bölümü, 2. cümle ve bölümün tamamı
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-05
+  ledger_id: I-005
+  severity: kritik
+  title: '''Sistemi kapatın'' / ''Sistemi yeniden başlatın'' adımları uygulanamıyor'
+  action: '1. adımı hizmeti adıyla durduran komutla değiştirin: `sudo systemctl stop <hizmet>`. 5. adımı
+    `sudo systemctl start <hizmet>` ve ardından `systemctl status <hizmet>` ile çalıştığını doğrulama
+    olarak yazın. Kesintinin neden gerektiğini (tutarlı kopya, doğrulanabilir sağlama toplamı) ve yaklaşık
+    süresini bir cümleyle belirtin. ''Bir adım hata verirse de hizmeti yeniden başlatın'' notunu ekleyin.'
+  location: Adımlar, 1. ve 5. adım
+  author_question: Yedek sırasında durdurulması gereken hizmet ya da hizmetlerin systemd adı nedir? Yoksa
+    sunucunun gerçekten kapatılıp başka bir ortamdan yedek alınması mı kastediliyor?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-06
+  ledger_id: I-006
+  severity: major
+  title: Sağlama toplamı adımı çalıştırılabilir değil; rsync'in başarısı ve hedef klasör adı sabitlenmiyor
+  action: 'Adımların başında hedefi bir kez değişkene atayın ve her komutta onu kullanın: `HEDEF=/mnt/yedek/$(date
+    +%F)`. rsync''ten hemen sonra `echo $?` ile çıkış kodunun 0 olduğunu kontrol ettirin. 4. adımı somut
+    komutlarla yazın:
+
+    `cd /srv/dosyalar && find . -type f -exec sha256sum {} + > "$HEDEF.sha256"`
+
+    `cd "$HEDEF.kismi" && sha256sum -c --quiet "$HEDEF.sha256" && echo DOGRULANDI`
+
+    Beklenen çıktıyı belirtin: yalnızca DOGRULANDI. FAILED satırı varsa yedek tamamlanmış sayılmaz, klasör
+    `.kismi` adıyla kalır ve eski yedekler silinmez. Listenin hizmet durdurulmuşken üretilmesi gerektiğini
+    ve yedeğin yanında saklandığını yazın; geri yükleme doğrulaması (I-004) bu listeyi kullanacak.'
+  location: Adımlar, 3. ve 4. adım
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-07
+  ledger_id: I-007
+  severity: major
+  title: 'Ön koşullar eksik: yetki, `/mnt/yedek` bağlama kontrolü, boş alan kontrolü, hata durumunda ne
+    yapılacağı'
+  action: '''Adımlar''dan önce bir ''Ön koşullar'' bölümü ekleyin:
+
+    - Komutların root yetkisiyle çalıştırıldığını yazın (`sudo -i`).
+
+    - `/mnt/yedek`''in ne olduğunu bir cümleyle tanımlayın ve `findmnt /mnt/yedek` çıktısında beklenen
+    aygıtı ya da paylaşımı gösterin; bağlı değilse durulacağını ve nasıl bağlanacağını yazın.
+
+    - `df -h /mnt/yedek` ile `du -sh /srv/dosyalar` çıktılarını karşılaştırtın; boş alan bir tam kopyaya
+    yetmiyorsa durulacağını belirtin.
+
+    - Hata durumunda yapılacakları yazın: hiçbir şeyi silmeyin, hizmeti yeniden başlatın.'
+  location: Giriş ile Adımlar arasında yeni 'Ön koşullar' bölümü
+  author_question: '`/mnt/yedek` nedir (hangi aygıt ya da ağ paylaşımı) ve bağlı değilse hangi komutla
+    bağlanır?'
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-08
+  ledger_id: I-008
+  severity: major
+  title: Yedekleme sıklığı ve zamanı gövdede hiç geçmiyor
+  action: 'Giriş paragrafına sıklığı, zamanı ve saklamayı birlikte veren tek bir cümle ekleyin: yedeğin
+    hangi gün ve saatte alındığı, elle mi alındığı, saklama süresi ve buna göre `/mnt/yedek/` altında
+    kaç klasör bulunmasının beklendiği. Kapasite ve geri yükleme bölümlerindeki ifadeleri bu cümleyle
+    uyumlu hale getirin.'
+  location: Başlık altındaki giriş paragrafı
+  author_question: Yedek hangi gün ve saatte alınıyor; elle mi, zamanlanmış görevle mi?
+  author_input: ''
+  decision: kabul
+  duplicate_of: null
+  note: ''
+- id: P-09
+  ledger_id: I-009
+  severity: minor
+  title: '`rsync -a` ACL, genişletilmiş öznitelik ve sabit bağlantıları korumuyor'
+  action: Sunucu ACL, genişletilmiş öznitelik ya da sabit bağlantı kullanıyorsa yedekleme ve geri yükleme
+    komutlarında `rsync -aHAX` kullanın ve yedek diskinin dosya sisteminin bunları desteklediğini doğrulayın.
+    Kullanmıyorsa komutu olduğu gibi bırakın; istenirse '`-a` bu sunucu için yeterlidir' anlamında tek
+    bir cümle eklenebilir.
+  location: Adımlar, 3. adım (ve Geri yükleme'deki rsync komutları)
+  author_question: '`/srv/dosyalar` altında POSIX ACL, genişletilmiş öznitelik ya da sabit bağlantı kullanılıyor
+    mu?'
+  author_input: ''
+  decision: ret
+  duplicate_of: null
+  note: ''
+ask: []
+user_items: []

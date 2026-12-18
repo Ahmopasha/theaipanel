@@ -1,0 +1,54 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin genel hatlarıyla amaca uygun ancak kritik hatalar ve eksiklikler içeriyor. Kapasite hesabı hatalı, sistemi kapatma adımının gerekli olmaması ve geri yükleme sürecinde doğrulama eksikliği gibi sorunlar metnin kabul edilebilirliğini etkiliyor.",
+  "strengths": [
+    "İşlem adımları basit ve doğrudan ifade edilmiş.",
+    "Markdown formatı ve bölümleme okunabilirlik açısından iyi."
+  ],
+  "findings": [
+    {
+      "id": "A-1",
+      "severity": "kritik",
+      "category": "doğruluk",
+      "location": "Kapasite",
+      "quote": "Sunucu günde yaklaşık 40 GB yeni veri üretir. 14 günlük yedek için toplam 460 GB alan yeterlidir.",
+      "problem": "Günlük 40 GB * 14 gün = 560 GB olmalı, ancak metinde 460 GB yazıyor. Bu hata yedeğin alınamamasına veya veri kaybına neden olabilir.",
+      "suggestion": "Hesabı 40 GB * 14 = 560 GB olarak düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "A-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Adımlar",
+      "quote": "1. Sistemi kapatın.",
+      "problem": "Yedekleme sırasında sistemi kapatmak gerekli değildir. Bu adım kullanıcıya zorlayıcı ve riskli olabilir.",
+      "suggestion": "Bu adım silinip 'rsync' gibi sistem çalışırken çalışan yöntemler önerilmelidir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "A-3",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Geri yükleme",
+      "quote": "Geri yükleme için ilgili günün klasörünü /srv/dosyalar/ altına kopyalamanız yeterlidir.",
+      "problem": "Geri yükleme işlemi sonrasında dosyaların bütünlüğü kontrol edilmiyor. Başarısızlık ölçütlerinde 'geri yükleme beklenen yedeği bulamazsa' belirtilmiş ancak doğrulama adımı eksik.",
+      "suggestion": "Geri yükleme sonrası 'sha256sum' ile doğrulama adımı eklenmelidir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "A-4",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Adımlar",
+      "quote": "rsync -a /srv/dosyalar/ /mnt/yedek/$(date +%F)/",
+      "problem": "Kullanıcı, 'rsync' komutunun her gün yeni bir klasör oluşturduğunu bilmiyorsa, bu adımın 14 günlük yedeklemeyle nasıl uyum sağladığını anlayamayabilir.",
+      "suggestion": "Komutun her gün yeni bir klasör oluşturduğunu ve 14 günlük yedeklerin /mnt/yedek/ altında saklandığını açıklayınız.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Plan açık ve düzenli bir iskelete sahip olsa da mevcut hâliyle ne uygulanabilir ne de bütçe onayına hazırdır. Salon ve atölye kapasiteleri 180 kişilik kontenjanı karşılamamakta, ikram bütçesi kişi sayısının belirgin biçimde altında kalmakta, 12 Nisan kaporası ve etkinlik sonrası dekanlık ödemesi nedeniyle ciddi nakit akışı açığı doğmakta, canlı yayın bit hızı ağın yükleme hızını aşmakta, program kitapçığı içerikler toplanmadan baskıya verilmekte ve programda oturum çakışması bulunmaktadır. Bunlara ek olarak gider toplamında aritmetik hata, risk tablosunda hatalı oran/karşılık hesapları, 2027 takviminde tarih-gün uyuşmazlığı ve resmi tatil çakışması, sorumluluk çelişkisi ile eksik hazırlık görevleri giderilmelidir.",
+  "strengths": [
+    "Belge yapısı (yer, kayıt, program, gönüllüler, bütçe, canlı yayın, takvim, riskler) hem uygulayıcıların hem de bölüm başkanlığının aradığı bilgileri mantıklı bir sırada sunuyor.",
+    "Program, bütçe, görev takvimi ve risklerin Markdown tablolarıyla düzenlenmesi belgeyi hızlı taranabilir ve topluluğun ortak klasöründe güncellenebilir kılıyor.",
+    "Gönüllü görev dağılımı toplamı (12+3+4+2 = 21), tişört adedi hesabı (9 kurul üyesi + 21 gönüllü = 30), yerel kayıt depolama hesabı (6 Mbps ile 3 saat ≈ 8 GB < 32 GB) ve yerel kayıt yedeklemesi gibi ayrıntılar tutarlı kurgulanmış."
+  ],
+  "findings": [
+    {
+      "id": "E-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "1. Yer ve salonlar; 2. Katılım ve kayıt; 3. Program",
+      "quote": "Açılış konuşmasını, paneli ve kapanışı bütün katılımcılar Büyük Amfi'de birlikte izler.",
+      "problem": "Kontenjan 180 katılımcı (ayrıca düzenleme kurulu, gönüllüler ve konuşmacılar hariç) olarak belirlenmişken Büyük Amfi yalnızca 120 koltukludur. Ortak oturumlarda en az 60 katılımcı dışarıda veya ayakta kalacağından plan 'yer yetmezse' başarısızlık ölçütüne doğrudan takılmaktadır.",
+      "suggestion": "Kontenjanı Büyük Amfi kapasitesine göre düşürün (ör. konuşmacı ve görevliler de hesaba katılarak en fazla 110–120 katılımcı), ya da en az 200+ kişilik daha büyük bir salon tahsis edin; alternatif olarak D-201/D-202'ye canlı görüntü aktarımı yapılacaksa bunu açıkça planlayıp 'bütün katılımcılar Büyük Amfi'de birlikte izler' ifadesini güncelleyin. Kontenjan değişirse kayıt geliri ve ikram bütçesini de buna göre yeniden hesaplayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-2",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "1. Yer ve salonlar; 2. Katılım ve kayıt; 3. Program",
+      "quote": "Katılımcılar atölye tercihlerini kayıt sırasında bildirir. Her katılımcı gün içinde en az bir atölyeye katılır.",
+      "problem": "Atölyeler 30'ar kişilik iki sınıfta (D-201 ve D-202) ve günde yalnızca iki zaman diliminde (10:45–12:15 ve 13:15–14:45) toplam 4 atölye olarak planlanmıştır. Toplam atölye kapasitesi 4 × 30 = 120 kişidir; 180 katılımcının tamamının en az bir atölyeye katılması matematiksel olarak imkânsızdır (en az 60 kişi açıkta kalır).",
+      "suggestion": "Kontenjanı 120 kişiye indirin, ek bilgisayar sınıfı/atölye saati ekleyerek kapasiteyi en az 180'e çıkarın (ör. üçüncü bir 30 kişilik sınıf veya üçüncü bir atölye dilimi), ya da 'her katılımcı en az bir atölyeye katılır' taahhüdünü kaldırıp atölye kontenjanının 120 kişiyle sınırlı olduğunu ve kayıt sırasına göre atanacağını açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "3. Program; 5. Bütçe",
+      "quote": "| İkram: öğle yemeği ve kahve arası (150 kişi × 600 TL) | 90.000 TL |",
+      "problem": "Bölüm 3'te öğle yemeği ve kahve arası ikramının bütün katılımcılara ve gönüllülere verileceği belirtiliyor. Yalnızca katılımcılar (180) ve gönüllüler (21) toplam 201 kişi eder; 9 düzenleme kurulu üyesi ve en az 6 konuşmacı (atölye eğitmenleri ve panelistler dâhil daha fazla olabilir) eklendiğinde sayı 216'nın üzerine çıkar. 150 kişilik bütçe yalnızca katılımcı ve gönüllüler için bile 51 kişi (30.600 TL), kurul ve konuşmacılarla en az 66+ kişi (~39.600+ TL) açık verir ve bütçenin onaylanmasını engeller.",
+      "suggestion": "İkram kişi sayısını tüm hak sahipleriyle (katılımcılar + 21 gönüllü + 9 kurul üyesi + konuşmacılar/eğitmenler) tutarlı hâle getirin. Mevcut 180 kontenjan korunuyorsa ikram bütçesini en az 216+ kişi üzerinden güncelleyip (ve %50 kapora tutarını da buna göre düzeltip) doğacak bütçe açığını nasıl kapatacağınızı belirtin; ya da kontenjanı düşürüyorsanız yeni sayıya göre tabloyu revize edin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-4",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "5. Bütçe; 7. Görevler ve takvim",
+      "quote": "| 12 Nisan Pazartesi | İkram firmasına %50 kapora ödenmesi (45.000 TL) | Mert |",
+      "problem": "Ciddi bir nakit akışı açığı vardır: 12 Nisan'da ikram firmasına 45.000 TL kapora ödenmesi planlanmış, ancak ilk gelir olan sponsor ödemeleri 26–30 Nisan haftasında, kayıt ücretleri (32.000 TL) 8 Mayıs sabahı, dekanlık desteği (100.000 TL) ise etkinlikten sonra fatura teslimiyle gelmektedir. 12 Nisan tarihinde elde hiç nakit yoktur. Ayrıca etkinlik gününe kadar toplanabilecek en fazla nakit 212.000 TL (180.000 + 32.000 TL) iken giderler 310.000 TL (beklenmeyen giderler hariç 290.000 TL, ikram düzeltilince daha da yüksek) olduğundan dekanlık desteği gelene kadar en az 78.000–98.000+ TL'lik ödemenin nasıl finanse edileceği belirsizdir.",
+      "suggestion": "Bütçe bölümüne tarih bazlı bir nakit akışı (giriş/çıkış) tablosu ekleyin. İkram kaporası tarihini sponsor ödemelerinden sonraya (Mayıs başına) çekin veya sponsor ödeme takvimini öne alın; topluluk kasasından/ön avanstan karşılanacak tutar varsa açıkça yazın. Ayrıca 100.000 TL'lik dekanlık desteği ödenene kadar hangi tedarikçilere (ikram kalan %50, kiralama, baskı vb.) vadeli ödeme yapılacağını ve vade koşullarını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-5",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "1. Yer ve salonlar; 6. Canlı yayın",
+      "quote": "Yayın 1080p\nçözünürlükte ve 6 Mbps bit hızıyla Büyük Amfi'nin kablolu ağından yapılır.",
+      "problem": "Bölüm 1'de Büyük Amfi'deki kablolu ağın yükleme hızının 5 Mbps olarak ölçüldüğü belirtiliyor. 5 Mbps yükleme kapasitesine sahip bir hattan 6 Mbps bit hızıyla canlı yayın yapmak teknik olarak mümkün değildir (ses bit hızı, protokol yükü ve dalgalanma payı nedeniyle kararlı yayın için ölçülen yükleme hızının yaklaşık %60–70'inin, yani 3–3,5 Mbps'nin aşılmaması gerekir). Yayın donacak veya kopacaktır.",
+      "suggestion": "Yayın bit hızını mevcut 5 Mbps hatta uygun biçimde düşürün (ör. 720p30 ve toplam 2,5–3 Mbps) ya da üniversite Bilgi İşlem Daire Başkanlığından etkinlik günü için en az 10–15 Mbps yükleme hızına sahip ayrılmış hat/hız artırımı talep edip bunu takvime (sorumlu ve son tarihle) ekleyin. Bit hızı değişirse yerel kayıt boyut hesabını da güncelleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-6",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "3. Program; 7. Görevler ve takvim",
+      "quote": "| 28 Nisan Çarşamba | Program kitapçığının baskıya verilmesi | Ece |\n| 30 Nisan Cuma | Konuşma özetlerinin ve biyografilerin konuşmacılardan toplanması | Ece |",
+      "problem": "Bölüm 3'e göre program kitapçığında her konuşmanın özeti ve konuşmacının kısa biyografisi yer almaktadır. Ancak görev takviminde kitapçık 28 Nisan'da baskıya verilmekte, içine girecek özet ve biyografiler ise iki gün sonra 30 Nisan'da toplanmaktadır. Bu sırayla iş yapılamaz.",
+      "suggestion": "Konuşma özetleri ve biyografilerin toplanma tarihini kitapçığın tasarım/dizgi ve son kontrol süresini de dikkate alarak baskı tarihinden en az 5–7 gün önceye (ör. 20–21 Nisan) çekin; kitapçığın baskıya verilmesi (ör. 28 Nisan) ve matbaadan teslim alınması (ör. 5–6 Mayıs) adımlarını takvime doğru sırayla ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-7",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "3. Program",
+      "quote": "| 15:00–16:30 | Panel: Açık kaynakla kariyer | | |\n| 16:15–17:00 | Kapanış ve teşekkür | | |",
+      "problem": "Aynı salonda (Büyük Amfi) ve tüm katılımcılarla yapılacak 'Panel: Açık kaynakla kariyer' (15:00–16:30) ile 'Kapanış ve teşekkür' (16:15–17:00) oturumları 16:15–16:30 arasında 15 dakika çakışmaktadır.",
+      "suggestion": "Çakışmayı gidermek için paneli 15:00–16:15 olarak kısaltın ya da kapanış oturumunu 16:30–17:00 (veya 16:30–17:15) aralığına kaydırın; toplam yayın süresi (Bölüm 6) değişiyorsa onu da uyumlu hâle getirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-8",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "5. Bütçe",
+      "quote": "| **Toplam gider** | **312.000 TL** |",
+      "problem": "Gider tablosundaki kalemlerin gerçek toplamı 312.000 TL değil, 310.000 TL'dir (90.000 + 72.000 + 60.000 + 35.000 + 18.000 + 15.000 + 20.000 = 310.000 TL). Buna bağlı olarak tablonun altındaki 'Gelir ve gider birbirine eşittir.' ifadesi de yanlıştır. Bütçeyi onaylayacak bölüm başkanı açısından bu aritmetik hata doğrudan güven kaybı ve soru işareti yaratır.",
+      "suggestion": "İkram ve diğer düzeltmelerle birlikte gider tablosunu yeniden toplayın, toplam satırını ve 'Gelir ve gider birbirine eşittir' cümlesini gerçek rakamlarla eşleştirin (2.000 TL'lik fark varsa örneğin beklenmeyen giderlere eklendiğini açıkça gösterin).",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-9",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "5. Bütçe; 8. Riskler",
+      "quote": "| Sponsorlardan biri çekilir. | Açık, beklenmeyen giderler kalemiyle kapatılır. | Ece |",
+      "problem": "Sponsor katkıları 80.000 TL, 60.000 TL ve 40.000 TL'dir; beklenmeyen giderler kalemi ise yalnızca 20.000 TL'dir. En küçük sponsorun (40.000 TL) çekilmesi hâlinde bile 20.000 TL'lik beklenmeyen giderler bütçesi açığın ancak yarısını karşılayabilir (büyük sponsor çekilirse 60.000 TL açık kalır). Ayrıca bütçe ve ödemelerin sorumlusu Mert iken bu mali riskin önleminde yalnızca Ece görünmektedir.",
+      "suggestion": "Gerçekçi bir B planı yazın: örneğin yedek sponsor listesi tutulması, sözleşmeye cayma/ödeme garantisi maddesi eklenmesi, sponsor çekilirse hangi gider kalemlerinden (ör. canlı yayın, tişört, baskı kapsamı) ne kadar kesinti yapılacağının netleştirilmesi ve mali karar için Mert'in de sorumlu olarak eklenmesi.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-10",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "5. Bütçe; 8. Riskler",
+      "quote": "| Dekanlık desteği gecikir. | Destek toplam gelirin dörtte biri kadardır; gecikirse kiralama firmasından vade istenir. | Mert |",
+      "problem": "İki hata birden vardır: (1) 100.000 TL'lik dekanlık desteği 312.000 TL toplam gelirin dörtte biri (%25 = 78.000 TL) değil, %32,1'idir (yaklaşık üçte biri). (2) Kiralama kaleminin tamamı 72.000 TL olduğu için yalnızca kiralama firmasından vade istemek 100.000 TL'lik gecikmeyi kapatmaya yetmez (28.000 TL açıkta kalır); üstelik dekanlık desteği zaten etkinlik sonrası ödeneceğinden vade ihtiyacı yalnızca gecikme durumunda değil, normal senaryoda da geçerlidir.",
+      "suggestion": "Oranı 'toplam gelirin yaklaşık üçte biri (%32)' şeklinde düzeltin. Dekanlık desteği gelene kadar 100.000 TL'nin tamamını karşılayacak biçimde hangi kalemlerde (kiralama + ikram kalan %50 veya baskı vb.) baştan vadeli sözleşme yapılacağını açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-11",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "6. Canlı yayın; 7. Görevler ve takvim; 8. Riskler",
+      "quote": "| 8 Mayıs Cumartesi | Canlı yayın | Deniz |",
+      "problem": "Bölüm 6 ('Canlı yayının sorumlusu Selin'dir.') ve Bölüm 8'deki internet kesintisi riskinde canlı yayın sorumlusu Selin olarak belirtilirken, Bölüm 7'deki görev takviminde etkinlik günü canlı yayın sorumlusu Deniz yazılmıştır. Üstelik aynı gün Deniz zaten 'salonlar ve kayıt masası' sorumlusu olarak görünmektedir; bu durum 'iki kişi aynı konuda farklı şeyler anlarsa' ölçütüne girer ve etkinlik günü iş çakışması yaratır.",
+      "suggestion": "Bölüm 7'deki '8 Mayıs Cumartesi | Canlı yayın' satırının sorumlusunu Selin olarak düzeltin. Ayrıca 7 Mayıs'taki 'Kurulum ve teknik prova' görevinde de canlı yayın ve teknik düzenek için Selin'in rolünü netleştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-12",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "4. Gönüllüler; 7. Görevler ve takvim",
+      "quote": "Gönüllü eğitimi 5 Mayıs Perşembe günü saat 18:00'de Büyük Amfi'de yapılır.",
+      "problem": "8 Mayıs 2027 Cumartesi ve 7 Mayıs 2027 Cuma olduğuna göre 2027 yılında 5 Mayıs Çarşamba, 6 Mayıs ise Perşembe günüdür. Aynı hata Bölüm 7'deki takvimde de ('5 Mayıs Perşembe') tekrarlanmıştır. Üstelik 'Eğitime katılmayan gönüllü etkinlik günü görev almaz' kuralı bulunduğundan gönüllülerin bir kısmı 5 Mayıs'ta, bir kısmı Perşembe (6 Mayıs) günü gelerek yanlış anlaşılma yüzünden görev dışı kalabilir.",
+      "suggestion": "Gönüllü eğitiminin tarihini hem Bölüm 4'te hem Bölüm 7'de doğru gün adıyla güncelleyin ('5 Mayıs Çarşamba' veya '6 Mayıs Perşembe').",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-13",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "7. Görevler ve takvim",
+      "quote": "| 19 Mayıs Çarşamba | Faturaların ve ödeme evrakının dekanlığa teslimi | Mert |",
+      "problem": "19 Mayıs (Atatürk'ü Anma, Gençlik ve Spor Bayramı) resmî tatildir; üniversite ve dekanlık birimleri kapalı olacağından faturalar ve ödeme evrakı bu tarihte teslim edilemez.",
+      "suggestion": "Teslim tarihini iş gününe (ör. 18 Mayıs Salı veya 20 Mayıs Perşembe) çekin ve faturaların etkinlik sonrası kaç gün içinde toplanıp kontrol edileceğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-14",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Giriş; 7. Görevler ve takvim",
+      "quote": "Dokuz kişilik düzenleme kurulu ve gönüllüler işlerini bu belgeden izler; bölüm başkanlığı bütçeyi bu\nbelgeye göre onaylar.",
+      "problem": "Kalite çıtası okurun 'hangi işin ne zaman ve kimin tarafından yapılacağını bilmesini' gerektiriyor. Ancak dokuz kişilik düzenleme kurulundan belgede yalnızca dört kişi (Ece, Deniz, Mert, Selin) geçmekte, diğer beş üyenin rolü hiç tanımlanmamaktadır. Ayrıca takvimde kritik pek çok işin ne zaman ve kimin tarafından yapılacağı yoktur: 21 gönüllünün seçimi/atanması, ses-ışık-kamera kiralama ve canlı yayın operatörü sözleşmeleri, 6 konuşmacının ulaşım ve konaklama rezervasyonları, afişlerin duyuru (29 Mart) öncesinde basılıp asılması, yaka kartı ve 30 tişörtün siparişi/teslim alınması, sponsor ödemelerinin (26–30 Nisan) takibi, ikram sözleşmesi ile kalan %50 ödeme tarihi ve etkinlik gününde ikram, fotoğraf çekimi, konuşmacı karşılama ile kayıt ücreti kasası sorumlulukları eksiktir.",
+      "suggestion": "Bölüm 7'ye eksik olan tüm satın alma, rezervasyon, üretim/teslimat, gönüllü seçimi ve etkinlik günü koordinasyon adımlarını tarihleriyle ekleyin. Dokuz kurul üyesinin tamamının adlarını (veya görev rollerini) netleştirerek tek bir kişiye yığılmayan dengeli bir görev dağılımı tablosu oluşturun.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-15",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "2. Katılım ve kayıt; 3. Program; 5. Bütçe",
+      "quote": "Kayıt ücreti 200 TL'dir ve etkinlik sabahı kayıt masasında alınır.",
+      "problem": "Kayıt ücretinin etkinlik sabahı kapıda alınması hem bütçeyi hem operasyonu riske sokar: (1) Ön ödeme alınmadığı için kayıt yaptırıp gelmeyenler (no-show) nedeniyle 32.000 TL'lik kayıt gelirinin tamamı tahsil edilemeyebilir; buna rağmen bütçe %100 katılım varsaymaktadır. (2) Kayıt ve karşılama için yalnızca 30 dakika (09:30–10:00) ayrılmıştır; 180 kişinin kimlik/liste kontrolü, yaka kartı ve kitapçık dağıtımı ile 160 kişiden ödeme alınması (üstelik ödeme yöntemi nakit/IBAN/POS ve makbuz/belge süreci belirsizken) açılış konuşmasını geciktirecek bir yığılma yaratır. (3) Ödeme etkinlik sabahı alındığından 26 Nisan'dan sonra yedek listeden ne zaman ve hangi koşulla katılımcı çağrılacağı da belirsizdir.",
+      "suggestion": "Mümkünse kayıt ücretini kayıt sırasında (29 Mart–26 Nisan) ön ödeme ile tahsil edin; kapıda ödeme zorunluysa nakit/POS/IBAN yöntemini, makbuz düzenini, 12 gönüllünün kaçının kayıt masasında kaçının salonlarda olacağını, tahsilat sorumlusunu, gelmeme (no-show) payını ve yedek liste geçiş kuralını (ör. 3 Mayıs'ta katılım teyidi) açıkça tanımlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-16",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "5. Bütçe",
+      "quote": "| Baskı: program kitapçığı, afiş ve yaka kartı | 35.000 TL |",
+      "problem": "Bölüm başkanlığının 'kimseye soru sormak zorunda kalmadan' bütçeyi onaylayabilmesi için temel mali bilgiler eksiktir: Baskı (35.000 TL) ve ses/ışık/kamera kiralama (72.000 TL) kalemlerinin adet/kapsam kırılımı yoktur (ör. kaç kitapçık, kaç afiş, kaç yaka kartı; Büyük Amfi'de ses sistemi zaten varken neden ses kiralandığı açıklanmamış). Tutarların KDV dâhil mi hariç mi olduğu, sponsor ve kayıt gelirlerinin hangi hesap üzerinden tahsil edileceği ve dekanlığın fatura karşılığı ödeyeceği 100.000 TL'nin hangi gider kalemlerine (ve hangi kurum adına kesilecek faturalara) karşılık geldiği belirtilmemiştir.",
+      "suggestion": "Bütçe tablosuna tüm tutarların KDV durumunu not olarak ekleyin; baskı ve kiralama kalemlerinin alt kırılımlarını (adet/kapsam) yazın; gelirlerin hangi hesapta toplanacağını ve dekanlık desteğine konu olacak 100.000 TL'lik faturaların hangi kalemlerden seçileceğini açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-17",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "3. Program",
+      "quote": "| 10:45–12:15 | Konuşmalar (3 × 30 dk) | Atölye 1 | Atölye 2 |",
+      "problem": "Açılış konuşmasının bitişi (10:45) ile atölyelerin ve paralel konuşmaların başlangıcı (10:45) arasında katılımcıların Büyük Amfi'den D-201 ve D-202'ye geçmesi için hiç süre bırakılmamıştır; ayrıca 90 dakikalık blokta 3 × 30 dakikalık konuşmalar arasında konuşmacı/sunum değişimi için de geçiş payı yoktur. Bu durum programın gün içinde sarkmasına yol açabilir.",
+      "suggestion": "Açılış sonrasında salon değişimi için 10–15 dakikalık kısa bir ara ekleyin (veya açılışı 10:00–10:35 yapın) ve 30 dakikalık konuşma dilimlerinin 25 dk sunum + 5 dk geçiş/soru-cevap şeklinde işleyeceğini not düşün.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

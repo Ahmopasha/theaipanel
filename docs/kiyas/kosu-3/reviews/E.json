@@ -1,0 +1,87 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Yordam, yeni yedek alınmadan önce mevcut kopyaların silinmesini istiyor ve okuru doğrulanmış bir tek dosya geri yüklemesine ulaştırmıyor. Wiki’de kullanılmadan önce işlem sırası, kapasite hesabı ve geri yükleme adımları düzeltilmeli.",
+  "strengths": [
+    "Yedekleme komutu kaynak ve hedef yollarını açıkça gösteriyor ve kopyalar için tarihli dizinler kullanıyor.",
+    "Kapasite, yedekleme ve geri yükleme ayrı Markdown başlıkları altında kolayca bulunabiliyor."
+  ],
+  "findings": [
+    {
+      "id": "E-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Adımlar, 2. adım",
+      "quote": "2. Eski yedekleri silmek için `rm -rf /mnt/yedek/*` komutunu çalıştırın.",
+      "problem": "Komut, saklama süresi dolmamış olanlar dâhil tüm tarihli yedek dizinlerini siler. Yeni kopya başarısız olursa geri yüklenebilir son yedek de kaybedilebilir.",
+      "suggestion": "Yeni kopyayı ayrı bir geçici dizinde oluşturun. `rsync` başarıyla tamamlanıp kopya doğrulandıktan sonra kopyayı tarihli dizine taşıyın ve yalnızca saklama süresi dolmuş tarihli dizinleri temizleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-2",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Adımlar, 1. adım",
+      "quote": "1. Sistemi kapatın.",
+      "problem": "Sunucu kapandığında yerel komut oturumu da kapanır. Yordam, sonraki yedekleme ve doğrulama komutlarının çalıştırılabileceği bir ortam tarif etmiyor.",
+      "suggestion": "Komutların çalıştırılabileceği ve kaynağın tutarlı kalacağı işlem sırasını yazın. Dosyalara yazan hizmetleri durdurmak gerekiyorsa bu sunucuya özgü durdurma ve yeniden başlatma adımlarını verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-3",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Geri yükleme, dosya kopyalama",
+      "quote": "Geri yükleme için ilgili günün klasörünü\n`/srv/dosyalar/` altına kopyalamanız yeterlidir.",
+      "problem": "Tarih klasörünü olduğu gibi kopyalamak dosyaları `/srv/dosyalar/` altında yeni bir tarih dizinine yerleştirir. Okur, tek bir dosyayı asıl yoluna nasıl geri koyacağını veya içeriğini nasıl doğrulayacağını öğrenemiyor.",
+      "suggestion": "Seçilen yedekten tek bir dosyayı geçici bir konuma kopyalayan ve SHA-256 değerini o yedeğe ait kayıtla karşılaştıran bir komut örneği verin. Dosyanın asıl yolunu nasıl belirleyeceğini ve o konumda mevcut bir dosya varsa onu nasıl koruyacağını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-4",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Kapasite",
+      "quote": "Sunucu günde yaklaşık 40 GB yeni veri üretir. 14 günlük yedek için toplam 460 GB alan yeterlidir.",
+      "problem": "Günde yaklaşık 40 GB yeni verinin tamamı 14 gün tutulursa yalnızca bu veri yaklaşık 560 GB eder. Ayrıca `rsync` her yeni tarih dizinine kaynak ağacının tam kopyasını yazar. Kaynağın boyutu ve birlikte tutulacak kopya sayısı bilinmeden 460 GB’ın yeterli olduğu söylenemez.",
+      "suggestion": "Toplam kapasiteyi ölçülen kaynak boyutuna, saklanacak kopyalara ve doğrulama sırasında mevcut kopyalarla birlikte duracak yeni kopyaya göre hesaplayın. İşleme başlamadan önce hedefteki boş alanı kontrol etme komutunu ve alan yetersizse durma koşulunu ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-5",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Adımlar, 4. adım",
+      "quote": "4. Yedeğin sağlama toplamını `sha256sum` ile doğrulayın.",
+      "problem": "Hangi dosyaların denetleneceği ve hangi sağlama toplamlarının referans alınacağı belirtilmemiş. Yedek dosyalarının sağlama toplamlarını hesaplamak tek başına kaynakla eşleştiklerini göstermez.",
+      "suggestion": "Tutarlı kaynaktan göreli dosya yollarıyla bir SHA-256 listesi oluşturma, bu listeyi yedekle saklama ve yedek dizininde `sha256sum -c` ile denetleme komutlarını verin. Bir eşleşme hatasında kopyanın tamamlanmış sayılmayacağını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-6",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Geri yükleme, saklama süresi",
+      "quote": "Gerektiğinde son 30 günün herhangi bir yedeği geri yüklenebilir.",
+      "problem": "30 günlük geri yükleme iddiası, girişte belirtilen 14 günlük saklama süresiyle çelişiyor. Okur saklama süresi dolmuş bir yedeği arayabilir.",
+      "suggestion": "Uygulanan saklama süresini iki bölümde de aynı verin. Okura eldeki doğrulanmış haftalık yedekleri nasıl listeleyeceğini ve aradığı tarihe uygun kopyayı nasıl seçeceğini gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "E-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Adımlar, hedef dizin",
+      "quote": "3. Yeni yedeği `rsync -a /srv/dosyalar/ /mnt/yedek/$(date +%F)/` komutuyla alın.",
+      "problem": "Yordam, `/mnt/yedek` yolunun beklenen yedek ortamına bağlı olduğunu denetleyen bir adım içermiyor. Yedek aygıtı bağlı değilse kopya sistem diskine yazılabilir ve oradaki boş alanı tüketebilir.",
+      "suggestion": "Herhangi bir silme veya kopyalamadan önce beklenen aygıtı ya da paylaşımı `findmnt` ile doğrulama adımını ekleyin. `/srv/dosyalar/` için okuma ve yedek hedefi için yazma yetkilerinin nasıl denetleneceğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

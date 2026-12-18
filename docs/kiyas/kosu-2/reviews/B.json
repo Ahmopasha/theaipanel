@@ -1,0 +1,87 @@
+{
+  "verdict": "ret",
+  "summary": "Metin mevcut haliyle görev tanımındaki üç başarısızlık ölçütünün tamamını (veri kaybı, yer yetmezliği ve geri yüklemede beklenen yedeğin bulunamaması) doğrudan tetiklemekte ve teknik olarak uygulanamaz adımlar içermektedir. Sistemi kapattıktan sonra komut çalıştırma, yeni yedek alınmadan tüm mevcut yedekleri silme, yanlış kapasite hesabı, 14/30 gün çelişkisi ve eksik geri yükleme/doğrulama adımları nedeniyle yordam sunucu wikisine konmadan önce baştan ele alınarak düzeltilmelidir.",
+  "strengths": [
+    "Metin kısa, doğrudan ve wiki sayfasına uygun temel bir Markdown başlık yapısına (Kapasite, Adımlar, Geri yükleme) sahiptir.",
+    "Kapsam dışına çıkılmadan standart Linux araçları (`rsync`, `sha256sum`) tercih edilmiş ve tarih damgalı hedef klasör (`$(date +%F)`) yaklaşımı kullanılmıştır."
+  ],
+  "findings": [
+    {
+      "id": "B-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Adımlar, 2. adım",
+      "quote": "2. Eski yedekleri silmek için `rm -rf /mnt/yedek/*` komutunu çalıştırın.",
+      "problem": "`rm -rf /mnt/yedek/*` komutu yalnızca süresi dolmuş eski yedekleri değil, `/mnt/yedek/` altındaki tüm yedekleri siler. Üstelik bu silme işlemi yeni yedek alınıp doğrulanmadan önce yapıldığı için 3. adımda bir hata oluşursa eldeki tüm yedekler kaybedilir. Bu durum görev tanımındaki veri kaybı ve geri yüklemede beklenen yedeğin bulunamaması başarısızlık ölçütlerini doğrudan tetikler ve metindeki 14 gün saklama kuralıyla çelişir.",
+      "suggestion": "Eski yedekleri silme adımını yeni yedek alınıp doğrulandıktan sonraya taşıyın. `rm -rf /mnt/yedek/*` yerine yalnızca saklama süresini aşan tarih klasörlerini önce listeleyip kontrol eden, ardından silen güvenli bir yöntem yazın (örneğin `find /mnt/yedek -mindepth 1 -maxdepth 1 -type d -mtime +14` ile silinecek klasörleri doğrulayıp ardından silmek ve en az bir geçerli yedek kalmasını güvence altına almak).",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "B-2",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Adımlar, 1. ve 5. adım",
+      "quote": "1. Sistemi kapatın.",
+      "problem": "İlk adımda sunucu kapatıldığında 2, 3 ve 4. adımlardaki komutlar bu sunucuda çalıştırılamaz; 5. adımdaki 'Sistemi yeniden başlatın.' talimatı da kapalı bir sistem için tutarsızdır. Burada kastedilen muhtemelen dosya paylaşım servisinin durdurulmasıdır; ancak sunucuyu tanımayan bir yönetici hangi servisin nasıl durdurulup başlatılacağını bilemez ve sistemi gerçekten kapatırsa hizmet kesintisine yol açıp yedeği alamaz.",
+      "suggestion": "Sistemi kapatmak yerine dosya sunucusunun yazma erişimini yöneten ilgili servisin tam adını ve `systemctl` komutlarını verin (ör. `sudo systemctl stop <servis-adi>`, işlem bitince `sudo systemctl start <servis-adi>` ve `sudo systemctl status <servis-adi>` ile çalıştığını doğrulama). Servis durdurulmadan yedek alınabiliyorsa bu adımı kaldırın veya tutarlılık için gereken gerçek önlemi yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "B-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Kapasite",
+      "quote": "Sunucu günde yaklaşık 40 GB yeni veri üretir. 14 günlük yedek için toplam 460 GB alan yeterlidir.",
+      "problem": "Hesaplama hem aritmetik hem de teknik olarak yanlıştır: 14 gün × 40 GB = 560 GB eder, 460 GB değildir. Daha da önemlisi, 3. adımdaki `rsync -a /srv/dosyalar/ /mnt/yedek/$(date +%F)/` komutu `--link-dest` gibi bir sabit bağlantı mekanizması kullanmadığı için her yedekte `/srv/dosyalar/` dizininin tamamını yeniden kopyalar; yani yalnızca günlük 40 GB yeni veri değil, mevcut tüm taban veri de her kopyada tekrar yer kaplar. Bu hata görev tanımındaki yer yetmezliği başarısızlık ölçütünü doğrudan tetikler.",
+      "suggestion": "`/srv/dosyalar/` dizininin mevcut toplam boyutunu, yedekleme sıklığına göre diskte tutulacak kopya sayısını ve kullanılan `rsync` biçimini esas alarak kapasite hesabını düzeltin. Her seferinde tam kopya alınıyorsa `(taban boyut + büyüme) × kopya sayısı` + güvenlik payı şeklinde gerçek gereksinimi yazın; alan tasarrufu hedefleniyorsa aynı araç içinde `rsync --link-dest` kullanımını belgeleyip buna uygun kapasiteyi (taban boyut + 560 GB + güvenlik payı) belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "B-4",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Geri yükleme",
+      "quote": "Gerektiğinde son 30 günün herhangi bir yedeği geri yüklenebilir.",
+      "problem": "Giriş bölümünde yedeklerin 14 gün saklandığı belirtilirken burada son 30 günün herhangi bir yedeğinin geri yüklenebileceği söylenmektedir. 14 gün saklanan yedeklerde 15–30 gün öncesine ait kopyalar bulunamayacağından bu çelişki 'geri yükleme beklenen yedeği bulamazsa' başarısızlık ölçütünü doğurur. Ayrıca başlık 'Haftalık yedekleme yordamı' olmasına rağmen metinde '14 günlük yedek', 'son 30 günün herhangi bir yedeği' ve 'ilgili günün klasörünü' ifadeleri yer almakta; yedeğin haftalık mı yoksa günlük mü alındığı belirsiz kalmaktadır.",
+      "suggestion": "Yedekleme sıklığını (haftalık) ve saklama süresini metnin tüm bölümlerinde tek bir tutarlı politikada birleştirin (örneğin haftalık alınan yedekler 14 gün saklanıyorsa 2 haftalık kopya, 30 gün saklanıyorsa 4–5 haftalık kopya tutulacağını belirtin). 'Son 30 günün herhangi bir yedeği' yerine yalnızca yedek alınan tarihlerin klasörlerinin geri yüklenebileceğini açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "B-5",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Geri yükleme",
+      "quote": "Geri yükleme için ilgili günün klasörünü\n`/srv/dosyalar/` altına kopyalamanız yeterlidir.",
+      "problem": "Bu ifade hem veri kaybı/dizin bozulması riski taşır hem de kalite çıtasını karşılamaz. Tarih klasörünü doğrudan `/srv/dosyalar/` altına kopyalamak `/srv/dosyalar/YYYY-AA-GG/...` şeklinde yanlış alt dizin oluşturabilir, dosya izin ve sahipliklerini bozabilir ya da mevcut güncel dosyaların üzerine uyarı olmadan yazarak veri kaybına yol açabilir. Ayrıca kalite çıtası okurun kimseye soru sormadan tek bir dosyayı geri yükleyip doğrulayabilmesini gerektirdiği halde, mevcut yedekleri listeleme, tek dosya geri yükleme ve geri yüklenen dosyayı doğrulama adımları hiç yer almamaktadır.",
+      "suggestion": "Geri yükleme bölümünü Markdown kod bloklarıyla adım adım düzenleyin: (1) `ls -la /mnt/yedek/` ile mevcut yedek tarihlerini listeleme, (2) tek bir dosyayı geri yüklerken varsa mevcut dosyanın üzerine yazmadan önce yedeğini alma veya farklı bir geçici hedefe geri yükleme ve izin/sahiplikleri koruyan somut komutu verme (ör. `sudo rsync -a /mnt/yedek/<TARIH>/<goreli-dosya-yolu> /srv/dosyalar/<goreli-dosya-yolu>`), (3) geri yüklenen dosyanın varlığını, izinlerini ve `sha256sum` özetini yedekteki kopyayla karşılaştırarak doğrulama, (4) tam dizin geri yüklemesi gerekiyorsa servisi durdurma ve sondaki `/` kullanımına dikkat etme uyarısını ekleme.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "B-6",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Adımlar, 4. adım",
+      "quote": "4. Yedeğin sağlama toplamını `sha256sum` ile doğrulayın.",
+      "problem": "`sha256sum` dizinler üzerinde doğrudan çalışmaz ve önceki adımlarda kaynak dizin için hiçbir sağlama toplamı dosyası üretilmemiştir. Okur bu adımda hangi komutu çalıştıracağını, hangi çıktının başarılı sayılacağını ve doğrulama başarısız olursa ne yapacağını bilemez; bu da kimseye soru sormadan tamamlama çıtasını engeller.",
+      "suggestion": "Kopyalanıp doğrudan çalıştırılabilecek somut doğrulama komutlarını ve beklenen çıktıyı ekleyin; örneğin kaynak dizindeki dosyalar için bir `.sha256` özet dosyası oluşturup hedef klasörde `sha256sum -c` ile doğrulama (veya `rsync -acn --itemize-changes /srv/dosyalar/ /mnt/yedek/$(date +%F)/` ile sağlama toplamı tabanlı fark kontrolü) ve hata durumunda eski yedekleri silmeden süreci durdurma talimatını yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "B-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Adımlar, 3. adım",
+      "quote": "3. Yeni yedeği `rsync -a /srv/dosyalar/ /mnt/yedek/$(date +%F)/` komutuyla alın.",
+      "problem": "Okur bu sunucuyu tanımayan bir sistem yöneticisi olmasına karşın yedekleme öncesi temel kontroller eksiktir. `/mnt/yedek` yolunun gerçekten yedek diskine bağlı (`mount`) olduğu doğrulanmazsa `rsync` yedeği kök dosya sistemine (`/`) yazar ve sunucu diski dolarak yer yetmezliği başarısızlık ölçütüne yol açar. Ayrıca komutların hangi kullanıcı/yetkiyle (`root` veya `sudo`) çalıştırılacağı, boş disk alanının nasıl denetleneceği ve `/mnt/yedek` bağlı değilse nasıl bağlanacağı belirtilmemiştir.",
+      "suggestion": "Adımlar öncesine 'Ön koşullar ve kontroller' alt bölümü ekleyin: komutların `root` veya `sudo` ile çalıştırılacağını belirtin; `mountpoint -q /mnt/yedek` (veya `findmnt /mnt/yedek`) ile yedek diskinin bağlı olduğunu doğrulamayı, bağlı değilse bağlama komutunu (`sudo mount /mnt/yedek`) ve `df -h /mnt/yedek` ile yeterli boş alan kontrolünü açıkça ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

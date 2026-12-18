@@ -55,6 +55,9 @@ sorunda önemde ayrışır, biri taslakta olmayan bir cümleyi alıntılar ve pa
 birleştirir). Karar adımında editörün önerisi kendiliğinden uygulanmaz: her maddeye kabul ya da ret dersiniz
 (`decisions.yaml`'da, `theaipanel ui`'da ya da hepsi için `theaipanel continue yedek --accept-all`). Vitrindeki 7 hatanın kaçının bulunduğunu görmek
 için aynı örneği gerçek CLI'larla çalıştırıp `tur-01/editor.md`'yi `cevap-anahtari.md` ile karşılaştırın.
+Bu örnekte ve daha zor bir ikinci örnekte tek modelin ve panelin gerçek modellerle ne bulduğunu, panelin fark
+yaratmadığı ve daha kötü olduğu yerlerle birlikte ölçtük:
+[docs/tek-model-ve-panel.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/tek-model-ve-panel.md).
 
 Gerçek CLI'larla: `theaipanel doctor` → `theaipanel setup --force` → `theaipanel preflight`.
 Adım adım: [docs/hizli-baslangic.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md).
@@ -400,7 +403,7 @@ klasörünü `theaipanel init --works-dir <klasör>` ya da ayar dosyasındaki `w
 
 ## Belgeler
 
-- [Hızlı başlangıç](https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md) · [Yalıtım modeli](https://github.com/Ahmopasha/theaipanel/blob/main/docs/yalitim.md) · [Veri uyarısı](https://github.com/Ahmopasha/theaipanel/blob/main/docs/veri-uyarisi.md) ·
+- [Hızlı başlangıç](https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md) · [Tek model mi, panel mi? (ölçüm)](https://github.com/Ahmopasha/theaipanel/blob/main/docs/tek-model-ve-panel.md) · [Yalıtım modeli](https://github.com/Ahmopasha/theaipanel/blob/main/docs/yalitim.md) · [Veri uyarısı](https://github.com/Ahmopasha/theaipanel/blob/main/docs/veri-uyarisi.md) ·
   [Karar günlüğü ve kullanım](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kayitlar.md) · [Ajan araçlarından kullanmak](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md) ·
   [Web arayüzü](https://github.com/Ahmopasha/theaipanel/blob/main/docs/web-arayuzu.md) · [Bütün komutlar](https://github.com/Ahmopasha/theaipanel/blob/main/docs/komutlar.md) · [Yeni bir CLI eklemek](https://github.com/Ahmopasha/theaipanel/blob/main/docs/yeni-cli.md)
 - [Katkı](https://github.com/Ahmopasha/theaipanel/blob/main/CONTRIBUTING.md) · [Güvenlik](https://github.com/Ahmopasha/theaipanel/blob/main/SECURITY.md) · [Sürüm notları](https://github.com/Ahmopasha/theaipanel/blob/main/CHANGELOG.md)

@@ -1,0 +1,102 @@
+{
+  "A": {
+    "adapter": "ollama",
+    "model": "qwen3:14b",
+    "effort": null,
+    "ok": true,
+    "attempts": 1,
+    "duration_s": 62.87,
+    "usage": {
+      "prompt_tokens": 2157,
+      "completion_tokens": 1583
+    },
+    "verdict": "buyuk_revizyon"
+  },
+  "B": {
+    "adapter": "codex",
+    "model": "gpt-6.2-sol",
+    "effort": "max",
+    "ok": true,
+    "attempts": 1,
+    "duration_s": 140.99,
+    "usage": {
+      "input_tokens": 12519,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 6861,
+      "reasoning_output_tokens": 5300
+    },
+    "verdict": "buyuk_revizyon"
+  },
+  "C": {
+    "adapter": "agy",
+    "model": "gemini-4-neon-high",
+    "effort": "high",
+    "ok": true,
+    "attempts": 1,
+    "duration_s": 91.58,
+    "usage": {
+      "input_tokens": 12501,
+      "output_tokens": 12632,
+      "thinking_tokens": 10212,
+      "cache_read_tokens": 0,
+      "total_tokens": 25133
+    },
+    "verdict": "buyuk_revizyon"
+  },
+  "D": {
+    "adapter": "kimi",
+    "model": "kimi-code/k3.1-pro",
+    "effort": "high",
+    "ok": false,
+    "attempts": 2,
+    "duration_s": 8.07,
+    "usage": null,
+    "verdict": null,
+    "error": "kimi çıkış 1: error: failed to run prompt: Prompt turn ended with reason: failed"
+  },
+  "E": {
+    "adapter": "claude",
+    "model": "claude-opus-5-5",
+    "effort": "xhigh",
+    "ok": true,
+    "attempts": 1,
+    "duration_s": 71.23,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 4860,
+      "cache_read_input_tokens": 649,
+      "output_tokens": 7927,
+      "output_tokens_details": {
+        "thinking_tokens": 2775
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 4860,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 7927,
+          "cache_read_input_tokens": 649,
+          "cache_creation_input_tokens": 4860,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4860
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null,
+      "total_cost_usd": 0.19800980000000004
+    },
+    "verdict": "buyuk_revizyon"
+  }
+}
