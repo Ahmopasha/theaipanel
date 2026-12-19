@@ -4,7 +4,15 @@ Field by field, in the order the form shows them. Where Agensi's autofill is fin
 
 ## Version
 
-`1.0` (keep). This is the listing's version, not the program's.
+`1.0` at first submission (keep). This is the listing's version, not the program's. Agensi raises it by itself when
+a new ZIP is uploaded.
+
+**Changelog (optional)**, for version `1.1` (uploaded 2026-12-19; only the package README changed, `SKILL.md` is the
+same):
+
+```
+Corrected how the description explains the reviser. Earlier text said the reviser "applies only what you accepted"; in practice it can change more than the accepted items. The text now says that you choose which fixes go to the reviser, and that before final acceptance you can compare your first text with the final draft and edit it. The skill's instructions (SKILL.md) are unchanged.
+```
 
 ## Step 1: Skill ZIP
 
