@@ -5,7 +5,9 @@
 You gave a draft to several AI models. Two described the same problem in different words, one criticised a sentence
 that is not in your text, and sorting out who was right was left to you. **The AI Panel puts that work in order:** it
 has the models review the text in isolation from each other, merges similar findings into one item, checks every
-quotation against your text, and leaves each change for you to decide. Only the fixes you accept are applied.
+quotation against your text, and leaves each change for you to decide. You choose which suggestions go to the reviser.
+The reviser may make additional changes; before final acceptance you can compare the first text with the final draft
+and edit the text.
 
 ![One card from the decision step: P-03 · I-003, critical. In its rationale the editor explains why it kept a find -mtime command, suggested by two reviewers, out of the plan; below it an editable "what to do" field and Accept and Reject buttons](https://raw.githubusercontent.com/Ahmopasha/theaipanel/main/docs/img/karar-karti-gercek.png)
 
@@ -32,8 +34,8 @@ theaipanel ui                          # opens the decision step in your browser
 
 The trial tool only shows the flow with findings written in advance: two reviewers disagree on the severity of the
 same problem, one quotes a sentence that is not in the text and the panel flags it, and the editor merges the
-findings. Accept one item and reject the other: only the accepted change reaches the final text. What real models
-found is under the next heading.
+findings. Accept one item and reject the other: with the trial tool, only the accepted change reaches the final
+text. What real models found is under the next heading.
 
 ## We measured it with real models: what the panel adds and what it does not
 
@@ -96,8 +98,9 @@ Brand names appear only to say which CLIs are supported; this project is not aff
 
 The AI Panel sends a text (a note, guide, report or document) to several AI models through the CLI subscriptions you
 already have, or to local Ollama models. Each reviews it in isolation; an editor model merges their findings; you
-decide what to apply; a reviser model applies only what you accepted; and the rounds continue until the text is
-accepted.
+decide what to apply; a reviser model works from the items you accepted; and the rounds continue until the text is
+accepted. The reviser can change more than you asked for, so before final acceptance the panel shows the whole
+difference between your first text and the final draft, and you can still edit the draft.
 
 With real CLIs: `theaipanel doctor` → `theaipanel setup --force` → `theaipanel preflight`.
 
@@ -107,6 +110,13 @@ This repository is a plugin marketplace named `ahmopasha`. First install the pan
 `pipx install theaipanel`, then in Claude Code run `/plugin marketplace add Ahmopasha/theaipanel` and
 `/plugin install theaipanel@ahmopasha` (Codex: `codex plugin marketplace add Ahmopasha/theaipanel`,
 `codex plugin add theaipanel@ahmopasha`).
+
+## Sibling tool: TheAIWorkers
+
+TheAIWorkers splits a coding task into sections and has an isolated worker model do each one. It runs no code and
+writes nothing to your repository until you approve twice: first the team plan, then the patch. It is installed
+separately with `pipx install theaiworkers` and uses the panel's core, which is installed with it. Details (in
+Turkish): [workers/README.md](https://github.com/Ahmopasha/theaipanel/blob/main/workers/README.md).
 
 ## More (in Turkish)
 

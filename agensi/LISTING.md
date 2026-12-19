@@ -20,14 +20,16 @@ Free
 
 ## Short summary (one line)
 
-Have several AI models review your draft independently, merge their findings, and apply only the fixes you accept.
+Have several AI models review your draft independently, merge their findings, and choose which fixes go to the reviser.
 
 ## Description
 
 The AI Panel turns your agent into the operator of a reviewer panel that runs on your own computer. You give it a
 draft (a report, README, guide, article or thesis chapter); it sends the draft to several AI models that review it in
 isolation, has an editor model merge their findings into a numbered plan, and stops at a decision gate. You accept or
-reject each item, and a reviser model applies only what you accepted. Rounds repeat until the text is accepted.
+reject each item, and a reviser model works from the items you accepted. The reviser may change more than that, so
+before final acceptance you can compare the first text with the final draft and edit it. Rounds repeat until the
+text is accepted.
 
 What the skill does:
 

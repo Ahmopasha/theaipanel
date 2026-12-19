@@ -16,7 +16,9 @@
   Antigravity, Kimi) maddeleri aynı biçimde anar; tarayıcıda aratarak (Ctrl+F / Cmd+F) kartı bulabilirsiniz.
 - **İş günlüğü:** hakem, editör ve düzeltici çağrılarının ilerlemesi canlı.
 - **Son kabul:** kabul etmeden önce son taslağı tarayıcıda düzenleyebilirsiniz ("Son taslağı düzenle"); örneğin
-  `[YAZAR: ...]` notlarını doldurur ya da silersiniz. "Sonraki [YAZAR] notuna git" düğmesi notları sırayla seçer.
+  `[YAZAR: ...]` notlarını ve boş `[YAZAR]` alanlarını doldurur ya da silersiniz. "Sonraki [YAZAR] notuna git"
+  düğmesi ikisini de sırayla seçer. Siz yazarken taslak başka bir yerde değişirse kaydetmediğiniz metin silinmez:
+  sayfa yenilenince ayrı bir kutuda gösterilir; kopyalar, düzenleyicide açar ya da silersiniz.
   Kaydedince son kabul raporu yeni metne göre yenilenir. Panelin ürettiği ilk hâl yanında `draft.panel.md` olarak
   saklanır. Kaydetmek metni yalnız bu bilgisayarda günceller. Doğrulama turu açarsanız güncel metin seçilen
   modellere gönderilir. Düzenleme sürerken son kabul düğmeleri kapalıdır.

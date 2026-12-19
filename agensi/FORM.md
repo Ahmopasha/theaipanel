@@ -27,7 +27,7 @@ The AI Panel: Multi-Model Text Review
 **Summary** (replace; under 300):
 
 ```
-Have several AI models review your draft independently, merge their findings into one plan, and apply only the fixes you accept. Runs on your computer with the AI tools you already use.
+Have several AI models review your draft independently, merge their findings into one plan, and choose which fixes go to the reviser. Runs on your computer with the AI tools you already use.
 ```
 
 **What it does** (replace the five suggestions with these five):
@@ -42,7 +42,7 @@ Sends your draft to several AI reviewers that work in isolation and never see ea
 Summarises the editor's merged plan item by item, with each finding's severity and proposed fix
 ```
 ```
-Records your accept or reject decision on every item and applies only what you accepted
+Records your accept or reject decision on every item and sends only accepted items to the reviser
 ```
 ```
 Shows which model found what, from the work's own records, without calling any model
@@ -58,7 +58,7 @@ Get your reports and guides checked from several angles before they reach client
 **Full Description** (replace all of it):
 
 ```
-The AI Panel turns your agent into the operator of a reviewer panel that runs on your own computer. Give it a draft (a report, README, guide, article or thesis chapter): several AI models review it in isolation, an editor model merges their findings into a numbered plan, and the work stops at a decision gate. You accept or reject each item, and a reviser model applies only what you accepted. Rounds repeat until you accept the text.
+The AI Panel turns your agent into the operator of a reviewer panel that runs on your own computer. Give it a draft (a report, README, guide, article or thesis chapter): several AI models review it in isolation, an editor model merges their findings into a numbered plan, and the work stops at a decision gate. You accept or reject each item, and a reviser model works from the items you accepted. The reviser may change more than that, so before final acceptance you can compare the first text with the final draft and edit it. Rounds repeat until you accept the text.
 
 ## The decision is always yours
 The agent never accepts, rejects or edits a plan item on its own, never treats silence as a decision, and never gives final acceptance for you. With the optional local MCP server, the panel asks you itself, in a dialog the agent cannot answer.
@@ -135,7 +135,7 @@ I ran `theaipanel doctor` first: every role uses the panel's built-in demo revie
 
 **What do you want to do with P-01 · I-001: accept, reject, or change the fix?** And do you want to keep the editor's rejection of I-002?
 
-Nothing is applied until you answer. After your decision I will record it in `tur-01/decisions.yaml` and run round 2, where the reviser applies only what you accepted.
+Nothing is applied until you answer. After your decision I will record it in `tur-01/decisions.yaml` and run round 2, where the reviser works from the items you accepted. Before final acceptance you will see the full difference between your first text and the final draft.
 ```
 
 ## Step 4: Compatibility

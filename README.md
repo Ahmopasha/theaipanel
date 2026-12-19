@@ -5,7 +5,8 @@
 Bir metni birkaç yapay zekâ modeline okuttunuz. İkisi aynı sorunu farklı sözlerle anlattı, biri metninizde geçmeyen
 bir cümleyi eleştirdi; hangisinin haklı olduğunu ayıklamak size kaldı. **The AI Panel bu işi düzene sokar:** metni
 modellere birbirinden habersiz inceletir, benzer bulguları tek maddede toplar, alıntıları metninizle karşılaştırır ve
-her değişikliğin kararını size bırakır. Yalnızca kabul ettiğiniz düzeltmeler uygulanır.
+her değişikliğin kararını size bırakır. Hangi önerilerin düzelticiye gideceğini siz belirlersiniz. Düzeltici ek
+değişiklikler yapabilir; son kabulden önce ilk metinle son taslağı karşılaştırabilir ve metni düzenleyebilirsiniz.
 
 ![Karar adımından bir kart: P-03 · I-003, kritik. Editör, iki hakemin önerdiği find -mtime komutunu neden plana almadığını gerekçesinde yazıyor; altında düzenlenebilir «Yapılacak iş» alanı ile Kabul ve Ret düğmeleri](https://raw.githubusercontent.com/Ahmopasha/theaipanel/main/docs/img/karar-karti-gercek.png)
 
@@ -30,7 +31,8 @@ theaipanel ui                          # karar adımını tarayıcınızda açar
 
 Deneme aracı akışı gösterir, önceden yazılmış bulgular üretir: iki hakem aynı sorunda önemde ayrışır, biri metinde
 olmayan bir cümleyi alıntılar ve panel bunu işaretler, editör bulguları birleştirir. Bir maddeyi kabul, birini ret
-edin: son metinde yalnızca kabul ettiğiniz değişir. Gerçek modellerin ne bulduğu bir sonraki başlıktadır.
+edin: deneme aracında son metinde yalnızca kabul ettiğiniz değişir. Gerçek modellerin ne bulduğu bir sonraki
+başlıktadır.
 `pipx` yoksa ve adım adım anlatım için: [hızlı başlangıç](https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md).
 
 ## Gerçek modellerle ölçtük: panel ne katıyor, ne katmıyor?

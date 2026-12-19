@@ -89,6 +89,50 @@ def apply_user(ledger: list[dict], n: int, decisions: list[dict]) -> list[dict]:
 UYGULAMA_DURUMLARI = ("uygulandi", "uygulanamadi", "dogrulanamadi")
 
 
+def _duz(metin) -> str:
+    return " ".join(str(metin or "").split())
+
+
+def onaylanan_eylem(h: dict) -> dict:
+    """Bir tur kaydında yazarın onayladığı eylem: {"action", "location"}. Yazar editörün önerisini değiştirerek
+    onayladıysa `user_plan` budur; yoksa (eski kayıt, yazarın kendi maddesi, panelin maddesi) `plan`.
+    Karardan SONRAKİ her aşama (düzeltici, sonraki hakemler, bağımsız hakem, editör, son kabul, özet) eylemi
+    buradan okur: editörün ilk önerisi (`plan`) yalnızca geçmişi anlamak içindir."""
+    kaynak = h.get("user_plan") or h.get("plan") or {}
+    return {"action": _duz(kaynak.get("action")), "location": _duz(kaynak.get("location"))}
+
+
+def eylem_degisti(h: dict) -> bool:
+    """Yazar, editörün önerdiği eylemi değiştirerek mi onayladı? (Yer değişikliği de sayılır.)"""
+    plan, kendi = h.get("plan") or {}, h.get("user_plan")
+    if not kendi or not _duz(plan.get("action")):
+        return False
+    return (_duz(kendi.get("action")), _duz(kendi.get("location"))) != (_duz(plan.get("action")),
+                                                                         _duz(plan.get("location")))
+
+
+def onayli_madde_metni(e: dict, h: dict, *, kisalt=None, ara: str = "") -> str:
+    """Kabul edilmiş bir maddenin, kararın sonraki aşamalarında gösterilen tek satırlık metni: başlık ve yazarın
+    onayladığı eylem. Eylem başlıkla aynıysa yinelenmez; yazar eylemi değiştirdiyse bu açıkça yazılır (başlık
+    editörün ilk önerisini anlatıyor olabilir). kisalt: metni kısaltan işlev (hakem istemi için); ara: başlıktan
+    hemen sonra gelen ek (ör. " (tur 2)")."""
+    kisalt = kisalt or (lambda metin: metin)
+    eylem = onaylanan_eylem(h)
+    baslik = _duz(e.get("title")) + ara
+    if not eylem["action"] or eylem["action"] == _duz(e.get("title")):
+        return baslik
+    metin = kisalt(eylem["action"])
+    metin += "" if metin.endswith((".", "!", "?", "…")) else "."
+    yer = istem(f" Yer: {kisalt(eylem['location'])}.", f" Location: {kisalt(eylem['location'])}.") \
+        if eylem["location"] else ""
+    if eylem_degisti(h):
+        return istem(f"{baslik}. Yazar, önerilen düzeltmeyi değiştirerek onayladı; geçerli olan yazarın onayladığıdır: "
+                     f"{metin}{yer}",
+                     f"{baslik}. The author changed the suggested correction before approving it; the approved "
+                     f"version is the one that counts: {metin}{yer}")
+    return istem(f"{baslik}. Onaylanan düzeltme: {metin}{yer}", f"{baslik}. Approved correction: {metin}{yer}")
+
+
 def mark_applied(ledger: list[dict], n: int, ledger_ids) -> list[dict]:
     """Uygulandığı doğrulanan maddeler (ör. kısaltma: panel metni kendisi denetler)."""
     return uygulama_isle(ledger, n, {lid: "uygulandi" for lid in ledger_ids})
@@ -160,10 +204,19 @@ def user_decided_text(ledger: list[dict]) -> str:
             h = decided[-1]
             dup = (istem(f", {h['duplicate_of']} kaydının tekrarı", f", duplicate of {h['duplicate_of']}")
                    if h.get("duplicate_of") else "")
+            # Yazar eylemi değiştirerek onayladıysa editör de yazarın onayladığını görür (başlık ilk öneridir).
+            kendi = ""
+            if h["user_decision"] == "kabul" and eylem_degisti(h):
+                eylem = onaylanan_eylem(h)
+                yer = istem(f" (yer: {eylem['location']})", f" (location: {eylem['location']})") \
+                    if eylem["location"] else ""
+                kendi = istem(f"; yazar düzeltmeyi değiştirerek onayladı, geçerli eylem: «{eylem['action']}»{yer}",
+                              f"; the author changed the correction before approving it, the approved action is: "
+                              f"«{eylem['action']}»{yer}")
             lines.append(istem(f"- {e['id']} — {e['title']} — karar: {h['user_decision']} (tur {h['round']}{dup}); "
-                               f"durum: {e['status']}",
+                               f"durum: {e['status']}{kendi}",
                                f"- {e['id']} — {e['title']} — decision: {h['user_decision']} (round {h['round']}{dup}), "
-                               f"status: {e['status']}"))
+                               f"status: {e['status']}{kendi}"))
     return "\n".join(lines) or istem("Henüz yok.", "None yet.")
 
 
@@ -205,10 +258,14 @@ def reviewer_rules_text(ledger: list[dict], n: int) -> str:
             rejected.append(istem(f"- {e['title']} (tur {h['round']}). Gerekçe: {why}",
                                    f"- {e['title']} (round {h['round']}). Reason: {why}"))
         elif e["status"] != "reddedildi" and (h.get("applied") or e["status"] == "cozuldu"):
-            accepted.append(istem(f"- {e['title']} (tur {h['round']})", f"- {e['title']} (round {h['round']})"))
+            # Hakeme başlık değil, yazarın onayladığı eylem gider: yazar editörün önerisini değiştirmiş olabilir.
+            accepted.append("- " + onayli_madde_metni(e, h, kisalt=_for_reviewer, ara=istem(
+                f" (tur {h['round']})", f" (round {h['round']})")))
         elif e["status"] != "reddedildi" and h.get("uygulama") == "dogrulanamadi":
             # Düzeltici uyguladığını bildirdi ya da sonuç bildirmedi; metin doğrulamadı. Hakeme "işlendi" denmez.
-            unverified.append(istem(f"- {e['title']} (tur {h['round']})", f"- {e['title']} (round {h['round']})"))
+            # Hakem neyi denetleyeceğini bilsin: denetlenecek hedef yazarın onayladığı eylem ve yerdir.
+            unverified.append("- " + onayli_madde_metni(e, h, kisalt=_for_reviewer, ara=istem(
+                f" (tur {h['round']})", f" (round {h['round']})")))
     if not (rejected or accepted or unverified or info):
         return ""
     lines = [istem("## Çalışma kuralları (yazarın önceki turlardaki kararları)",

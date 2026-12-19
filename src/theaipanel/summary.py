@@ -6,6 +6,7 @@ import pathlib
 import re
 
 from .dil import _
+from .ledger import eylem_degisti, onaylanan_eylem
 from .length import count_words
 from .report import QUICK_REPLY_S, call_flags, quick_reply, schema_value
 
@@ -168,16 +169,43 @@ def write_summary(run_dir: pathlib.Path) -> str:
     open_items = [e for e in ledger if e["status"] in ("acik", "beklemede")]
     if meta.get("finished") and open_items:
         noted = _plans_with_author_note(run_dir)
-        missing, unverified = [], []
+        # Dört ayrı durum, dört ayrı başlık: yazar bilgisi beklenen, metne işlendiği doğrulanamayan, uygulanamayan ve
+        # metne işlenip hakemlerce görülmeyen. Kabul edilmemiş açık kayıtlar (ör. yanıtsız soru) ilk grupta kalır.
+        missing, doubtful, failed, unverified = [], [], [], []
         for e in open_items:
             last = e["history"][-1] if e["history"] else {}
             question = (last.get("plan") or {}).get("author_input_needed")
             lacks = (question and not last.get("author_input")) or (last.get("round"), last.get("plan_id")) in noted
             line = (f"- {e['id']} [{schema_value(e['severity'])}, {schema_value(e['status'])}] {e['title']}"
                     + (f" — {_('beklenen bilgi', 'input needed')}: {question}" if lacks and question else ""))
-            (missing if lacks or not last.get("applied") else unverified).append(line)
+            if last.get("user_decision") == "kabul" and eylem_degisti(last):
+                line += _(f" — onayladığınız eylem: {onaylanan_eylem(last)['action']}",
+                          f" — the action you approved: {onaylanan_eylem(last)['action']}")
+            if lacks:
+                missing.append(line)
+            elif last.get("uygulama") == "dogrulanamadi":
+                doubtful.append(line)
+            elif last.get("uygulama") == "uygulanamadi":
+                failed.append(line)
+            elif last.get("applied"):
+                unverified.append(line)
+            else:
+                missing.append(line)
         if missing:
             lines += [_('## Yazar bilgisi olmadan açık bırakıldı', '## Left open without author input'), ""] + missing + [""]
+        if doubtful:
+            lines += [_('## Kabul edildi, metne işlendiği doğrulanamadı',
+                        '## Accepted, application could not be verified'), "",
+                      _('*Düzeltici uyguladığını bildirdi ya da sonuç bildirmedi; panel değişikliği metinde '
+                        'doğrulayamadı. Son metinde kendiniz denetleyin.*',
+                        '*The reviser reported these as applied or reported no result; the panel could not confirm '
+                        'the change in the text. Check the final text yourself.*'), ""]
+            lines += doubtful + [""]
+        if failed:
+            lines += [_('## Kabul edildi, uygulanamadı', '## Accepted, not applied'), "",
+                      _('*Düzeltici bu maddeleri uygulayamadı; son metinde yoklar.*',
+                        '*The reviser could not apply these items; they are missing from the final text.*'), ""]
+            lines += failed + [""]
         if unverified:
             lines += [_('## Son düzeltmede uygulandı, hakemlerce doğrulanmadı',
                         '## Applied in the final revision without reviewer verification'), "",

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import datetime
-import difflib
 import pathlib
 import re
 import shutil
@@ -15,10 +14,12 @@ from .brief import brief_path, pending_version, sync_brief_copies, word_limit_fo
 from .dil import _, deger, istem
 from .cikti import yonerge
 from .config import gosterim_yolu
+from .fark import birlesik_fark, fark_metni
 from .gitops import commit_path
-from .ledger import add_user_items, apply_editor, apply_user, next_ledger_no, stop_state, uygulama_isle
+from .ledger import (add_user_items, apply_editor, apply_user, eylem_degisti, next_ledger_no, onaylanan_eylem,
+                     stop_state, uygulama_isle)
 from .prompts import render
-from .quotes import author_markers
+from .quotes import author_marker_lines, author_markers
 from .length import check_length, count_words, length_record
 from .shorten import load_protected, present, reported_sentences, shorten, update_protected
 from .report import assign_plan_ids
@@ -100,6 +101,12 @@ def plan_text(approved: list[dict]) -> str:
         lines = [f"{a['id']} [{a['severity']}] ({a['ledger_id']}) {a['title']}",
                  istem(f"  Yer: {a['location'] or 'belirtilmemis'}", f"  Location: {a['location'] or 'unspecified'}"),
                  f"  {label}: {a['action']}"]
+        if a.get("eylem_degisti"):
+            # Başlık editörün ilk önerisinden kalma olabilir (ör. "Saati 11 yap"); yazar eylemi değiştirdi.
+            lines.append(istem(f"  Dikkat: yazar bu maddenin eylemini değiştirerek onayladı. Başlık ilk öneriyi "
+                               f"anlatıyor olabilir; geçerli olan yalnızca \"{label}\" satırıdır.",
+                               f"  Note: the author changed this item's action before approving it. The title may "
+                               f"describe the first suggestion; only the \"{label}\" line counts."))
         if a["author_input"]:
             lines.append(istem(f"  Yazarın verdiği bilgi (bunu kullan): {a['author_input']}",
                                f"  Information from the author (use this): {a['author_input']}"))
@@ -170,8 +177,7 @@ def revise(run_dir: pathlib.Path, n: int, approved: list[dict], cfg: dict, out=p
 
 
 def write_diff(rd: pathlib.Path, before: str, after: str, name: str, filename: str = "changes.diff") -> int:
-    diff = list(difflib.unified_diff(before.splitlines(keepends=True), after.splitlines(keepends=True),
-                                     fromfile=f"{rd.name}/{name}", tofile=_(f"sonraki/{name}", f"next/{name}")))
+    diff = birlesik_fark(before, after, fromfile=f"{rd.name}/{name}", tofile=_(f"sonraki/{name}", f"next/{name}"))
     (rd / filename).write_text("".join(diff), encoding="utf-8")
     return sum(1 for ln in diff if ln[:1] in "+-" and ln[:3] not in ("+++", "---"))
 
@@ -636,7 +642,7 @@ def conclude(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg:
     if load_run(run_dir)["gate"] == "auto":
         finish(run_dir, final_draft, reason, cfg, out)
         return 0
-    return request_final_acceptance(run_dir, final_draft, reason, out, neden=neden)
+    return request_final_acceptance(run_dir, final_draft, reason, out, neden=neden, cfg=cfg)
 
 
 def _fenced_text(text: str) -> list[str]:
@@ -664,15 +670,16 @@ def bastan_sona_fark(run_dir: pathlib.Path, final_draft: pathlib.Path) -> str | 
     except (OSError, UnicodeDecodeError):
         return None
     rel = lambda p: p.relative_to(run_dir).as_posix()
-    return "".join(difflib.unified_diff(
-        before.splitlines(keepends=True), after.splitlines(keepends=True),
-        fromfile=_(f"ilk metin ({rel(first)})", f"first text ({rel(first)})"),
-        tofile=_(f"son taslak ({rel(final_draft)})", f"final draft ({rel(final_draft)})")))
+    return fark_metni(before, after,
+                      fromfile=_(f"ilk metin ({rel(first)})", f"first text ({rel(first)})"),
+                      tofile=_(f"son taslak ({rel(final_draft)})", f"final draft ({rel(final_draft)})"))
 
 
-def write_final_review(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str) -> pathlib.Path:
+def write_final_review(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str,
+                       cfg: dict | None = None) -> pathlib.Path:
     """son-kabul.md: ilk metinden son taslağa bütün fark, son revizyonun ve kısaltmaların öncesi/sonrası farkı,
-    korunan cümlelerin durumu, kalan [YAZAR] işaretleri ve açık maddeler."""
+    korunan cümlelerin durumu, kalan [YAZAR] işaretleri ve açık maddeler.
+    cfg: çalışmanın ayarları (bağımsız hakemin sonucu etkin rol ayarına göre seçilir); verilmezse okunur."""
     meta = load_run(run_dir)
     k = round_no(final_draft.parent)
     rd = round_dir(run_dir, k - 1)
@@ -749,22 +756,21 @@ def write_final_review(run_dir: pathlib.Path, final_draft: pathlib.Path, reason:
                 "Removed from the list because they were missing before shortening:"), ""]
         L += [f"- «{s}»" for s in dropped] + [""]
 
-    unverified = unverified_changes(run_dir, final_draft)
-    if unverified:
-        L += [_("**Hakemlerce sınanmayan kritik/önemli değişiklikler** (son turda uygulandı; doğrulama turu için "
-                f"`theaipanel continue {run_dir.name} --verify-round`):",
-                "**Unverified critical or major changes** (applied in the last round, to verify run "
-                f"`theaipanel continue {run_dir.name} --verify-round`):"), ""]
-        L += [f"- {u}" for u in unverified] + [""]
+    L += son_tur_uygulama_satirlari(run_dir, son_tur_uygulamalari(run_dir, final_draft))
 
-    markers = author_markers(text)
+    markers = author_marker_lines(text)
     L += [_("## 4. Kalan [YAZAR] işaretleri", "## 4. Remaining [YAZAR] markers"), ""]
+    if markers:
+        L += [_(f"Doldurmanız ya da silmeniz gereken {len(markers)} alan (açıklamalı `[YAZAR: ...]` ve yalın "
+                f"`[YAZAR]`):",
+                f"{len(markers)} field(s) for you to fill in or delete (annotated `[YAZAR: ...]` and bare "
+                f"`[YAZAR]`):"), ""]
     L += ([f"- {m}" for m in markers] or [_("Yok.", "None.")]) + [""]
     open_items = [e for e in load_json(run_dir / "ledger.json", []) if e["status"] in ("acik", "beklemede")]
     L += [_("## 5. Açık ya da beklemede kayıtlar", "## 5. Open or pending records"), ""]
     L += [f"- {e['id']} [{deger(e['severity'])}, {deger(e['status'])}] {e['title']}" for e in open_items] or [_("Yok.", "None.")]
     from .holdout import final_review_lines
-    holdout = final_review_lines(run_dir, final_draft)
+    holdout = final_review_lines(run_dir, final_draft, cfg)
     if holdout:
         L += [""] + holdout
     path = run_dir / "son-kabul.md"
@@ -772,29 +778,85 @@ def write_final_review(run_dir: pathlib.Path, final_draft: pathlib.Path, reason:
     return path
 
 
-def unverified_changes(run_dir: pathlib.Path, final_draft: pathlib.Path,
-                       blocking=("kritik", "major")) -> list[str]:
-    """Son taslağı üreten turda uygulanıp hiçbir hakemin görmediği kritik/major plan maddeleri."""
+def son_tur_uygulamalari(run_dir: pathlib.Path, final_draft: pathlib.Path,
+                         blocking=("kritik", "major")) -> dict[str, list[str]]:
+    """Son taslağı üreten turda yazarın kabul ettiği maddelerin akıbeti, üç ayrı liste (hiçbiri ötekinin yerine
+    sayılmaz):
+    - "sinanmayan": metne işlendiği gösterildi ama hiçbir hakem turu görmedi (yalnızca kritik/önemli maddeler);
+    - "dogrulanamayan": düzeltici uyguladığını bildirdi ya da sonuç bildirmedi, panel metinde doğrulayamadı
+      (her önem derecesi: yazar kabul etti ama metinde olmayabilir);
+    - "uygulanamayan": düzeltici uygulayamadığını bildirdi ya da taslak hiç değişmedi (her önem derecesi).
+    Her satır maddenin kimliğini, başlığını ve yazar eylemi değiştirdiyse onayladığı eylemi taşır."""
     n = round_no(final_draft.parent) - 1
-    found = []
+    sonuc: dict[str, list[str]] = {"sinanmayan": [], "dogrulanamayan": [], "uygulanamayan": []}
     for e in load_json(run_dir / "ledger.json", []):
         h = next((h for h in e.get("history", []) if h["round"] == n), None)
-        if (h and (h.get("applied") or h.get("uygulama") == "dogrulanamadi") and h.get("user_decision") == "kabul"
-                and e["severity"] in blocking
-                and e.get("source") != "orkestrator"):
-            found.append(f"{h.get('plan_id') or '?'} ({e['id']}, {deger(e['severity'])}) {e['title']}")
-    return found
+        if not h or h.get("user_decision") != "kabul" or e.get("source") == "orkestrator":
+            continue
+        satir = f"{h.get('plan_id') or '?'} ({e['id']}, {deger(e['severity'])}) {e['title']}"
+        if eylem_degisti(h):
+            satir += _(f" — onayladığınız eylem: {onaylanan_eylem(h)['action']}",
+                       f" — the action you approved: {onaylanan_eylem(h)['action']}")
+        if h.get("uygulama") == "dogrulanamadi":
+            sonuc["dogrulanamayan"].append(satir)
+        elif h.get("uygulama") == "uygulanamadi":
+            sonuc["uygulanamayan"].append(satir)
+        elif h.get("applied") and e["severity"] in blocking:
+            sonuc["sinanmayan"].append(satir)
+    return sonuc
+
+
+def unverified_changes(run_dir: pathlib.Path, final_draft: pathlib.Path,
+                       blocking=("kritik", "major")) -> list[str]:
+    """Son taslağı üreten turda metne işlendiği gösterilen ama hiçbir hakemin görmediği kritik/önemli plan maddeleri.
+    İşlendiği doğrulanamayan maddeler burada sayılmaz (son_tur_uygulamalari → "dogrulanamayan")."""
+    return son_tur_uygulamalari(run_dir, final_draft, blocking)["sinanmayan"]
+
+
+def son_tur_uygulama_satirlari(run_dir: pathlib.Path, durum: dict[str, list[str]]) -> list[str]:
+    """son-kabul.md için: son turda kabul edilen maddelerin üç ayrı listesi (boş olan yazılmaz)."""
+    L: list[str] = []
+    if durum.get("dogrulanamayan"):
+        L += [_("**Metne işlendiği doğrulanamayan maddeler** (kabul ettiniz; düzeltici uyguladığını bildirdi ya da "
+                "sonuç bildirmedi, ama panel değişikliği metinde doğrulayamadı. Son taslakta kendiniz denetleyin; "
+                "eksikse son taslağı düzenleyin):",
+                "**Items whose application could not be verified** (you accepted them; the reviser reported them "
+                "as applied or reported no result, but the panel could not confirm the change in the text. Check "
+                "the final draft yourself and edit it if the change is missing):"), ""]
+        L += [f"- {u}" for u in durum["dogrulanamayan"]] + [""]
+    if durum.get("uygulanamayan"):
+        L += [_("**Uygulanamayan maddeler** (kabul ettiniz ama düzeltici uygulayamadı; metinde yoklar, madde açık "
+                "kaldı):",
+                "**Items that were not applied** (you accepted them but the reviser could not apply them; they are "
+                "missing from the text and the item stays open):"), ""]
+        L += [f"- {u}" for u in durum["uygulanamayan"]] + [""]
+    if durum.get("sinanmayan"):
+        L += [_("**Hakemlerce sınanmayan kritik/önemli değişiklikler** (son turda metne işlendi ama hiçbir hakem "
+                f"görmedi; doğrulama turu için `theaipanel continue {run_dir.name} --verify-round`):",
+                "**Unverified critical or major changes** (written into the text in the last round but not yet "
+                f"seen by a reviewer; to verify run `theaipanel continue {run_dir.name} --verify-round`):"), ""]
+        L += [f"- {u}" for u in durum["sinanmayan"]] + [""]
+    return L
 
 
 def request_final_acceptance(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, out=print, *,
-                             neden: str | None = None) -> int:
+                             neden: str | None = None, cfg: dict | None = None) -> int:
     """gate: manual → run bitmez; son-kabul.md yazılır, kullanıcı theaipanel finish ile kabul eder."""
-    write_final_review(run_dir, final_draft, reason)
+    write_final_review(run_dir, final_draft, reason, cfg)
     meta = load_run(run_dir)
+    uygulama = son_tur_uygulamalari(run_dir, final_draft)
+    from .holdout import etkin_rol_izi
+    # Son kabul raporu sonradan (ör. son taslak düzenlenince) ayarlar elde olmadan yeniden yazılabilir: bağımsız
+    # hakemin hangi rol ayarıyla seçildiği kayıtta durur. Ayar verilmediyse önceki kayıt korunur.
+    onceki_iz = (meta.get("awaiting_final_acceptance") or {}).get("holdout_rol_izi")
+    rol_izi = etkin_rol_izi(run_dir, cfg) if cfg is not None else onceki_iz
     asama.ayarla(meta, Asama.SON_KABUL, {"final_draft": final_draft.relative_to(run_dir).as_posix(), "reason": reason,
                                          "neden": neden,
                                          "sha256": sha256(final_draft),
-                                         "unverified": unverified_changes(run_dir, final_draft),
+                                         "unverified": uygulama["sinanmayan"],
+                                         "dogrulanamayan": uygulama["dogrulanamayan"],
+                                         "uygulanamayan": uygulama["uygulanamayan"],
+                                         "holdout_rol_izi": rol_izi,
                                          "requested": datetime.datetime.now().isoformat(timespec="seconds")})
     write_json(run_dir / "run.json", meta)
     gunluk.ekle(run_dir, "son_kabul_istendi", tur=round_no(final_draft.parent), neden=reason)
@@ -805,7 +867,7 @@ def request_final_acceptance(run_dir: pathlib.Path, final_draft: pathlib.Path, r
         rel = diff.relative_to(run_dir).as_posix()
         out(_(f"\n--- Son düzeltmenin diff'i: {rel}", f"\n--- Latest revision diff: {rel}"))
         out(read(diff).rstrip() or _("(değişiklik yok)", "(no changes)"))
-    markers = author_markers(read(final_draft))
+    markers = author_marker_lines(read(final_draft))
     if markers:
         out(_(f"\nUYARI: son taslakta {len(markers)} [YAZAR] işareti kaldı:",
               f"\nWARNING: {len(markers)} [YAZAR] marker(s) remain in the final draft:"))
@@ -821,8 +883,21 @@ def final_acceptance_message(run_dir: pathlib.Path, info: dict, out=print) -> in
     out(_(f"Önce {rel}'yi okuyun (ilk metinden son taslağa bütün fark, son düzeltmenin ve kısaltmanın farkı, "
           f"korunan cümleler).",
           f"First read {rel} (the full first-to-final diff, revision and shortening diffs, protected sentences)."))
+    if info.get("dogrulanamayan"):
+        out(_(f"Kabul ettiğiniz {len(info['dogrulanamayan'])} maddenin metne işlendiği doğrulanamadı (son taslakta "
+              f"kendiniz denetleyin):",
+              f"{len(info['dogrulanamayan'])} item(s) you accepted could not be verified in the text (check the "
+              f"final draft yourself):"))
+        for u in info["dogrulanamayan"]:
+            out(f"  - {u}")
+    if info.get("uygulanamayan"):
+        out(_(f"Kabul ettiğiniz {len(info['uygulanamayan'])} madde uygulanamadı (metinde yok, madde açık kaldı):",
+              f"{len(info['uygulanamayan'])} item(s) you accepted were not applied (missing from the text; the "
+              f"item stays open):"))
+        for u in info["uygulanamayan"]:
+            out(f"  - {u}")
     if info.get("unverified"):
-        out(_(f"Son turda uygulanan {len(info['unverified'])} kritik/önemli madde hiçbir hakem turunda sınanmadı:",
+        out(_(f"Son turda metne işlenen {len(info['unverified'])} kritik/önemli madde hiçbir hakem turunda sınanmadı:",
               f"The last round applied {len(info['unverified'])} critical or major item(s) still awaiting review:"))
         for u in info["unverified"]:
             out(f"  - {u}")
@@ -839,7 +914,9 @@ def finish(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg: d
     from .holdout import is_enabled, last_result, note
     meta = load_run(run_dir)
     markers = author_markers(read(final_draft))
-    holdout_rec = last_result(run_dir, final_draft)
+    from .holdout import holdout_cfg
+    # Etkin rol ayarının sonucu: hakem A → B → A diye değiştirildiyse B'nin raporu A'nın sonucu diye yazılmaz.
+    holdout_rec = last_result(run_dir, final_draft, entry=holdout_cfg(cfg))
     asama.ayarla(meta, Asama.BITTI)                     # biten çalışmada bekleme kalmaz
     meta.update(finished=datetime.datetime.now().isoformat(timespec="seconds"), finish_reason=reason,
                 final_draft=final_draft.relative_to(run_dir).as_posix(), remaining_author_markers=markers,
@@ -864,7 +941,7 @@ def finish(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg: d
     if markers:
         out(_(f"\nUYARI: son taslakta {len(markers)} [YAZAR] işareti kaldı:",
               f"\nWARNING: {len(markers)} [YAZAR] marker(s) remain in the final draft:"))
-        for m in markers:
+        for m in author_marker_lines(read(final_draft)):
             out(f"  - {m}")
     out(_(f"\nÇalışma bitti: {reason}. Son metin: {final_text}", f"\nWork finished: {reason}. Final text: {final_text}"))
     if silent:

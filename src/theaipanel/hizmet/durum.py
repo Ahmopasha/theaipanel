@@ -120,6 +120,17 @@ def _bitis_nedeni(bilgi: dict) -> str:
 def _son_kabul_mesaji(meta: dict) -> str:
     bilgi = meta.get("awaiting_final_acceptance") or {}
     parcalar = [_bitis_nedeni(bilgi)]
+    # Üç ayrı durum ayrı cümlelerle: işlendiği doğrulanamayan ve uygulanamayan maddeler "uygulandı" sayılmaz.
+    dogrulanamayan = len(bilgi.get("dogrulanamayan") or [])
+    if dogrulanamayan:
+        parcalar.append(_(f"Kabul ettiğiniz {dogrulanamayan} maddenin metne işlendiği doğrulanamadı; son taslakta "
+                          f"kendiniz denetleyin (ayrıntı \"Son kabul\" sekmesinde).",
+                          f"{dogrulanamayan} item(s) you accepted could not be verified in the text; check the final "
+                          f"draft yourself (details in the \"Final acceptance\" tab)."))
+    uygulanamayan = len(bilgi.get("uygulanamayan") or [])
+    if uygulanamayan:
+        parcalar.append(_(f"Kabul ettiğiniz {uygulanamayan} madde uygulanamadı; metinde yok.",
+                          f"{uygulanamayan} item(s) you accepted were not applied; they are missing from the text."))
     sinanmayan = len(bilgi.get("unverified") or [])
     if sinanmayan:
         parcalar.append(_(f"Son değişikliklerden {sinanmayan} tanesi henüz hakemlerce incelenmedi.",

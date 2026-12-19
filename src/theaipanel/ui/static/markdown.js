@@ -24,6 +24,23 @@ export function satirIci(hedef, metin) {
   return hedef;
 }
 
+// Karar kartı gibi düz metin alanlarında yalnızca satır içi kod (`...`) biçimlenir: yıldız, alt çizgi ve köşeli
+// parantez olduğu gibi kalır (model çıktısındaki `rm -rf /mnt/yedek/*` gibi ifadeler vurgu sanılmasın). Kod,
+// metin olarak (textContent) yeni bir <code> öğesine yazılır; HTML olarak yorumlanmaz.
+const SATIR_ICI_KOD = /(`+)([^\n]*?[^`\n])\1(?!`)/g;
+
+export function kodluMetin(hedef, metin) {
+  metin = String(metin ?? "");
+  let son = 0;
+  for (const eslesme of metin.matchAll(SATIR_ICI_KOD)) {
+    if (eslesme.index > son) hedef.append(metin.slice(son, eslesme.index));
+    hedef.append(oge("code", eslesme[2].trim() || eslesme[2]));
+    son = eslesme.index + eslesme[0].length;
+  }
+  if (son < metin.length) hedef.append(metin.slice(son));
+  return hedef;
+}
+
 export function hucreler(satir) {
   return satir.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map((hucre) => hucre.trim());
 }
@@ -98,6 +115,7 @@ export function kodBlogu(satirlar) {
 export function farkSinifi(satir) {
   if (satir.startsWith("+++") || satir.startsWith("---")) return "fark-dosya";
   if (satir.startsWith("@@")) return "fark-konum";
+  if (satir.startsWith("\\")) return "fark-konum";      // "\ Dosyanın sonunda satır sonu yok" notu
   if (satir.startsWith("+")) return "fark-ekle";
   if (satir.startsWith("-")) return "fark-sil";
   return "fark-ayni";

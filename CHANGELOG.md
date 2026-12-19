@@ -2,7 +2,68 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [SemVer](https://semver.org/) izler.
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
-numaraları).
+numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
+
+## [0.12.4] - 2026-12-19
+
+Düzeltme sürümü: 0.12.3.3'ün dış incelemesinde, çalıştırılabilir sekiz testle gösterilen yedi hata ve aynı kökten
+çıkan kardeş durumlar. Hepsi «yazarın kararı ile panelin gösterdiği aynı mı?» sorusuyla ilgili. TheAIWorkers (0.1.4)
+ve VS Code eklentileri (0.1.1) değişmedi.
+
+### Düzeltildi
+- **Değiştirerek onayladığınız düzeltme sonraki aşamalara sizin yazdığınız hâliyle gider.** Editörün önerdiği eylemi
+  karar adımında değiştirip (ör. «Saati 11 yap» yerine «Saati 12 yap») kabul ettiğinizde, sonraki turun hakemleri ve
+  bağımsız hakem yalnızca maddenin başlığını (editörün ilk önerisini) görüyordu; düzeltmenin doğru uygulanıp
+  uygulanmadığını eski hedefe göre denetleyebiliyorlardı. Artık hakemlere ve bağımsız hakeme onayladığınız eylem ve
+  yer yazılır, eylemi değiştirdiyseniz geçerli olanın sizinki olduğu ayrıca belirtilir. Editör sonraki turda geçerli
+  eylemi görür; düzelticiye de başlığın değil «Yapılacak» satırının geçerli olduğu söylenir.
+- **Metne işlendiği doğrulanamayan düzeltme «uygulandı» diye gösterilmez.** Düzeltici bir maddeyi uyguladığını
+  bildirip metni değiştirmediğinde, son kabulde bu madde uygulanan kritik/önemli maddelerle aynı listede ve aynı
+  sayıda çıkıyordu. Artık üç durum ayrıdır ve her yerde ayrı yazılır (komut satırı, `son-kabul.md`, web iletisi,
+  `run.json`): metne işlendiği doğrulanamayanlar, uygulanamayanlar ve metne işlenip hiçbir hakemin görmediği
+  değişiklikler. Bitiş özeti (`summary.md`) de bu maddeleri artık «Yazar bilgisi olmadan açık bırakıldı» başlığı
+  altında değil, kendi başlıklarında gösterir.
+- **Son taslak başka yerde değiştiyse kaydetmediğiniz metin silinmez.** Son kabuldeki düzenleyicide yazarken taslak
+  başka bir sekmede ya da bir ajan aracında değişirse kayıt reddediliyor, sayfayı yenilediğinizde ise tarayıcıda
+  duran metniniz sessizce siliniyordu. Artık yenilemede iki sürüm birlikte gösterilir: güncel taslak sayfada,
+  kaydetmediğiniz metin salt okunur bir kutuda. Metninizi kopyalayabilir, düzenleyicide açabilir ya da silebilirsiniz;
+  siz seçene kadar hiçbir şey kaydedilmez ve son kabul verilemez. Kaydet'e bastığınız andaki metin de, kayıt
+  reddedilse bile tarayıcıda kalır.
+- **Açıklamasız `[YAZAR]` alanları da sayılır.** Panel yalnızca `[YAZAR: soru]` biçimindeki notları sayıyordu;
+  düzelticinin tablolara bıraktığı yalın `[YAZAR]` alanları son kabul uyarısına, `son-kabul.md` listesine, tarayıcıdaki
+  sayaca ve «sonraki nota git» düğmesine girmiyordu (ölçümdeki bir son metinde 72 not sayılırken 44 boş alan
+  sayılmamıştı). Artık ikisi de sayılır; yalın alanlar listede satır numarası ve çevresindeki sözlerle gösterilir.
+  Yalın alanlar kelime sayısına ve alıntı eşleşmesine de girmez.
+- **Bağımsız hakemi değiştirip geri aldığınızda sonuç etkin modele aittir.** Bağımsız hakem A ile çalıştıktan sonra
+  B'ye çevrilip yine çalıştırıldığında ve ayar A'ya geri alındığında, son kabul raporu ve bitiş özeti B'nin sonucunu
+  A'nınmış gibi gösteriyordu. Artık her yüzey o taslağın etkin rol ayarıyla alınmış sonucunu seçer; A'nın eski sonucu
+  yeniden kullanılıyorsa `holdout/holdout.md` ve `report.json` da A'nın raporuna çevrilir (B'nin raporu
+  `report-<zaman>.json` olarak geçmişte kalır).
+- **Yalnızca önemi değişen kendi maddeniz iki kez gönderilmez.** Karar adımında kendi eklediğiniz bir maddenin önemi
+  (ya da yeri, notu) başka yerde değiştiyse çakışma kutusu farkı göstermiyordu («Adresi ekle» iki tarafta da aynı
+  görünüyordu) ve «Kaydetmediğim seçimleri uygula» maddeyi iki kopya olarak gönderiyordu. Artık fark eden alan
+  yazılır ve aynı eylemi taşıyan madde tek madde olarak, tarayıcıdaki hâliyle gider; yalnızca güncel kayıtta olan
+  maddeleriniz korunur.
+- **Satır sonu olmayan metinde fark satırları birleşmez.** Metnin son satırında satır sonu yoksa farkta silinen ve
+  eklenen satır tek satırda (`-Saat 10.+Saat 11.`) çıkıyordu. Tur farkı, baştan sona fark (web ve `son-kabul.md`) ve
+  görev tanımı farkı artık satırları ayrı yazar ve `diff` araçlarındaki gibi «satır sonu yok» notunu düşer.
+
+### Değişti
+- **Karar kartında satır içi kod.** Başlık, gerekçe ve soru metinlerindeki `` `...` `` ifadeleri kartta kod olarak
+  gösterilir (ters tırnaklar düz metin olarak görünüyordu). Metin HTML olarak yorumlanmaz; yıldız ve alt çizgi vurgu
+  sayılmaz.
+- **README'deki güvence cümlesi gerçeği söylüyor.** «Yalnızca kabul ettiğiniz düzeltmeler uygulanır» cümlesi, ölçümde
+  düzelticinin kabul edilen maddelerin ötesinde değişiklik yapabildiği görüldüğü için değişti: hangi önerilerin
+  düzelticiye gideceğini siz belirlersiniz; düzeltici ek değişiklikler yapabilir; son kabulden önce ilk metinle son
+  taslağı karşılaştırabilir ve metni düzenleyebilirsiniz. İngilizce sayfada da aynı.
+- **Ölçüm sayfasında yazarın yükü düzeltildi** ([docs/tek-model-ve-panel.md](docs/tek-model-ve-panel.md)): zor
+  örneğin son metinlerinde yazarı bekleyen yer 27, 72 ve 16 değil, boş alanlarla birlikte 66, 116 ve 16'dır.
+- **Aynı güvence cümlesi öteki tanıtım metinlerinde de düzeltildi:** Agensi sayfası için hazırlanan metinler
+  (`agensi/LISTING.md`, `agensi/FORM.md`) ve Agensi paketinin README'si artık «applies only what you accepted» demez.
+  Deneme aracını anlatan cümleler (README, hızlı başlangıç) sözün yalnızca deneme aracı için geçerli olduğunu yazar.
+  Web arayüzündeki «Nasıl çalışır?» ve kılavuz, düzelticinin plan dışında değişiklik yapabileceğini ve boş `[YAZAR]`
+  alanlarını da anar.
+- İngilizce sayfaya ([README.en.md](README.en.md)) kardeş araç TheAIWorkers eklendi.
 
 ## [0.12.3.3] - 2026-12-19
 

@@ -1031,7 +1031,11 @@ def cmd_holdout(args, cfg) -> int:
         meta = load_run(run_dir)
         accept = meta.get("awaiting_final_acceptance")
         if accept and (run_dir / accept["final_draft"]) == final_draft:
-            write_final_review(run_dir, final_draft, accept["reason"])   # son-kabul.md'ye eklensin
+            # Etkin rolün izi kayda da yazılır: sonradan ayarsız yeniden yazılan rapor aynı sonucu seçer.
+            accept["holdout_rol_izi"] = ho.etkin_rol_izi(run_dir, cfg)
+            from .jsonx import write_json
+            write_json(run_dir / "run.json", meta)
+            write_final_review(run_dir, final_draft, accept["reason"], cfg)   # son-kabul.md'ye eklensin
         if rec.get("ok"):
             print(_(f"Rapor: {run_dir / rec['md']}", f"Report: {run_dir / rec['md']}"))
         return 0 if rec.get("ok") else 1

@@ -2,7 +2,9 @@
 
 An agent skill for The AI Panel (`theaipanel`): a multi-model reviewer panel that runs on your own computer. Several
 AI models review a draft independently, an editor model merges their findings into a plan, you decide item by item
-what to apply, and a reviser model applies only what you accepted. Rounds repeat until the text is accepted.
+what to apply, and a reviser model works from the items you accepted. The reviser may change more than that, so
+before final acceptance you can compare the first text with the final draft and edit it. Rounds repeat until the
+text is accepted.
 
 ## What is in this folder
 

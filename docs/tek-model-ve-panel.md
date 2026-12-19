@@ -354,11 +354,16 @@ uygulayan yazar da aynı hatayı yapardı; panel bu koşuda onu bundan korumadı
 
 ### Kararlar ve son metin
 
-| Koşu | Kabul edilen madde | Yazar beklemeden düzelen | Yazar notuyla bekleyen | Yeni hata | Yazara soru | Kelime |
-|---|---|---|---|---|---|---|
-| 1 | 21 | 6 | 7 | 0 | 27 | 2448 |
-| 2 | 22 | 8 | 4 | 1 | 72 | 3063 |
-| 3 | 19 | 7 | 6 | 0 | 16 | 2343 |
+| Koşu | Kabul edilen madde | Yazar beklemeden düzelen | Yazar notuyla bekleyen | Yeni hata | Yazara soru | Boş alan | Kelime |
+|---|---|---|---|---|---|---|---|
+| 1 | 21 | 6 | 7 | 0 | 27 | 39 | 2448 |
+| 2 | 22 | 8 | 4 | 1 | 72 | 44 | 3063 |
+| 3 | 19 | 7 | 6 | 0 | 16 | 0 | 2343 |
+
+"Yazara soru" son metindeki açıklamalı `[YAZAR: ...]` notlarının, "Boş alan" ise açıklamasız `[YAZAR]` alanlarının
+sayısıdır (çoğu, düzelticinin eklediği tabloların boş hücreleri). İkisi de yazarın doldurması gereken yerdir: toplam
+66, 116 ve 16. Bu sayfanın ilk hâlinde boş alanlar sayılmamıştı; panel de 0.12.4'e kadar son kabulde yalnızca
+açıklamalı notları sayıyordu.
 
 - **13 sorunun hiçbiri son metinlerde olduğu gibi kalmadı**, ama yaklaşık yarısı yazarın kararını bekliyor: amfi
   kapasitesi, kaporanın kaynağı, sponsor çekilirse ne yapılacağı gibi sorunların çözümünü düzeltici uydurmadı, sorunu
@@ -367,7 +372,8 @@ uygulayan yazar da aynı hatayı yapardı; panel bu koşuda onu bundan korumadı
 - **Koşu 2'de 11. sorun yeni bir hataya dönüştü** (yukarıdaki 18 Mayıs).
 - **Düzelticinin davranışı koşudan koşuya çok değişti.** Koşu 2'de yazara sorulmayan yerlerde kendi seçtiği tarihleri,
   saatleri ve bir atölye dağıtım kuralını yazdı; koşu 1 ve 3'te çoğu yeri yazara bıraktı. Üç koşuda da kendi
-  seçimlerini raporunda saydı. Yazara bırakılan soru sayısı 16 ile 72 arasında değişti.
+  seçimlerini raporunda saydı. Yazara bırakılan soru sayısı 16 ile 72, boş alanlarla birlikte doldurulacak yer sayısı 16
+  ile 116 arasında değişti.
 - Koşu 3'te reddedilen dört madde son metne girmedi.
 - 821 kelimelik plan 2343 ile 3063 kelime arasına çıktı. Kabul edilen bir plan maddesine bağlanamayan değişiklik
   görmedik; ancak bu uzunlukta farkın her satırı tek tek denetlenmedi (ayrıntı kurallar dosyasında).
@@ -402,8 +408,8 @@ bir modelle çalışan biri için fark büyük; güçlü bir modelle çalışan 
   bir günü plana aldı; son metne yeni bir hata girdi.
 - **Tartışmalı maddeler.** Kolay örnekte her planda bir, zor örnekte iki ya da üç tartışmalı madde vardı; editör
   çoğunu ayıklamadı, yalnızca derecelerini düşük tuttu.
-- **Yazarın yükü.** Zor örnekte plan 21 ile 23 maddeydi; son metinlerde yazarı bekleyen 16 ile 72 soru kaldı ve metin
-  üç katına çıktı. Bunların ne kadarının gerekli olduğunu bu ölçüm söylemez.
+- **Yazarın yükü.** Zor örnekte plan 21 ile 23 maddeydi; son metinlerde yazarı bekleyen 16 ile 116 soru ve boş alan
+  kaldı ve metin üç katına çıktı. Bunların ne kadarının gerekli olduğunu bu ölçüm söylemez.
 - **Düzelticinin tutarsızlığı.** Aynı tür plan için bir koşuda çoğu kararı yazara bıraktı, başka bir koşuda tarihleri
   ve kuralları kendi seçti.
 - **Editörün sayım hatası.** Kolay örnekte kendi notunda bulgu sayısını iki kez yanlış yazdı.

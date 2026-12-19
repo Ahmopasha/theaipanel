@@ -169,8 +169,12 @@ def bekleyen_plan_kimlikleri(doc: dict) -> list[str]:
 
 
 def _plan_item(pid: str, e: dict, item: dict) -> dict:
+    # eylem_degisti: yazar editörün önerdiği eylemi değiştirerek onayladı. Başlık editörün ilk önerisini anlatıyor
+    # olabilir; düzeltici istemi bu durumda geçerli olanın "Yapılacak" satırı olduğunu açıkça söyler (loop.plan_text).
+    onerilen = " ".join(str((item.get("plan") or {}).get("action") or "").split())
     return {"id": pid, "ledger_id": e["ledger_id"], "severity": e.get("severity") or item["severity"],
             "title": item["title"],
+            "eylem_degisti": bool(onerilen) and onerilen != " ".join(str(e["action"]).split()),
             "action": str(e["action"]).strip(), "location": str(e.get("location") or "").strip(),
             "author_question": e.get("author_question"),
             "author_input": str(e.get("author_input") or "").strip(),

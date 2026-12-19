@@ -34,7 +34,7 @@ Dosyaya yorum ya da boş satır eklemek karar sayılmaz. Örneğin açılış ma
 maddesine `decision: ret` yazın:
 
 ```bash
-theaipanel continue cay     # yalnızca kabul ettiğiniz madde uygulanır (tur-01/changes.diff), 2. tur çalışır
+theaipanel continue cay     # deneme aracı yalnızca kabul ettiğiniz maddeyi uygular (tur-01/changes.diff), 2. tur çalışır
 theaipanel continue cay     # 2. turda madde yok; son kabul bekleniyor
 theaipanel finish cay       # son-metin.md yazılır
 ```

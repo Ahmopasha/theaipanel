@@ -13,7 +13,6 @@ Güncelleme sırası kesintiye dayanıklıdır: önce yeni sürüm dosyaları ya
 from __future__ import annotations
 
 import datetime
-import difflib
 import hashlib
 import json
 import pathlib
@@ -79,8 +78,8 @@ def next_round_for_brief(run_dir: pathlib.Path) -> int:
 
 
 def brief_diff(old: str, new: str, old_name: str, new_name: str) -> str:
-    return "".join(difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
-                                        fromfile=old_name, tofile=new_name))
+    from .fark import fark_metni
+    return fark_metni(old, new, fromfile=old_name, tofile=new_name)
 
 
 def _sha(text: str) -> str:

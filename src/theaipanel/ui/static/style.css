@@ -314,6 +314,13 @@ a.birincil:hover, button.birincil:enabled:hover {
   margin: 0 0 var(--bosluk-sm);
 }
 
+/* Son taslak çakışması: kaydedilmemiş metin salt okunur kutuda, güncel taslağın yanında durur. */
+.taslak-cakismasi textarea {
+  display: block;
+  inline-size: 100%;
+  margin-block-end: var(--bosluk-sm);
+}
+
 .taslak-cakismasi ul {
   margin: 0 0 var(--bosluk-md);
   padding-inline-start: var(--bosluk-lg);
@@ -798,10 +805,16 @@ textarea {
   border-top: 1px solid var(--kenar);
 }
 
-.markdown :is(p, li, td) code {
+.markdown :is(p, li, td) code, .madde :is(h4, p) code {
   padding-inline: var(--bosluk-xs);
   border-radius: var(--kose-sm);
   background: var(--zemin);
+}
+
+/* Karar kartının başlığındaki satır içi kod başlıkla aynı boyda kalsın, uzun komut satırı taşmasın. */
+.madde :is(h4, p) code {
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
 }
 
 .tablo-kutusu {

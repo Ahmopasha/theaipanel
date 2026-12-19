@@ -408,9 +408,11 @@ def son_taslak_kaydet(ad: str, govde: dict, isler) -> dict:
             onceki = hashlib.sha256(ham).hexdigest()
             if onceki != govde["beklenen_sha256"]:
                 raise HizmetHatasi(HataTuru.CAKISMA, _("son taslak siz düzenlerken başka bir yerde değişti; kaydedilmedi. "
-                                       "Sayfayı yenileyip yeniden deneyin.",
+                                       "Yazdığınız metin bu tarayıcıda duruyor: sayfayı yenileyince güncel taslakla "
+                                       "birlikte gösterilir, hangisiyle süreceğinizi siz seçersiniz.",
                                        "the final draft changed elsewhere while you were editing; not saved. "
-                                       "Reload the page and try again."), kod="degisti")
+                                       "Your text is kept in this browser: reload the page to see it next to the "
+                                       "current draft and choose which one to continue with."), kod="degisti")
             yeni = metin.encode("utf-8")
             yeni_sha = hashlib.sha256(yeni).hexdigest()
             if yeni_sha != onceki:

@@ -84,11 +84,12 @@ def _kaydin_istem_ozeti(run_dir: pathlib.Path, rec: dict) -> str | None:
 
 
 def last_result(run_dir: pathlib.Path, final_draft: pathlib.Path | None = None, *,
-                entry: dict | None = None) -> dict | None:
+                entry: dict | None = None, iz: str | None = None) -> dict | None:
     """Son holdout kaydı. final_draft verilirse yalnızca bu taslağın BUGÜNKÜ incelemesiyle aynı girdiyi görmüş kayıt:
     taslak aynı olsa da görev tanımı, ölçüt ya da yazarın kararları değiştiyse (gönderilecek istem farklıysa) eski
-    rapor bu taslağın sonucu sayılmaz; geçmişte (holdout_runs, holdout/report-*.json) kalır. entry verilirse rol ayarı
-    (araç, model, çaba) da aynı olmalıdır."""
+    rapor bu taslağın sonucu sayılmaz; geçmişte (holdout_runs, holdout/report-*.json) kalır. entry (rol ayarı) ya da
+    iz (rol_izi) verilirse rol ayarı (araç, model, çaba) da aynı olmalıdır: hakem A → B → A diye değiştirildiyse
+    A'nın sonucu olarak B'nin raporu dönmez. Yeniden kullanma, son kabul raporu ve bitiş özeti aynı seçimi yapar."""
     runs = load_run(run_dir).get("holdout_runs") or []
     if final_draft is not None:
         digest = sha256(final_draft)
@@ -101,8 +102,33 @@ def last_result(run_dir: pathlib.Path, final_draft: pathlib.Path | None = None, 
             runs = [r for r in runs if guncel and _kaydin_istem_ozeti(run_dir, r) == guncel]
         if entry is not None:
             iz = rol_izi(entry)
+        if iz is not None:
             runs = [r for r in runs if r.get("rol_izi") in (None, iz)]     # eski kayıtta rol izi yok
     return runs[-1] if runs else None
+
+
+def etkin_rol_izi(run_dir: pathlib.Path, cfg: dict | None = None) -> str | None:
+    """Bu çalışmada şu an geçerli bağımsız hakem ayarının izi. cfg (çalışmanın ayarları) verilirse ondan; verilmezse
+    son kabul istenirken kaydedilen izden (run.json → awaiting_final_acceptance.holdout_rol_izi). İkisi de yoksa
+    None: rol süzülmez (eski çalışmalar)."""
+    if cfg is not None:
+        entry = holdout_cfg(cfg)
+        return rol_izi(entry) if entry.get("adapter") else None
+    return (load_run(run_dir).get("awaiting_final_acceptance") or {}).get("holdout_rol_izi")
+
+
+def one_al(run_dir: pathlib.Path, rec: dict) -> None:
+    """Yeniden kullanılan kayıt en son çalıştırma değilse (arada başka bir rol çalıştı), `holdout/holdout.md` ve
+    `report.json` o son çalıştırmanın raporunu taşır. Gösterilen sonuçla dosyalar aynı olsun diye bu kaydın
+    raporundan yeniden yazılır; öteki rapor `report-<zaman>.json` olarak geçmişte kalır."""
+    runs = load_run(run_dir).get("holdout_runs") or []
+    if not rec.get("ok") or not rec.get("report") or (runs and runs[-1].get("at") == rec.get("at")):
+        return
+    review = load_json(run_dir / rec["report"], None)
+    if not isinstance(review, dict):
+        return
+    write_json(run_dir / "holdout" / "report.json", review)
+    write_holdout_md(run_dir, review, rec)
 
 
 def build_prompt(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict | None = None) -> str:
@@ -221,8 +247,13 @@ def write_holdout_md(run_dir: pathlib.Path, review: dict, record: dict) -> pathl
 
 def maybe_run_at_conclusion(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict, out=print) -> None:
     """loop.conclude'dan: açıksa ve bu taslak, bu görev (görev tanımı, ölçüt, yazar kararları) ve bu rol ayarı için
-    henüz çalışmadıysa bir kez çalıştırır. Görev ya da rol değiştiyse eski rapor geçmişte kalır, hakem yeniden çalışır."""
-    if not is_enabled(load_run(run_dir), cfg) or last_result(run_dir, final_draft, entry=holdout_cfg(cfg)):
+    henüz çalışmadıysa bir kez çalıştırır. Görev ya da rol değiştiyse eski rapor geçmişte kalır, hakem yeniden çalışır.
+    Aynı rolün eski sonucu yeniden kullanılıyorsa `holdout.md` o sonucun raporuna çevrilir (one_al)."""
+    if not is_enabled(load_run(run_dir), cfg):
+        return
+    onceki = last_result(run_dir, final_draft, entry=holdout_cfg(cfg))
+    if onceki:
+        one_al(run_dir, onceki)
         return
     try:
         run_holdout(run_dir, final_draft, cfg, out)
@@ -230,9 +261,9 @@ def maybe_run_at_conclusion(run_dir: pathlib.Path, final_draft: pathlib.Path, cf
         out(_(f"UYARI: bağımsız hakem çalıştırılamadı: {e}", f"WARNING: the holdout reviewer could not run: {e}"))
 
 
-def final_review_lines(run_dir: pathlib.Path, final_draft: pathlib.Path) -> list[str]:
-    """son-kabul.md bölümü (yalnızca bu taslak için bir sonuç varsa)."""
-    rec = last_result(run_dir, final_draft)
+def final_review_lines(run_dir: pathlib.Path, final_draft: pathlib.Path, cfg: dict | None = None) -> list[str]:
+    """son-kabul.md bölümü (yalnızca bu taslak ve etkin rol ayarı için bir sonuç varsa)."""
+    rec = last_result(run_dir, final_draft, iz=etkin_rol_izi(run_dir, cfg))
     if not rec:
         return []
     L = [_("## 6. Bağımsız hakem (holdout)", "## 6. Holdout reviewer"), "", note(rec), ""]

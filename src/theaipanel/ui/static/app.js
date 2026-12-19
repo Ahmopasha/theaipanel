@@ -1,7 +1,7 @@
 // Tarayıcının kendi ES modülleri; derleme adımı yok. Test için birleştirme: tests/test_ui_istemci.py.
 import { T } from "./metinler.js";
 import { baglanti, bildirim, dil, dugme, dugmeBekliyor, oge, yazi } from "./dom.js";
-import { BASLIK, farkGorunumu, markdown } from "./markdown.js";
+import { BASLIK, farkGorunumu, kodluMetin, markdown } from "./markdown.js";
 
 
 const kok = document.getElementById("uygulama");
@@ -484,7 +484,8 @@ function kararKarti(madde, kaldir) {
   const kimlik = maddeKimligi(madde);
   if (kimlik) kart.id = "madde-" + (madde.ledger_id || madde.id);
   const bas = oge("header", null, "madde-ustu");
-  const baslik = oge("h4", madde.title || kimlik || yazi("madde"));
+  // Başlık, gerekçe ve soru model çıktısıdır: düz metin olarak yazılır, yalnızca `...` satır içi kod olur.
+  const baslik = kodluMetin(oge("h4"), madde.title || kimlik || yazi("madde"));
   const rozet = oge("span", null, "rozet");
   if (kimlik) bas.append(oge("span", kimlik, "madde-kimligi"));
   bas.append(baslik, rozet);
@@ -492,7 +493,8 @@ function kararKarti(madde, kaldir) {
   for (const [anahtar, metin] of [["gerekce", madde.rationale], ["soru", madde.author_question]]) {
     if (metin) {
       const aciklama = oge("p", null, "madde-aciklamasi");
-      aciklama.append(oge("strong", yazi(anahtar) + " "), metin);
+      aciklama.append(oge("strong", yazi(anahtar) + " "));
+      kodluMetin(aciklama, metin);
       kart.append(aciklama);
     }
   }
@@ -527,7 +529,8 @@ function kararKarti(madde, kaldir) {
     return bagla(anahtar, giris, sinif, degisti, yer);
   }
   if (kaldir) metinGirisi("title", false, "tam-genislik", () => {
-    baslik.textContent = madde.title || yazi("madde");
+    baslik.replaceChildren();
+    kodluMetin(baslik, madde.title || yazi("madde"));
   });
   const action = metinGirisi("action", true, "tam-genislik");
   action.required = Boolean(kaldir);
@@ -621,13 +624,50 @@ function taslakFarklari(belge, taslak) {
     }
   }
   if (Array.isArray(taslak.user_items)) {
-    const adlar = (maddeler) => maddeler.map((madde) => "«" + duz(madde?.action) + "»").join(", ") || yazi("yok");
     if (JSON.stringify(belge.user_items.map(kullaniciMaddesiIzi)) !== JSON.stringify(taslak.user_items.map(kullaniciMaddesiIzi))) {
+      // Aynı eylemin iki sürümü yalnızca önemde, yerde, başlıkta ya da notta ayrışabilir: o maddede fark eden alan
+      // da yazılır (yalnızca eylem adı yazılsaydı iki taraf aynı görünürdü).
+      const adlar = (maddeler, karsi) => maddeler.map((madde) => kullaniciMaddesiEtiketi(madde, karsi)).join(", ") || yazi("yok");
       satirlar.push(metinDoldur("fark_kendi_maddeleri",
-        {guncel: adlar(belge.user_items), taslak: adlar(taslak.user_items)}));
+        {guncel: adlar(belge.user_items, taslak.user_items), taslak: adlar(taslak.user_items, belge.user_items)}));
     }
   }
   return satirlar;
+}
+
+// Kullanıcının kendi maddesi, fark listesinde: eylem; karşı tarafta aynı eylemin farklı bir sürümü varsa fark eden
+// alanlar da (önem, yer, başlık, not).
+function kullaniciMaddesiEtiketi(madde, karsi) {
+  const duz = (deger) => String(deger ?? "").trim();
+  const goster = (alan, deger) => {
+    if (!duz(deger)) return yazi("bos_deger");
+    return alan === "severity" && Object.hasOwn(T[dil], duz(deger)) ? yazi(duz(deger)) : "«" + duz(deger) + "»";
+  };
+  const ad = "«" + duz(madde?.action) + "»";
+  const esler = karsi.filter((oteki) => duz(oteki?.action) === duz(madde?.action));
+  if (!esler.length || esler.some((oteki) => kullaniciMaddesiIzi(oteki) === kullaniciMaddesiIzi(madde))) return ad;
+  const farkli = ["severity", "location", "title", "note"]
+    .filter((alan) => esler.some((oteki) => duz(oteki?.[alan]) !== duz(madde?.[alan])));
+  return ad + " (" + farkli.map((alan) => yazi(alan) + ": " + goster(alan, madde?.[alan])).join("; ") + ")";
+}
+
+// "Kaydetmediğim seçimleri uygula": tarayıcıdaki kendi maddeleri güncel kayıttakilerin üzerine gelir. Aynı eylemi
+// taşıyan madde aynı maddedir (sunucu da kendi maddelerini eylem metniyle tanır): tarayıcıdaki sürümü güncel
+// kayıttakinin yerini alır, ikinci bir kopya eklenmez. Güncel kayıtta olup tarayıcıda olmayan maddeler korunur.
+function kullaniciMaddeleriniBirlestir(guncel, taslaktaki) {
+  const duz = (deger) => String(deger ?? "").trim();
+  const sonuc = guncel.map((madde) => ({...madde}));
+  const kullanilan = new Set();
+  for (const madde of taslaktaki) {
+    const sira = sonuc.findIndex((eski, i) => !kullanilan.has(i) && duz(eski.action) === duz(madde.action));
+    if (sira >= 0) {
+      sonuc[sira] = {...madde};
+      kullanilan.add(sira);
+    } else {
+      kullanilan.add(sonuc.push({...madde}) - 1);
+    }
+  }
+  return sonuc;
 }
 
 function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi) {
@@ -700,12 +740,7 @@ function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi
       }
       if (Array.isArray(taslak.user_items)) {
         const taslaktaki = taslak.user_items.map((madde) => ({...madde}));
-        if (ustune) {
-          const var_olan = new Set(belge.user_items.map(kullaniciMaddesiIzi));
-          belge.user_items.push(...taslaktaki.filter((madde) => !var_olan.has(kullaniciMaddesiIzi(madde))));
-        } else {
-          belge.user_items = taslaktaki;
-        }
+        belge.user_items = ustune ? kullaniciMaddeleriniBirlestir(belge.user_items, taslaktaki) : taslaktaki;
       }
     }
     kartlar.replaceChildren();
@@ -1124,7 +1159,8 @@ async function kararPenceresi(veri) {
   }
 }
 
-const YAZAR_NOTU = /\[YAZAR:[^\]]*\]/g;
+// Yazarın dolduracağı alan: açıklamalı [YAZAR: soru] ya da yalın [YAZAR]. Sunucudaki kuralla aynı (quotes.py).
+const YAZAR_NOTU = /\[YAZAR(?::[^\]]*)?\]/g;
 
 function yazarNotuSayisi(metin) {
   return (metin.match(YAZAR_NOTU) ?? []).length;
@@ -1232,6 +1268,8 @@ function sonTaslakDuzenleyici(sonTaslak, kaydet, eylemAlanlari, kaydedilince, ta
     olay.preventDefault();
     durumKutusu.textContent = "";
     clearTimeout(taslakZamani);
+    // Kayıt başarısız olursa (ör. taslak başka yerde değişti) son yazılanlar da tarayıcıda dursun.
+    taslakYaz(taslakAdi, {sha256: sonTaslak.sha256, metin: metinAlani.value});
     return eylemCalistir(alanlar, hataKutusu, kaydetTus, "kaydediliyor", async () => {
       const yanit = await kaydet({metin: metinAlani.value, beklenen_sha256: sonTaslak.sha256});
       taslakSil(taslakAdi);
@@ -1245,14 +1283,55 @@ function sonTaslakDuzenleyici(sonTaslak, kaydet, eylemAlanlari, kaydedilince, ta
   });
 
   const taslak = taslakOku(taslakAdi);
-  if (taslak && taslak.sha256 === sonTaslak.sha256 && taslak.metin !== sonTaslak.metin) {
+  const yerelMetin = taslak && typeof taslak.metin === "string" && taslak.metin !== sonTaslak.metin
+    ? taslak.metin : null;
+  if (yerelMetin !== null && taslak.sha256 === sonTaslak.sha256) {
     kirliTaslaklar.add(taslakAdi);
-    ac(taslak.metin);
+    ac(yerelMetin);
     const atTus = dugme("taslagi_at", () => {
       durumKutusu.replaceChildren();
       kapat();
     });
     durumKutusu.replaceChildren(yazi("taslak_geri_yuklendi") + " ", atTus);
+  } else if (yerelMetin !== null) {
+    // Çakışma: kaydedilmemiş metin eski bir sürümden türedi; son taslak o arada başka bir yerde (başka sekme, ajan
+    // aracı, dosyanın kendisi) değişti. Yerel metin SİLİNMEZ: yazar seçene kadar tarayıcıda durur, iki sürüm de
+    // görünür (güncel taslak sayfada, yerel metin bu kutuda) ve son kabul düğmeleri kapalıdır.
+    kirliTaslaklar.add(taslakAdi);
+    acTus.hidden = true;
+    if (eylemAlanlari) eylemAlanlari.disabled = true;
+    const kutu = oge("div", null, "uyari taslak-cakismasi");
+    kutu.setAttribute("role", "alert");
+    const yerel = oge("textarea");
+    yerel.value = yerelMetin;
+    yerel.readOnly = true;
+    yerel.rows = Math.min(16, metinSatiri(yerelMetin));
+    yerel.setAttribute("aria-label", yazi("kaydedilmemis_metnim"));
+    const kopyaDurumu = bildirim("status");
+    const coz = (metnimiAc) => {
+      kutu.remove();
+      acTus.hidden = false;
+      if (metnimiAc) {
+        // Metin artık güncel sürüme dayanan bir taslaktır: kaydedilirse güncel taslağın yerini alır.
+        taslakYaz(taslakAdi, {sha256: sonTaslak.sha256, metin: yerelMetin});
+        ac(yerelMetin);
+        durumKutusu.textContent = yazi("metnim_acildi");
+      } else {
+        taslakSil(taslakAdi);
+        if (eylemAlanlari) eylemAlanlari.disabled = false;
+        durumKutusu.textContent = yazi("metnim_silindi");
+      }
+    };
+    const secenekler = oge("div", null, "eylemler");
+    secenekler.append(
+      dugme("metnimi_kopyala", async () => {
+        kopyaDurumu.textContent = yazi(await panoyaKopyala(yerelMetin) ? "kopyalandi" : "kopyalanamadi");
+      }),
+      dugme("metnimi_ac", () => coz(true), "birincil"),
+      dugme("metnimi_sil", () => coz(false)));
+    kutu.append(oge("p", yazi("son_taslak_cakismasi")), oge("p", yazi("kaydedilmemis_metnim") + ":"), yerel,
+      secenekler, kopyaDurumu);
+    bolum.append(kutu);
   } else if (taslak) {
     taslakSil(taslakAdi);
   }

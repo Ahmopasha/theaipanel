@@ -57,7 +57,7 @@ Arayüzde bir çalışma baştan sona şöyle yürür:
 | 1. **Yeni çalışma** | Metni yapıştırın ya da dosyadan yükleyin, görev tanımını (amaç, okur, kalite çıtası) doldurun, ölçütü seçin. İkinci adımda yalnızca bu çalışmaya ait ayarları (hakemler, editör, düzeltici, tur sayısı) seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara gideceği gösterilir ve onayınız istenir. |
 | 2. **Turlar** | İş arka planda yürür, ilerlemesi canlı görünür. Sayfadan ayrılabilirsiniz; iş sürer. |
 | 3. **Karar adımı** | Editörün her maddesi bir karttır. Kabul ya da ret verir, isterseniz yapılacak işi düzenler, not ya da kendi maddenizi eklersiniz. "Kaydet ve devam et" sonraki turu başlatır. |
-| 4. **Son kabul** | Durma kuralı sağlanınca son taslağı okursunuz. İsterseniz "Son taslağı düzenle" ile tarayıcıda düzeltirsiniz (ör. `[YAZAR: ...]` notlarını doldurursunuz), sonra "Son kabulü ver" dersiniz. |
+| 4. **Son kabul** | Durma kuralı sağlanınca son taslağı okursunuz. İsterseniz "Son taslağı düzenle" ile tarayıcıda düzeltirsiniz (ör. `[YAZAR: ...]` notlarını ve boş `[YAZAR]` alanlarını doldurursunuz), sonra "Son kabulü ver" dersiniz. |
 | 5. **Son metin** | Biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır. |
 
 <details>
