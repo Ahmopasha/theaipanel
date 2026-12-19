@@ -1,0 +1,19 @@
+name: İlk izlenim / First impression
+description: Tek soru; kurmadan da yanıtlayabilirsiniz. / One question; you can answer without installing.
+title: "İlk izlenim: "
+labels: [ilk-izlenim]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kurulum yapmadan da yanıtlayabilirsiniz; tek cümle yeter. **Kendi metninizi, raporları ya da komut çıktılarını paylaşmayın.**
+        Hata mı bildireceksiniz? Onun için ayrı bir form var (Hata bildirimi).
+        You can answer without installing anything; one sentence is enough. **Please do not paste your own text, reports or command output.**
+        Reporting a bug? There is a separate form for that (Bug report).
+  - type: textarea
+    id: izlenim
+    attributes:
+      label: İlk nerede duraksadınız, orada ne görmeyi bekliyordunuz? / Where did you first hesitate, and what did you expect to see there?
+      placeholder: "Örnek: Kurulum komutlarını gördüm ama ne kadar süreceğini anlayamadım. / Example: I saw the install commands but could not tell how long it would take."
+    validations:
+      required: true

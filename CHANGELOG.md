@@ -4,6 +4,32 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları).
 
+## [0.12.3.3] - 2026-12-19
+
+Tanıtım sürümü: iki dış incelemenin «ilk ekran» önerileri. Panelin davranışı değişmedi; değişen README, belgelerin
+yerleşimi ve geri bildirim yoludur. TheAIWorkers (0.1.4) ve VS Code eklentileri (0.1.1) değişmedi.
+
+### Değişti
+- **README kısaldı** (413 satırdan 123 satıra): ilk ekranda panelin hangi sorunu çözdüğü, gerçek modelli bir
+  incelemeden bir karar kartı, abonelik gerektirmeyen iki dakikalık deneme (çay örneği), ölçümün özeti ve ilk izlenim
+  daveti var. Hiçbir içerik silinmedi: web arayüzü, ajan araçları, VS Code, yerel modeller, komutlar, yapılandırma, dil
+  ve platformlar, kapladığı yer bölümleri olduğu gibi **[docs/kilavuz.md](docs/kilavuz.md)** sayfasına taşındı.
+  «Bir bakışta» tabloları ve «metin nereye gider» tablosu README'de kaldı.
+- **Ölçümün özeti README'de, panelin aleyhine olanlarla birlikte:** güçlü tek model sorunların neredeyse hepsini tek
+  başına buldu ve panel bu sayıyı belirgin biçimde artırmadı; editör hatalı düzeltme önerilerini çoğu kez ayıkladı,
+  bir koşuda plana aldı ve son metne yeni bir hata girdi; bedeli 5 kat çağrı ve 1,5 ile 3 kat süre. Ayrıntı:
+  [docs/tek-model-ve-panel.md](docs/tek-model-ve-panel.md).
+- **İlk deneme çay örneğiyle:** README'deki ilk komutlar artık `new cay --example` kullanır (deneme aracıyla iki
+  karar kartı çıkar). Yedi sorunlu yedekleme örneği (`--showcase`) gerçek modeller içindir ve kılavuzda anlatılır.
+
+### Eklendi
+- **Gerçek modelli karar kartı görüntüsü** (`docs/img/karar-karti-gercek.png`): ölçümün ilk koşusundaki karar
+  adımından bir kart. Önceki ekran görüntüleri deneme aracıyla alınmıştı; onlar kılavuzda duruyor.
+- **«İlk izlenim» formu** (`.github/ISSUE_TEMPLATE/ilk-izlenim.yml`): tek soru, kurulum gerektirmez, Türkçe ya da
+  İngilizce yanıtlanır. Hata formu teknik bildirimler için olduğu gibi kaldı.
+- **İngilizce sayfa** ([README.en.md](README.en.md)): README'nin ilk ekranının İngilizcesi. Arayüzün, iletilerin ve
+  raporların şimdilik yalnızca Türkçe olduğunu açıkça yazar.
+
 ## [0.12.3.2] - 2026-12-18
 
 Kanıt sürümü: panelin tek bir modele göre ne kazandırdığının gerçek modellerle ilk ölçümü. Panelin davranışı

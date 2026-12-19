@@ -390,8 +390,9 @@ class KucukDuzeltmeler(unittest.TestCase):
         uyari = "\n".join(conditions.drift_warning(["agy: 1.0 → 1.1 (doğrulanmış sürümden farklı)"]))
         self.assertIn("theaipanel verify", uyari)
         self.assertIn("yalnızca kaynak depodan kurulumda çalışır", uyari)
-        benioku = (KOK / "README.md").read_text(encoding="utf-8")
-        satir = next(s for s in benioku.splitlines() if s.startswith("| `theaipanel verify"))
+        # Komut tablosu 0.12.3.3'te README'den kullanım kılavuzuna taşındı.
+        kilavuz = (KOK / "docs" / "kilavuz.md").read_text(encoding="utf-8")
+        satir = next(s for s in kilavuz.splitlines() if s.startswith("| `theaipanel verify"))
         self.assertIn("Yalnızca kaynak depodan kurulumda çalışır", satir)
 
     def test_vscode_nonce_kriptografik_kaynaktan_uretilir(self):

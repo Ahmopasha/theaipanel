@@ -5,7 +5,7 @@ The AI Panel ve TheAIWorkers VS Code'da iki yoldan kullanılabilir. İkisi birbi
 1. **VS Code eklentileri (sohbetsiz):** yan çubuk, sağ tık komutları, panelin arayüzü ve TheAIWorkers onayları VS Code
    sekmesinde, yama VS Code'un fark görünümünde. Copilot ya da başka bir sohbet aracı gerekmez.
 2. **VS Code sohbeti (MCP):** Copilot sohbetinde "bu taslağı panele incelet" dersiniz; onaylar sohbetteki soru
-   kartıyla gelir. Kurulumu: [README'nin VS Code bölümü](../README.md#vs-code).
+   kartıyla gelir. Kurulumu: [kullanım kılavuzunun VS Code bölümü](kilavuz.md#vs-code).
 
 Her iki yolda da tarayıcı açılmaz.
 
