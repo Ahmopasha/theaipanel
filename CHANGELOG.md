@@ -4,6 +4,13 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [Yayımlanmadı]
+
+### Değişti
+- **VS Code eklentilerinin Open VSX yayını anahtarsız.** `yayin-vscode.yml` Open VSX'e artık yalnızca Trusted
+  Publishing (GitHub OIDC) ile yükler; depo gizli anahtarı `OVSX_PAT` okunmaz ve depoda Open VSX anahtarı tutulmaz.
+  PyPI ve VS Code Marketplace yayınları zaten böyleydi. Kullananlar için değişen bir şey yoktur.
+
 ## [0.12.4] - 2026-12-19
 
 Düzeltme sürümü: 0.12.3.3'ün dış incelemesinde, çalıştırılabilir sekiz testle gösterilen yedi hata ve aynı kökten

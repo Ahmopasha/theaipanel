@@ -4,12 +4,13 @@ name: Yayin (VS Code eklentileri)
 # paketle; VS Code Marketplace'e ve Open VSX'e yukle. Python paketlerinin "v*" ve "theaiworkers-v*" etiketleriyle
 # karismaz. Onek bilerek "v" ile baslamaz: GitHub'da "v*" deseni "vscode-..." gibi etiketleri de yakalar.
 #
-# Kimlik dogrulama (gizli anahtar varsa o, yoksa Trusted Publishing):
+# Kimlik dogrulama:
 # - Marketplace: depo gizli anahtari VSCE_PAT varsa onunla; yoksa "vsce publish --oidc" (Marketplace'te publisher'in
 #   "Trusted Publishing" sekmesine bu depo, bu dosya ve "vscode-marketplace" ortami eklenir).
-# - Open VSX: depo gizli anahtari OVSX_PAT varsa onunla (ilk surum boyle yuklenmeli; ad alani yoksa olusturulur);
-#   yoksa "ovsx publish --trusted-publishing" (open-vsx.org'da Trusted Publishers'a bu depo, bu dosya ve "open-vsx"
-#   ortami eklenir).
+# - Open VSX: yalnizca anahtarsiz yayin (Trusted Publishing, GitHub OIDC): "ovsx publish --trusted-publishing".
+#   Depoda Open VSX anahtari tutulmaz. open-vsx.org'da Settings > Trusted Publishers sayfasinda her eklenti icin bir
+#   kayit bulunur: bu depo, bu dosya ve "open-vsx" ortami. Kayit ancak eklentinin yayinda bir surumu varken acilir;
+#   yeni bir eklentinin ilk surumu bu yuzden elle (erisim belirteciyle) yuklenir.
 # Ayni surum ikinci kez yuklenmez (--skip-duplicate): yarida kalan bir yayin yeniden calistirilabilir.
 
 on:
@@ -114,19 +115,9 @@ jobs:
         with:
           name: vsix
           path: vsix/
+      # Anahtar yok: ovsx, GitHub'in bu is icin verdigi kimlik belgesini birkac dakikalik, tek eklentiye ozel bir
+      # yayin belirteciyle degistirir. Kayit eslesmezse adim hata verir; hicbir sey yuklenmez.
       - name: Open VSX'e yukle
         env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
           DOSYA: ${{ github.workspace }}/vsix/${{ needs.derle.outputs.dosya }}
-          EKLENTI: ${{ needs.derle.outputs.eklenti }}
-        run: |
-          ad_alani=$(node -p "require('./$EKLENTI/package.json').publisher")
-          if [ -n "$OVSX_PAT" ]; then
-            # Ad alani yoksa (ilk yayin) olustur; varsa dokunma.
-            kod=$(curl -s -o /dev/null -w '%{http_code}' "https://open-vsx.org/api/$ad_alani")
-            if [ "$kod" = "404" ]; then npx ovsx create-namespace "$ad_alani"; fi
-            npx ovsx publish "$DOSYA" --skip-duplicate
-          else
-            unset OVSX_PAT
-            npx ovsx publish "$DOSYA" --trusted-publishing --skip-duplicate
-          fi
+        run: npx ovsx publish "$DOSYA" --trusted-publishing --skip-duplicate

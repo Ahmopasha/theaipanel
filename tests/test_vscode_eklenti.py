@@ -254,11 +254,23 @@ class TestEklentiYayinAkisi(unittest.TestCase):
         self.assertIn("vsce publish --oidc", metin)
         self.assertIn("ovsx publish \"$DOSYA\" --trusted-publishing", metin)
         yukleme = [s for s in metin.splitlines() if "npx " in s and " publish" in s]
-        self.assertEqual(len(yukleme), 4)
+        self.assertEqual(len(yukleme), 3)
         self.assertTrue(all("--skip-duplicate" in s for s in yukleme))
         # Gizli anahtarlar yalnız ortam değişkeni olarak verilir, komut satırına yazılmaz.
         self.assertNotIn("-p $", metin)
         self.assertNotIn("--pat", metin)
+
+    def test_open_vsx_is_published_without_a_stored_key(self):
+        """Open VSX yalnızca anahtarsız (Trusted Publishing) yolla yayımlanır; iş akışı gizli anahtar okumaz."""
+        metin = (self.AKIS / "yayin-vscode.yml").read_text(encoding="utf-8")
+        is_metni = metin.split("\n  openvsx:\n", 1)[1]
+        self.assertNotIn("OVSX_PAT", metin)
+        self.assertNotIn("secrets.", is_metni)
+        self.assertNotIn("create-namespace", metin)
+        self.assertIn("environment: open-vsx", is_metni)
+        self.assertIn("id-token: write", is_metni)
+        komutlar = [s.strip() for s in is_metni.splitlines() if "ovsx publish" in s and not s.lstrip().startswith("#")]
+        self.assertEqual(komutlar, ['run: npx ovsx publish "$DOSYA" --trusted-publishing --skip-duplicate'])
 
     def test_publish_tools_are_pinned_in_the_lockfile(self):
         paket = json.loads((VSCODE / "package.json").read_text(encoding="utf-8"))
