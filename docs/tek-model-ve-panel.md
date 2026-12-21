@@ -33,9 +33,9 @@ yaratmadığı ve daha kötü olduğu yerler de buradadır.
   sorun konmuştur; ikisi kritiktir. Sorunların listesi
   [cevap anahtarındadır](../src/theaipanel/veri/ornekler/vitrin/cevap-anahtari.md).
 - **Örnek 2, düzenleme planı:** bu ölçüm için yazılmış bir etkinlik planı, 821 kelime
-  ([metin](kiyas/zor/ornek/metin.md), [görev tanımı](kiyas/zor/ornek/brief.md)). İçine bilerek 13 sorun konmuştur;
+  ([metin](../kiyas/zor/ornek/metin.md), [görev tanımı](../kiyas/zor/ornek/brief.md)). İçine bilerek 13 sorun konmuştur;
   ikisi kritiktir. Çoğu tek cümlede görünmez: iki bölümü yan yana koymak, bir toplamı yeniden hesaplamak ya da takvime
-  bakmak gerekir. [Cevap anahtarı](kiyas/zor/ornek/cevap-anahtari.md) ayrıca hata gibi görünen ama doğru olan yerleri
+  bakmak gerekir. [Cevap anahtarı](../kiyas/zor/ornek/cevap-anahtari.md) ayrıca hata gibi görünen ama doğru olan yerleri
   de sayar; bunlardan birini hata diye bildiren hakem yanlış alarm vermiş sayıldı.
 - **Koşullar:** her örnekte aynı metin, aynı görev tanımı, `genel` ölçütü. Üçer koşu, her biri tek tur.
 - **Hakemler:** Claude (claude-opus-5-5), Codex (gpt-6.2-sol), Gemini (gemini-4-neon-high, Antigravity CLI ile), yerel
@@ -48,8 +48,8 @@ yaratmadığı ve daha kötü olduğu yerler de buradadır.
 - **Kararlar:** deneyde yazar yoktu. Koşu 1 ve 2'de plandaki bütün maddeler kabul edildi; koşu 3'te `minor` dereceli
   maddeler reddedildi. Editörün yazara sorduğu sorular yanıtsız bırakıldı.
 - **Puanlama:** kurallar her örnek için koşulardan önce yazıldı
-  ([örnek 1](kiyas/puanlama-kurallari.md), [örnek 2](kiyas/zor/puanlama-kurallari.md)). Her bulgunun hangi soruna
-  sayıldığı puanlama dosyalarındadır ([örnek 1](kiyas/puanlama.yaml), [örnek 2](kiyas/zor/puanlama.yaml)). Cevap
+  ([örnek 1](../kiyas/puanlama-kurallari.md), [örnek 2](../kiyas/zor/puanlama-kurallari.md)). Her bulgunun hangi soruna
+  sayıldığı puanlama dosyalarındadır ([örnek 1](../kiyas/puanlama.yaml), [örnek 2](../kiyas/zor/puanlama.yaml)). Cevap
   anahtarları hiçbir isteme girmedi; istemler ham kayıtlardadır.
 
 ## Örnek 1: yedekleme notu
@@ -440,7 +440,7 @@ bir modelle çalışan biri için fark büyük; güçlü bir modelle çalışan 
 
 ## Kendiniz denetleyin
 
-Ham kayıtlar [docs/kiyas/](kiyas/) (örnek 1) ve [docs/kiyas/zor/](kiyas/zor/) (örnek 2) altındadır: her koşunun
+Ham kayıtlar [kiyas/](../kiyas/) (örnek 1) ve [kiyas/zor/](../kiyas/zor/) (örnek 2) altındadır: her koşunun
 istemleri, hakem raporları, editör kaydı, karar dosyası, düzeltme raporu, fark, son metin ve çağrı kayıtları. Bu
 sayfadaki tabloları ham kayıtlardan ve puanlama dosyalarından yeniden hesaplamak için (kaynak depoda; model çağrılmaz):
 
@@ -449,7 +449,7 @@ python scripts/kiyas.py
 ```
 
 ```bash
-python scripts/kiyas.py --veri docs/kiyas/zor
+python scripts/kiyas.py --veri kiyas/zor
 ```
 
 Ölçümü kendi modellerinizle yinelemek için (kullanım hakkı harcar):
@@ -460,6 +460,6 @@ theaipanel review yedek --rubric genel --max-rounds 1
 ```
 
 Sonra `tur-01/reviews/` altındaki raporları ve `tur-01/editor.md` dosyasını çalışma klasöründeki `cevap-anahtari.md`
-ile karşılaştırın. Zor örnek pakette yoktur; kaynak depodan `docs/kiyas/zor/ornek/` altındaki `metin.md` ve `brief.md`
+ile karşılaştırın. Zor örnek pakette yoktur; kaynak depodan `kiyas/zor/ornek/` altındaki `metin.md` ve `brief.md`
 dosyalarını alıp `theaipanel new plan --text metin.md` ile çalışma açın, çalışma klasöründeki `brief.md` yerine
 örneğin görev tanımını koyun.

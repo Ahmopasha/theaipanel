@@ -203,11 +203,13 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
     rd = run_dir / f"tur-{n:02d}"
     meta = _json(run_dir / "run.json", {}) or {}
     sonek = str(meta.get("draft_suffix", ".md"))
+    metin_uzanti = sonek
     if (rd / f"draft{sonek}").is_file():
         metin = _oku(rd / f"draft{sonek}", run_dir)
     else:
         taslaklar = sorted(run_dir.glob("metin.*"))
         metin = _oku(taslaklar[0], run_dir) if taslaklar else None
+        metin_uzanti = taslaklar[0].suffix.lower() if taslaklar else sonek
     kararlar = None
     kt = karar_turu(run_dir, d) if d in KARAR_DURUMLARI else None
     if kt:
@@ -231,7 +233,19 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
     son_ad = meta.get("final_text")
     son_metin = _oku(run_dir / son_ad, run_dir) if isinstance(son_ad, str) and "/" not in son_ad else None
     rn = son_rapor_turu(run_dir)
+    # Kısa özet her açılışta güncel durumdan hesaplanır; ayrıntılı rapor summary.md'nin kalanıdır.
+    ozet_md = _oku(run_dir / "summary.md", run_dir)
+    kisa_md = ayrinti_md = None
+    if ozet_md is not None and (run_dir / "run.json").is_file():
+        from .. import summary
+        try:
+            kisa_md = "\n".join(summary.kisa_ozet(run_dir))
+            ayrinti_md = summary.kisa_ve_ayrinti(ozet_md)[1]
+        except Exception:
+            kisa_md = ayrinti_md = None
     bilgi.update({
+        "ozet_kisa_md": kisa_md,
+        "ozet_ayrinti_md": ayrinti_md,
         "mesaj": mesaj(d, run_dir),
         "editor_md": _oku(run_dir / f"tur-{rn:02d}" / "editor.md", run_dir) if rn else None,
         "ozet_md": _oku(run_dir / "summary.md", run_dir),
@@ -240,6 +254,7 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
         "son_metin_yol": son_ad if son_metin is not None else None,
         "son_metin_tam_yol": str(run_dir / son_ad) if son_metin is not None else None,
         "metin": metin,
+        "metin_uzanti": metin_uzanti,
         "brief": _oku(run_dir / "brief.md", run_dir),
         "kararlar": kararlar,
         "son_taslak": _son_taslak(run_dir, meta) if d == "son_kabul" else None,

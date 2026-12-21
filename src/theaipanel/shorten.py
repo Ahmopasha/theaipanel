@@ -129,8 +129,11 @@ def refresh_protected(run_dir: pathlib.Path, text: str) -> tuple[list[str], list
 
 
 def shorten(run_dir: pathlib.Path, n: int, text: str, item: dict, limit: int, revise, out=print,
-            user_extra: str = "", target: int | None = None, tag: str = "-kisaltma") -> dict:
+            user_extra: str = "", target: int | None = None, tag: str = "-kisaltma",
+            max_calls: int = MAX_SHORTEN_CALLS, action_fn=None) -> dict:
     """Kısaltma döngüsü. revise(items, draft, tag) -> yeni metin.
+    action_fn(words, target, limit) -> eylem metni: görev tanımındaki sınır dışındaki bir neden için
+    (düzeltmede büyüme payı aşıldığında sıkılaştırma) eylemin sözlerini değiştirir.
     Dönüş: {"status": ok | over_limit | protected_failed, "text", "missing", "calls", "words"}"""
     protected, dropped = refresh_protected(run_dir, text)
     for e in dropped:
@@ -140,7 +143,7 @@ def shorten(run_dir: pathlib.Path, n: int, text: str, item: dict, limit: int, re
               f"({e['plan_id']}, round {e['round']}): «{e['sentence']}»"))
     target = target if target is not None else target_words(limit)
     current, failures, calls, missing = text, 0, 0, []
-    while calls < MAX_SHORTEN_CALLS:
+    while calls < max_calls:
         calls += 1
         words = count_words(current)
         pay = (istem("hedef %5 pay bırakır", "the target leaves a 5% margin") if target < limit
@@ -151,6 +154,8 @@ def shorten(run_dir: pathlib.Path, n: int, text: str, item: dict, limit: int, re
                        f"Shorten the draft to at most {target} words (currently {words}, with a brief limit of {limit}; "
                        f"{pay}). Preserve the meaning and information added by approved plan items. Remove repetition "
                        "and details that do not serve the purpose.")
+        if action_fn is not None:
+            action = action_fn(words, target, limit)
         if user_extra:
             action = f"{user_extra} {action}"
         attempt = dict(item, action=action, protected=protected)

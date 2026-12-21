@@ -232,7 +232,7 @@ class TestMetinRevizor(unittest.TestCase):
                 mock.patch.object(loop, "round_dir", return_value=rd), \
                 mock.patch.object(loop, "read", return_value="brief"), \
                 mock.patch.object(loop, "brief_path", return_value=rd / "brief.md"), \
-                mock.patch.object(loop, "render", return_value="Plan: 3000'i 1200 yap."), \
+                mock.patch.object(loop, "render_with_section", return_value="Plan: 3000'i 1200 yap."), \
                 mock.patch.object(loop, "plan_text", return_value="P-01"), \
                 mock.patch.object(loop, "make_adapter", side_effect=yap):
             yeni = loop.revise(self.tmp, 1, [{"id": "P-01"}], cfg, out=lambda *_a: None, draft="Hat 3000.\n")

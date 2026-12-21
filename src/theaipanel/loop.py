@@ -18,9 +18,9 @@ from .fark import birlesik_fark, fark_metni
 from .gitops import commit_path
 from .ledger import (add_user_items, apply_editor, apply_user, eylem_degisti, next_ledger_no, onaylanan_eylem,
                      stop_state, uygulama_isle)
-from .prompts import render
+from .prompts import render_with_section
 from .quotes import author_marker_lines, author_markers
-from .length import check_length, count_words, length_record
+from .length import budget_note, check_length, count_words, growth_budget, length_record
 from .shorten import load_protected, present, reported_sentences, shorten, update_protected
 from .report import assign_plan_ids
 from .round import (ROUND_GLOB, runs_dir, blocking_severities, load_json, load_reviews, load_run, read,
@@ -126,9 +126,10 @@ def plan_text(approved: list[dict]) -> str:
 
 # --- revizyon -----------------------------------------------------------------
 def revise(run_dir: pathlib.Path, n: int, approved: list[dict], cfg: dict, out=print, *,
-           draft: str | None = None, tag: str = "") -> str:
+           draft: str | None = None, tag: str = "", budget: int | None = None) -> str:
     """Onaylı planı uygular; revize metni döndürür (plan boşsa taslak aynen).
-    tag: aynı turdaki ek revizyonlar (yazar bilgisi sonradan girildiğinde) için dosya eki."""
+    tag: aynı turdaki ek revizyonlar (yazar bilgisi sonradan girildiğinde) için dosya eki.
+    budget: düzeltmeden sonra metnin en fazla kaç kelime olabileceği (isteme uzunluk payı olarak girer)."""
     meta = load_run(run_dir)
     rd = round_dir(run_dir, n)
     if draft is None:
@@ -140,8 +141,10 @@ def revise(run_dir: pathlib.Path, n: int, approved: list[dict], cfg: dict, out=p
         return draft
     name = meta["draft_name"]
     # Demo adaptörü eylem satırını sabit etiketle ayrıştırır.
-    prompt = render("reviser", {"draft_filename": name, "brief": read(brief_path(run_dir, n)),
-                                "plan": plan_text(approved)})
+    prompt = render_with_section(
+        "reviser", {"draft_filename": name, "brief": read(brief_path(run_dir, n)), "plan": plan_text(approved)},
+        "length_budget", budget_note(count_words(draft), budget, word_limit_for_round(meta, n)),
+        before=("\n## Görev tanımı", "\n## Onaylı plan"))
     (rd / "prompts").mkdir(exist_ok=True)
     (rd / "prompts" / f"reviser{tag}.md").write_text(prompt, encoding="utf-8")
     out(_(f"Düzeltici çalışıyor ({len(approved)} madde)...", f"Running reviser ({len(approved)} item(s))..."))
@@ -160,6 +163,7 @@ def revise(run_dir: pathlib.Path, n: int, approved: list[dict], cfg: dict, out=p
     extra = [f for f in res.workdir_files if f != name]
     revised = (pathlib.Path(res.workdir_copy) / name).read_text(encoding="utf-8")
     kinds = {"yazar": _("yazar bilgisi", "author input"), "kisaltma": _("kısaltma", "shortening"),
+             "sikilastirma": _("sıkılaştırma", "tightening"),
              "bitis": _("bitiş kısaltması", "final shortening")}
     kind = next((v for k, v in kinds.items() if tag.strip("-").startswith(k)), "")
     title = (_("düzeltme raporu", "revision report") if not tag else
@@ -312,8 +316,10 @@ def resume_author_input(run_dir: pathlib.Path, cfg: dict, out=print) -> bool:
     if filled:
         draft_path = round_dir(run_dir, n + 1) / f"draft{meta['draft_suffix']}"
         before = read(draft_path)
-        after = revise(run_dir, n, filled, cfg, out=out, draft=before, tag=tag)
+        after = revise(run_dir, n, filled, cfg, out=out, draft=before, tag=tag,
+                       budget=duzeltme_payi(run_dir, n, before, filled, cfg))
         report_protection(run_dir, n, filled, rd / f"revision{tag}.md", after, out)
+        tutarlilik_denetimi(run_dir, n, rd / f"revision{tag}.md", filled, before, after, out)
         changed = write_diff(rd, before, after, meta["draft_name"], filename=f"changes{tag}.diff")
         write_draft(draft_path, after)
         durumlar = madde_durumlari(read(rd / f"revision{tag}.md"), filled, before, after)
@@ -371,6 +377,95 @@ def report_protection(run_dir: pathlib.Path, n: int, approved: list[dict], repor
         label = _("UYARI", "WARNING") if kind == "uyari" else _("BİLGİ", "INFO")
         out(f"  {label}: {msg}")
         _append(report, f"{label}: {msg}")
+
+
+def duzeltme_payi(run_dir: pathlib.Path, n: int, taslak: str, maddeler: list[dict], cfg: dict) -> int | None:
+    """Bu düzeltmeden sonra metnin en fazla kaç kelime olabileceği (ayar kapalıysa ya da madde yoksa None)."""
+    return growth_budget(count_words(taslak), len(maddeler), cfg.get("growth"))
+
+
+def buyume_denetimi(run_dir: pathlib.Path, n: int, once: str, sonra: str, maddeler: list[dict], cfg: dict,
+                    out=print) -> str:
+    """Düzeltmeden sonra kelime sayısını büyüme payıyla karşılaştırır. Pay aşıldıysa düzelticiden eklediklerini
+    sıkılaştırmasını ister (`growth.tighten_calls` kadar; 0 ise yalnızca uyarır). Korunan cümleler silinirse
+    sıkılaştırma uygulanmaz. Sonucu round.json'a (growth) ve düzeltme raporuna yazar; geçerli metni döndürür."""
+    rd = round_dir(run_dir, n)
+    pay = duzeltme_payi(run_dir, n, once, maddeler, cfg)
+    if pay is None:
+        return sonra
+    ilk, yeni = count_words(once), count_words(sonra)
+    kayit = {"before": ilk, "after": yeni, "budget": pay, "items": len(maddeler)}
+    if yeni <= pay:
+        update_round_meta(rd, growth=kayit)
+        return sonra
+    out(_(f"  UYARI: düzeltme metni {ilk} kelimeden {yeni} kelimeye çıkardı; {len(maddeler)} madde için pay "
+          f"en fazla {pay} kelime.",
+          f"  WARNING: the revision grew the text from {ilk} to {yeni} words; the budget for {len(maddeler)} "
+          f"item(s) is {pay} words."))
+    deneme = int((cfg.get("growth") or {}).get("tighten_calls", 1) or 0)
+    metin = sonra
+    if deneme > 0:
+        madde = {"id": "S-01", "ledger_id": _("orkestratör", "orchestrator"), "severity": "minor",
+                 "title": istem("Düzeltmede eklenen metni sıkılaştır", "Tighten the text added by the revision"),
+                 "location": istem("Bu düzeltmede eklenen ya da değişen yerler", "Places added or changed by this revision"),
+                 "author_input": None, "author_question": None, "note": None}
+
+        def eylem(kelime: int, hedef: int, sinir: int) -> str:
+            return istem(
+                f"Son düzeltme metni {ilk} kelimeden {kelime} kelimeye çıkardı; onaylı maddeler için pay en fazla "
+                f"{sinir} kelime. Metni en fazla {hedef} kelimeye indir. Yalnızca son düzeltmede eklenen ya da "
+                f"değişen yerleri sıkılaştır: maddelerin istemediği başlık, tablo, liste, örnek ve tekrarları çıkar, "
+                f"uzun açıklamaları tek cümleye indir. Maddelerle eklenen bilgiyi ve korunacak cümleleri koru; "
+                f"düzeltmeden önce de metinde olan yerlere dokunma.",
+                f"The last revision grew the text from {ilk} to {kelime} words; the budget for the approved items "
+                f"is {sinir} words. Bring the text down to at most {hedef} words. Tighten only what the last "
+                f"revision added or changed: remove headings, tables, lists, examples and repetition the items did "
+                f"not ask for, and cut long explanations to one sentence. Keep the information added by the items "
+                f"and the protected sentences; do not touch text that was there before the revision.")
+
+        res = shorten(run_dir, n, sonra, madde, pay,
+                      lambda items, draft, tag: revise(run_dir, n, items, cfg, out=out, draft=draft, tag=tag), out,
+                      target=pay, tag="-sikilastirma", max_calls=deneme, action_fn=eylem)
+        kayit.update(tighten={"status": res["status"], "calls": res["calls"], "words": res["words"]})
+        if res["status"] != "protected_failed":
+            metin = res["text"]
+    son = count_words(metin)
+    kayit["final"] = son
+    update_round_meta(rd, growth=kayit)
+    if son > pay:
+        satir = _(f"UYARI: metin düzeltmeden sonra {son} kelime; pay {pay} kelimeydi (düzeltmeden önce {ilk}). "
+                  f"Eklenenleri değişiklik dökümünde gözden geçirin; gerekiyorsa sonraki turda kısaltma isteyin.",
+                  f"WARNING: the text is {son} words after the revision; the budget was {pay} (before: {ilk}). "
+                  f"Review the additions in the diff and ask for shortening in the next round if needed.")
+    else:
+        satir = _(f"BİLGİ: düzeltme payı aşmıştı ({yeni} kelime, pay {pay}); eklenenler sıkılaştırıldı, metin "
+                  f"şimdi {son} kelime.",
+                  f"INFO: the revision exceeded the budget ({yeni} words, budget {pay}); the additions were "
+                  f"tightened and the text is now {son} words.")
+    out(f"  {satir}")
+    _append(rd / "revision.md", satir)
+    return metin
+
+
+def tutarlilik_denetimi(run_dir: pathlib.Path, n: int, rapor: pathlib.Path, maddeler: list[dict], once: str,
+                        sonra: str, out=print) -> list[dict]:
+    """Düzelticinin raporunu metnin önceki ve sonraki hâliyle karşılaştırır (tutarlilik.py; model çağırmaz).
+    Uyuşmazlıkları ekrana, düzeltme raporuna ve round.json'a (tutarlilik) yazar; hiçbir şeyi değiştirmez."""
+    from . import tutarlilik
+    if not maddeler:
+        return []
+    bulgular = tutarlilik.denetle(read(rapor), maddeler, once, sonra)
+    rd = round_dir(run_dir, n)
+    onceki = [b for b in load_json(rd / "round.json", {}).get("tutarlilik") or [] if b.get("rapor") != rapor.name]
+    update_round_meta(rd, tutarlilik=onceki + [dict(b, rapor=rapor.name) for b in bulgular])
+    if bulgular:
+        out(_(f"  Tutarlılık denetimi: {len(bulgular)} uyarı (ayrıntı {rd.name}/{rapor.name})",
+              f"  Consistency check: {len(bulgular)} warning(s) (see {rd.name}/{rapor.name})"))
+        for b in bulgular:
+            out(f"    - {b['mesaj']}")
+        with open(rapor, "a", encoding="utf-8") as f:
+            f.write("\n".join(tutarlilik.satirlar(bulgular)) + "\n")
+    return bulgular
 
 
 def run_shortening(run_dir: pathlib.Path, n: int, text: str, item: dict, cfg: dict, out=print) -> dict:
@@ -757,6 +852,21 @@ def write_final_review(run_dir: pathlib.Path, final_draft: pathlib.Path, reason:
         L += [f"- «{s}»" for s in dropped] + [""]
 
     L += son_tur_uygulama_satirlari(run_dir, son_tur_uygulamalari(run_dir, final_draft))
+    tutarsiz = rmeta.get("tutarlilik") or []
+    if tutarsiz:
+        L += [_("**Tutarlılık denetimi** (son düzeltmede düzelticinin raporu ile metin şu yerlerde uyuşmuyor; panel "
+                "hiçbirini kendiliğinden değiştirmedi, kabul etmeden önce bakın):",
+                "**Consistency check** (in the last revision the reviser's report and the text disagree in these "
+                "places; the panel changed none of them, check before accepting):"), ""]
+        L += [f"- {b['mesaj']}" for b in tutarsiz] + [""]
+    buyume = rmeta.get("growth") or {}
+    if buyume.get("final", 0) > buyume.get("budget", 0) > 0:
+        L += [_(f"**Uzunluk:** son düzeltme metni {buyume['before']} kelimeden {buyume['final']} kelimeye çıkardı; "
+                f"{buyume['items']} onaylı madde için pay {buyume['budget']} kelimeydi. Eklenenleri yukarıdaki "
+                f"farkta gözden geçirin.",
+                f"**Length:** the last revision grew the text from {buyume['before']} to {buyume['final']} words; "
+                f"the budget for {buyume['items']} approved item(s) was {buyume['budget']} words. Review the "
+                f"additions in the diff above."), ""]
 
     markers = author_marker_lines(text)
     L += [_("## 4. Kalan [YAZAR] işaretleri", "## 4. Remaining [YAZAR] markers"), ""]
@@ -1158,10 +1268,12 @@ def continue_run(run_dir: pathlib.Path, cfg: dict, out=print, *, retry_reviewers
         shortening = [a for a in approved if a["ledger_id"] in orch_ids]
         before = read(rd / f"draft{meta['draft_suffix']}")
         try:
-            after = revise(run_dir, n, normal, cfg, out=out)
+            after = revise(run_dir, n, normal, cfg, out=out, budget=duzeltme_payi(run_dir, n, before, normal, cfg))
             durumlar = (madde_durumlari(read(rd / "revision.md"), normal, before, after) if normal else {})
             if normal:
                 report_protection(run_dir, n, normal, rd / "revision.md", after, out)
+                after = buyume_denetimi(run_dir, n, before, after, normal, cfg, out)
+                tutarlilik_denetimi(run_dir, n, rd / "revision.md", normal, before, after, out)
             short = None
             if shortening:
                 short = run_shortening(run_dir, n, after, shortening[0], cfg, out)

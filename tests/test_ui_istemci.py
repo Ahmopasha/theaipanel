@@ -9,7 +9,8 @@ from html.parser import HTMLParser
 
 STATIK = pathlib.Path(__file__).resolve().parents[1] / "src" / "theaipanel" / "ui" / "static"
 # Arayüz betiği tarayıcının kendi ES modülleri (derleme adımı yok); bağımlılık sırasıyla.
-MODULLER = ("metinler.js", "dom.js", "markdown.js", "app.js")
+MODULLER = ("metinler.js", "dom.js", "markdown.js", "temel.js", "ortak.js", "karar.js", "son-taslak.js", "performans.js",
+            "ayar.js", "yerel.js", "app.js")
 DOSYALAR = ("index.html", "style.css") + MODULLER
 NODE = shutil.which("node")
 
@@ -277,7 +278,8 @@ class TestUiIstemci(unittest.TestCase):
                 self.assertRegex(css, rf"{re.escape(sinif)}\s*\{{\s*grid-template-columns:\s*{re.escape(sutun)};")
         self.assertIn('if (calismalar.length) sayfa.append(liste);', kaynak)
         self.assertIn('if (cop.length) sayfa.append(liste);', kaynak)
-        yerel = kaynak[kaynak.index("async function yerelSayfasi"):kaynak.index("async function calismaAyarSayfasi")]
+        yerel = (STATIK / "yerel.js").read_text(encoding="utf-8")
+        self.assertIn("async function yerelSayfasi", yerel)
         self.assertNotIn("calisma-satiri", yerel)
         self.assertIn('"ust-bildirimler"', yerel)
         self.assertIn('oge("section", null, "panel")', yerel)
@@ -707,6 +709,45 @@ class TestUiIstemci(unittest.TestCase):
           assert.equal(location.hash, "#/calisma/ornek");
         """)
 
+    def test_word_belgesi_yuklenince_metin_kutusuna_yazilir(self):
+        self.javascript_calistir("""
+          const gidenler = [];
+          globalThis.fetch = async (url, {method, body} = {}) => {
+            if (url === "/api/sablon/brief") return {ok: true, json: async () => ({brief: "Brief"})};
+            if (url === "/api/olcutler") return {ok: true, json: async () => ({olcutler: ["genel"]})};
+            if (url === "/api/ayarlar/yeni") return {ok: true, json: async () => ({
+              kaynak: "genel", adaptorler: [{ad: "claude", kurulu: true, modeller: []}],
+              ayarlar: {reviewers: [], max_rounds: 4, min_reviewers: 1, gate: "manual", keep_awake: true},
+            })};
+            if (url === "/api/word/metin") {
+              gidenler.push(JSON.parse(body));
+              assert.equal(method, "POST");
+              return {ok: true, json: async () => ({metin: "# Word'den gelen\\n", atlanan_resim: 2})};
+            }
+            throw new Error("beklenmeyen istek: " + url);
+          };
+          const sayfa = await yeniSayfasi(new AbortController().signal);
+          const form = sayfa.children[1];
+          const dosya = alaniBul(form, "dosya");
+          assert.ok(dosya.accept.includes(".docx"));
+          alaniBul(form, "uzanti").value = "txt";
+          dosya.files = [{name: "Rapor.DOCX", size: 3, arrayBuffer: async () => new Uint8Array([80, 75, 3]).buffer}];
+          await dosya.tetikle("change");
+          await new Promise((coz) => setTimeout(coz, 0));
+          assert.deepEqual(gidenler, [{veri: btoa("PK\\u0003")}]);
+          assert.equal(alaniBul(form, "metin").value, "# Word'den gelen\\n");
+          assert.equal(alaniBul(form, "uzanti").value, "md");
+          assert.ok(dugumBul(form, (d) => d.textContent === yazi("word_cevrildi") + " "
+            + yazi("word_resim").replace("{n}", 2)));
+          const ileri = form.querySelector("button[type=submit]");
+          assert.equal(ileri.disabled, false);
+
+          dosya.files = [{name: "dev.docx", size: 9 * 1024 * 1024, arrayBuffer: async () => { throw new Error("okunmamalı"); }}];
+          await dosya.tetikle("change");
+          assert.ok(dugumBul(form, (d) => d.textContent === yazi("word_buyuk")));
+          assert.equal(gidenler.length, 1);
+        """)
+
     def test_yeni_calisma_onaydan_sonra_metin_degisirse_eski_onay_gecmez(self):
         # Gönderim onayı istendikten sonra kullanıcı geri dönüp metni değiştirirse eski kutu eski metni göndermemeli.
         self.javascript_calistir("""
@@ -956,6 +997,40 @@ class TestUiIstemci(unittest.TestCase):
           for (const satir of liste.children) bilinmeyenRozetiDogrula(satir.children[1]);
         """)
 
+    def test_ornek_calismayi_dene_dugmesi_ornegi_baslatir_ve_sayfasini_acar(self):
+        self.javascript_calistir("""
+          const istekler = [];
+          let calismalar = [];
+          let yanit = {ok: true, json: async () => ({ad: "2026-01-01_ornek", is: {id: "i1"}})};
+          globalThis.fetch = async (url, {method, body} = {}) => {
+            if (url === "/api/calismalar") return {ok: true, json: async () => ({calismalar})};
+            istekler.push([url, method, body && JSON.parse(body)]);
+            return yanit;
+          };
+          // Boş listede "Yeni çalışma"nın yanında; dolu listede listenin altında. Her ikisinde de açıklaması var.
+          for (const liste of [[], [{ad: "eski", durum: "kapida"}]]) {
+            calismalar = liste;
+            const sayfa = await listeSayfasi(new AbortController().signal, true);
+            const tuslar = [];
+            (function gez(d) { if (d.tur === "button" && d.textContent === yazi("ornek_dene")) tuslar.push(d);
+              for (const c of d.children ?? []) gez(c); })(sayfa);
+            assert.equal(tuslar.length, 1);
+            assert.ok(dugumBul(sayfa, (d) => d.textContent === yazi("ornek_notu")));
+          }
+          const sayfa = await listeSayfasi(new AbortController().signal, true);
+          const tus = dugumBul(sayfa, (d) => d.tur === "button" && d.textContent === yazi("ornek_dene"));
+          yanit = {ok: false, status: 409, json: async () => ({hata: "klasör açılamadı"})};
+          await tus.tetikle("click");
+          assert.ok(dugumBul(sayfa, (d) => d.textContent === "klasör açılamadı"));
+          assert.equal(tus.disabled, false);
+          assert.equal(tus.textContent, yazi("ornek_dene"));
+          yanit = {ok: true, json: async () => ({ad: "2026-01-01_ornek", is: {id: "i1"}})};
+          await tus.tetikle("click");
+          assert.deepEqual(istekler.at(-1), ["/api/ornek", "POST", {}]);
+          assert.equal(location.hash, "#/calisma/2026-01-01_ornek");
+          assert.equal(tus.disabled, true);                      // sayfa değişirken ikinci kez basılamaz
+        """)
+
     def test_calisan_is_silinemez_silme_once_onay_penceresi_acar(self):
         self.javascript_calistir("""
           const istekler = [];
@@ -1037,6 +1112,67 @@ class TestUiIstemci(unittest.TestCase):
           assert.deepEqual(giden.plan.map((m) => m.decision), ["ret", "kabul"]);
           assert.equal(basladi, 1);
         """)
+
+    def test_kartlar_arasi_baglanti_ilgili_kartin_durumunu_gosterir(self):
+        self.javascript_calistir("""
+          const kararlar = {round: 1, onay_bekleyen: ["P-01", "P-02"], user_items: [],
+            plan: [{id: "P-01", ledger_id: "I-003", title: "Yedek sayısını yaz", decision: "kabul", severity: "major",
+                    action: "Sayıyı I-004 yanıtına göre yaz; I-999 ve P-01 bağ değildir.", location: "", note: ""},
+                   {id: "P-02", ledger_id: "I-004", title: "Saklanacak kopya sayısı", decision: "kabul",
+                    severity: "minor", action: "b", author_question: "Kaç kopya?", location: "", note: ""}],
+            ask: []};
+          const form = kararFormu(kararlar, "", async (body) => ({kararlar: body}), async () => {}, false, null);
+          const baglantilar = () => {
+            const bulunan = [];
+            (function topla(d) {
+              if (typeof d === "string") return;
+              if (d.tur === "button" && d.className.includes("ilgili-madde")) bulunan.push(d);
+              d.children.forEach(topla);
+            })(form);
+            return bulunan;
+          };
+          // Yalnızca bu adımda kartı olan başka maddeler bağlanır (kendisi ve bilinmeyen numara bağlanmaz).
+          assert.deepEqual(baglantilar().map((d) => d.textContent),
+            ["P-02 · I-004 · Saklanacak kopya sayısı · Yanıtınız bekleniyor"]);
+          assert.deepEqual(ilgiliKimlikler(kararlar.plan[0]), ["I-004", "I-999"]);
+          // Öbür kartta karar ve yanıt değişince satır da değişir.
+          const kartlar = form.kartDizisi();
+          const yanit = alaniBul(kartlar[1], "author_input");
+          yanit.value = "Üç kopya";
+          await yanit.tetikle("input");
+          assert.equal(baglantilar()[0].textContent, "P-02 · I-004 · Saklanacak kopya sayısı · Karar verilmedi");
+          kartlar[1].kararVer("ret");
+          form.kararDegisti();
+          assert.equal(baglantilar()[0].textContent, "P-02 · I-004 · Saklanacak kopya sayısı · Reddedildi");
+          // Bağlantıya tıklamak ilgili karta gider; karar değiştirmez.
+          let odak = 0;
+          kartlar[1].focus = () => { odak += 1; };
+          await baglantilar()[0].tetikle("click");
+          assert.equal(odak, 1);
+          assert.equal(kartlar[0].madde.decision, null);
+        """)
+
+    def test_klavye_kisayollari_kartlar_arasinda_gezer_ve_karar_verir(self):
+        self.javascript_calistir("""
+          const maddeler = [{id: "P-01", severity: "major"}, {id: "P-02", severity: "minor"}];
+          const kartlar = maddeler.map((madde) => kararKarti(madde));
+          assert.equal(kisayolUygula("j", kartlar, null).kart, kartlar[0]);
+          assert.equal(kisayolUygula("j", kartlar, kartlar[0]).kart, kartlar[1]);
+          assert.equal(kisayolUygula("j", kartlar, kartlar[1]).kart, kartlar[1]);      // sonda kalır
+          assert.equal(kisayolUygula("k", kartlar, kartlar[1]).kart, kartlar[0]);
+          assert.equal(kisayolUygula("a", kartlar, null), null);                       // seçili kart yokken karar yok
+          assert.deepEqual(kisayolUygula("a", kartlar, kartlar[0]), {kart: kartlar[0], eylem: "karar"});
+          assert.equal(maddeler[0].decision, "kabul");
+          kisayolUygula("r", kartlar, kartlar[0]);
+          assert.equal(maddeler[0].decision, "ret");
+          assert.equal(kisayolUygula("x", kartlar, kartlar[0]), null);
+          assert.equal(kisayolUygula("j", [], null), null);
+          assert.match(yazi("kisayol_listesi"), /Sonraki madde/);
+        """)
+        kaynak = self.oku("karar.js")
+        # Yazı alanında ve değiştirici tuşlarla kısayol çalışmaz.
+        self.assertIn('["INPUT", "TEXTAREA", "SELECT"].includes(hedef?.tagName)', kaynak)
+        self.assertIn("olay.ctrlKey || olay.metaKey || olay.altKey", kaynak)
 
     def test_uzun_oneri_kutusu_metnin_tamamini_gosterir(self):
         self.javascript_calistir("""
@@ -1155,6 +1291,48 @@ class TestUiIstemci(unittest.TestCase):
           assert.equal(basari.textContent, "Ayarlar kaydedildi — " + yol);
           assert.equal(dugmeBildirimi(yeniForm).textContent, basari.textContent);
           assert.equal(alaniBul(yeniForm, "id").value, "hakem-claude");
+        """)
+
+    def test_hazir_ayarlar_formu_doldurur_kaydetmez(self):
+        self.javascript_calistir("""
+          assert.equal(hazirEfor(["low", "medium", "high", "xhigh", "max"], "hizli"), "medium");
+          assert.equal(hazirEfor(["low", "high", "max"], "hizli"), "low");
+          assert.equal(hazirEfor(["low", "medium", "high", "xhigh", "max"], "dengeli", "xhigh"), "xhigh");
+          assert.equal(hazirEfor(["low", "high", "max"], "dengeli", "xhigh"), "high");
+          assert.equal(hazirEfor(["low", "high", "max"], "titiz"), "max");
+          assert.equal(hazirEfor([], "titiz"), "");
+          const claude = {ad: "claude", marka: "Claude", kurulu: true, modeller: [], revizor_olabilir: true,
+            eforlar: ["low", "medium", "high", "xhigh", "max"], onerilen: {effort: "xhigh"}};
+          const kimi = {ad: "kimi", marka: "Kimi", kurulu: true, modeller: [], revizor_olabilir: true,
+            eforlar: ["low", "high", "max"]};
+          const hakem = (id, adapter) => ({id, adapter, enabled: true, model: null, effort: null});
+          const veri = {adaptorler: [claude, kimi], ayarlar: {
+            reviewers: [hakem("a", "claude"), hakem("b", "kimi"), hakem("c", "claude"), hakem("d", "kimi")],
+            editor: {adapter: "claude", model: null, effort: "max"}, reviser: {adapter: "kimi", model: null, effort: null},
+            holdout: null, max_rounds: 5, min_reviewers: 3, gate: "manual"}};
+          let giden = null;
+          const form = ayarFormu(veri, new AbortController().signal, async (body) => { giden = body; }, () => {}, "");
+          const tus = (anahtar) => dugumBul(form, (d) => d.tur === "button" && d.textContent === yazi(anahtar));
+          await tus("hazir_hizli").tetikle("click");
+          assert.equal(giden, null, "hazır ayar kaydetmez; yalnızca formu doldurur");
+          assert.equal(alaniBul(form, "max_rounds").value, "3");
+          assert.equal(alaniBul(form, "min_reviewers").value, "2");
+          await form.tetikle("submit");
+          assert.deepEqual(giden.reviewers.map((h) => [h.id, h.enabled, h.effort]),
+            [["a", true, "medium"], ["b", true, "low"], ["c", false, null], ["d", false, null]]);
+          assert.deepEqual([giden.editor.effort, giden.reviser.effort], ["medium", "low"]);
+          await tus("hazir_titiz").tetikle("click");
+          assert.equal(alaniBul(form, "max_rounds").value, "6");
+          await form.tetikle("submit");
+          assert.deepEqual(giden.reviewers.map((h) => [h.enabled, h.effort]),
+            [[true, "max"], [true, "max"], [true, "max"], [true, "max"]]);
+          assert.equal(giden.holdout, null, "bağımsız hakem seçilmemişse titiz ayar onu açmaz");
+          await tus("hazir_dengeli").tetikle("click");
+          await form.tetikle("submit");
+          assert.deepEqual(giden.reviewers.map((h) => [h.enabled, h.effort]),
+            [[true, "xhigh"], [true, "high"], [true, "xhigh"], [false, "max"]]);
+          const durum = dugumBul(form, (d) => typeof d.textContent === "string" && d.textContent.includes("forma yazıldı"));
+          assert.match(durum.textContent, /3 hakem açık, tur sınırı 5/);
         """)
 
     def test_403_kodlari_ayristirilir_ve_belirtec_basliktadir(self):

@@ -58,6 +58,82 @@ def silent_reviewer_lines(entries: list[dict]) -> list[str]:
     return lines
 
 
+def _basliklar() -> tuple[str, str]:
+    return _("## Kısaca", "## In short"), _("## Ayrıntılı rapor", "## Detailed report")
+
+
+def kisa_ozet(run_dir: pathlib.Path) -> list[str]:
+    """Birkaç satırlık özet: durum, kaç tur, madde listesinin dökümü, metnin uzunluğu ve bakılması gereken uyarılar.
+    Ayrıntı (tur tablosu, kim ne yaptı, model ve efor, kullanım) summary.md'nin "Ayrıntılı rapor" bölümündedir."""
+    meta = _load(run_dir / "run.json", {}) or {}
+    ledger = _load(run_dir / "ledger.json", []) or []
+    rounds = _rounds(run_dir)
+    lines: list[str] = []
+    try:
+        from .hizmet import durum as drm
+        lines.append(f"- **{_('Durum', 'Status')}:** {drm.mesaj(drm.durum(run_dir), run_dir)}")
+    except Exception:           # özet yalnızca bilgidir: durum okunamazsa öteki satırlar yine yazılır
+        pass
+    biten = sum(1 for _n, rd in rounds if (rd / "editor.json").exists())
+    sayim = {st: sum(e.get("status") == st for e in ledger) for st in ("cozuldu", "reddedildi", "acik", "beklemede")}
+    if ledger:
+        lines.append(_(f"- **İnceleme:** {biten} tur tamamlandı. Madde listesinde {len(ledger)} kayıt var: "
+                       f"{sayim['cozuldu']} çözüldü, {sayim['reddedildi']} reddedildi, {sayim['acik']} açık, "
+                       f"{sayim['beklemede']} beklemede.",
+                       f"- **Review:** {biten} round(s) completed. The ledger has {len(ledger)} record(s): "
+                       f"{sayim['cozuldu']} resolved, {sayim['reddedildi']} rejected, {sayim['acik']} open, "
+                       f"{sayim['beklemede']} pending."))
+    else:
+        lines.append(_(f"- **İnceleme:** {biten} tur tamamlandı; madde listesi boş.",
+                       f"- **Review:** {biten} round(s) completed; the ledger is empty."))
+    sonek = str(meta.get("draft_suffix", ".md"))
+    ilk = word_count(rounds[0][1] / f"draft{sonek}") if rounds else "—"
+    son_yol = meta.get("final_draft") or (meta.get("awaiting_final_acceptance") or {}).get("final_draft")
+    son = word_count(run_dir / son_yol) if son_yol else (word_count(rounds[-1][1] / f"draft{sonek}") if rounds else "—")
+    if isinstance(ilk, int) and isinstance(son, int):
+        if ilk and son != ilk:
+            oran = round(abs(son - ilk) * 100 / ilk)
+            yon = _("daha uzun", "longer") if son > ilk else _("daha kısa", "shorter")
+            lines.append(_(f"- **Metin:** ilk hâli {ilk} kelime, güncel taslak {son} kelime (%{oran} {yon}).",
+                           f"- **Text:** {ilk} words at the start, {son} words now ({oran}% {yon})."))
+        else:
+            lines.append(_(f"- **Metin:** {son} kelime; uzunluğu değişmedi.", f"- **Text:** {son} words; length unchanged."))
+    uyarilar = []
+    isaretler = meta.get("remaining_author_markers") or []
+    if meta.get("finished") and isaretler:
+        uyarilar.append(_(f"son metinde doldurmanız gereken {len(isaretler)} [YAZAR] notu kaldı",
+                          f"{len(isaretler)} [YAZAR] note(s) remain in the final text for you to fill in"))
+    for n, rd in rounds:
+        tur = _load(rd / "round.json", {}) or {}
+        b = tur.get("growth") or {}
+        if b.get("final", 0) > b.get("budget", 0) > 0:
+            uyarilar.append(_(f"tur {n} düzeltmesi metni {b['before']} kelimeden {b['final']} kelimeye çıkardı "
+                              f"(pay {b['budget']})",
+                              f"the round {n} revision grew the text from {b['before']} to {b['final']} words "
+                              f"(budget {b['budget']})"))
+        if tur.get("tutarlilik"):
+            uyarilar.append(_(f"tur {n} düzeltmesinde düzelticinin raporu ile metin {len(tur['tutarlilik'])} yerde "
+                              f"uyuşmuyor (`{rd.name}/revision.md`)",
+                              f"in the round {n} revision the reviser's report and the text disagree in "
+                              f"{len(tur['tutarlilik'])} place(s) (`{rd.name}/revision.md`)"))
+    if uyarilar:
+        lines.append(f"- **{_('Bakmanız gerekenler', 'Things to check')}:** " + "; ".join(uyarilar) + ".")
+    if meta.get("finished") and meta.get("final_text"):
+        lines.append(_(f"- **Son metin:** `{meta['final_text']}`", f"- **Final text:** `{meta['final_text']}`"))
+    return lines
+
+
+def kisa_ve_ayrinti(text: str) -> tuple[str | None, str]:
+    """summary.md metnini (kısa özet, ayrıntılı rapor) olarak ayırır; eski biçimde kısa özet yoktur (None)."""
+    for kisa, ayrinti in (("## Kısaca", "## Ayrıntılı rapor"), ("## In short", "## Detailed report")):
+        i, j = text.find(f"\n{kisa}\n"), text.find(f"\n{ayrinti}\n")
+        if 0 <= i < j:
+            # Kısa özetin üstündeki uyarı kutusu (kalan [YAZAR] notları) ayrıntılı raporun başında kalır.
+            ust = "\n".join(text[:i].split("\n")[1:]).strip()
+            return text[i + len(kisa) + 2:j].strip(), (ust + "\n\n" if ust else "") + text[j + len(ayrinti) + 2:].strip()
+    return None, text
+
+
 def write_summary(run_dir: pathlib.Path) -> str:
     meta = _load(run_dir / "run.json")
     ledger = _load(run_dir / "ledger.json", [])
@@ -69,6 +145,8 @@ def write_summary(run_dir: pathlib.Path) -> str:
                     f"> **WARNING:** The final draft still has {len(markers)} [YAZAR] markers. "
                     f"The text is not ready to submit."), ">"]
         lines += [f"> - {m}" for m in markers] + [""]
+    kisa, ayrinti = _basliklar()
+    lines += [kisa, "", *kisa_ozet(run_dir), "", ayrinti, ""]
     if meta.get("finished"):
         final = run_dir / meta["final_draft"]
         final_text = f" → {_('son metin', 'final text')}: `{meta['final_text']}`" if meta.get("final_text") else ""

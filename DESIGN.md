@@ -34,23 +34,23 @@ colors:
   koyu-kart-acik: "#e3a540"
 typography:
   body:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
   page-title:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif"
     fontSize: "clamp(1.8rem, 4vw, 2.4rem)"
     fontWeight: 700
     lineHeight: 1.15
     letterSpacing: "-0.02em"
   section-title:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif"
     fontSize: "1.35rem"
     fontWeight: 650
     lineHeight: 1.25
   label:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif"
     fontSize: "0.875rem"
     fontWeight: 650
     lineHeight: 1.3
@@ -148,8 +148,11 @@ Açık ve koyu tema sistem tercihini izler.
 
 ## Typography
 
-Sistem yazı tipi: bu bir araç arayüzü; kullanıcının işletim sisteminin yazısı en okunaklı ve en hızlıdır. Kişilik
-yazıdan değil ölçek, ağırlık ve boşluktan gelir. Başlık basamakları belirgin (sayfa başlığı > bölüm > etiket). Uzun
+Gövde yazısı Inter'dir ve paketle gelir (`ui/static/yazi/`, SIL Open Font License 1.1; 0.13.0). Arayüz her işletim
+sisteminde ve ekran görüntülerinde aynı görünür; dışarıdan hiçbir şey yüklenmez. Dosya yüklenemezse sistem yazı tipi
+kullanılır. İki dosya vardır (temel Latin ve Türkçe harfleri taşıyan genişletilmiş Latin), toplamı 135 KB'tır; eğik
+yazı için ayrı dosya yoktur, tarayıcı eğer. Kod yazısı sistemin eş aralıklı yazısıdır. Kişilik yazıdan değil ölçek,
+ağırlık ve boşluktan gelir. Başlık basamakları belirgin (sayfa başlığı > bölüm > etiket). Uzun
 metin (raporlar, taslak) 65–75 karakter satır genişliğinde okunur. Kod, model adları, dosya yolları ve iş günlüğü
 `mono`; sayısal sütunlar `font-variant-numeric: tabular-nums`.
 

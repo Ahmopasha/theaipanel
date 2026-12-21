@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The AI Panel: metninizi birkaç yapay zekâ modeli incelesin, kararı siz verin</title>
+<meta name="description" content="The AI Panel bir metni birkaç yapay zekâ modeline birbirinden habersiz inceletir, bulguları tek planda toplar ve her değişikliğin kararını size bırakır. Açık kaynak, bilgisayarınızda çalışır.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23164e63'/%3E%3Ccircle cx='136' cy='190' r='46' fill='%23f4f7f6'/%3E%3Ccircle cx='256' cy='190' r='46' fill='%23f4f7f6'/%3E%3Ccircle cx='376' cy='190' r='46' fill='%23f4f7f6'/%3E%3Crect x='96' y='300' width='320' height='72' rx='36' fill='%23f6bd60'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --zemin: #f4f6f7; --yuzey: #fff; --metin: #182c34; --soluk: #4c626b; --kenar: #d1dade;
+    --vurgu: #106662; --vurgu-zemin: #e0f2ef; --dugme-metin: #fff; --kod-zemin: #eef2f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --zemin: #131e23; --yuzey: #1b292f; --metin: #e4eef0; --soluk: #afc1c8; --kenar: #42565f;
+      --vurgu: #8de0d5; --vurgu-zemin: #263f3e; --dugme-metin: #132828; --kod-zemin: #0f181c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--zemin); color: var(--metin);
+    font: 400 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  a { color: var(--vurgu); }
+  a:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+  header, main, footer { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { padding-top: 3rem; padding-bottom: 1rem; }
+  .ad { display: flex; align-items: center; gap: 0.6rem; font-weight: 650; color: var(--soluk); }
+  .ad svg { width: 2rem; height: 2rem; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.12; letter-spacing: -0.02em; margin: 1.25rem 0 1rem; max-width: 22ch; }
+  h2 { font-size: 1.45rem; line-height: 1.25; margin: 3rem 0 0.75rem; }
+  p, li { max-width: 68ch; }
+  .giris { font-size: 1.15rem; color: var(--soluk); }
+  .eylemler { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0; }
+  .dugme {
+    display: inline-block; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 650; text-decoration: none;
+    border: 1px solid var(--kenar); color: var(--metin); background: var(--yuzey);
+  }
+  .dugme.birincil { background: var(--vurgu); border-color: var(--vurgu); color: var(--dugme-metin); }
+  pre {
+    background: var(--kod-zemin); border: 1px solid var(--kenar); border-radius: 8px; padding: 0.9rem 1rem;
+    overflow-x: auto; font: 0.95rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; max-width: 44rem;
+  }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95em; }
+  figure { margin: 2rem 0 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--kenar); border-radius: 12px; }
+  figcaption { color: var(--soluk); font-size: 0.95rem; margin-top: 0.6rem; max-width: 68ch; }
+  .adimlar { counter-reset: adim; list-style: none; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .adimlar li { counter-increment: adim; background: var(--yuzey); border: 1px solid var(--kenar); border-radius: 12px; padding: 1rem; }
+  .adimlar li::before { content: counter(adim); display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 999px; background: var(--vurgu-zemin); color: var(--vurgu); font-weight: 700; margin-bottom: 0.4rem; }
+  .adimlar strong { display: block; }
+  .not { background: var(--vurgu-zemin); border-radius: 8px; padding: 0.8rem 1rem; max-width: 44rem; }
+  footer { color: var(--soluk); font-size: 0.95rem; padding-top: 3rem; padding-bottom: 3rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="ad">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#164e63"/><circle cx="136" cy="190" r="46" fill="#f4f7f6"/><circle cx="256" cy="190" r="46" fill="#f4f7f6"/><circle cx="376" cy="190" r="46" fill="#f4f7f6"/><rect x="96" y="300" width="320" height="72" rx="36" fill="#f6bd60"/></svg>
+    The AI Panel
+  </div>
+  <h1>Metninizi birkaç yapay zekâ modeli incelesin, kararı siz verin</h1>
+  <p class="giris">Bir metni birkaç modele okuttuğunuzda aynı sorunu farklı sözlerle anlatırlar, biri metninizde geçmeyen
+  bir cümleyi eleştirir; ayıklamak size kalır. The AI Panel metni modellere birbirinden habersiz inceletir, benzer
+  bulguları tek maddede toplar, alıntıları metninizle karşılaştırır ve her değişikliğin kararını size bırakır.</p>
+  <div class="eylemler">
+    <a class="dugme birincil" href="#dene">İki dakikada deneyin</a>
+    <a class="dugme" href="https://github.com/Ahmopasha/theaipanel">GitHub'da kaynak kodu</a>
+    <a class="dugme" href="https://github.com/Ahmopasha/theaipanel/blob/main/README.en.md">English</a>
+  </div>
+  <figure>
+    <img src="img/karar-karti-gercek.png" width="1660" height="1143" alt="Karar adımından bir kart: editör, iki hakemin önerdiği bir komutu neden plana almadığını gerekçesinde yazıyor; altında düzenlenebilir «Yapılacak iş» alanı ile Kabul ve Ret düğmeleri">
+    <figcaption>Karar adımından bir kart. Görüntü gerçek modellerle yapılmış bir incelemedendir. Siz seçmeden hiçbir
+    madde uygulanmaz.</figcaption>
+  </figure>
+</header>
+<main>
+  <h2 id="dene">İki dakikada deneyin</h2>
+  <p>Hesap, abonelik ve ayar gerekmez. Örnek çalışma deneme aracıyla çalışır: gerçek model çağrılmaz, hiçbir yere veri
+  gönderilmez.</p>
+<pre>pipx install theaipanel
+theaipanel demo</pre>
+  <p>İkinci komut kısa bir örnek metni inceletir ve karar adımını tarayıcınızda açar. Bir maddeyi kabul, birini ret
+  edin; son metinde yalnızca kabul ettiğiniz değişir. Deneme aracı akışı gösterir, bulguları önceden yazılmıştır.
+  Kendi metniniz ve kurulu yapay zekâ araçlarınızla başlamak için
+  <a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md">hızlı başlangıç</a> sayfasına bakın.</p>
+
+  <h2>Nasıl çalışır?</h2>
+  <ol class="adimlar">
+    <li><strong>Hakemler inceler</strong>Seçtiğiniz modeller metni birbirini görmeden, kendi boş klasörlerinde okur.</li>
+    <li><strong>Editör birleştirir</strong>Aynı sorunu anlatan bulgular tek maddede toplanır; metinde olmayan alıntılar işaretlenir.</li>
+    <li><strong>Siz karar verirsiniz</strong>Her maddeyi kabul ya da ret edersiniz. Seçmediğiniz madde uygulanmaz.</li>
+    <li><strong>Düzeltici uygular</strong>Yalnızca kabul ettikleriniz metne işlenir; ilk metinle son taslağı karşılaştırırsınız.</li>
+  </ol>
+  <p>Panel model sağlamaz: bilgisayarınızda kurulu ve giriş yapılmış araçları (Claude Code, Codex, Antigravity, Kimi
+  Code ve benzerleri) ya da Ollama'daki yerel modelleri çağırır. Hesabınıza giriş yapmaz, kimlik dosyalarınızı okumaz,
+  sunucusu yoktur. Web arayüzü yalnızca kendi bilgisayarınızdan açılır.</p>
+
+  <h2>Gerçek modellerle ölçtük: ne katıyor, ne katmıyor?</h2>
+  <p>İçine bilerek hata konmuş iki metni (7 ve 13 sorun) gerçek modellerle üçer kez incelettik. Sonuç bir reklam değil:</p>
+  <ul>
+    <li><strong>Güçlü tek model zaten çoğunu buluyor.</strong> Claude, Codex ve Gemini kısa örnekte 7 sorunun 7'sini, zor
+    örnekte 13 sorunun 12'sini ya da 13'ünü tek başına buldu.</li>
+    <li><strong>Panelin kattığı.</strong> Zor örnekte bir sorunu yalnızca bir model gördü. Editör, hakemlerin bulduğu gerçek
+    sorunların hiçbirini elemedi ve yeni alınmış yedeği de silebilecek bir komutu üç koşunun üçünde plandan çıkardı.</li>
+    <li><strong>Panelin kötü olduğu yer.</strong> Bir koşuda editör hatalı bir öneriyi plana aldı ve son metne yeni bir hata
+    girdi. Editörün süzgeci işe yarıyor ama güvence değil.</li>
+    <li><strong>Bedeli.</strong> Bir inceleme için 1 yerine 5 model çağrısı ve güçlü tek hakemin yaklaşık 1,5 ile 3 katı süre.</li>
+  </ul>
+  <p class="not">Kısacası güçlü bir modelle çalışan biri için fark küçük ve pahalı, zayıf bir modelle çalışan biri için
+  büyük. Ölçüm küçüktür (iki metin, üçer koşu, tek değerlendirici). Tablolar, sınırlar ve ham kayıtlar:
+  <a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/tek-model-ve-panel.md">Tek model mi, panel mi?</a></p>
+
+  <h2>Web arayüzü</h2>
+  <figure>
+    <img src="img/web-son-metin.png" width="1600" height="1075" loading="lazy" alt="Biten bir çalışmanın sayfası: Son metin sekmesi, dosyanın bilgisayardaki yeri ve Kopyala düğmesi">
+    <figcaption>Biten bir çalışmanın sayfası (deneme aracıyla). Son kabulden önce ilk metinle son taslağı
+    karşılaştırır, isterseniz metni kendiniz düzenlersiniz. Arayüz Türkçedir; klavye kısayolları, hazır ayarlar ve
+    Word (.docx) belgesi okuma ve yazma desteği vardır.</figcaption>
+  </figure>
+
+  <h2>Belgeler ve bağlantılar</h2>
+  <ul>
+    <li><a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md">Hızlı başlangıç</a> ·
+        <a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/kilavuz.md">Kılavuz</a> ·
+        <a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/web-arayuzu.md">Web arayüzü</a> ·
+        <a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/komutlar.md">Bütün komutlar</a></li>
+    <li><a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/vscode.md">VS Code eklentileri</a> ve
+        <a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md">ajan araçlarıyla kullanım</a></li>
+    <li><a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/yalitim.md">Yalıtım</a> ve
+        <a href="https://github.com/Ahmopasha/theaipanel/blob/main/docs/veri-uyarisi.md">metniniz nereye gider</a></li>
+    <li>Soru ve fikirler için <a href="https://github.com/Ahmopasha/theaipanel/discussions">Tartışmalar</a>, ilk izleniminiz
+        için <a href="https://github.com/Ahmopasha/theaipanel/issues/new?template=ilk-izlenim.yml">tek soruluk form</a></li>
+  </ul>
+</main>
+<footer>
+  <p>The AI Panel açık kaynaktır (MIT). Erken sürüm: macOS ve Linux; Windows deneysel. Bu sayfa hiçbir dış kaynak
+  yüklemez ve ziyaretinizi izlemez.</p>
+</footer>
+</body>
+</html>

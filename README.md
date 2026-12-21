@@ -23,13 +23,11 @@ editör, iki hakemin önerdiği bir komutu neden plana almadığını yazıyor. 
 
 ```bash
 pipx install theaipanel
-theaipanel init --fake                 # deneme aracı: gerçek model çağırmaz, hesap gerekmez
-theaipanel new cay --example           # kısa bir örnek metin
-theaipanel review cay --rubric genel   # ilk tur çalışır, karar adımında durur
-theaipanel ui                          # karar adımını tarayıcınızda açar (yalnızca bu bilgisayarda)
+theaipanel demo        # örnek bir metni deneme aracıyla inceletir, karar adımını tarayıcınızda açar
 ```
 
-Deneme aracı akışı gösterir, önceden yazılmış bulgular üretir: iki hakem aynı sorunda önemde ayrışır, biri metinde
+Ayar ve hesap gerekmez; örnek çalışma gerçek model çağırmaz, hiçbir yere veri göndermez ve genel ayarlarınıza
+dokunmaz. Arayüz yalnızca bu bilgisayardan açılır. Deneme aracı akışı gösterir, önceden yazılmış bulgular üretir: iki hakem aynı sorunda önemde ayrışır, biri metinde
 olmayan bir cümleyi alıntılar ve panel bunu işaretler, editör bulguları birleştirir. Bir maddeyi kabul, birini ret
 edin: deneme aracında son metinde yalnızca kabul ettiğiniz değişir. Gerçek modellerin ne bulduğu bir sonraki
 başlıktadır.
@@ -61,7 +59,8 @@ bir insan yoktu. Ölçüm küçüktür (iki metin, üçer koşu, tek değerlendi
 Kurmadan da yanıtlayabilirsiniz: **ilk nerede duraksadınız, orada ne görmeyi bekliyordunuz?** Tek cümle yeter.
 [İlk izleniminizi yazın](https://github.com/Ahmopasha/theaipanel/issues/new?template=ilk-izlenim.yml) (tek soruluk
 form; GitHub hesabı ister). Kendi metninizi, raporları ya da komut çıktılarını paylaşmayın. Hata bildirmek için ayrı
-bir [hata formu](https://github.com/Ahmopasha/theaipanel/issues/new?template=hata.yml) var.
+bir [hata formu](https://github.com/Ahmopasha/theaipanel/issues/new?template=hata.yml) var. Soru sormak ya da bir fikri
+konuşmak için [Tartışmalar](https://github.com/Ahmopasha/theaipanel/discussions) bölümü açık.
 
 ## Bir bakışta
 
@@ -122,4 +121,6 @@ Kardeş araç TheAIWorkers (kod görevini yalıtılmış işçi modellere bölü
 
 ## Lisans
 
-MIT. Ayrıntı: [LICENSE](https://github.com/Ahmopasha/theaipanel/blob/main/LICENSE).
+MIT. Ayrıntı: [LICENSE](https://github.com/Ahmopasha/theaipanel/blob/main/LICENSE). Web arayüzündeki Inter yazı tipi
+SIL Open Font License 1.1 ile dağıtılır; lisans metni paketin içindedir
+([OFL.txt](https://github.com/Ahmopasha/theaipanel/blob/main/src/theaipanel/ui/static/yazi/OFL.txt)).

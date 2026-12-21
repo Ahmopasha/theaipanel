@@ -123,7 +123,7 @@ class TestKiyasHesabi(unittest.TestCase):
 
 class TestYayimlananKiyas(unittest.TestCase):
     """Depodaki ham kayıtlar, puanlama ve yayımlanan sayfa birbirini tutmalı."""
-    VERI = KOK / "docs" / "kiyas"
+    VERI = KOK / "kiyas"
 
     ORNEKLER = (VERI, VERI / "zor")     # ilk örnek (yedekleme notu) ve zor örnek (düzenleme planı)
 

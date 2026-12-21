@@ -194,7 +194,8 @@ class TestEklentiKaynaklari(unittest.TestCase):
         self.assertIn("connect-src blob:", (VSCODE / "ortak" / "kopru.ts").read_text(encoding="utf-8"))
 
     def test_draft_key_matches_the_web_ui(self):
-        app = (KOK / "src" / "theaipanel" / "ui" / "static" / "app.js").read_text(encoding="utf-8")
+        statik = KOK / "src" / "theaipanel" / "ui" / "static"
+        app = "".join((statik / ad).read_text(encoding="utf-8") for ad in ("temel.js", "app.js"))
         onek = re.search(r'const TASLAK_ONEKI = "([^"]+)"', app).group(1)
         self.assertIn('const TASLAK = "yeni";', app)
         ek = (VSCODE / "theaipanel" / "src" / "extension.ts").read_text(encoding="utf-8")

@@ -67,10 +67,15 @@ class TestIlkKullanim(_GeciciEv, unittest.TestCase):
 
     def test_metin_olmayan_dosya_bastan_reddedilir(self):
         self.calistir("init", "--fake")
+        (self.is_ / "x.pdf").write_bytes(b"%PDF-1.7\xff\xfe\x00ikili")
+        kod, cikti = self.calistir("new", "belge", "--text", "x.pdf")
+        self.assertEqual(kod, 2)
+        self.assertIn("desteklenmeyen dosya türü", cikti)
+        # 0.13.0: Word belgesi (.docx) okunur; bozuk olanı çalışma açılmadan reddedilir.
         (self.is_ / "x.docx").write_bytes(b"PK\x03\x04\xff\xfe\x00ikili")
         kod, cikti = self.calistir("new", "belge", "--text", "x.docx")
         self.assertEqual(kod, 2)
-        self.assertIn("desteklenmeyen dosya türü", cikti)
+        self.assertIn("Word belgesi okunamadı", cikti)
         (self.is_ / "bozuk.md").write_bytes(b"\xff\xfe ikili")
         kod, cikti = self.calistir("new", "belge", "--text", "bozuk.md")
         self.assertEqual(kod, 2)

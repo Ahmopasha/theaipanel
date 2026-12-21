@@ -76,6 +76,36 @@ def length_note(limit: int | None, words: int, ledger_id: str | None = None, *, 
     return note
 
 
+def growth_budget(words: int, items: int, growth: dict | None) -> int | None:
+    """Bir düzeltmeden sonra metnin en fazla kaç kelime olabileceği (büyüme payı). None: denetim kapalı.
+
+    Pay, onaylı madde başına `words_per_item` kelimedir; uzun metinlerde metnin `min_ratio` oranı daha
+    büyükse o geçerlidir. Görev tanımındaki uzunluk sınırı bundan ayrıdır: onu kısaltma maddesi ve bitiş
+    denetimi izler; bu pay yalnızca tek bir düzeltmenin metni ne kadar büyütebileceğini sınırlar."""
+    if not growth or items <= 0:
+        return None
+    per_item = int(growth.get("words_per_item") or 0)
+    ratio = float(growth.get("min_ratio") or 0)
+    if per_item <= 0 and ratio <= 0:
+        return None
+    return words + max(items * per_item, math.ceil(words * ratio))
+
+
+def budget_note(words: int, budget: int | None, limit: int | None) -> str:
+    """Düzeltici istemine giren uzunluk bölümü (pay yoksa boş)."""
+    if budget is None:
+        return ""
+    sinir = (istem(f" Görev tanımındaki uzunluk sınırı {limit} kelimedir.", f" The brief sets a limit of {limit} words.")
+             if limit else "")
+    return istem(
+        f"## Uzunluk payı\n\nTaslak şu an {words} kelime ([YAZAR] işaretleri hariç).{sinir} Bu düzeltmeden sonra "
+        f"metin en fazla {budget} kelime olmalı. Panel kelimeleri kendisi sayar; pay aşılırsa eklediklerini "
+        f"sıkılaştırman istenir. Bu yüzden her maddeyi en az kelimeyle uygula.",
+        f"## Length budget\n\nThe draft is {words} words long (excluding [YAZAR] markers).{sinir} After this revision "
+        f"the text must be at most {budget} words. The panel counts the words itself; if the budget is exceeded you "
+        f"will be asked to tighten what you added. Apply every item with as few words as possible.")
+
+
 def length_record(ledger: list[dict]) -> dict | None:
     return next((e for e in ledger if e.get("source") == "orkestrator" and e["category"] == "uzunluk"), None)
 

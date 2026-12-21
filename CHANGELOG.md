@@ -4,9 +4,62 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
-## [Yayımlanmadı]
+## [0.13.0] - 2026-12-21
+
+Önceki incelemelerden ertelenen işler tek sürümde: düzelticinin metni şişirmesine karşı önlem, karar adımında
+kartlar arası bağlantı ve klavye kısayolları, inceleme başlamadan çağrı ve süre tahmini, hazır ayarlar, kısa özet,
+düzelticinin beyanlarının denetimi, Word (.docx) desteği, gömülü yazı tipi ve tek komutluk örnek çalışma.
+TheAIWorkers (0.1.4) ve VS Code eklentileri (0.1.1) değişmedi.
+
+### Eklendi
+- **`theaipanel demo` ve "Örnek çalışmayı dene" düğmesi.** Kurulumdan hemen sonra, ayar ve hesap olmadan akışı
+  gösterir: pakette gelen kısa metinle bir çalışma açar, ilk turu çalıştırır ve karar adımını tarayıcıda açar
+  (`--no-ui` açmaz). Örnek, genel ayarlarınız ne olursa olsun kendi ayarlarında deneme aracını kullanır: gerçek model
+  çağrılmaz, hiçbir yere veri gönderilmez, genel ayarlar değişmez. Çalışmanın ayar dosyası elle değiştirilip başka bir
+  araç seçilirse örnek başlatılmaz.
+- **Word (.docx) belgesi okuma ve yazma; ek paket gerekmez.** `theaipanel new <ad> --text rapor.docx`, web
+  arayüzünün dosya yükleme alanı ve ajan araçları (`panel_new_work`) Word belgesini Markdown'a çevirir: başlıklar
+  (Türkçe Word'ün stil adları dahil), paragraflar, kalın ve eğik yazı, madde imli ve numaralı listeler, tablolar.
+  Resimler, dipnotlar, yorumlar, üstbilgi ve silinmiş (izlenen) metin alınmaz; atlanan resim sayısı bildirilir.
+  `theaipanel export <çalışma>` ve Son metin sekmesindeki "Word olarak indir (.docx)" düğmesi son metni (bitmediyse
+  güncel taslağı) Word belgesi olarak verir. Makro içeren, DTD taşıyan ya da çok büyük belge reddedilir; yüklenen
+  belge diske yazılmaz.
+- **İnceleme başlamadan önce çağrı ve süre tahmini.** Gönderim onayında (web, ajan araçları) ve `theaipanel review`
+  çıktısında ilk turda ve en çok tur sayısında kaç model çağrısı yapılacağı ve yaklaşık ne kadar süreceği yazar.
+  Süre bu bilgisayardaki önceki çalışmaların çağrı sürelerinden hesaplanır; kayıt yoksa yalnızca çağrı sayısı yazılır.
+- **Hazır ayarlar (web).** Çalışmanın Ayarlar sayfasında ve yeni çalışmanın ikinci adımında Hızlı (2 hakem, en çok
+  3 tur), Dengeli (3 hakem, 5 tur) ve Titiz (bütün hakemler, 6 tur) düğmeleri formu doldurur; kaydetmez.
+- **Kısa özet.** `summary.md` ve Özet sekmesi birkaç satırlık "Kısaca" bölümüyle başlar (durum, tur ve madde
+  sayıları, metnin uzunluğundaki değişim, uyarılar); tabloların tamamı "Ayrıntılı rapor" altındadır.
+  `theaipanel status` kısa özeti, `theaipanel status --full` hepsini basar.
+- **Düzelticinin beyanları denetlenir.** Her turdan sonra panel düzelticinin raporunu metindeki değişiklikle
+  karşılaştırır: bilinmeyen madde numarası, aynı madde için çelişen beyan, "yazara bırakıldı" denip `[YAZAR: ...]`
+  notu konmamış yer, silinmiş yazar notu, "uygulandı" denip metni değişmemiş madde, rapora yazılmamış ekleme.
+  Bulgular tur raporuna, `round.json`'a ve son kabul raporuna uyarı olarak yazılır; hiçbir şey kendiliğinden geri
+  alınmaz, model çağrılmaz.
+- **Karar adımında kartlar arası bağlantı.** Bir madde başka bir maddeye bağlıysa (tekrar bağı ya da metninde geçen
+  numara) kartta "İlgili maddeler" satırı çıkar; düğme öteki kartın o anki kararını gösterir ve o karta götürür.
+- **Klavye kısayolları (karar adımı).** `j` ve `k` ile maddeler arasında gezilir, `a` kabul, `r` ret, `?` kısayol
+  listesi. Yazı alanına yazarken ve bir pencere açıkken devreye girmez.
+- **Tanıtım sayfası.** `docs/index.html`: GitHub Pages için tek dosyalık, dış kaynak yüklemeyen sayfa.
 
 ### Değişti
+- **Düzeltici metni gereğinden çok uzatırsa panel bunu görür ve sıkılaştırır.** Gerçek modellerle yapılan ölçümde
+  düzeltici metni 3 ile 15 katına çıkarmıştı. Artık her tura bir kelime payı verilir (kabul edilen madde başına 40
+  kelime, en az metnin %10'u; `growth:` ayarı, `null` kapatır) ve pay isteme yazılır. İstem ayrıca en küçük yeterli
+  değişikliği, istenmedikçe yeni başlık, tablo, liste ve örnek eklememeyi ister. Pay aşılırsa panel uyarır,
+  düzelticiden bir kez sıkılaştırma ister (korunan cümleler ve kabul edilen değişiklikler korunur) ve sonucu tur
+  raporuna yazar. Bu önlemin gerçek modellerdeki etkisi henüz ölçülmedi; testler deneme aracıyladır.
+- **Web arayüzünün yazı tipi paketle gelir.** Inter (SIL Open Font License 1.1, lisans metni
+  `ui/static/yazi/OFL.txt`); arayüz her işletim sisteminde aynı görünür. Dışarıdan hiçbir şey yüklenmez; içerik
+  güvenlik politikasına yalnızca `font-src 'self'` eklendi. Paket yaklaşık 135 KB büyüdü.
+- **Web arayüzünün kodu parçalara ayrıldı.** `app.js` yedi modüle bölündü (karar adımı, son taslak, ayarlar, yerel
+  modeller, kim ne yaptı, ortak parçalar). Davranış değişmedi; derleme adımı yine yok.
+- **README'nin ilk denemesi iki komut:** `pipx install theaipanel` ve `theaipanel demo`.
+- **Kıyas kayıtları taşındı.** `docs/kiyas/` klasörü depo kökünde `kiyas/` oldu (ham kayıtlar belge değildir;
+  `docs/` artık GitHub Pages'e de hizmet ediyor). `scripts/kiyas.py` ve ölçüm sayfasındaki bağlantılar güncellendi.
+- **Sorular için Tartışmalar.** Sorun bildirme sayfası ve README, soru ve fikirler için GitHub Tartışmalar bölümüne
+  yönlendirir.
 - **VS Code eklentilerinin Open VSX yayını anahtarsız.** `yayin-vscode.yml` Open VSX'e artık yalnızca Trusted
   Publishing (GitHub OIDC) ile yükler; depo gizli anahtarı `OVSX_PAT` okunmaz ve depoda Open VSX anahtarı tutulmaz.
   PyPI ve VS Code Marketplace yayınları zaten böyleydi. Kullananlar için değişen bir şey yoktur.

@@ -608,13 +608,21 @@ class Sunucu:
             raise ValueError(_(f"taslak çalışma klasörünün ({self.kok}) dışında; okunmaz",
                                f"the draft is outside the working folder ({self.kok}); it is not read"))
         uzanti = p.suffix.lstrip(".").lower()
-        if uzanti not in ("md", "txt", "tex"):
-            raise ValueError(_("taslak .md, .txt ya da .tex olmalı", "the draft must be .md, .txt or .tex"))
+        if uzanti not in ("md", "txt", "tex", "docx"):
+            raise ValueError(_("taslak .md, .txt, .tex ya da .docx olmalı", "the draft must be .md, .txt, .tex or .docx"))
         eksik = ValueError(_("taslak dosyası yok ya da çok büyük", "the draft file is missing or too large"))
         try:
             veri = self._icerden_oku(p.relative_to(self.kok).parts)
         except OSError:
             raise eksik from None
+        if uzanti == "docx":           # Word belgesi Markdown'a çevrilir; çalışma metin.md ile açılır
+            from . import word
+            if len(veri) > 12 * 1024 * 1024:
+                raise eksik
+            metin = word.docx_metni(veri).metin        # DocxHatasi bir ValueError'dır: iletisi kullanıcıya gider
+            if not metin.strip() or len(metin.encode("utf-8")) > MAX_TASLAK:
+                raise eksik
+            return metin, "md"
         if len(veri) > MAX_TASLAK:
             raise eksik
         return veri.decode("utf-8"), uzanti
@@ -1006,7 +1014,7 @@ ARACLAR = [
     _arac("panel_new_work", "Create a work from a draft file inside the current project folder and a brief written "
           "from the user's answers. Does not start a review.",
           {"name": {"type": "string", "description": "short name, e.g. setup-guide"},
-           "draft_path": {"type": "string", "description": "draft file (.md/.txt/.tex), relative to the project"},
+           "draft_path": {"type": "string", "description": "draft file (.md/.txt/.tex, or a Word .docx that is converted to Markdown), relative to the project"},
            "brief": {"type": "string", "description": "the filled brief (markdown)"}},
           ["name", "draft_path", "brief"]),
     _arac("panel_work", "State of a work: status, message, current job and its last log lines, the open gate items "

@@ -17,6 +17,10 @@ timeouts:                                # saniye
   reviewer: 1500
   editor: 1500
   reviser: 1500
+growth:                                  # düzeltmede metnin şişmesine karşı büyüme payı (null: kapalı)
+  words_per_item: 40                     # onaylı madde başına eklenebilecek kelime
+  min_ratio: 0.10                        # uzun metinlerde: metnin bu oranı daha büyükse o geçerli olur
+  tighten_calls: 1                       # pay aşılırsa düzelticiye kaç kez "sıkılaştır" denir (0: yalnızca uyarır)
 stop_rule:
   blocking_severities: [kritik, major]
 git_commit: false                        # true: çalışma klasörü bir git deposundaysa her adım commit edilir

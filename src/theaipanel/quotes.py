@@ -13,7 +13,7 @@ from .dil import _
 
 _WS = re.compile(r"\s+")
 # Yazarın dolduracağı alan: açıklamalı `[YAZAR: soru]` ya da yalın `[YAZAR]` (modeller ikisini de bırakıyor).
-# Tarayıcıdaki sayaç aynı kuralı kullanır (ui/static/app.js, YAZAR_NOTU).
+# Tarayıcıdaki sayaç aynı kuralı kullanır (ui/static/son-taslak.js, YAZAR_NOTU).
 AUTHOR_MARKER = re.compile(r"\[YAZAR(?::[^\]]*)?\]")
 _PARA = r"(?:(?!\n\s*\n).)+?"   # boş satır geçmeyen en kısa içerik
 _FENCE = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1[^\n]*$|\Z)", re.S | re.M)

@@ -343,7 +343,7 @@ class YazarAlanlari(unittest.TestCase):
         self.assertNotIn("\n", satirlar[2])
 
     def test_olcum_orneginde_iki_tur_de_bulunur(self):
-        kaynak = arayuz.STATIK.parents[3] / "docs/kiyas/zor/kosu-2/son-metin.md"
+        kaynak = arayuz.STATIK.parents[3] / "kiyas/zor/kosu-2/son-metin.md"
         metin = kaynak.read_text(encoding="utf-8")
         self.assertGreater(metin.count("[YAZAR]"), 0)
         self.assertEqual(len(author_markers(metin)), metin.count("[YAZAR]") + metin.count("[YAZAR:"))
@@ -572,7 +572,7 @@ class KarttaSatirIciKod(unittest.TestCase):
         """)
 
     def test_arayuz_html_olarak_yazmaz(self):
-        for ad in ("app.js", "markdown.js", "dom.js"):
+        for ad in arayuz.MODULLER:
             kaynak = (arayuz.STATIK / ad).read_text(encoding="utf-8")
             for yasak in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"):
                 self.assertNotIn(yasak, kaynak, f"{ad}: {yasak}")

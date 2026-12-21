@@ -24,6 +24,7 @@ DUZENLENEBILIR = ("decision", "action", "location", "severity", "note", "author_
 KULLANICI_ALANLARI = ("action", "location", "title", "severity", "note")
 UZANTILAR = {"md": ".md", "txt": ".txt", "tex": ".tex"}
 MAX_GOVDE = 2 * 1024 * 1024
+MAX_WORD = 12 * 1024 * 1024        # Word belgesi yüklerken istek gövdesi (base64) için üst sınır
 
 
 def _gecerli_calisma(kok: pathlib.Path, ad: str) -> pathlib.Path | None:
@@ -833,7 +834,17 @@ def gonderim_kosullari(cfg: dict) -> str:
     gate, tur = cfg.get("gate"), cfg.get("max_rounds")
     mod = _("otomatik (panel kendisi karar verip turlara devam eder)", "automatic (the panel decides and keeps going)") \
         if gate == "auto" else _("elle (her turdan sonra siz karar verirsiniz)", "manual (you decide after each round)")
-    return _(f"Karar adımı: {mod}. Tur sınırı: en çok {tur} tur.", f"Decision gate: {mod}. Round limit: at most {tur}.")
+    kosul = _(f"Karar adımı: {mod}. Tur sınırı: en çok {tur} tur.", f"Decision gate: {mod}. Round limit: at most {tur}.")
+    return kosul + "\n" + cagri_tahmini(cfg)
+
+
+def cagri_tahmini(cfg: dict) -> str:
+    """Başlamadan önce gösterilen çağrı ve süre tahmini (tahmin.py); model çağırmaz."""
+    from .. import tahmin, uygulama
+    try:
+        return tahmin.metin(cfg, uygulama.calismalar_klasoru())
+    except Exception:          # tahmin yalnızca bilgidir: okunamayan bir eski kayıt başlatmayı engellemez
+        return tahmin.metin(cfg, None)
 
 
 def gonderim_onayi(cfg: dict, govde: dict) -> None:
@@ -908,6 +919,57 @@ def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
             return None
     return _is_baslat(run_dir, "review",
                       _on_kosullu(lambda out, c: _ilk_tur(run_dir, olcut, imza, c, out), on_kosul), isler, genel)
+
+
+def word_metni(govde: dict) -> dict:
+    """Yüklenen Word belgesini (.docx, base64) Markdown'a çevirir. Dosya diske yazılmaz, hiçbir yere gönderilmez;
+    çevrilen metin forma konur ve öteki metinler gibi veri korumasından geçer."""
+    import base64
+    import binascii
+    from .. import word
+    veri = (govde or {}).get("veri") if isinstance(govde, dict) else None
+    if not isinstance(veri, str) or not veri:
+        raise HizmetHatasi(HataTuru.GECERSIZ_ISTEK, _("Word belgesi gönderilmedi", "no Word document was sent"))
+    try:
+        sonuc = word.docx_metni(base64.b64decode(veri, validate=True))
+    except (binascii.Error, ValueError) as e:
+        mesaj = str(e) if isinstance(e, word.DocxHatasi) else _("Word belgesi okunamadı.", "The Word document could not be read.")
+        raise HizmetHatasi(HataTuru.ISLENEMEZ, mesaj, kod="word") from None
+    if not sonuc.metin.strip():
+        raise HizmetHatasi(HataTuru.ISLENEMEZ, _("Word belgesinde okunabilir metin bulunamadı.",
+                                               "No readable text was found in the Word document."), kod="word")
+    return {"metin": sonuc.metin, "atlanan_resim": sonuc.atlanan_resim}
+
+
+def word_kaynagi(run_dir: pathlib.Path) -> tuple[str, str]:
+    """Word'e yazılacak metin ve dosya adı: bitmiş çalışmada son metin, değilse en güncel taslak."""
+    meta = rnd.load_json(run_dir / "run.json", {}) or {}
+    adaylar = []
+    son = meta.get("final_text")
+    if isinstance(son, str) and "/" not in son:
+        adaylar.append((run_dir / son, "son-metin"))
+    sonek = str(meta.get("draft_suffix", ".md"))
+    turlar = sorted(run_dir.glob("tur-*/draft" + sonek))
+    if turlar:
+        adaylar.append((turlar[-1], "taslak"))
+    adaylar += [(p, "metin") for p in sorted(run_dir.glob("metin.*")) if p.suffix.lower() in UZANTILAR.values()]
+    for yol, ad in adaylar:
+        if yol.is_file() and not yol.is_symlink():
+            if yol.suffix.lower() == ".tex":
+                raise HizmetHatasi(HataTuru.ISLENEMEZ, _("LaTeX metni Word belgesine çevrilmez; .tex dosyasını kendi "
+                                                       "araçlarınızla derleyin.",
+                                                       "LaTeX text is not converted to Word; compile the .tex file "
+                                                       "with your own tools."), kod="word")
+            return yol.read_text(encoding="utf-8"), f"{run_dir.name}-{ad}.docx"
+    raise HizmetHatasi(HataTuru.BULUNAMADI, _("bu çalışmada Word'e çevrilecek metin yok", "this work has no text to convert"))
+
+
+def word_belgesi(ad: str) -> dict:
+    """Çalışmanın son metni (ya da güncel taslağı) Word belgesi olarak; tarayıcı indirir."""
+    import base64
+    from .. import word
+    metin, dosya = word_kaynagi(calisma_yolu(ad))
+    return {"ad": dosya, "veri": base64.b64encode(word.docx_baytlari(metin)).decode("ascii")}
 
 
 def yeni_calisma(govde: dict, cfg: dict, isler) -> tuple[int, dict]:

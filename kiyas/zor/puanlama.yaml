@@ -1,5 +1,5 @@
 # Tek model ve panel kıyası, zor örnek: elle yapılan puanlama (19 Aralık 2026).
-# Kurallar: puanlama-kurallari.md. Tabloları bu dosyadan `python scripts/kiyas.py --veri docs/kiyas/zor` hesaplar.
+# Kurallar: puanlama-kurallari.md. Tabloları bu dosyadan `python scripts/kiyas.py --veri kiyas/zor` hesaplar.
 # Sınıflar ilk örnekteki gibidir: anahtar, ek, yanlis, tartismali (bkz. ../puanlama.yaml).
 # Raporlar etiketleriyle puanlandı. Claude'un etiketi puanlamadan önce biliniyordu (ilk denemede giriş hatası verdiği
 # koşu günlüğünde göründü); öteki etiketlerin eşlemesi puanlamadan sonra açıldı.

@@ -10,8 +10,20 @@ kez deniyorsanız önce [hızlı başlangıca](hizli-baslangic.md) bakın.
 
 ## Kurulum ve ilk deneme
 
+En kısa yol (ayar, hesap ve abonelik gerekmez):
+
 ```bash
 pipx install theaipanel
+theaipanel demo                     # kısa bir örnek metni deneme aracıyla inceletir, karar adımını tarayıcıda açar
+```
+
+`theaipanel demo` genel ayarlarınıza dokunmaz: örnek çalışma kendi ayarlarında deneme aracını kullanır, gerçek model
+çağrılmaz ve hiçbir yere veri gönderilmez. Tarayıcıyı açmasın isterseniz `--no-ui` ekleyin. Aynı örnek web
+arayüzünde Çalışmalar sayfasındaki "Örnek çalışmayı dene" düğmesiyle de açılır.
+
+Adımları tek tek görmek ya da cevap anahtarlı vitrin örneğini denemek için:
+
+```bash
 theaipanel init --fake              # abonelik gerektirmeyen demo yapılandırması
 theaipanel new yedek --showcase        # hataları bilerek yerleştirilmiş örnek metin + cevap anahtarı
 theaipanel review yedek --rubric genel      # kısa ad yeter; tam adı 2026-12-12_yedek gibidir
@@ -54,11 +66,11 @@ Arayüzde bir çalışma baştan sona şöyle yürür:
 
 | Adım | Ne olur |
 |---|---|
-| 1. **Yeni çalışma** | Metni yapıştırın ya da dosyadan yükleyin, görev tanımını (amaç, okur, kalite çıtası) doldurun, ölçütü seçin. İkinci adımda yalnızca bu çalışmaya ait ayarları (hakemler, editör, düzeltici, tur sayısı) seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara gideceği gösterilir ve onayınız istenir. |
+| 1. **Yeni çalışma** | Metni yapıştırın ya da dosyadan yükleyin (.md, .txt, .tex ya da Word .docx), görev tanımını (amaç, okur, kalite çıtası) doldurun, ölçütü seçin. İkinci adımda yalnızca bu çalışmaya ait ayarları (hakemler, editör, düzeltici, tur sayısı) seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara gideceği gösterilir ve onayınız istenir. |
 | 2. **Turlar** | İş arka planda yürür, ilerlemesi canlı görünür. Sayfadan ayrılabilirsiniz; iş sürer. |
-| 3. **Karar adımı** | Editörün her maddesi bir karttır. Kabul ya da ret verir, isterseniz yapılacak işi düzenler, not ya da kendi maddenizi eklersiniz. "Kaydet ve devam et" sonraki turu başlatır. |
+| 3. **Karar adımı** | Editörün her maddesi bir karttır. Kabul ya da ret verir, isterseniz yapılacak işi düzenler, not ya da kendi maddenizi eklersiniz. Klavyeyle de yapılır: `j` ve `k` ile gezinir, `a` ile kabul, `r` ile ret verirsiniz (`?` bütün kısayolları gösterir). "Kaydet ve devam et" sonraki turu başlatır. |
 | 4. **Son kabul** | Durma kuralı sağlanınca son taslağı okursunuz. İsterseniz "Son taslağı düzenle" ile tarayıcıda düzeltirsiniz (ör. `[YAZAR: ...]` notlarını ve boş `[YAZAR]` alanlarını doldurursunuz), sonra "Son kabulü ver" dersiniz. |
-| 5. **Son metin** | Biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır. |
+| 5. **Son metin** | Biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır ya da "Word olarak indir (.docx)" ile Word belgesi olarak indirilir. |
 
 <details>
 <summary>Karar adımı ve son metin ekranları</summary>
@@ -70,6 +82,18 @@ Arayüzde bir çalışma baştan sona şöyle yürür:
 Ekran görüntüleri deneme aracıyla (`theaipanel init --fake`) açılmış örnek bir çalışmadandır; gerçek model çağrılmamıştır.
 
 </details>
+
+**Hazır ayarlar:** çalışmanın Ayarlar sayfasında (ve yeni çalışmanın ikinci adımında) üç düğme formu tek tıkla
+doldurur: **Hızlı** (2 hakem, en çok 3 tur), **Dengeli** (3 hakem, 5 tur), **Titiz** (bütün hakemler, 6 tur, seçiliyse
+bağımsız hakem açık). Düğme yalnızca formu doldurur; kaydetmeden önce değiştirebilirsiniz.
+
+**İnceleme başlamadan önce** onay penceresinde kaç model çağrısı yapılacağı ve yaklaşık ne kadar süreceği yazar
+(ilk tur ve en çok tur sayısına göre üst sınır). Süre, bu bilgisayardaki önceki çalışmalarınızın çağrı sürelerinden
+hesaplanır; henüz kayıt yoksa yalnızca çağrı sayısı yazılır. Aynı bilgi `theaipanel review` çıktısında da vardır.
+
+**Özet** sekmesi önce birkaç satırlık kısa özeti gösterir (durum, tur ve madde sayıları, metnin uzunluğundaki
+değişim, varsa uyarılar); bütün tablolar altındaki "Ayrıntılı rapor" bölümündedir. Komut satırında
+`theaipanel status <çalışma>` kısa özeti, `--full` hepsini basar.
 
 **Kim ne yaptı:** her çalışmanın sayfasında, hangi modelin kaç bulgu bildirdiğini, bulgularından kaçını kabul ya da
 ret ettiğinizi, kaçını editörün elediğini, yalnız onun bulduğu kabul edilmiş maddeleri ve ne kadar sürdüğünü gösteren
@@ -239,7 +263,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | Ne için | Komutlar |
 |---|---|
 | Kurulum ve ayarlar | `setup` · `init` · `doctor` · `adapters` · `preflight` · `verify` · `update` |
-| Bir metni inceletmek | `new` · `review` · `continue` · `brief` · `finish` · `status` · `report` · `holdout` |
+| Bir metni inceletmek | `demo` · `new` · `review` · `continue` · `brief` · `finish` · `status` · `export` · `report` · `holdout` |
 | Çalışmaları düzenlemek | `archive` · `unarchive` · `delete` · `restore` · `trash` |
 | Web arayüzü ve ajan araçları | `ui` · `integrate` · `uninstall` · `skill` · `mcp` |
 | Yerel modeller | `ollama` |
@@ -253,12 +277,14 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel help [komut]` | bütün komutları ve seçeneklerini (ya da yalnızca birini) sayfa sayfa gösterir |
 | `theaipanel setup [--preset economy\|balanced\|thorough] [--yes] [--force]` | kurulu yapay zekâ araçlarından rolleri seçip ayar dosyasını yazar (hazır ayar: az kullanım, dengeli, titiz) |
 | `theaipanel init [--fake] [--works-dir klasör] [--force]` | örnek yapılandırma yazar |
-| `theaipanel new <ad> [--text dosya \| --example \| --showcase]` | yeni çalışma klasörü açar (görev tanımı şablonuyla) |
+| `theaipanel demo [--no-ui]` | örnek bir çalışmayı deneme aracıyla çalıştırır ve karar adımını tarayıcıda açar; ayar, hesap ve abonelik gerekmez, gerçek model çağrılmaz |
+| `theaipanel new <ad> [--text dosya \| --example \| --showcase]` | yeni çalışma klasörü açar (görev tanımı şablonuyla); `--text` Word belgesi (.docx) de alır, Markdown'a çevirir |
 | `theaipanel review <çalışma> --rubric <ölçüt> [--max-rounds N] [--gate manual\|auto] [--yes]` | 1. turu çalıştırır, karar adımında durur |
 | `theaipanel continue <çalışma> [--accept-all] [--retry-reviewers] [--verify-round] [--brief-round] [--partial-reviewers] [--over-limit]` | kararlarınızı uygular, sonraki turu çalıştırır (kararı boş madde varken hiçbir şey uygulanmaz; kalan maddelerin hepsini kabul etmek için `--accept-all`) |
 | `theaipanel brief <çalışma> <yeni-dosya> --reason "..." [--confirm] [--yes]` | görev tanımını yeni sürümle günceller |
 | `theaipanel finish <çalışma>` | son kabulü verir ya da açık maddelerle bitirir |
-| `theaipanel status <çalışma>` | özeti basar |
+| `theaipanel status <çalışma> [--full]` | kısa özeti basar; `--full` ayrıntılı raporun tamamını |
+| `theaipanel export <çalışma> [--out dosya.docx]` | son metni (bitmediyse güncel taslağı) Word belgesi olarak yazar |
 | `theaipanel report <çalışma> \| --all [--svg dosya] [--json]` | kim ne yaptı: rol ve model başına bulgu, kabul, ret, açık, süre ve çağrı sayısı; `--svg` paylaşılabilir görseli yazar |
 | `theaipanel holdout <çalışma> --on\|--off\|--now` | bağımsız hakemi açar, kapatır ya da hemen çalıştırır |
 | `theaipanel archive <çalışma>` · `unarchive <çalışma>` | çalışmayı listeden gizler / geri getirir (dosyalar yerinde kalır) |
@@ -291,6 +317,14 @@ ile başka bir ayar dosyası kullanabilir.
 - **Hakem görevi:** Bir hakem genel inceleme yerine yalnızca **Türkçe yazım ve noktalama** kurallarını (TDK Yazım
   Kılavuzu) denetleyebilir. Ayarlar'da hakemin **Görevi** alanından seçilir ya da ayar dosyasında hakeme
   `gorev: imla` yazılır. Bu hakemin bulguları da öteki hakemlerinkiyle birlikte editöre gider.
+- **Düzeltmede uzunluk payı:** düzeltici metni gereğinden çok uzatmasın diye her tura bir kelime payı verilir
+  (kabul edilen madde başına 40 kelime, en az metnin %10'u). Pay aşılırsa panel uyarır, düzelticiden bir kez
+  sıkılaştırma ister ve sonucu tur raporuna yazar. Ayar dosyasında `growth:` altındadır (`words_per_item`,
+  `min_ratio`, `tighten_calls`); `growth: null` denetimi kapatır. Görev tanımındaki kelime sınırından bağımsızdır.
+- **Düzelticinin beyanları denetlenir:** her turdan sonra panel, düzelticinin raporunu metindeki değişiklikle
+  karşılaştırır (ör. "uygulandı" dediği maddede metin değişmiş mi, yazara bıraktım dediği yerde `[YAZAR: ...]` notu
+  var mı, rapora yazmadığı bir ekleme yapmış mı). Bulduklarını tur raporuna ve son kabul raporuna uyarı olarak yazar;
+  hiçbir şeyi kendiliğinden geri almaz. Model çağırmaz.
 - **Her çalışmanın kendi ayarları vardır** (aşağıya bakın): genel yapılandırma yalnızca yeni çalışmanın başlangıç
   değeridir.
 

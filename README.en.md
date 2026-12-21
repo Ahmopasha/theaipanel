@@ -26,12 +26,11 @@ editor explains why it kept a command suggested by two reviewers out of the plan
 
 ```bash
 pipx install theaipanel
-theaipanel init --fake                 # trial tool: calls no real model, needs no account
-theaipanel new cay --example           # a short sample text (Turkish, about brewing tea)
-theaipanel review cay --rubric genel   # runs the first round and stops at the decision step
-theaipanel ui                          # opens the decision step in your browser (this computer only)
+theaipanel demo        # reviews a short sample text with the trial tool and opens the decision step in your browser
 ```
 
+No settings or account are needed: the example work calls no real model, sends nothing anywhere and leaves your
+general settings alone. The sample text is Turkish (about brewing tea) and the interface opens on this computer only.
 The trial tool only shows the flow with findings written in advance: two reviewers disagree on the severity of the
 same problem, one quotes a sentence that is not in the text and the panel flags it, and the editor merges the
 findings. Accept one item and reject the other: with the trial tool, only the accepted change reaches the final
@@ -69,7 +68,8 @@ One sentence is enough.
 [Write your first impression](https://github.com/Ahmopasha/theaipanel/issues/new?template=ilk-izlenim.yml) (a
 one-question form; needs a GitHub account; English is welcome). Please do not paste your own text, reports or command
 output. For bugs there is a separate
-[bug form](https://github.com/Ahmopasha/theaipanel/issues/new?template=hata.yml).
+[bug form](https://github.com/Ahmopasha/theaipanel/issues/new?template=hata.yml). For questions and ideas, use
+[Discussions](https://github.com/Ahmopasha/theaipanel/discussions).
 
 ## At a glance
 
@@ -131,4 +131,6 @@ Turkish): [workers/README.md](https://github.com/Ahmopasha/theaipanel/blob/main/
 
 ## License
 
-MIT. See [LICENSE](https://github.com/Ahmopasha/theaipanel/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/Ahmopasha/theaipanel/blob/main/LICENSE). The Inter typeface in the web
+interface is distributed under the SIL Open Font License 1.1; its text ships inside the package
+([OFL.txt](https://github.com/Ahmopasha/theaipanel/blob/main/src/theaipanel/ui/static/yazi/OFL.txt)).

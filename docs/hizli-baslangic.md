@@ -11,7 +11,16 @@ Python 3.10 ya da üstü gerekir. `pipx` yoksa macOS'ta `brew install pipx`, Lin
 
 ## 2. Abonelik olmadan deneyin (2 dakika)
 
-Sahte yapay zekâ aracı gerçek bir model çağırmaz; paneli uçtan uca görmenizi sağlar.
+En kısa yol tek komuttur; ayar gerekmez, genel ayarlarınıza dokunmaz:
+
+```bash
+theaipanel demo
+```
+
+Komut kısa bir örnek metni deneme aracıyla inceletir ve karar adımını tarayıcınızda açar. Deneme aracı gerçek bir
+model çağırmaz, hiçbir yere veri göndermez. Bir maddeyi kabul, birini ret edip "Kaydet ve devam et" düğmesine basın.
+
+Aynı akışı komut satırında adım adım görmek isterseniz:
 
 ```bash
 theaipanel init --fake
@@ -59,7 +68,7 @@ theaipanel preflight   # her rol için kısa bir deneme çağrısı (az miktarda
 Sonra kendi metninizle:
 
 ```bash
-theaipanel new rapor --text taslak.md
+theaipanel new rapor --text taslak.md      # Word belgesi de olur: --text taslak.docx (Markdown'a çevrilir)
 # brief.md'yi doldurun: amaç, okur, kalite çıtası, başarısızlık ölçütleri, teslim, isteğe bağlı uzunluk sınırı
 theaipanel review rapor --rubric genel
 ```

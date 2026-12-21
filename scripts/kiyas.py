@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Tek model ve panel kıyası: yayımlanan ham kayıtlar ve puanlama dosyasından tabloları hesaplar.
 
-    python scripts/kiyas.py [--veri docs/kiyas] [--json]
-    python scripts/kiyas.py --veri docs/kiyas/zor        (ikinci, daha zor örnek)
+    python scripts/kiyas.py [--veri kiyas] [--json]
+    python scripts/kiyas.py --veri kiyas/zor        (ikinci, daha zor örnek)
 
 Hiçbir model çağrılmaz. Girdi:
 - `<veri>/kosu-N/`: bir koşunun kayıtları (mapping.json, reviews/<etiket>.json, editor.json, kullanim.jsonl),
@@ -297,7 +297,7 @@ def _duz(o):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Tek model ve panel kıyasının tablolarını hesaplar (model çağrılmaz).")
-    ap.add_argument("--veri", default=str(pathlib.Path(__file__).resolve().parent.parent / "docs" / "kiyas"))
+    ap.add_argument("--veri", default=str(pathlib.Path(__file__).resolve().parent.parent / "kiyas"))
     ap.add_argument("--json", action="store_true", help="bütün hesabı JSON olarak yazar")
     a = ap.parse_args(argv)
     try:

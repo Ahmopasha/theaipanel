@@ -35,7 +35,7 @@ class TestBeniOku(unittest.TestCase):
         bas = "\n".join(oku("README.md").splitlines()[:60])
         self.assertIn("docs/img/karar-karti-gercek.png", bas)
         self.assertIn("pipx install theaipanel", bas)
-        self.assertIn("theaipanel init --fake", bas)
+        self.assertIn("theaipanel demo", bas)          # 0.13.0: ilk deneme tek komut
         self.assertIn("docs/tek-model-ve-panel.md", bas)
         self.assertIn("README.en.md", bas)
 

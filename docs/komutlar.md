@@ -9,6 +9,8 @@ Bu metin bütün komutları ve seçeneklerini sırayla anlatır. Ok tuşlarıyla
 b tuşuyla (önceki sayfa) gezinin; / ile arayın; q ile çıkın. Tek bir komutun yardımı için:
 theaipanel <komut> --help (ör. theaipanel review --help).
 
+İlk deneme (ayar ve abonelik gerekmez): theaipanel demo
+
 Sık kullanılan sıra:
   theaipanel setup                       rolleri seçip ayar dosyasını yazar
   theaipanel new <ad> --text taslak.md   çalışma açar; sonra brief.md'yi (görev tanımı) doldurun
@@ -62,11 +64,14 @@ komutlar:
     restore       çöp kutusundaki çalışmayı geri getirir
     trash         çöp kutusundaki çalışmaları listeler
     new           yeni bir çalışma klasörü açar
+    demo          örnek bir çalışmayı deneme aracıyla çalıştırır: ayar, hesap ve abonelik gerekmez, gerçek
+                  model çağrılmaz
     review        çalışmayı başlatır: 1. turu çalıştırır ve karar adımında durur
     continue      karar adımındaki kararlarınızı uygular ve sonraki turu çalıştırır
     brief         çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)
     finish        son kabulü verir ya da çalışmayı açık maddelerle bitirir
-    status        çalışmanın özetini (summary.md) gösterir
+    status        çalışmanın kısa özetini gösterir; --full ile ayrıntılı raporun tamamını
+    export        çalışmanın son metnini (bitmediyse güncel taslağı) Word belgesi (.docx) olarak yazar
     report        kim ne yaptı: rol ve model başına bulgu, kabul, ret, açık, süre ve çağrı sayısı
     holdout       bağımsız hakemi bu çalışma için açar, kapatır ya da hemen çalıştırır
     verify        yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri doğrulanmış
@@ -191,9 +196,21 @@ değerler:
 
 seçenekler:
   -h, --help    bu yardımı gösterir
-  --text dosya  incelenecek metnin dosyası; çalışma klasörüne kopyalanır
+  --text dosya  incelenecek metnin dosyası (.md, .txt, .tex); çalışma klasörüne kopyalanır. Word belgesi
+                (.docx) verirseniz Markdown'a çevrilip metin.md olarak yazılır
   --example     denemek için paketteki örnek metni kullanır
   --showcase    içine bilerek hata konmuş vitrin örneği (metin, görev tanımı ve cevap anahtarı)
+
+
+====================================================================================================
+theaipanel demo — örnek bir çalışmayı deneme aracıyla çalıştırır: ayar, hesap ve abonelik gerekmez, gerçek model çağrılmaz
+====================================================================================================
+
+kullanım: theaipanel demo [-h] [--no-ui]
+
+seçenekler:
+  -h, --help  bu yardımı gösterir
+  --no-ui     ilk tur bitince web arayüzünü açmaz; yalnızca sıradaki komutu yazar
 
 
 ====================================================================================================
@@ -279,16 +296,31 @@ seçenekler:
 
 
 ====================================================================================================
-theaipanel status — çalışmanın özetini (summary.md) gösterir
+theaipanel status — çalışmanın kısa özetini gösterir; --full ile ayrıntılı raporun tamamını
 ====================================================================================================
 
-kullanım: theaipanel status [-h] çalışma
+kullanım: theaipanel status [-h] [--full] çalışma
 
 değerler:
-  çalışma     çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
+  çalışma        çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
 
 seçenekler:
-  -h, --help  bu yardımı gösterir
+  -h, --help     bu yardımı gösterir
+  --full, --tam  ayrıntılı raporun tamamı (summary.md): tur tablosu, kim ne yaptı, model ve efor, kullanım
+
+
+====================================================================================================
+theaipanel export — çalışmanın son metnini (bitmediyse güncel taslağı) Word belgesi (.docx) olarak yazar
+====================================================================================================
+
+kullanım: theaipanel export [-h] [--out dosya] çalışma
+
+değerler:
+  çalışma      çalışmanın adı (kısa adı da olur: yedek) ya da klasörü
+
+seçenekler:
+  -h, --help   bu yardımı gösterir
+  --out dosya  yazılacak .docx dosyası. Verilmezse çalışma klasörüne yazılır
 
 
 ====================================================================================================

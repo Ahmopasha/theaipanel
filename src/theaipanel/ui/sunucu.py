@@ -14,6 +14,7 @@ import http.server
 import json
 import mimetypes
 import pathlib
+import re
 import secrets
 import socket
 import sys
@@ -30,6 +31,7 @@ STATIK = pathlib.Path(__file__).resolve().parent / "static"
 BELIRTEC_BASLIGI = "X-Theaipanel-Belirtec"
 GUVENLIK_BASLIKLARI = {
     "Content-Security-Policy": ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
+                                "font-src 'self'; "
                                 "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
     "X-Content-Type-Options": "nosniff",
     # same-origin: dışarıya yönlendiren adres gitmez. no-referrer, Safari'nin aynı sayfadan gelen PUT/POST
@@ -40,7 +42,7 @@ GUVENLIK_BASLIKLARI = {
 }
 _STATIK_TURLER = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
                   ".css": "text/css; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon",
-                  ".svg": "image/svg+xml"}
+                  ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 
 
 class Uygulama:
@@ -130,14 +132,14 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
         # Sec-Fetch-Site başlığı aynı kaynağı söylüyorsa kabul edilir (belirteç denetimi ayrıca yapılır).
         return origin == "null" and self.headers.get("Sec-Fetch-Site") == "same-origin"
 
-    def _govde(self) -> dict:
+    def _govde(self, sinir: int | None = None) -> dict:
         try:
             uzunluk = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             raise api.ApiHatasi(400, _("geçersiz uzunluk", "invalid length")) from None
         if uzunluk < 0:
             raise api.ApiHatasi(400, _("geçersiz uzunluk", "invalid length"))
-        if uzunluk > api.MAX_GOVDE:
+        if uzunluk > (sinir or api.MAX_GOVDE):
             raise api.ApiHatasi(413, _("istek çok büyük", "request too large"))
         if uzunluk == 0:
             return {}
@@ -248,6 +250,8 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
                 return 200, api.performans_hepsi()
             if len(p) == 3 and p[0] == "calisma" and p[2] == "performans":
                 return 200, api.performans(p[1])
+            if len(p) == 3 and p[0] == "calisma" and p[2] == "word":
+                return 200, api.word_belgesi(p[1])
             if len(p) == 2 and p[0] == "calisma":
                 return 200, api.calisma(p[1], isler, cfg)
             if len(p) == 2 and p[0] == "is":
@@ -263,6 +267,12 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
         if yontem == "POST":
             if p == ["calismalar"]:
                 return api.yeni_calisma(self._govde(), cfg, isler)
+            if p == ["word", "metin"]:
+                return 200, api.word_metni(self._govde(api.MAX_WORD))
+            if p == ["ornek"]:
+                self._govde()
+                from ..hizmet import ornek
+                return 201, ornek.web_baslat(cfg, isler)
             if len(p) == 3 and p[0] == "calisma":
                 govde = self._govde()
                 if p[2] == "devam":
@@ -365,9 +375,18 @@ def ebeveyni_izle(girdi=None) -> threading.Event:
     return olay
 
 
+def acilis_adresi(port: int, belirtec: str, acilis: str | None = None) -> str:
+    """Tarayıcıda açılacak adres. Oturum anahtarı # parçasındadır (sunucuya ve günlüklere gitmez). `acilis` doğrudan
+    bir sayfayı açar (ör. /calisma/<ad>); yalnızca sayfanın kendi `git=` kuralına uyan güvenli bir yol eklenir."""
+    adres = f"http://127.0.0.1:{port}/#t={belirtec}"
+    if acilis and re.fullmatch(r"/[A-Za-z0-9%._~/-]*", acilis):
+        adres += f"&git={acilis}"
+    return adres
+
+
 def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_yolu=None,
              kapanma_suresi: float | None = KAPANMA_SURESI, json_hazir: bool = False, ebeveyn_stdin: bool = False,
-             hazir_cikis=None, ebeveyn_girdisi=None) -> int:
+             hazir_cikis=None, ebeveyn_girdisi=None, acilis: str | None = None) -> int:
     import webbrowser
     if json_hazir:                       # standart çıktı yalnız hazır satırına ayrılır; insan metni stderr'e
         tarayici = False
@@ -380,7 +399,7 @@ def calistir(cfg: dict, port: int = 0, tarayici: bool = True, out=print, config_
     except OSError as e:
         out(_(f"Sunucu açılamadı (port {port}): {e}", f"Could not start the server (port {port}): {e}"))
         return 2
-    adres = f"http://127.0.0.1:{uyg.port}/#t={uyg.belirtec}"   # # parçası sunucuya ve günlüklere gitmez
+    adres = acilis_adresi(uyg.port, uyg.belirtec, acilis)
     out(_("The AI Panel arayüzü çalışıyor (yalnızca bu bilgisayardan erişilebilir).",
           "The AI Panel interface is running (reachable from this computer only)."))
     if not json_hazir:                   # anahtarlı adres günlüğe (stderr) düşmesin: başlatan program satırdan alır

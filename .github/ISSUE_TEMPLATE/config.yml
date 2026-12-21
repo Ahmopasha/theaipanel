@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Soru sormak ya da fikir paylaşmak (Tartışmalar)
+    url: https://github.com/Ahmopasha/theaipanel/discussions
+    about: Hata olmayan sorular, kullanım deneyimleri ve öneriler için. Questions and ideas are welcome in English too.

@@ -128,6 +128,8 @@ Bu metin bütün komutları ve seçeneklerini sırayla anlatır. Ok tuşlarıyla
 b tuşuyla (önceki sayfa) gezinin; / ile arayın; q ile çıkın. Tek bir komutun yardımı için:
 theaipanel <komut> --help (ör. theaipanel review --help).
 
+İlk deneme (ayar ve abonelik gerekmez): theaipanel demo
+
 Sık kullanılan sıra:
   theaipanel setup                       rolleri seçip ayar dosyasını yazar
   theaipanel new <ad> --text taslak.md   çalışma açar; sonra brief.md'yi (görev tanımı) doldurun
@@ -239,10 +241,16 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("ad", metavar="ad", help="çalışmanın kısa adı (ör. kurulum-rehberi)")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--text", dest="metin", metavar="dosya",
-                   help="incelenecek metnin dosyası; çalışma klasörüne kopyalanır")
+                   help="incelenecek metnin dosyası (.md, .txt, .tex); çalışma klasörüne kopyalanır. Word belgesi "
+                        "(.docx) verirseniz Markdown'a çevrilip metin.md olarak yazılır")
     g.add_argument("--example", dest="ornek", action="store_true", help="denemek için paketteki örnek metni kullanır")
     g.add_argument("--showcase", dest="vitrin", action="store_true",
                    help="içine bilerek hata konmuş vitrin örneği (metin, görev tanımı ve cevap anahtarı)")
+
+    p = sub.add_parser("demo", help="örnek bir çalışmayı deneme aracıyla çalıştırır: ayar, hesap ve abonelik gerekmez, "
+                                    "gerçek model çağrılmaz")
+    p.add_argument("--no-ui", dest="arayuz_yok", action="store_true",
+                   help="ilk tur bitince web arayüzünü açmaz; yalnızca sıradaki komutu yazar")
 
     p = sub.add_parser("review", help="çalışmayı başlatır: 1. turu çalıştırır ve karar adımında durur")
     p.add_argument("hedef", metavar="çalışma",
@@ -285,8 +293,15 @@ def _ayristirici() -> argparse.ArgumentParser:
     p = sub.add_parser("finish", help="son kabulü verir ya da çalışmayı açık maddelerle bitirir")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
 
-    p = sub.add_parser("status", help="çalışmanın özetini (summary.md) gösterir")
+    p = sub.add_parser("status", help="çalışmanın kısa özetini gösterir; --full ile ayrıntılı raporun tamamını")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
+    p.add_argument("--full", "--tam", dest="tam", action="store_true",
+                   help="ayrıntılı raporun tamamı (summary.md): tur tablosu, kim ne yaptı, model ve efor, kullanım")
+
+    p = sub.add_parser("export", help="çalışmanın son metnini (bitmediyse güncel taslağı) Word belgesi (.docx) olarak yazar")
+    p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
+    p.add_argument("--out", dest="cikti", metavar="dosya",
+                   help="yazılacak .docx dosyası. Verilmezse çalışma klasörüne yazılır")
 
     p = sub.add_parser("report", help="kim ne yaptı: rol ve model başına bulgu, kabul, ret, açık, süre ve çağrı sayısı")
     p.add_argument("run", metavar="çalışma", nargs="?", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
@@ -411,12 +426,12 @@ class _KisaYol:
 
     def __str__(self) -> str:
         return _("The AI Panel: metninizi birden çok yapay zekâ modeline inceleten hakem paneli.\n"
-                "  İlk deneme (abonelik gerekmez): theaipanel init --fake\n"
+                "  İlk deneme (ayar ve abonelik gerekmez): theaipanel demo   (adım adım: theaipanel init --fake)\n"
                 "  Kurulu yapay zekâ araçlarınızla: theaipanel doctor, sonra theaipanel setup\n"
                 "  Web arayüzü: theaipanel ui\n"
                 "  Bütün komutlar: theaipanel help",
                 "The AI Panel: a multi-model reviewer panel for your text.\n"
-                "  First try (no subscription): theaipanel init --fake\n"
+                "  First try (no settings or subscription): theaipanel demo   (step by step: theaipanel init --fake)\n"
                 "  With your installed AI tools: theaipanel doctor, then theaipanel setup\n"
                 "  Web interface: theaipanel ui\n"
                 "  All commands: theaipanel help")
@@ -572,6 +587,10 @@ def _yapilandirmali(args, cfg) -> int:
         return cmd_arsiv(args)
     if args.command == "report":
         return cmd_rapor(args)
+    if args.command == "export":
+        return cmd_export(args)
+    if args.command == "demo":
+        return cmd_demo(args, cfg)
     if args.command == "ui":
         from .ui.sunucu import calistir
         return calistir(cfg, port=args.port, tarayici=not (args.tarayici_yok or args.json_hazir),
@@ -691,8 +710,19 @@ def _komut(args, cfg) -> int:
                                 partial_reviewers=args.eksik_hakemle, accept_all=args.hepsini_kabul)
         if args.command == "finish":
             return finish_run(run_dir, cfg)
-        from .summary import write_summary
-        print(write_summary(run_dir))
+        from .summary import kisa_ve_ayrinti, write_summary
+        ozet = write_summary(run_dir)
+        kisa, ayrinti = (None, ozet) if args.tam else kisa_ve_ayrinti(ozet)
+        if kisa is None:
+            print(ozet)
+        else:
+            print(_(f"Özet: {run_dir.name}\n", f"Summary: {run_dir.name}\n") + "\n" + kisa)
+            # Komut satırında sıradaki komutu söyleyen durum satırı (ayrıntılı raporun ilk satırı) da gösterilir.
+            durum = next((satir for satir in ayrinti.splitlines() if satir.startswith(("**Durum:**", "**Status:**"))), "")
+            if durum:
+                print("\n" + durum)
+            print(_(f"\nAyrıntılı rapor: theaipanel status {run_dir.name} --full  (dosya: {_rel(run_dir / 'summary.md')})",
+                    f"\nDetailed report: theaipanel status {run_dir.name} --full  (file: {_rel(run_dir / 'summary.md')})"))
         _gunluk_ozeti(run_dir)
         from . import kullanim
         for d in kullanim.durum(run_dir, kullanim.limitler(cfg)):
@@ -1054,6 +1084,7 @@ def cmd_new(args) -> int:
 
     src = None
     showcase = None
+    word_sonucu = None
     if getattr(args, "vitrin", False):
         showcase = _example("vitrin/metin.md").parent
         src = showcase / "metin.md"
@@ -1064,15 +1095,27 @@ def cmd_new(args) -> int:
         if not src.is_file():
             print(_(f"dosya yok: {src}", f"no such file: {src}"))
             return 2
-        # Web arayüzü ve ajan araçlarıyla aynı kural: yalnızca düz metin (.md, .txt, .tex), UTF-8.
-        if src.suffix.lower() not in (".md", ".txt", ".tex"):
-            print(_(f"desteklenmeyen dosya türü: {src.name}. Panel yalnızca düz metin okur (.md, .txt, .tex); "
-                    f"Word ya da PDF belgesini önce düz metin olarak kaydedin.",
-                    f"unsupported file type: {src.name}. The panel reads plain text only (.md, .txt, .tex); "
-                    f"save a Word or PDF document as plain text first."))
+        # Web arayüzü ve ajan araçlarıyla aynı kural: düz metin (.md, .txt, .tex; UTF-8) ya da Word belgesi (.docx).
+        if src.suffix.lower() == ".docx":
+            from . import word
+            try:
+                word_sonucu = word.docx_metni(src)
+            except (OSError, word.DocxHatasi) as e:
+                print(_(f"Word belgesi okunamadı: {src.name}: {e}", f"could not read the Word document: {src.name}: {e}"))
+                return 2
+            if not word_sonucu.metin.strip():
+                print(_(f"Word belgesinde okunabilir metin bulunamadı: {src.name}",
+                        f"no readable text was found in the Word document: {src.name}"))
+                return 2
+        elif src.suffix.lower() not in (".md", ".txt", ".tex"):
+            print(_(f"desteklenmeyen dosya türü: {src.name}. Panel düz metin (.md, .txt, .tex) ve Word belgesi "
+                    f"(.docx) okur; PDF ya da eski .doc belgesini önce bunlardan biri olarak kaydedin.",
+                    f"unsupported file type: {src.name}. The panel reads plain text (.md, .txt, .tex) and Word "
+                    f"documents (.docx); save a PDF or an old .doc file as one of these first."))
             return 2
         try:
-            src.read_text(encoding="utf-8")
+            if word_sonucu is None:
+                src.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             print(_(f"dosya UTF-8 düz metin olarak okunamadı: {src.name}",
                     f"the file could not be read as UTF-8 plain text: {src.name}"))
@@ -1084,7 +1127,9 @@ def cmd_new(args) -> int:
     template = TEMPLATES_DIR / "brief.md"
     if not showcase:
         shutil.copyfile(template if template.is_file() else TEMPLATES_DIR / "brief.md", work / "brief.md")
-    if src:
+    if word_sonucu is not None:
+        (work / "metin.md").write_text(word_sonucu.metin, encoding="utf-8")
+    elif src:
         shutil.copyfile(src, work / f"metin{src.suffix.lower() or '.md'}")
     if showcase:
         # Hakemlere yalnızca metin.* ve brief.md gider; cevap anahtarı klasörde durur ama isteme girmez.
@@ -1093,6 +1138,13 @@ def cmd_new(args) -> int:
     rel = _rel(work)
     rubrics = ", ".join(shown_rubric_names())
     print(_(f"Yeni çalışma: {rel}", f"New work: {rel}"))
+    if word_sonucu is not None:
+        resim = (_(f" {word_sonucu.atlanan_resim} resim alınmadı.", f" {word_sonucu.atlanan_resim} image(s) were skipped.")
+                 if word_sonucu.atlanan_resim else "")
+        print(_(f"Word belgesi Markdown'a çevrildi: {rel}/metin.md.{resim} Dipnotlar, yorumlar ve üstbilgi de "
+                f"alınmaz; incelemeyi başlatmadan önce metne bir göz atın.",
+                f"The Word document was converted to Markdown: {rel}/metin.md.{resim} Footnotes, comments and "
+                f"headers are not included either; look over the text before starting the review."))
     print(_("Sıradaki adımlar:", "Next steps:"))
     step = 1
     if not src:
@@ -1106,6 +1158,74 @@ def cmd_new(args) -> int:
         return 0
     print(_(f"  {step}. {rel}/brief.md'yi doldurun (amaç, okur, kalite çıtası, başarısızlık ölçütleri, teslim, uzunluk sınırı).", f"  {step}. Fill in {rel}/brief.md (purpose, reader, quality bar, failure criteria, delivery, length limit)."))
     print(_(f"  {step + 1}. theaipanel review {rel} --rubric <ölçüt>   (ölçütler: {rubrics})", f"  {step + 1}. theaipanel review {rel} --rubric <rubric>   (rubrics: {rubrics})"))
+    return 0
+
+
+def cmd_demo(args, cfg) -> int:
+    """Örnek çalışma: pakette gelen kısa metin, deneme aracıyla. Genel ayarlara ve hesaplara dokunmaz."""
+    from .hizmet import ornek
+    from .hizmet.calismalar import calisma_baglami
+    from .hizmet.hatalar import HizmetHatasi
+    from .kilit import Kilitli, calisma_kilidi
+    try:
+        work = ornek.olustur(cfg)
+    except (HizmetHatasi, OSError) as e:
+        print(_(f"Örnek çalışma açılamadı: {e}", f"Could not create the example work: {e}"))
+        return 2
+    print(_(f"Örnek çalışma: {_rel(work)}", f"Example work: {_rel(work)}"))
+    print(_("Bu çalışma deneme aracıyla çalışır: gerçek model çağrılmaz, hiçbir yere veri gönderilmez, kotanızdan "
+            "harcanmaz. Bulgular önceden yazılmıştır; amaç akışı göstermektir.",
+            "This work runs with the trial tool: no real model is called, nothing is sent anywhere and no quota is "
+            "used. The findings are pre-written; the aim is to show the flow."))
+    try:
+        with calisma_kilidi(work), calisma_baglami(work, cfg) as (etkin, _baglam):
+            kod = ornek.ilk_tur(work, etkin, print)
+    except Kilitli:
+        print(_(f"Bu çalışma şu an başka bir yerde çalışıyor: {work.name}", f"This work is running elsewhere: {work.name}"))
+        return 2
+    if kod != 0:
+        return kod
+    acilsin = not args.arayuz_yok and sys.stdout.isatty() and sys.stdin.isatty()
+    if not acilsin:
+        print(_(f"Karar adımını tarayıcıda görmek için: theaipanel ui   (komut satırından: theaipanel status {work.name})",
+                f"To see the decision step in the browser: theaipanel ui   (from the terminal: theaipanel status {work.name})"))
+        return 0
+    print(_("Karar adımı tarayıcınızda açılıyor. Bir maddeyi kabul, birini ret edip \"Devam et\" düğmesine basın.",
+            "The decision step is opening in your browser. Accept one item, reject one, then press \"Continue\"."))
+    from .ui.sunucu import calistir
+    return calistir(cfg, config_yolu=pathlib.Path(args.config).expanduser() if args.config else None,
+                    acilis=f"/calisma/{work.name}")
+
+
+def cmd_export(args) -> int:
+    """Son metni (bitmediyse güncel taslağı) Word belgesi olarak yazar. Model çağırmaz."""
+    from . import word
+    from .hizmet.calismalar import word_kaynagi
+    from .hizmet.hatalar import HizmetHatasi
+    from .loop import kisa_ad_coz, resolve_run
+    from . import round as rnd
+    try:
+        try:
+            run_dir = resolve_run(args.run)
+        except FileNotFoundError:            # henüz başlatılmamış çalışma: metni yine de Word'e yazılabilir
+            aday = pathlib.Path(kisa_ad_coz(args.run)).expanduser()
+            run_dir = aday if aday.is_dir() else rnd.runs_dir() / aday.name
+            if not run_dir.is_dir():
+                raise
+        metin, ad = word_kaynagi(run_dir)
+    except (FileNotFoundError, HizmetHatasi) as e:
+        print(e)
+        return 2
+    hedef = pathlib.Path(args.cikti).expanduser() if args.cikti else run_dir / ad.removeprefix(run_dir.name + "-")
+    if hedef.suffix.lower() != ".docx":
+        print(_(f"çıktı dosyasının uzantısı .docx olmalı: {hedef.name}", f"the output file must end in .docx: {hedef.name}"))
+        return 2
+    try:
+        word.docx_yaz(metin, hedef)
+    except OSError as e:
+        print(_(f"Word belgesi yazılamadı: {e}", f"could not write the Word document: {e}"))
+        return 2
+    print(_(f"Word belgesi yazıldı: {_rel(hedef)}", f"Word document written: {_rel(hedef)}"))
     return 0
 
 
@@ -1200,6 +1320,8 @@ def cmd_review(args, cfg) -> int:
 
     def baslat(hedef_klasor, cfg) -> int:
         print(_(f"Çalışma: {_rel(hedef_klasor)}", f"Work: {_rel(hedef_klasor)}"))
+        from .hizmet.calismalar import cagri_tahmini
+        print(cagri_tahmini({**cfg, "max_rounds": args.max_rounds or cfg.get("max_rounds")}))
         try:            # web ve MCP ile aynı başlatma işlevi
             return ilk_turu_baslat(hedef_klasor, draft, brief, args.rubric, cfg, print,
                                    max_rounds=args.max_rounds, gate=args.gate)
