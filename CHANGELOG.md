@@ -4,6 +4,42 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [0.13.2] - 2026-12-22
+
+`theaipanel update` Antigravity eklentisini de yeniler ve Kimi masaüstünün kaynak klasörünü güncel tutar. Başka kod
+değişmedi. TheAIWorkers (0.1.4) ve VS Code eklentileri (0.1.1) değişmedi; `theaiworkers update` aynı çekirdeği
+kullandığından theaipanel 0.13.2 ile aynı işi yapar.
+
+### Eklendi
+- **`update` Antigravity eklentisini kendisi yeniler.** Eklenti, Claude Code'un ya da Codex'in aynı çalıştırmada
+  yenilenen kopyasından yeniden kurulur (`agy plugin install <klasör>`; var olan kurulumun yerine geçer). Komut önceki
+  adımlar bittikten sonra kurulur, çünkü Claude Code yeni sürümü yeni bir klasöre koyar. Kopya Antigravity'dekinden
+  yeni değilse adım atlanır ve nedeni yazılır. `agy plugin import claude` kullanılmaz: o komut Claude Code'daki bütün
+  eklentileri Antigravity'ye aktarır, `update` yalnızca bizim eklentimize dokunur. Bu yolla kurulunca Antigravity'de
+  eklentinin kaynağı "claude-code" yerine "antigravity" görünür; içerik aynıdır. Claude Code'da da Codex'te de eklenti
+  yoksa ya da `agy` komutu bulunamazsa komut bunu ve ne yapılacağını not olarak yazar.
+- **`update` Kimi masaüstünün kaynak klasörünü yeniler.** Kimi masaüstünde eklentiyi güncelleyen bir komut yoktur:
+  Update düğmesi eklentiyi, Kimi'ye kaydedildiği kaynak klasörden yeniden kopyalar ve o klasördeki sürüm kurulu
+  olandan farklıysa görünür. `update` o klasörde yalnızca iki dosyayı yeniler (`skills/<ad>/SKILL.md` ve
+  `kimi.plugin.json` içindeki sürüm); Kimi'nin kurulu kopyasına dokunmaz. Kullanıcıya Kimi'de **Plugins → Personal**
+  sekmesinde Update'e basmak kalır; komut bunu sonunda söyler. Kimi'ye "depoyu eklentiye çevir" cümlesi yalnızca ilk
+  kurulumda gerekir. Klasörde bizim becerimiz yoksa ya da pazar kaydı bulunamazsa komut hiçbir şeye dokunmaz ve
+  bunu not olarak yazar.
+
+### Değişti
+- **"Bu komutun güncelleyemedikleri" listesi yalnızca gerçekten elle yapılacakları gösterir.** Antigravity ve Kimi
+  masaüstü eklentileri güncelse satır yazılmaz; Kimi satırı kurulu sürümü de söyler.
+- **Codex adımının açıklaması.** `codex plugin marketplace upgrade` kurulu eklentinin önbelleğini de yeniler; açıklama
+  artık bunu söyler. Ayrı bir eklenti komutu gerekmez ve çalıştırılmaz.
+
+### Denendi
+- Araçların gerçek komutlarıyla, yalıtılmış ayar klasörlerinde 0.13.0'dan 0.13.1'e geçiş (22 Aralık 2026): Claude Code
+  2.1.355 (pazar yerini yenile, eklentiyi güncelle), Codex 0.177.4 (pazar yerini yenilemek önbelleği de yeniler),
+  Antigravity 1.6.2 (`agy plugin install` var olanın yerine geçer; `import claude` başka eklentileri de aktarır).
+  Kimi adımı bir Kimi kurulumunun kopyasında denendi; Kimi'nin Update düğmesini o klasördeki sürüme göre gösterdiği
+  uygulamanın kodundan okundu, düğmenin belirdiği gerçek uygulamada ayrıca görülmedi. Testler `tests/test_guncelle.py`
+  (9 yeni test).
+
 ## [0.13.1] - 2026-12-22
 
 0.13.0'daki büyüme payı gerçek modelle ölçüldü; ölçümün gösterdiği bir yan etki için düzeltme istemine bir kural

@@ -5,12 +5,22 @@ Sıra: önce bulur ve gösterir, tek onay ister, sonra yalnızca bizim araçlar�
 1. Python paketleri (pipx): `pipx upgrade theaipanel`, `pipx upgrade theaiworkers`. `pipx upgrade-all` kullanılmaz;
    başka programlara dokunulmaz. theaiworkers kendi ortamındaki theaipanel'i de getirir (`--upgrade-strategy eager`),
    theaiworkers'ın istediği sürüm aralığı içinde kalarak.
-2. Claude Code eklentileri: kurulu anahtar neyse (`theaipanel@ahmopasha`, eski kurulumlarda `theaipanel@theaipanel`)
-   o pazar yeri yenilenir ve eklenti güncellenir. Codex'te pazar yeri yenilenir.
+2. Eklentiler, her araçta aracın kendi komutuyla:
+   - Claude Code: kurulu anahtar neyse (`theaipanel@ahmopasha`, eski kurulumlarda `theaipanel@theaipanel`) o pazar
+     yeri yenilenir ve eklenti güncellenir (`claude plugin marketplace update` + `claude plugin update`).
+   - Codex: pazar yeri yenilenir (`codex plugin marketplace upgrade`); Codex kurulu eklentinin önbelleğini de bu
+     komutla yeniler (0.177.4 ile denendi), ayrı bir eklenti komutu gerekmez.
+   - Antigravity: eklenti, Claude Code'un ya da Codex'in az önce yenilenen kopyasından yeniden kurulur
+     (`agy plugin install <klasör>`; var olan kurulumun yerine geçer). `agy plugin import claude` kullanılmaz: o komut
+     Claude Code'daki BÜTÜN eklentileri Antigravity'ye aktarır, biz yalnızca kendi eklentimize dokunuruz.
+   - Kimi masaüstü: Kimi'de eklentiyi güncelleyen bir komut yoktur; Update düğmesi eklentiyi, kaydedildiği kaynak
+     klasörden yeniden kopyalar ve düğmeyi o klasördeki sürüm kurulu olandan farklıysa gösterir. Bu komut o kaynak
+     klasördeki beceri dosyasını ve sürümü yeniler (Kimi'nin kendi geliştirme yolu: yalnızca kaynak klasör değişir,
+     kurulu kopyaya dokunulmaz); kullanıcıya Kimi'de Update'e basmak kalır.
 3. `integrate` ile kopyalanmış beceri dosyaları yeni sürümün komutuyla tazelenir (`integrate --skill-only --force`).
 
-Yapamadıklarını (Antigravity, Kimi masaüstü, VS Code) ve sonrasında kullanıcıya kalanları (ajan oturumlarını yeniden
-başlatmak) sonunda söyler. Yeni sürümü PyPI'ın herkese açık sürüm bilgisinden okur (yalnızca paket adı gider);
+Yapamadıklarını (VS Code; kaynağı bulunamayan Antigravity ve Kimi kurulumları) ve sonrasında kullanıcıya kalanları
+(ajan oturumlarını yeniden başlatmak, Kimi'de Update'e basmak) sonunda söyler. Yeni sürümü PyPI'ın herkese açık sürüm bilgisinden okur (yalnızca paket adı gider);
 okuyamazsa yine de güncelleyebilir, pipx kendisi bakar.
 """
 from __future__ import annotations
@@ -42,6 +52,11 @@ class Adim:
     aciklama: str
     argv: list[str]
     sure: int = KOMUT_SURESI
+    # Komutu önceki adımların sonucuna göre çalışma anında kuran işlev: (argv, neden). argv None ise adım atlanır
+    # ve neden yazılır (hata sayılmaz). Antigravity adımı böyledir: kaynak klasör Claude Code güncellenince değişir.
+    hazirla: Callable[[], tuple[list[str] | None, str]] | None = None
+    # Komut yerine bu süreçte çalışan iş: (sonuç, ileti). Sonuç True tamam, None atlandı, False yapılamadı.
+    yap: Callable[[], tuple[bool | None, str]] | None = None
 
 
 # --- sürümler ---------------------------------------------------------------------------------------------------------
@@ -268,10 +283,169 @@ def beceri_kopyalari(kurulu: dict | None = None) -> dict[str, list[str]]:
     return sonuc
 
 
-def elle_kalanlar() -> list[str]:
-    """Bu komutun güncelleyemediği kurulumlar ve ne yapılacağı."""
+def _bildirim_surumu(klasor: pathlib.Path, adaylar: tuple[str, ...]) -> str | None:
+    """Bir eklenti klasörünün tanım dosyalarından (sırayla) okunan sürüm. Okunamazsa None."""
+    for goreli in adaylar:
+        try:
+            surum = json.loads((klasor / goreli).read_text(encoding="utf-8")).get("version")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if surum:
+            return str(surum)
+    return None
+
+
+AGY_BILDIRIMLERI = ("plugin.json", ".antigravity-plugin/plugin.json", ".claude-plugin/plugin.json")
+
+
+def antigravity_klasoru() -> pathlib.Path:
+    return ev() / ".gemini" / "config" / "plugins"
+
+
+def antigravity_eklentileri() -> dict[str, str | None]:
+    """Antigravity'ye kurulu eklentilerimiz: {ad: sürüm}. Sürüm eklentinin tanım dosyasından; okunamazsa None."""
+    sonuc: dict[str, str | None] = {}
+    for ad in AILE:
+        klasor = antigravity_klasoru() / ad
+        try:
+            if not klasor.is_dir():
+                continue
+        except OSError:
+            continue
+        sonuc[ad] = _bildirim_surumu(klasor, AGY_BILDIRIMLERI)
+    return sonuc
+
+
+def yerel_eklenti_kaynagi(ad: str) -> tuple[str, pathlib.Path, str] | None:
+    """Antigravity'ye kurulabilecek en yeni eklenti kopyası: (sürüm, klasör, hangi araçtan). Claude Code'un ve
+    Codex'in kurulu eklenti klasörlerine bakılır; ikisi de pazar yerimizdeki `plugin/` klasörünün tam kopyasıdır ve
+    Antigravity tanımını (`.antigravity-plugin/plugin.json`) içerir. Yoksa None."""
+    adaylar: list[tuple[str, pathlib.Path, str]] = []
+    try:
+        veri = json.loads((ev() / ".claude" / "plugins" / "installed_plugins.json").read_text(encoding="utf-8"))
+        for k, kayitlar in (veri.get("plugins") or {}).items():
+            if k.split("@", 1)[0] != ad:
+                continue
+            for x in kayitlar or []:
+                if isinstance(x, dict) and x.get("installPath"):
+                    adaylar.append(("", pathlib.Path(str(x["installPath"])), "Claude Code"))
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    for k in codex_eklentileri():
+        if k.split("@", 1)[0] != ad:
+            continue
+        try:
+            adaylar += [("", d, "Codex") for d in
+                        (codex_ayar_dosyasi().parent / "plugins" / "cache" / k.split("@", 1)[1] / ad).iterdir()]
+        except OSError:
+            continue
+    bulunan = []
+    for _s, klasor, arac in adaylar:
+        surum = _bildirim_surumu(klasor, (".antigravity-plugin/plugin.json",))
+        if surum:
+            bulunan.append((surum, klasor, arac))
+    return max(bulunan, key=lambda b: surum_demeti(b[0])) if bulunan else None
+
+
+def _kimi_kok() -> pathlib.Path:
+    return ev().joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon")
+
+
+def kimi_masaustu_eklentileri() -> dict[str, str | None]:
+    """Kimi masaüstü uygulamasına kurulu eklentilerimiz: {ad: sürüm} (uygulamanın yönettiği kopyadan)."""
+    kok = _kimi_kok().joinpath("runtime", "kimi-code", "home", "plugins", "managed")
+    sonuc: dict[str, str | None] = {}
+    for ad in AILE:
+        try:
+            klasorler = sorted(kok.glob(f"{ad}@*"))
+        except OSError:
+            continue
+        if klasorler:
+            surumler = [s for s in (_bildirim_surumu(k, ("kimi.plugin.json",)) for k in klasorler) if s]
+            sonuc[ad] = max(surumler, key=surum_demeti) if surumler else None
+    return sonuc
+
+
+def kimi_kaynaklari() -> dict[str, tuple[pathlib.Path, str | None]]:
+    """Kimi masaüstüne kurulu eklentilerimizin kayıtlı kaynak klasörleri: {ad: (klasör, oradaki sürüm)}.
+    Kimi eklentiyi bir kaynak klasörden kaydeder (`plugin-market/<pazar>/<ad>.json` içindeki sourcePath) ve Update
+    düğmesiyle oradan yeniden kopyalar. Yalnızca bizim becerimizi içeren, okunabilen klasörler döner."""
+    from .kaldir import _bizim_beceri_mi
+    kok = _kimi_kok()
+    sonuc: dict[str, tuple[pathlib.Path, str | None]] = {}
+    for ad in AILE:
+        try:
+            kurulular = sorted(kok.joinpath("runtime", "kimi-code", "home", "plugins", "managed").glob(f"{ad}@*"))
+        except OSError:
+            continue
+        for kurulu in kurulular:
+            pazar = kurulu.name.split("@", 1)[1]
+            try:
+                kayit = json.loads((kok / "plugin-market" / pazar / f"{ad}.json").read_text(encoding="utf-8"))
+                klasor = pathlib.Path(str(kayit["sourcePath"]))
+                if not klasor.is_absolute() or klasor.is_symlink() or not (klasor / "kimi.plugin.json").is_file():
+                    continue
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+            if _bizim_beceri_mi(klasor / "skills" / ad, ad):
+                sonuc[ad] = (klasor, _bildirim_surumu(klasor, ("kimi.plugin.json",)))
+                break
+    return sonuc
+
+
+def _guncel_beceri(ad: str, komut: str | None) -> tuple[str, str] | None:
+    """Diskteki (güncellemeden sonraki) paketin beceri metni ve sürümü. pipx ortamından okunur; theaipanel pipx ile
+    kurulmamışsa çalışan paketten. Bulunamazsa None."""
+    if komut:
+        metin = _paketteki_beceri(komut, ad)
+        surum = _ic_surum(pathlib.Path(komut).parent.parent, ad)
+        if metin and surum:
+            return metin, surum
+    if ad == "theaipanel":
+        try:
+            yol = pathlib.Path(__file__).parent / "veri" / "beceri" / "SKILL.md"
+            return yol.read_text(encoding="utf-8"), __version__
+        except OSError:
+            return None
+    return None
+
+
+def kimi_kaynagini_yenile(ad: str, klasor: pathlib.Path, komut: str | None) -> tuple[bool | None, str]:
+    """Kimi'nin kayıtlı kaynak klasöründe beceri dosyasını ve sürümü yeniler. Yalnızca iki dosya değişir:
+    skills/<ad>/SKILL.md ve kimi.plugin.json içindeki version. Kimi'nin kurulu kopyasına dokunulmaz."""
+    guncel = _guncel_beceri(ad, komut)
+    if not guncel:
+        return None, _(f"kurulu {ad} paketinin beceri dosyası bulunamadı",
+                       f"the skill file of the installed {ad} package was not found")
+    metin, surum = guncel
+    bildirim = klasor / "kimi.plugin.json"
+    try:
+        veri = json.loads(bildirim.read_text(encoding="utf-8"))
+        if not isinstance(veri, dict):
+            raise ValueError
+        simdi = str(veri.get("version") or "")
+        if simdi and _kiyas(surum, simdi) <= 0:
+            return None, _(f"kaynak klasör zaten {simdi}", f"the source folder is already at {simdi}")
+        for yol, icerik in ((klasor / "skills" / ad / "SKILL.md", metin),
+                            (bildirim, json.dumps({**veri, "version": surum}, ensure_ascii=False, indent=2) + "\n")):
+            gecici = yol.with_name(yol.name + ".theaipanel-yeni")
+            gecici.write_text(icerik, encoding="utf-8")
+            os.replace(gecici, yol)
+    except (OSError, ValueError) as e:
+        return False, _(f"kaynak klasör yenilenemedi ({klasor}): {e}",
+                        f"could not refresh the source folder ({klasor}): {e}")
+    return True, _(f"kaynak klasör {surum} oldu ({klasor})", f"the source folder is now at {surum} ({klasor})")
+
+
+def elle_kalanlar(yeni: dict | None = None, agy_elle: dict[str, str] | None = None,
+                  kimi_adimli: set[str] | None = None) -> list[str]:
+    """Bu komutun güncelleyemediği kurulumlar ve ne yapılacağı. yeni: PyPI'daki sürümler (güncel olan Kimi eklentisi
+    için satır yazılmaz); agy_elle: bu komutun yenileyemediği Antigravity kurulumları ({ad: neden}); kimi_adimli:
+    kaynak klasörü bu çalıştırmada yenilenecek Kimi eklentileri (onlar için satır yazılmaz, adım ve kapanış söyler)."""
     from . import vscode
     satirlar = []
+    kimi = kimi_masaustu_eklentileri()
+    kimi_kaynak = kimi_kaynaklari()
 
     def var_mi(kosul) -> bool:
         try:
@@ -279,16 +453,35 @@ def elle_kalanlar() -> list[str]:
         except OSError:
             return False
     for ad in AILE:
-        if var_mi(lambda a=ad: (ev() / ".gemini" / "config" / "plugins" / a).is_dir()):
-            satirlar.append(_(f"Antigravity ({ad}): eklentiyi Claude Code'dan aldıysanız `agy plugin import claude` "
-                              f"ile yeniden alın",
-                              f"Antigravity ({ad}): if you imported the plugin from Claude Code, run "
-                              f"`agy plugin import claude` again"))
-        kimi = ev().joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon", "runtime",
-                             "kimi-code", "home", "plugins", "managed")
-        if var_mi(lambda a=ad: any(kimi.glob(f"{a}@*"))):
-            satirlar.append(_(f"Kimi masaüstü ({ad}): Plugins sayfasından güncelleyin",
-                              f"Kimi desktop ({ad}): update it on the Plugins page"))
+        if ad in (agy_elle or {}):
+            satirlar.append(_(f"Antigravity ({ad}): {agy_elle[ad]}; depoyu indirip `agy plugin install <depo>/"
+                              f"{'plugin' if ad == 'theaipanel' else 'plugin-workers'}` ile yeniden kurun",
+                              f"Antigravity ({ad}): {agy_elle[ad]}; download the repository and install it again with "
+                              f"`agy plugin install <repo>/{'plugin' if ad == 'theaipanel' else 'plugin-workers'}`"))
+        if ad in kimi and ad not in (kimi_adimli or set()):
+            son = ((yeni or {}).get(ad) or {}).get("surum")
+            kaynak_surumu = (kimi_kaynak.get(ad) or (None, None))[1]
+            if kimi[ad] and son and _kiyas(kimi[ad], son) >= 0:
+                pass                                    # Kimi'deki eklenti güncel
+            elif kaynak_surumu and kimi[ad] and _kiyas(kimi[ad], kaynak_surumu) < 0:
+                satirlar.append(_(
+                    f"Kimi masaüstü ({ad}, şu an {kimi[ad]}): {kaynak_surumu} sürümü hazır; Kimi'de Plugins → "
+                    f"Personal sekmesinde Update'e basın (Kimi'de bunu yapan bir komut yok)",
+                    f"Kimi desktop ({ad}, now {kimi[ad]}): version {kaynak_surumu} is ready; press Update on "
+                    f"Plugins → Personal in Kimi (Kimi has no command for this)"))
+            elif ad not in kimi_kaynak:
+                satirlar.append(_(
+                    f"Kimi masaüstü ({ad}, şu an {kimi[ad] or '?'}): Kimi'nin eklentiyi kaydettiği kaynak klasör "
+                    f"bulunamadı, bu komut yenileyemez. Kimi'ye bir kez \"github.com/Ahmopasha/theaipanel deposunu "
+                    f"eklentiye çevirip kişisel pazarıma kaydet\" deyin, sonra Plugins → Personal sekmesinde "
+                    f"Update'e basın; sonraki güncellemelerde kaynak klasörü bu komut yeniler. Eskiyen yalnızca "
+                    f"beceri metnidir: eklenti kurulu {ad} komutunu çağırdığından programın kendisi günceldir.",
+                    f"Kimi desktop ({ad}, now {kimi[ad] or '?'}): the source folder Kimi registered the plugin from "
+                    f"was not found, so this command cannot refresh it. Tell Kimi once \"convert the "
+                    f"github.com/Ahmopasha/theaipanel repository into a plugin and register it in my personal "
+                    f"market\", then press Update on Plugins → Personal; on later updates this command refreshes "
+                    f"the source folder. Only the skill text ages: the plugin calls the installed {ad} command, so "
+                    f"the program itself is current."))
         if var_mi(lambda a=ad: vscode.eklenti_kurulumlari(a)):
             satirlar.append(_(f"VS Code sohbet eklentisi ({ad}): Uzantılar görünümünde Agent Plugins altından "
                               f"güncelleyin",
@@ -301,6 +494,25 @@ def elle_kalanlar() -> list[str]:
 
 
 # --- akış ---------------------------------------------------------------------------------------------------------------
+
+def _daki(arac: str) -> str:
+    """'Claude Code' → "Claude Code'daki", 'Codex' → "Codex'teki" (Türkçe ek ünsüze göre değişir)."""
+    return f"{arac}'teki" if arac == "Codex" else f"{arac}'daki"
+
+
+def _agy_komutu(agy: str, ad: str, simdi: str | None) -> tuple[list[str] | None, str]:
+    """Antigravity adımının komutu, önceki adımlar bittikten sonra kurulur: kaynak klasör o anda en yeni olandır.
+    Kaynak Antigravity'dekinden yeni değilse adım atlanır (pazar yerinde henüz yeni sürüm yoktur)."""
+    kaynak = yerel_eklenti_kaynagi(ad)
+    if not kaynak:
+        return None, _("Claude Code'da ya da Codex'te eklentinin kopyası bulunamadı",
+                       "no copy of the plugin was found in Claude Code or Codex")
+    surum, klasor, arac = kaynak
+    if simdi and _kiyas(surum, simdi) <= 0:
+        return None, _(f"{_daki(arac)} kopya daha yeni değil ({surum}); pazar yerinde henüz yeni sürüm yok",
+                       f"the copy in {arac} is not newer ({surum}); the marketplace has no newer version yet")
+    return [agy, "plugin", "install", str(klasor)], ""
+
 
 def _onay(soru: str, girdi) -> bool:
     try:
@@ -405,16 +617,37 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
         if codex:
             for pazar in sorted({k.split("@", 1)[1] for k in codex_eski}):
                 surumler = ", ".join(f"{k} {s or '?'}" for k, s in codex_eski.items() if k.endswith("@" + pazar))
-                adimlar.append(Adim(_(f"Codex: pazar yerini yenile ({pazar}; şu an {surumler}); eklenti yeni oturumda "
-                                      f"yeni sürümle açılır",
-                                      f"Codex: refresh the marketplace ({pazar}; now {surumler}); the plugin opens "
-                                      f"with the new version in a new session"),
+                adimlar.append(Adim(_(f"Codex: pazar yerini ve kurulu eklentiyi yenile ({pazar}; şu an {surumler})",
+                                      f"Codex: refresh the marketplace and the installed plugin ({pazar}; now "
+                                      f"{surumler})"),
                                     [codex, "plugin", "marketplace", "upgrade", pazar]))
         else:
             uyarilar.append(_("Codex eklentisi eski ama codex komutu bulunamadı; codex plugin marketplace upgrade "
                               "ile güncelleyin.",
                               "A Codex plugin is out of date but the codex command was not found; update it with "
                               "codex plugin marketplace upgrade."))
+
+    # Antigravity: eklenti, Claude Code'un ya da Codex'in (yukarıdaki adımlarla yenilenen) kopyasından yeniden kurulur.
+    agy = bin_bul("agy", cfg)
+    agy_elle: dict[str, str] = {}
+    for ad, simdi in antigravity_eklentileri().items():
+        kaynak = yerel_eklenti_kaynagi(ad)
+        if not (eski_mi(simdi, ad) or (kaynak and _kiyas(simdi or "0", kaynak[0]) < 0)):
+            continue
+        if not agy:
+            agy_elle[ad] = _("eklenti eski olabilir ama agy komutu bulunamadı",
+                             "the plugin may be out of date but the agy command was not found")
+        elif not kaynak:
+            agy_elle[ad] = _("Claude Code'da ya da Codex'te eklentinin kopyası yok, bu komut yenileyemez",
+                             "there is no copy of the plugin in Claude Code or Codex, so this command cannot "
+                             "refresh it")
+        else:
+            adimlar.append(Adim(_(f"Antigravity: eklentiyi {_daki(kaynak[2])} güncel kopyadan yeniden kur ({ad}, şu an "
+                                  f"{simdi or '?'}); başka eklentilere dokunulmaz",
+                                  f"Antigravity: install the plugin again from the current copy in {kaynak[2]} ({ad}, "
+                                  f"now {simdi or '?'}); other plugins are left alone"),
+                                [agy, "plugin", "install"],
+                                hazirla=lambda a=ad, s=simdi: _agy_komutu(agy, a, s)))
 
     paket_adimi = {a.argv[2] for a in adimlar if a.argv[1:2] == ["upgrade"]}
     tum_kopyalar = beceri_kopyalari()
@@ -432,13 +665,32 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
                               f"{ad}: refresh the skill files integrate copied ({adlar})"),
                             [komut, "integrate", "--skill-only", "--force", "--tools", ",".join(araclar)]))
 
+    # Kimi masaüstü: kayıtlı kaynak klasör yenilenir (paketler güncellendikten sonra); Update düğmesi kullanıcıda.
+    kimi_adimli: set[str] = set()
+    kimi_kurulu = kimi_masaustu_eklentileri()
+    for ad, (klasor, kaynak_surumu) in kimi_kaynaklari().items():
+        komut = (kurulu.get(ad) or {}).get("komut")
+        eldeki = (kurulu.get(ad) or {}).get("surum")
+        if not (eski_mi(kaynak_surumu, ad) or (eldeki and _kiyas(kaynak_surumu or "0", eldeki) < 0)):
+            continue
+        if not komut and ad != "theaipanel":
+            continue
+        kimi_adimli.add(ad)
+        adimlar.append(Adim(_(f"Kimi masaüstü: eklentinin kayıtlı kaynak klasörünü yenile ({ad}; kaynak şu an "
+                              f"{kaynak_surumu or '?'}, Kimi'de kurulu {kimi_kurulu.get(ad) or '?'}); kurulu kopyaya "
+                              f"dokunulmaz, sonra Kimi'de Update'e siz basarsınız",
+                              f"Kimi desktop: refresh the plugin's registered source folder ({ad}; source now "
+                              f"{kaynak_surumu or '?'}, installed in Kimi {kimi_kurulu.get(ad) or '?'}); the "
+                              f"installed copy is left alone, then you press Update in Kimi"),
+                            [], yap=lambda a=ad, k=klasor, c=komut: kimi_kaynagini_yenile(a, k, c)))
+
     if adimlar:
         out("\n" + _("Yapılacaklar:", "Steps:"))
         for a in adimlar:
             out(f"  - {a.aciklama}")
     for u in uyarilar:
         out("\n" + _("Uyarı: ", "Warning: ") + u)
-    elle = elle_kalanlar()
+    elle = elle_kalanlar(yeni, agy_elle, kimi_adimli)
     if elle:
         out("\n" + _("Bu komutun güncelleyemedikleri:", "What this command cannot update:"))
         for satir in elle:
@@ -459,9 +711,27 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
         return 0
 
     hata = bool(okunamadi)
+    kimi_bekleyen = False       # kaynak klasör yenilendi: kullanıcı Kimi'de Update'e basmalı
     for a in adimlar:
         out(_(f"• {a.aciklama} ...", f"• {a.aciklama} ..."))
-        kod, cikti, hata_ciktisi = calistir_komut(a.argv, a.sure)
+        if a.yap:
+            sonuc, ileti = a.yap()
+            if sonuc is None:
+                out("  " + _(f"atlandı: {ileti}", f"skipped: {ileti}"))
+            elif sonuc:
+                kimi_bekleyen = True
+                out("  " + _(f"tamam: {ileti}", f"done: {ileti}"))
+            else:
+                hata = True
+                out("  " + _(f"YAPILAMADI: {ileti}", f"FAILED: {ileti}"))
+            continue
+        argv = a.argv
+        if a.hazirla:
+            argv, neden = a.hazirla()
+            if argv is None:
+                out("  " + _(f"atlandı: {neden}", f"skipped: {neden}"))
+                continue
+        kod, cikti, hata_ciktisi = calistir_komut(argv, a.sure)
         if kod == 0:
             out("  " + _("tamam", "done"))
         else:
@@ -481,7 +751,8 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
             ek = _(f" (içindeki theaipanel {k['panel_surumu']})", f" (its theaipanel {k['panel_surumu']})") \
                 if k.get("panel_surumu") else ""
             out(f"  {ad:<13} {k['surum']}{ek}")
-    for marka, eklentiler in (("Claude Code", claude_eklentileri()), ("Codex", codex_eklentileri())):
+    for marka, eklentiler in (("Claude Code", claude_eklentileri()), ("Codex", codex_eklentileri()),
+                              ("Antigravity", antigravity_eklentileri())):
         for anahtar, surum in eklentiler.items():
             out(_(f"  {marka} eklentisi {anahtar}: {surum or '?'}", f"  {marka} plugin {anahtar}: {surum or '?'}"))
     out("\n" + _("Sizde kalan: açık ajan oturumlarını (Claude Code, Codex, Antigravity, Kimi, VS Code sohbeti) ve "
@@ -489,6 +760,11 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
                  "devam eder.",
                  "Left to you: close and reopen open agent sessions (Claude Code, Codex, Antigravity, Kimi, VS Code "
                  "chat) and `theaipanel ui` if it is running; running MCP servers keep the old version."))
+    if kimi_bekleyen:
+        out(_("Kimi masaüstü: Plugins → Personal sekmesinde eklentinin yanındaki Update'e basın; yeni sürüm o zaman "
+              "kurulur (Kimi'de bunu yapan bir komut yok).",
+              "Kimi desktop: press Update next to the plugin on Plugins → Personal; the new version is installed "
+              "then (Kimi has no command for this)."))
     if sys.platform == "win32" and any("pipx upgrade" in a.aciklama for a in adimlar):
         out(_("Windows: çalışan bir theaipanel süreci varsa pipx dosyaları değiştiremeyebilir; önce kapatın.",
               "Windows: pipx may fail to replace files while a theaipanel process runs; close it first."))

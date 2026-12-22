@@ -262,6 +262,170 @@ class TestAkis(unittest.TestCase):
         _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
         self.assertIn("Yapılacak bir şey yok", metin)
 
+    # --- Antigravity ve Kimi masaüstü -----------------------------------------------------------------------------
+
+    def _agy(self) -> str:
+        (self.bin / "agy").write_text("#!/bin/sh\n")
+        (self.bin / "agy").chmod(0o755)
+        return str(self.bin / "agy")
+
+    def _eklenti_kopyasi(self, klasor: pathlib.Path, surum: str) -> pathlib.Path:
+        (klasor / ".antigravity-plugin").mkdir(parents=True, exist_ok=True)
+        (klasor / ".antigravity-plugin" / "plugin.json").write_text(json.dumps({"name": "theaipanel",
+                                                                              "version": surum}))
+        return klasor
+
+    def _claude_eklentisi(self, surum: str, anahtar: str = "theaipanel@ahmopasha") -> pathlib.Path:
+        kok = self.ev / ".claude" / "plugins"
+        klasor = self._eklenti_kopyasi(kok / "cache" / "ahmopasha" / "theaipanel" / surum, surum)
+        (kok / "installed_plugins.json").write_text(json.dumps({"plugins": {
+            anahtar: [{"version": surum, "installPath": str(klasor)}],
+            "baska@baska": [{"version": "1.0.0", "installPath": str(kok / "cache" / "baska")}]}}))
+        return klasor
+
+    def test_antigravity_is_reinstalled_from_the_refreshed_claude_copy(self):
+        agy = self._agy()
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        self._claude_eklentisi("0.12.1")
+        self._eklenti_kopyasi(self.ev / ".gemini" / "config" / "plugins" / "theaipanel", "0.12.1")
+        asil = self._komut
+
+        def komut(argv, sure=0):
+            if argv[1:3] == ["plugin", "update"]:          # Claude Code yeni sürümü yeni bir klasöre kurar
+                self._claude_eklentisi("0.12.2")
+            return asil(argv, sure)
+        self._komut = komut
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual(kod, 0)
+        yeni_klasor = self.ev / ".claude" / "plugins" / "cache" / "ahmopasha" / "theaipanel" / "0.12.2"
+        kurulum = [agy, "plugin", "install", str(yeni_klasor)]
+        self.assertIn(kurulum, self.cagrilar)
+        guncelleme = next(i for i, c in enumerate(self.cagrilar) if c[1:3] == ["plugin", "update"])
+        self.assertLess(guncelleme, self.cagrilar.index(kurulum))               # önce Claude Code, sonra Antigravity
+        # `agy plugin import claude` Claude Code'daki bütün eklentileri aktarır: kullanılmaz.
+        self.assertFalse([c for c in self.cagrilar if "import" in c or "uninstall" in c])
+        self.assertNotIn("güncelleyemedikleri", metin)
+
+    def test_antigravity_behind_a_current_claude_copy_is_caught(self):
+        agy = self._agy()
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        klasor = self._claude_eklentisi("0.12.2")
+        self._eklenti_kopyasi(self.ev / ".gemini" / "config" / "plugins" / "theaipanel", "0.12.1")
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual(kod, 0)
+        self.assertIn("Claude Code'daki güncel kopyadan", metin)
+        self.assertEqual([c for c in self.cagrilar if "plugin" in c], [[agy, "plugin", "install", str(klasor)]])
+
+    def test_antigravity_uses_the_codex_copy_when_claude_has_none(self):
+        agy = self._agy()
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        codex = self.ev / ".codex"
+        klasor = self._eklenti_kopyasi(codex / "plugins" / "cache" / "ahmopasha" / "theaipanel" / "0.12.2", "0.12.2")
+        (codex / "config.toml").write_text('[plugins."theaipanel@ahmopasha"]\nenabled = true\n')
+        self._eklenti_kopyasi(self.ev / ".gemini" / "config" / "plugins" / "theaipanel", "0.12.1")
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual(kod, 0)
+        self.assertIn("Codex'teki güncel kopyadan", metin)
+        self.assertIn([agy, "plugin", "install", str(klasor)], self.cagrilar)
+
+    def test_antigravity_step_is_skipped_when_the_copy_is_not_newer(self):
+        self._agy()
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        self._claude_eklentisi("0.12.1")            # pazar yerinde henüz 0.12.2 yok: güncelleme sonrası da 0.12.1
+        self._eklenti_kopyasi(self.ev / ".gemini" / "config" / "plugins" / "theaipanel", "0.12.1")
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual(kod, 0)
+        self.assertIn("atlandı", metin)
+        self.assertFalse([c for c in self.cagrilar if c[1:3] == ["plugin", "install"]])
+
+    def test_antigravity_without_a_source_stays_a_clear_note(self):
+        self._agy()
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        self._eklenti_kopyasi(self.ev / ".gemini" / "config" / "plugins" / "theaipanel", "0.12.1")
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertIn("güncelleyemedikleri", metin)
+        self.assertIn("agy plugin install <depo>/plugin", metin)
+        self.assertFalse([c for c in self.cagrilar if "plugin" in c])
+
+    def test_current_antigravity_and_kimi_get_no_line(self):
+        self._agy()
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        self._eklenti_kopyasi(self.ev / ".gemini" / "config" / "plugins" / "theaipanel", "0.12.2")
+        kimi = self.ev.joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon", "runtime",
+                                "kimi-code", "home", "plugins", "managed", "theaipanel@theaipanel")
+        kimi.mkdir(parents=True)
+        (kimi / "kimi.plugin.json").write_text(json.dumps({"version": "0.12.2+local.1"}))
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertIn("Yapılacak bir şey yok", metin)
+        self.assertNotIn("Antigravity", metin)
+        self.assertNotIn("Kimi", metin)
+
+    def test_stale_kimi_desktop_note_names_the_version_and_the_way(self):
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        kimi = self.ev.joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon", "runtime",
+                                "kimi-code", "home", "plugins", "managed", "theaipanel@theaipanel")
+        kimi.mkdir(parents=True)
+        (kimi / "kimi.plugin.json").write_text(json.dumps({"version": "0.6.4"}))
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertIn("Kimi masaüstü (theaipanel, şu an 0.6.4)", metin)
+        self.assertIn("kaynak klasör bulunamadı", metin)
+        self.assertIn("Update", metin)
+
+    def _kimi(self, kurulu: str, kaynak: str, beceri: str = "---\nname: theaipanel\n---\neski\n"):
+        """Kimi masaüstü: kurulu kopya, pazar kaydı ve kaydın gösterdiği kaynak klasör."""
+        kok = self.ev.joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon")
+        yonetilen = kok.joinpath("runtime", "kimi-code", "home", "plugins", "managed", "theaipanel@theaipanel")
+        (yonetilen / "skills" / "theaipanel").mkdir(parents=True)
+        (yonetilen / "kimi.plugin.json").write_text(json.dumps({"name": "theaipanel@theaipanel", "version": kurulu}))
+        (yonetilen / "skills" / "theaipanel" / "SKILL.md").write_text(beceri, encoding="utf-8")
+        kaynak_klasor = self.ev / "Documents" / "kimi" / "tasks" / "x" / "theaipanel"
+        (kaynak_klasor / "skills" / "theaipanel").mkdir(parents=True)
+        (kaynak_klasor / "kimi.plugin.json").write_text(json.dumps(
+            {"name": "theaipanel", "version": kaynak, "mcpServers": {"theaipanel": {"command": "sh"}}}, indent=2))
+        (kaynak_klasor / "skills" / "theaipanel" / "SKILL.md").write_text(beceri, encoding="utf-8")
+        (kok / "plugin-market" / "theaipanel").mkdir(parents=True)
+        (kok / "plugin-market" / "theaipanel" / "theaipanel.json").write_text(json.dumps(
+            {"id": "theaipanel", "market": "theaipanel", "sourcePath": str(kaynak_klasor), "pluginVersion": kaynak}))
+        return yonetilen, kaynak_klasor
+
+    def test_kimi_source_folder_is_refreshed_and_the_button_is_left_to_the_user(self):
+        yeni_beceri = "---\nname: theaipanel\n---\nyeni\n"
+        self._venv("theaipanel", "0.12.2", beceri=yeni_beceri)
+        self.pipx = {"theaipanel": "0.12.2"}
+        yonetilen, kaynak = self._kimi("0.6.4", "0.6.4")
+        kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual(kod, 0)
+        self.assertEqual((kaynak / "skills" / "theaipanel" / "SKILL.md").read_text(encoding="utf-8"), yeni_beceri)
+        bildirim = json.loads((kaynak / "kimi.plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(bildirim["version"], "0.12.2")
+        self.assertEqual(bildirim["mcpServers"], {"theaipanel": {"command": "sh"}})     # başka alan değişmez
+        # Kimi'nin kurulu kopyasına dokunulmaz: onu Kimi, Update düğmesiyle kaynak klasörden kendisi kopyalar.
+        self.assertEqual(json.loads((yonetilen / "kimi.plugin.json").read_text())["version"], "0.6.4")
+        self.assertIn("eski", (yonetilen / "skills" / "theaipanel" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("Update'e basın", metin)
+        self.assertNotIn("güncelleyemedikleri", metin)
+        self.assertFalse(list(kaynak.rglob("*.theaipanel-yeni")))
+        # Düğmeye basılana dek ikinci çalıştırma yalnızca hatırlatır.
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertIn("0.12.2 sürümü hazır", metin)
+        self.assertIn("Yapılacak bir şey yok", metin)
+
+    def test_kimi_source_folder_with_someone_elses_skill_is_not_touched(self):
+        self._venv("theaipanel", "0.12.2", beceri="---\nname: theaipanel\n---\nyeni\n")
+        self.pipx = {"theaipanel": "0.12.2"}
+        baska = "---\nname: baska-beceri\n---\nbaşkasının\n"
+        _yonetilen, kaynak = self._kimi("0.6.4", "0.6.4", beceri=baska)
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertEqual((kaynak / "skills" / "theaipanel" / "SKILL.md").read_text(encoding="utf-8"), baska)
+        self.assertIn("kaynak klasör bulunamadı", metin)
+
     def test_not_installed_with_pipx_gets_a_hint(self):
         self.pipx = {}
         (self.bin / "theaipanel").write_text("#!/bin/sh\n")

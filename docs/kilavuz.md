@@ -42,11 +42,14 @@ Gerçek CLI'larla: `theaipanel doctor` → `theaipanel setup --force` → `theai
 Adım adım: [docs/hizli-baslangic.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/hizli-baslangic.md).
 
 **Güncellemek:** `theaipanel update`. Pazar yerimizdeki her şeyi tek komutla günceller: pipx'teki `theaipanel` ve
-`theaiworkers` (başka programlara dokunmaz; `pipx upgrade-all` kullanmaz), Claude Code ve Codex eklentileri,
-`integrate` ile kopyalanmış beceri dosyaları. Önce kurulu ve en yeni sürümleri, yapılacakları gösterir ve bir kez
-sorar; yalnızca görmek için `--check`. Yeni sürümü PyPI'ın herkese açık sürüm bilgisinden okur (giden tek şey paket
-adıdır). Bitince açık ajan oturumlarını yeniden açın. Antigravity, Kimi masaüstü ve VS Code için ne yapacağınızı
-sonunda yazar.
+`theaiworkers` (başka programlara dokunmaz; `pipx upgrade-all` kullanmaz), Claude Code, Codex ve Antigravity
+eklentileri, `integrate` ile kopyalanmış beceri dosyaları. Eklentileri her aracın kendi komutuyla yeniler; Antigravity
+eklentisini Claude Code'un ya da Codex'in yenilenen kopyasından yeniden kurar (`agy plugin install`; yalnızca bizim
+eklentimize dokunur). Önce kurulu ve en yeni sürümleri, yapılacakları gösterir ve bir kez sorar; yalnızca görmek için
+`--check`. Yeni sürümü PyPI'ın herkese açık sürüm bilgisinden okur (giden tek şey paket adıdır). Bitince açık ajan
+oturumlarını yeniden açın. Kimi masaüstünde eklentiyi güncelleyen bir komut yoktur: `update`, Kimi'nin eklentiyi
+kaydettiği kaynak klasörü yeniler, size Kimi'de **Plugins → Personal** sekmesinde Update'e basmak kalır. VS Code için
+ne yapacağınızı sonunda yazar.
 
 ## Web arayüzü
 
@@ -294,7 +297,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel ui [--port N] [--no-browser]` | yerel web arayüzünü açar |
 | `theaipanel integrate [--tools claude,codex,agy,kimi] [--skill-only\|--mcp-only] [--dry-run] [--force]` | ajan araçlarına beceri dosyası ve MCP sunucusu ekler (seçimi size sorar) |
 | `theaipanel uninstall [--tools ...] [--data] [--models] [--self] [--dry-run] [--yes]` | seçeneksiz: `integrate` ile kurulanları araç araç numaralı listeler, hangilerinden kaldırılacağını sorar (`1,3` ya da `hepsi`; `--tools claude,codex` ile sormadan seçilir; ortak beceri klasörü onu kullanan bütün araçlar seçilince kaldırılır). `--data`: yalnızca çalışmalar klasöründeki panel çalışmaları. `--models`: yalnızca panelin indirdiği modeller. `--self`: panelin kendisi (integrate kurulumu, ayarlar, önbellek, pipx ile kurulduysa program; çalışmalar kalır). Her bölüm ayrıca sorar; klasörler Çöp Sepeti'ne |
-| `theaipanel update [--check] [--yes]` | pazar yerimizdeki araçları tek komutla günceller: pipx'teki theaipanel ve theaiworkers, Claude Code ve Codex eklentileri, `integrate` kopyaları (önce gösterir ve sorar; `--check` yalnızca gösterir) |
+| `theaipanel update [--check] [--yes]` | pazar yerimizdeki araçları tek komutla günceller: pipx'teki theaipanel ve theaiworkers, Claude Code, Codex ve Antigravity eklentileri, `integrate` kopyaları (önce gösterir ve sorar; `--check` yalnızca gösterir) |
 | `theaipanel skill [--write klasör] [--force]` | beceri dosyasını (SKILL.md) basar ya da bir klasöre yazar |
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
 | `theaipanel ollama status\|install\|start\|stop\|models\|pull <model>\|rm <model>\|uninstall [--models] [--yes]` | yerel modeller: Ollama'yı kurar, başlatır; model indirir, listeler; yalnızca kendi indirdiğini siler, yalnızca kendi kurduğu Ollama'yı kaldırır (önce sorar) |
