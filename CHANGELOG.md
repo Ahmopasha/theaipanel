@@ -4,6 +4,29 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [0.13.1] - 2026-12-22
+
+0.13.0'daki büyüme payı gerçek modelle ölçüldü; ölçümün gösterdiği bir yan etki için düzeltme istemine bir kural
+eklendi. Başka kod değişmedi. TheAIWorkers (0.1.4) ve VS Code eklentileri (0.1.1) değişmedi.
+
+### Değişti
+- **Düzeltici, yazar bilgisi beklese de kesin yanlışı metinde bırakmaz.** Düzeltme istemine bir kural eklendi: yazar
+  bilgisi beklenen maddede de bilgi gerektirmeyen kısım uygulanır; maddenin yanlış olduğunu gösterdiği ifade metinde
+  olduğu gibi bırakılıp yanına yalnızca `[YAZAR: ...]` notu konmaz. Doğrusu taslaktan ya da maddeden çıkıyorsa yazılır,
+  çıkmıyorsa ifadenin neden geçerli olmadığı tek cümleyle yazılır. Aşağıdaki ölçümde 0.13.0'ın düzelticisi uzun örnekte
+  üç yanlış ifadeyi yerinde bırakmıştı; kuralla yinelenen koşuda yazar beklemeden düzelen sorun 3'ten 8'e çıktı, metin
+  paydan kısa kaldı (1281 kelime, pay 1661). Kural tek koşuda ölçüldü.
+
+### Ölçüldü
+- **Düzeltmedeki büyüme payı gerçek modelle ölçüldü (22 Aralık 2026).** 0.13.0 ile gelen önlem, önceki ölçümün dört
+  koşusunda aynı plan ve aynı kararlarla yeniden denendi; yalnızca düzeltici çağrıldı. 93 kelimelik not önce 920 ile
+  1378 kelimeye çıkmıştı, şimdi 434 ile 588 kelimeye çıktı; 821 kelimelik plan 2448 yerine 1403 kelime oldu
+  (`[YAZAR: ...]` notları dahil). Pay dört koşunun üçünde ilk çağrıda tutuldu, birinde sıkılaştırma çağrısı metni payın
+  altına indirdi. Kısa örnekte düzelen sorun sayısı değişmedi (7'de 6). Uzun örnekte düzeltici daha çekingen kaldı:
+  yazar beklemeden düzelen sorun 6'dan 3'e indi, üç yerde yanlış ifade metinde kaldı ve yanına yalnızca soru kondu.
+  Yukarıdaki kural bunun üzerine eklendi; kuralla aynı koşu 1707 kelime oldu (notlar dahil). Ölçüm küçüktür (beş koşu,
+  tek model). Ayrıntı: `docs/tek-model-ve-panel.md`, "Ek ölçüm" bölümü; ham kayıtlar `kiyas/buyume/`.
+
 ## [0.13.0] - 2026-12-21
 
 Önceki incelemelerden ertelenen işler tek sürümde: düzelticinin metni şişirmesine karşı önlem, karar adımında

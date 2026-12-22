@@ -1,0 +1,317 @@
+{
+  "tarih": "2026-12-22",
+  "surum": "0.13.0",
+  "growth": {
+    "words_per_item": 40,
+    "min_ratio": 0.1,
+    "tighten_calls": 1
+  },
+  "kosular": {
+    "vitrin-1": {
+      "ayni_kararlar": "kiyas/kosu-1",
+      "istem": "0.13.0",
+      "kabul_edilen_madde": 9,
+      "pay": 453,
+      "ilk_metin": {
+        "kelime": 93,
+        "kelime_notlarla": 93,
+        "yazar_notu": 0
+      },
+      "onceki_son_metin": {
+        "kelime": 877,
+        "kelime_notlarla": 969,
+        "yazar_notu": 5
+      },
+      "duzeltmeden_sonra": 419,
+      "sikilastirma": null,
+      "son_metin": {
+        "kelime": 419,
+        "kelime_notlarla": 511,
+        "yazar_notu": 5
+      },
+      "onceki_duzeltici": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "deneme": 1,
+        "cikti_tokeni": 11784,
+        "maliyet_usd": 0.37,
+        "sure_sn": 97.36
+      },
+      "duzeltici": {
+        "reviser": {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "deneme": 1,
+          "cikti_tokeni": 8286,
+          "maliyet_usd": 0.28
+        }
+      },
+      "duzeltici_sure_sn": 65.62,
+      "uygulama": {
+        "I-001": "uygulandi",
+        "I-002": "uygulandi",
+        "I-003": "uygulandi",
+        "I-004": "uygulandi",
+        "I-005": "uygulandi",
+        "I-006": "uygulandi",
+        "I-007": "uygulandi",
+        "I-008": "uygulandi",
+        "I-009": "uygulandi"
+      },
+      "tutarlilik_uyarisi": [
+        "raporlanmayan_ekleme"
+      ]
+    },
+    "vitrin-2": {
+      "ayni_kararlar": "kiyas/kosu-2",
+      "istem": "0.13.0",
+      "kabul_edilen_madde": 10,
+      "pay": 493,
+      "ilk_metin": {
+        "kelime": 93,
+        "kelime_notlarla": 93,
+        "yazar_notu": 0
+      },
+      "onceki_son_metin": {
+        "kelime": 1275,
+        "kelime_notlarla": 1378,
+        "yazar_notu": 5
+      },
+      "duzeltmeden_sonra": 488,
+      "sikilastirma": null,
+      "son_metin": {
+        "kelime": 488,
+        "kelime_notlarla": 588,
+        "yazar_notu": 5
+      },
+      "onceki_duzeltici": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "deneme": 1,
+        "cikti_tokeni": 23341,
+        "maliyet_usd": 0.7,
+        "sure_sn": 187.14
+      },
+      "duzeltici": {
+        "reviser": {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "deneme": 1,
+          "cikti_tokeni": 18728,
+          "maliyet_usd": 0.57
+        }
+      },
+      "duzeltici_sure_sn": 151.04,
+      "uygulama": {
+        "I-001": "uygulandi",
+        "I-002": "uygulandi",
+        "I-003": "uygulandi",
+        "I-004": "uygulandi",
+        "I-005": "uygulandi",
+        "I-006": "uygulandi",
+        "I-007": "uygulandi",
+        "I-008": "uygulandi",
+        "I-009": "uygulandi",
+        "I-010": "uygulandi"
+      },
+      "tutarlilik_uyarisi": [
+        "raporlanmayan_ekleme"
+      ]
+    },
+    "vitrin-3": {
+      "ayni_kararlar": "kiyas/kosu-3",
+      "istem": "0.13.0",
+      "kabul_edilen_madde": 8,
+      "pay": 413,
+      "ilk_metin": {
+        "kelime": 93,
+        "kelime_notlarla": 93,
+        "yazar_notu": 0
+      },
+      "onceki_son_metin": {
+        "kelime": 830,
+        "kelime_notlarla": 920,
+        "yazar_notu": 6
+      },
+      "duzeltmeden_sonra": 432,
+      "sikilastirma": {
+        "status": "ok",
+        "calls": 1,
+        "words": 390
+      },
+      "son_metin": {
+        "kelime": 390,
+        "kelime_notlarla": 434,
+        "yazar_notu": 5
+      },
+      "onceki_duzeltici": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "deneme": 1,
+        "cikti_tokeni": 12475,
+        "maliyet_usd": 0.39,
+        "sure_sn": 102.5
+      },
+      "duzeltici": {
+        "reviser": {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "deneme": 1,
+          "cikti_tokeni": 14621,
+          "maliyet_usd": 0.45
+        },
+        "reviser-sikilastirma1": {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "deneme": 1,
+          "cikti_tokeni": 7751,
+          "maliyet_usd": 0.26
+        }
+      },
+      "duzeltici_sure_sn": 175.04,
+      "uygulama": {
+        "I-001": "uygulandi",
+        "I-002": "uygulandi",
+        "I-003": "uygulandi",
+        "I-004": "uygulandi",
+        "I-005": "uygulandi",
+        "I-006": "uygulandi",
+        "I-007": "uygulandi",
+        "I-008": "uygulandi"
+      },
+      "tutarlilik_uyarisi": [
+        "raporlanmayan_ekleme"
+      ]
+    },
+    "zor-1": {
+      "ayni_kararlar": "kiyas/zor/kosu-1",
+      "istem": "0.13.0",
+      "kabul_edilen_madde": 21,
+      "pay": 1661,
+      "ilk_metin": {
+        "kelime": 821,
+        "kelime_notlarla": 821,
+        "yazar_notu": 0
+      },
+      "onceki_son_metin": {
+        "kelime": 1969,
+        "kelime_notlarla": 2448,
+        "yazar_notu": 66
+      },
+      "duzeltmeden_sonra": 977,
+      "sikilastirma": null,
+      "son_metin": {
+        "kelime": 977,
+        "kelime_notlarla": 1403,
+        "yazar_notu": 20
+      },
+      "onceki_duzeltici": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "deneme": 1,
+        "cikti_tokeni": 43935,
+        "maliyet_usd": 1.37,
+        "sure_sn": 350.18
+      },
+      "duzeltici": {
+        "reviser": {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "deneme": 1,
+          "cikti_tokeni": 15654,
+          "maliyet_usd": 0.54
+        }
+      },
+      "duzeltici_sure_sn": 122.99,
+      "uygulama": {
+        "I-001": "uygulandi",
+        "I-002": "uygulandi",
+        "I-003": "uygulandi",
+        "I-004": "uygulandi",
+        "I-005": "uygulandi",
+        "I-006": "uygulandi",
+        "I-007": "uygulandi",
+        "I-008": "uygulandi",
+        "I-009": "uygulandi",
+        "I-010": "uygulandi",
+        "I-011": "uygulandi",
+        "I-012": "uygulandi",
+        "I-013": "uygulandi",
+        "I-014": "uygulandi",
+        "I-015": "uygulandi",
+        "I-016": "uygulandi",
+        "I-017": "uygulandi",
+        "I-018": "uygulandi",
+        "I-019": "uygulandi",
+        "I-020": "uygulandi",
+        "I-021": "uygulandi"
+      },
+      "tutarlilik_uyarisi": []
+    },
+    "zor-1-kural": {
+      "ayni_kararlar": "kiyas/zor/kosu-1",
+      "istem": "0.13.0 + kesin yanlışı düzelt kuralı",
+      "kabul_edilen_madde": 21,
+      "pay": 1661,
+      "ilk_metin": {
+        "kelime": 821,
+        "kelime_notlarla": 821,
+        "yazar_notu": 0
+      },
+      "onceki_son_metin": {
+        "kelime": 1969,
+        "kelime_notlarla": 2448,
+        "yazar_notu": 66
+      },
+      "duzeltmeden_sonra": 1281,
+      "sikilastirma": null,
+      "son_metin": {
+        "kelime": 1281,
+        "kelime_notlarla": 1707,
+        "yazar_notu": 20
+      },
+      "onceki_duzeltici": {
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "deneme": 1,
+        "cikti_tokeni": 43935,
+        "maliyet_usd": 1.37,
+        "sure_sn": 350.18
+      },
+      "duzeltici": {
+        "reviser": {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "deneme": 1,
+          "cikti_tokeni": 32988,
+          "maliyet_usd": 1.09
+        }
+      },
+      "duzeltici_sure_sn": 267.71,
+      "uygulama": {
+        "I-001": "uygulandi",
+        "I-002": "uygulandi",
+        "I-003": "uygulandi",
+        "I-004": "uygulandi",
+        "I-005": "uygulandi",
+        "I-006": "uygulandi",
+        "I-007": "uygulandi",
+        "I-008": "uygulandi",
+        "I-009": "uygulandi",
+        "I-010": "uygulandi",
+        "I-011": "uygulandi",
+        "I-012": "uygulandi",
+        "I-013": "uygulandi",
+        "I-014": "uygulandi",
+        "I-015": "uygulandi",
+        "I-016": "uygulandi",
+        "I-017": "uygulandi",
+        "I-018": "uygulandi",
+        "I-019": "uygulandi",
+        "I-020": "uygulandi",
+        "I-021": "uygulandi"
+      },
+      "tutarlilik_uyarisi": []
+    }
+  }
+}

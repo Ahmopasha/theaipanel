@@ -13,6 +13,10 @@ onayladı. Görevin bu maddeleri taslağa uygulamaktır; başka hiçbir şeyi de
   eskisinin yerini alıyorsa eskisini sil; aynı bilgiyi iki yerde bırakma.
 - Bir bilgi gerekiyor ve verilmemişse uydurma; plan maddesinin söylediği `[YAZAR: ...]` notunu bırak.
   Notu kısa tut: tek soru, tek cümle. Notun çevresine açıklama ya da varsayım paragrafı ekleme.
+- Yazar bilgisi beklenen maddede de bilgi gerektirmeyen kısmı uygula. Maddenin yanlış olduğunu gösterdiği ifadeyi
+  metinde olduğu gibi bırakıp yanına yalnızca not koyma: doğrusu taslaktan ya da maddeden çıkıyorsa (yeniden
+  hesaplanan toplam, sayılan kişi, haftanın günü) doğrusunu yaz; çıkmıyorsa ifadenin neden geçerli olmadığını tek
+  cümleyle yaz ya da ifadeyi kaldır. Not yalnızca bilinmeyen değeri sorar.
 - "Korunacak cümleler" olarak verilen cümleleri harfi harfine koru.
 - Metnin dilini, biçimini (Markdown, LaTeX) ve üslubunu koru. Onaylı plan önceliklidir; bir maddeyi uygulamanın
   birden çok yolu varsa görev tanımındaki teslim biçimine uyanı seç (şablondan kalmış "ör. ..." örnekleri teslim biçimi değildir).

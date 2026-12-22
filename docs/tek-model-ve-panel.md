@@ -7,6 +7,9 @@ neye mal oluyor? İki metinle ölçüldü: kısa ve hataları belirgin bir yedek
 bölümler arasına saklanmış bir düzenleme planı. Ölçüm küçüktür ve sınırları sayfanın sonunda yazılıdır. Panelin fark
 yaratmadığı ve daha kötü olduğu yerler de buradadır.
 
+22 Aralık 2026'da 0.13.0 ile küçük bir ek ölçüm yapıldı: düzelticinin metni gereğinden çok uzatmasına karşı eklenen
+önlem aynı koşularda denendi. Sonucu [Ek ölçüm: düzeltmede büyüme payı](#ek-ölçüm-düzeltmede-büyüme-payı) bölümündedir.
+
 ## Kısa sonuç
 
 - **Panel, güçlü tek bir modelden belirgin biçimde daha fazla bilinen sorun bulmadı.** Kolay örnekte Claude, Codex ve
@@ -409,10 +412,100 @@ bir modelle çalışan biri için fark büyük; güçlü bir modelle çalışan 
 - **Tartışmalı maddeler.** Kolay örnekte her planda bir, zor örnekte iki ya da üç tartışmalı madde vardı; editör
   çoğunu ayıklamadı, yalnızca derecelerini düşük tuttu.
 - **Yazarın yükü.** Zor örnekte plan 21 ile 23 maddeydi; son metinlerde yazarı bekleyen 16 ile 116 soru ve boş alan
-  kaldı ve metin üç katına çıktı. Bunların ne kadarının gerekli olduğunu bu ölçüm söylemez.
+  kaldı ve metin üç katına çıktı. Bunların ne kadarının gerekli olduğunu bu ölçüm söylemez. 0.13.0'daki önlemle bu
+  koşulardan biri yinelendi; sonuç bir sonraki bölümdedir.
 - **Düzelticinin tutarsızlığı.** Aynı tür plan için bir koşuda çoğu kararı yazara bıraktı, başka bir koşuda tarihleri
   ve kuralları kendi seçti.
 - **Editörün sayım hatası.** Kolay örnekte kendi notunda bulgu sayısını iki kez yanlış yazdı.
+
+## Ek ölçüm: düzeltmede büyüme payı
+
+22 Aralık 2026 · The AI Panel 0.13.0 · beş koşu, yalnızca düzeltici, gerçek model
+
+Yukarıdaki ölçümde düzeltici 93 kelimelik notu 920 ile 1378 kelimeye, 821 kelimelik planı 2343 ile 3063 kelimeye
+çıkarmıştı. 0.13.0 buna karşı iki şey ekledi: düzeltme istemine "her maddeyi yeten en küçük değişiklikle uygula"
+kuralı ve her düzeltmeye bir kelime payı (kabul edilen madde başına 40 kelime; aşılırsa düzelticiden bir kez
+sıkılaştırma istenir). Bu bölüm o önlemin gerçek modelle ilk ölçümüdür.
+
+**Yöntem.** Örnek 1'in üç koşusu ve örnek 2'nin koşu 1'i kopyalandı ve düzeltmeden hemen önceki duruma geri alındı.
+Hakem raporları, editörün planı ve kararlar aynı kaldı; yalnızca düzeltici (aynı model ve düşünme düzeyi:
+`claude-opus-5-5`, `high`) 0.13.0 ile yeniden çağrıldı. Hakemler ve editör çağrılmadı. Böylece "önce" ve "şimdi"
+aynı plan üzerinde karşılaştırılır; yine de aynı istemle iki çağrı aynı metni vermez.
+
+| Koşu | Kabul edilen madde | İlk metin | Pay | Önce | Şimdi | Notlarla birlikte: önce → şimdi |
+|---|---|---|---|---|---|---|
+| Örnek 1, koşu 1 | 9 | 93 | 453 | 877 | 419 | 969 → 511 |
+| Örnek 1, koşu 2 | 10 | 93 | 493 | 1275 | 488 | 1378 → 588 |
+| Örnek 1, koşu 3 | 8 | 93 | 413 | 830 | 390 | 920 → 434 |
+| Örnek 2, koşu 1 | 21 | 821 | 1661 | 1969 | 977 | 2448 → 1403 |
+
+Sayılar kelimedir. Panel payı `[YAZAR: ...]` notlarını saymadan denetler; "Pay", "Önce" ve "Şimdi" sütunları bu
+sayımladır. Son sütun notlar dahil bütün kelimelerdir; sayfanın önceki bölümlerindeki sayılar da böyledir.
+
+- **Metin yaklaşık yarı yarıya kısaldı.** Notlarla birlikte 93 kelimelik not önce 9,9 ile 14,8 katına çıkmıştı, şimdi
+  4,7 ile 6,3 katına; 821 kelimelik plan önce 3,0 katına çıkmıştı, şimdi 1,7 katına. Kısa bir metinde sekiz on madde
+  kabul edilince metin yine birkaç katına çıkar: pay bunu yasaklamaz, madde başına 40 kelimeyle sınırlar.
+- **Pay dört koşunun üçünde ilk çağrıda tutuldu.** Örnek 1'in koşu 3'ünde düzeltici payı 19 kelime aştı (432, pay
+  413); panel uyardı, sıkılaştırma çağrısı metni 390 kelimeye indirdi ve korunan cümlelerin hiçbiri silinmedi. Örnek
+  1'in öteki iki koşusunda metin payın hemen altında kaldı (419/453 ve 488/493): düzeltici payı hedef gibi kullandı.
+- **Örnek 1'de sonuç değişmedi.** Üç koşuda da 7 bilinen sorunun 6'sı düzeldi, biri (hangi hizmetin durdurulacağı)
+  yazar notuyla bekliyor; önceki ölçümle aynı. Yazara bırakılan soru sayısı 5 (önce 5 ya da 6).
+- **Örnek 2'de düzeltici daha az şeyi kendisi düzeltti.** Önce 13 sorunun 6'sı yazar beklemeden düzelmişti, şimdi 3'ü
+  (gider toplamı, kitapçık sırası, dekanlık oranı). İkram sayısı, yayın hızı ve 19 Mayıs için düzeltici bu kez
+  yalnızca soru bıraktı: "150 kişi", "6 Mbps" ve "19 Mayıs Çarşamba" metinde duruyor, yanlarında birer yazar notu var.
+  Önceki koşuda bunların üçünde de yanlış ifade düzeltilmiş, bilinmeyen kısım yazara sorulmuştu. Düzeltici bu maddeleri
+  raporunda "yalnızca [YAZAR] notu" diye açıkça yazdı; panel yine "uygulandı" saydı. Pay burada belirleyici değildi
+  (977 kelime, pay 1661); fark büyük olasılıkla istemdeki "en küçük değişiklik" ve "notun çevresine açıklama ekleme"
+  kurallarından geliyor, ama tek koşu bunu ayırt etmeye yetmez. Bunun üzerine isteme bir kural eklendi ve koşu
+  yinelendi; sonucu aşağıda.
+- **Yazarın dolduracağı yer azaldı, notlar uzadı.** Örnek 2'de önce 27 soru ve 39 boş alan vardı (toplam 66); şimdi 20
+  soru var, boş alan yok. Bu 20 notun içinde 426 kelime var; pay bunları saymaz.
+- **Süre.** Düzeltici çağrısı 66 ile 151 saniye sürdü (aynı koşularda önce 97 ile 350 saniye); sıkılaştırma çağrısı
+  buna 59 saniye ekledi.
+- **0.13.0'ın tutarlılık denetimi örnek 1'in üç koşusunda da uyardı:** "metne 25 ile 32 yeni cümle eklendi, düzeltici
+  bunları raporunda bildirmedi". Düzeltici madde başına bir cümle bildiriyor, kısa bir notu yeniden yazarken çok daha
+  fazlasını ekliyor. Kısa metinde bu uyarı her koşuda çıktığı için ayırt edici değil. Örnek 2'de uyarı çıkmadı.
+
+### İsteme eklenen kural: kesin yanlış metinde bırakılmaz
+
+Örnek 2'deki sonuç üzerine düzeltme istemine bir kural daha eklendi (0.13.1): yazar bilgisi beklenen maddede de bilgi
+gerektirmeyen kısım uygulanır; maddenin yanlış olduğunu gösterdiği ifade metinde olduğu gibi bırakılıp yanına yalnızca
+not konmaz. Doğrusu taslaktan ya da maddeden çıkıyorsa yazılır, çıkmıyorsa ifadenin neden geçerli olmadığı tek cümleyle
+yazılır. Örnek 2'nin koşu 1'i aynı plan ve kararlarla bir kez daha yinelendi.
+
+| Örnek 2, koşu 1 | Kelime (pay 1661) | Notlarla birlikte | Yazar beklemeden düzelen | Yazar notuyla bekleyen | Yazara soru | Boş alan | Süre |
+|---|---|---|---|---|---|---|---|
+| Önce (pay ve kurallar yok) | 1969 | 2448 | 6 | 7 | 27 | 39 | 350 sn |
+| 0.13.0 | 977 | 1403 | 3 | 10 | 20 | 0 | 123 sn |
+| 0.13.1 (yeni kural) | 1281 | 1707 | 8 | 5 | 20 | 0 | 268 sn |
+
+- **Düzeltici bu kez düzeltebileceğini düzeltti.** 13 sorunun 8'i yazar beklemeden düzeldi: gider toplamı (ikram
+  yeniden hesaplanınca 340.600 TL, açık 28.600 TL), ikram sayısı (201 kişi, kapora 60.300 TL), yayın hızı ("5 Mbps
+  yükleme hızı 6 Mbps bit hızını taşımaz"), kitapçık sırası, dekanlık oranı, gönüllü eğitiminin günü (5 Mayıs Çarşamba),
+  evrak teslimi (20 Mayıs Perşembe) ve canlı yayının sorumlusu. Kalan 5'inde (amfi kapasitesi, atölye yeri, panel ile
+  kapanışın çakışması, kaporanın kaynağı, sponsorun çekilmesi) sorun metne yazıldı, karar yazara soruldu. Yanlış ifadenin
+  yanına yalnızca not konan yer kalmadı.
+- **Metin paydan kısa kaldı, ama kuralsız koşudan uzun.** 1281 kelime (pay 1661); notlarla birlikte 821 kelimelik plan
+  2,1 katına çıktı (kuralsız 1,7, önlemden önce 3,0 kat). Eklenenlerin başında bir nakit akışı tablosu ve bir gönüllü
+  görev tablosu; ikisi de kabul edilen maddelerin istediği şeylerdi. Tablolardaki toplamlar yeniden hesaplandı, hata
+  bulunmadı.
+- **Düzeltici yine kendi seçimlerini yaptı ve raporunda saydı.** Üçü bilinen sorunlarla ilgili: canlı yayının
+  sorumlusu olarak Selin'i, evrak teslimi için 20 Mayıs'ı, gönüllü eğitimi için 5 Mayıs Çarşamba'yı yazdı. Bunların
+  doğrusu metinden kesin çıkmaz (Selin mi Deniz mi, tarih mi yanlış gün adı mı); kural düzelticiyi karar vermeye
+  yöneltti. Üçünün de yanında yazara soru duruyor. Ayrıca kayıt saatini uzattı ve sponsor kararı için bir son tarih
+  koydu.
+- **Bedeli süre.** Çağrı 268 saniye sürdü; kuralsız koşunun iki katından fazla, önlemden önceki koşudan kısa.
+
+Kural yalnızca örnek 2'nin bu koşusunda ölçüldü; örnek 1'in üç koşusu yeni kuralla yinelenmedi.
+
+Bu ek ölçümün sınırları: beş koşu, tek düzeltici modeli, örnek 2'den aynı plan üzerinde ikişer tek koşu. Önceki ölçümde
+düzelticinin davranışı koşudan koşuya çok değişmişti; örnek 2'deki farkların ne kadarının istemden, ne kadarının
+rastlantıdan geldiği bilinmiyor. İstem kuralları ile pay birlikte ölçüldü, ayrı ayrı değil. Son metinler ikinci bir hakem turundan geçmedi,
+içlerindeki komutlar denenmedi ve farkın her satırı tek tek denetlenmedi. Bilinen sorunların durumunu yine deneyi
+yürüten yapay zekâ yardımcısı (Claude) puanladı.
+
+Ham kayıtlar [kiyas/buyume/](../kiyas/buyume/) altındadır: her koşunun düzeltme istemi, düzeltme raporu, farkı ve son
+metni; sayılar `sonuc.json` dosyasındadır. Yeni kuralla yapılan koşu `zor-1-kural` klasöründedir.
 
 ## Sınırlar
 

@@ -16,6 +16,9 @@ and edit the text.
 that ships with the package): four of five reviewers answered and the editor proposed nine items. In this one the
 editor explains why it kept a command suggested by two reviewers out of the plan. Nothing is applied until you choose.*
 
+[![Ahmopasha/theaipanel MCP server](https://glama.ai/mcp/servers/Ahmopasha/theaipanel/badges/score.svg)](https://glama.ai/mcp/servers/Ahmopasha/theaipanel)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/ahmopasha/theaipanel)
+
 > **Language:** the interface, messages, prompts and reports are Turkish only for now; command and option names are
 > English. The rest of the documentation is in Turkish. If an English version would be useful to you, say so in the
 > [first impression form](https://github.com/Ahmopasha/theaipanel/issues/new?template=ilk-izlenim.yml).

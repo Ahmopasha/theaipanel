@@ -61,6 +61,9 @@ class TestBuyumePayi(LoopBase):
         self.assertIn("Taslak şu an 8 kelime", istem)
         self.assertIn("en fazla 48 kelime", istem)
         self.assertIn("yeten en küçük değişiklikle", istem)
+        # Yazar bilgisi beklense de kesin yanlış ifade metinde bırakılmaz (22 Aralık 2026 ölçümünden sonra eklendi).
+        self.assertIn("Yazar bilgisi beklenen maddede de bilgi gerektirmeyen kısmı uygula", istem)
+        self.assertIn("yanına yalnızca not koyma", istem)
         tur = json.loads((run_dir / "tur-01" / "round.json").read_text(encoding="utf-8"))
         self.assertEqual(tur["growth"], {"before": 8, "after": 9, "budget": 48, "items": 1})
         self.assertNotIn("UYARI: düzeltme metni", "\n".join(self.out))
