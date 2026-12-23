@@ -101,12 +101,20 @@ okumaz; `integrate` ona ulaşmaz, panel ona yalnızca eklenti olarak kurulur. Ö
 [belgesine](https://www.kimi.com/code/docs/en/kimi-code-desktop/settings-and-extensions.html) göre becerileri ve MCP
 sunucularını terminaldeki `kimi` ile aynı yerden (`~/.kimi-code`) okur; eklentileri de ortaktır. Ona
 `theaipanel integrate --tools kimi` de yeter, eklenti de kurulabilir (aşağıdaki tablo); ikisinden birini seçin.
-Kimi Code masaüstünü gerçek uygulamada denemedik.
 
-Hangisinin sizde kurulu olduğunu şöyle anlarsınız: terminalde `kimi app` yazın. Kimi Code masaüstü açılıyorsa o
-kuruludur; `Could not open Kimi Code desktop` yazıyorsa kurulu değildir. Uygulamalar klasöründe adı yalnızca **Kimi**
-olan uygulama Work ve Chat sekmeli olandır (3.2.35 sürümünde baktık); `kimi app` onu açmaz. Bu uygulama da içinde
-Kimi Code'un motorunu çalıştırır, ama kendi ayar klasörüyle; terminaldeki `kimi` ile hiçbir şeyi paylaşmaz.
+Kimi Code masaüstünde `integrate` kurulumu şöyle görünür (1.8.0 sürümünde, 2026-12-23): mesaj kutusuna `/` yazınca
+`theaipanel` **Skills** başlığı altında çıkar. **Settings → Plugins** sayfasında çıkmaz; `integrate` eklenti kurmadığı
+için bu beklenen durumdur. Panelin MCP sunucusu da arayüzde bir listede görünmez, çünkü bu uygulamada `mcp.json`
+dosyasındaki sunucuları gösteren bir sayfa yoktur: ayar sekmeleri arasında MCP yoktur, `/` menüsünde de yalnızca
+Commands ve Skills başlıkları vardır. Sunucu kayıtlıdır ve bir oturumda araçları çağrılınca kullanılır; terminalde
+`kimi` içinde `/mcp` yazarak aynı kaydı görebilirsiniz. Sunucunun masaüstündeki bir oturumda bağlandığını ayrıca
+görmedik; aynı kayıt terminaldeki Kimi Code 2.11.0'da bağlandı.
+
+Hangisinin sizde kurulu olduğunu şöyle anlarsınız: Uygulamalar klasöründe adı **Kimi Code** olan uygulama Kimi Code
+masaüstüdür ve terminalde `kimi app` yazınca açılır (kurulu değilse komut `Could not open Kimi Code desktop` yazar).
+Adı yalnızca **Kimi** olan uygulama Work ve Chat sekmeli olandır (3.2.35 sürümünde baktık); `kimi app` onu açmaz. Bu
+uygulama da içinde Kimi Code'un motorunu çalıştırır, ama kendi ayar klasörüyle; terminaldeki `kimi` ile hiçbir şeyi
+paylaşmaz.
 
 | Araç | Kurulum | Kaldırma |
 |---|---|---|
@@ -126,7 +134,7 @@ Kimi Code'un motorunu çalıştırır, ama kendi ayar klasörüyle; terminaldeki
 | Codex masaüstü | **Plugins** sayfasında **Ahmopasha** başlığı altında The AI Panel ve TheAIWorkers çıkar; eklentiyi açıp **+** ile kurarsınız. | Terminalde eklenen pazarın uygulamada göründüğü görüldü (Codex 0.177.4, 2026-12-23). + ile kurmak [OpenAI belgesinden](https://developers.openai.com/codex/plugins); pazarı arayüzden eklemeyi denemedik. |
 | Antigravity masaüstü | **Plugins → Installed** altında görünür; kaldırmak için eklentinin ⋮ menüsünden **Uninstall**. Uygulamanın Marketplace sekmesi yalnızca resmî pazarı gösterir; kendi depomuzdaki eklenti arayüzden kurulamaz. | Kurulum komutu denendi (1.6.2). Arayüz adımları [Antigravity belgesinden](https://antigravity.google/docs/plugins); uygulamada ayrıca bakmadık. |
 | Kimi masaüstü (Work ve Chat sekmeli) | **Plugins → Personal** sekmesinde; güncelleme için aynı yerdeki Update düğmesi. | Önceki sürümlerde denendi. |
-| Kimi Code masaüstü (`kimi app`) | **Settings → Plugins** altında. Eklentinin becerisi `/skill:theaipanel:theaipanel` adıyla çağrılır (`integrate` kopyası `/skill:theaipanel`). | Eklenti tanımı (`plugin/kimi.plugin.json`) terminaldeki Kimi Code ile, yalıtılmış bir ayar klasöründe denendi (2026-12-23): 2.9.0 ile yerel klasörden, 2.11.0 ile yukarıdaki GitHub adresinden kuruldu; ikisinde de tanım kabul edildi, beceri bulundu, MCP sunucusu bağlandı. Masaüstü uygulamasının arayüzü **denenmedi**; uygulama o gün kurulu değildi, adımlar [Kimi belgesinden](https://www.kimi.com/code/docs/en/kimi-code-desktop/settings-and-extensions.html). |
+| Kimi Code masaüstü (`kimi app`) | **Settings → Plugins** altında. Eklentinin becerisi `/skill:theaipanel:theaipanel` adıyla çağrılır (`integrate` kopyası `/skill:theaipanel`). | Eklenti tanımı (`plugin/kimi.plugin.json`) terminaldeki Kimi Code ile, yalıtılmış bir ayar klasöründe denendi (2026-12-23): 2.9.0 ile yerel klasörden, 2.11.0 ile yukarıdaki GitHub adresinden kuruldu; ikisinde de tanım kabul edildi, beceri bulundu, MCP sunucusu bağlandı. Eklentinin masaüstü uygulamasının arayüzünden kurulumu (Install custom plugin) **denenmedi**; adımlar [Kimi belgesinden](https://www.kimi.com/code/docs/en/kimi-code-desktop/settings-and-extensions.html). |
 
 **Güncelleme:** `theaipanel update` Claude Code, Codex ve Antigravity eklentilerini kendisi yeniler (önce gösterir, bir kez sorar). Claude Code'da pazar yerini yenileyip eklentiyi günceller; Codex'te `codex plugin marketplace upgrade` kurulu eklentiyi de yeniler; Antigravity'de eklentiyi Claude Code'un ya da Codex'in yenilenen kopyasından `agy plugin install <klasör>` ile yeniden kurar (var olanın yerine geçer). `agy plugin import claude` kullanmaz, çünkü o komut Claude Code'daki bütün eklentileri Antigravity'ye aktarır. Antigravity eklentisini indirdiğiniz bir klasörden kurduysanız ve Claude Code'da da Codex'te de eklenti yoksa, komut bunu söyler; depoyu yeniden indirip `agy plugin install <depo>/plugin` çalıştırın. Kimi masaüstünde eklentiyi güncelleyen bir komut yoktur: Plugins sayfasındaki Update düğmesi eklentiyi, Kimi'ye kaydedildiği kaynak klasörden yeniden kopyalar ve o klasördeki sürüm kurulu olandan farklıysa görünür. `theaipanel update` bu kaynak klasördeki beceri dosyasını ve sürüm numarasını yeniler (yalnızca bu iki dosya; Kimi'nin kurulu kopyasına dokunmaz), size **Plugins → Personal** sekmesinde Update'e basmak kalır. Yukarıdaki cümleyi Kimi'ye yalnızca ilk kurulumda söylersiniz; kaynak klasörü silerseniz ya da eklentiyi pazardan kaldırırsanız bir kez daha. Kimi'de eskiyen yalnızca beceri metnidir; eklenti kurulu `theaipanel` komutunu çağırdığından program günceldir. Kimi Code eklentisini (terminaldeki `kimi` ve `kimi app`) `update` yenileyemez, çünkü Kimi Code'da bunu yapan bir komut yoktur; eklenti eskiyse `update` yeniden kurma komutunu yazar (`/plugins install <aynı adres>`). Denenen sürümler (2026-12-22): Claude Code 2.1.355, Codex 0.177.4, Antigravity 1.6.2.
 
