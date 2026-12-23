@@ -69,6 +69,25 @@ class TestUninstall(unittest.TestCase):
             {"version": 1, "plugins": [{"id": "theaipanel", "enabled": True}, {"id": "kimi-pdf", "enabled": True}]}))
         self.assertIn("Kimi Code: oturumda /plugins remove theaipanel", kaldir.eklenti_komutlari())
 
+    def test_claude_account_plugin_and_removed_kimi_plugin_hints(self):
+        self.assertEqual(kaldir.eklenti_komutlari(), [])
+        kok = self.ev / ".claude" / "plugins" / "synced" / "kurulus_hesap"
+        (kok / "theaipanel" / ".claude-plugin").mkdir(parents=True)
+        (kok / "manifest.json").write_text(json.dumps({"plugins": [{"name": "theaipanel"}]}))
+        satir = next(s for s in kaldir.eklenti_komutlari() if s.startswith("Claude (hesabınızdaki eklenti)"))
+        self.assertIn("Plugins sayfasında theaipanel", satir)
+        self.assertIn("Remove", satir)
+        self.assertNotIn("plugin uninstall", "\n".join(kaldir.eklenti_komutlari()), "kurulum kaydı yok")
+        # Kimi (Work ve Chat sekmeli) uygulamasında kaldırılmış eklentinin klasörü kalmışsa ipucu yazılmaz.
+        eklentiler = self.ev.joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon",
+                                      "runtime", "kimi-code", "home", "plugins")
+        (eklentiler / "managed" / "theaipanel@theaipanel").mkdir(parents=True)
+        (eklentiler / "installed.json").write_text(json.dumps({"version": 1, "plugins": [{"id": "kimi-pdf"}]}))
+        self.assertNotIn("Kimi masaüstü", "\n".join(kaldir.eklenti_komutlari()))
+        (eklentiler / "installed.json").write_text(json.dumps(
+            {"version": 1, "plugins": [{"id": "theaipanel@theaipanel"}]}))
+        self.assertIn("Kimi masaüstü: Plugins sayfasından kaldırın", kaldir.eklenti_komutlari())
+
     def test_old_marketplace_install_is_named_as_such(self):
         # Eski pazar adıyla kurulmuş eklenti yalnızca o adla kaldırılır; satır bunu ve yeni adı söyler.
         (self.ev / ".claude" / "plugins").mkdir(parents=True)

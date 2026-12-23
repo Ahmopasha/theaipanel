@@ -30,7 +30,8 @@ This repository is a plugin marketplace named `ahmopasha`. After `pipx install t
 |---|---|
 | Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, then `/plugin install theaipanel@ahmopasha` |
 | Codex | `codex plugin marketplace add Ahmopasha/theaipanel`, then `codex plugin add theaipanel@ahmopasha` |
-| Antigravity | with the Claude Code plugin installed: `agy plugin import claude` |
+| Claude desktop app | no terminal: **Plugins** page → **Add** → **Add marketplace** → `Ahmopasha/theaipanel` → the **+** next to The AI Panel |
+| Antigravity (inside the Gemini desktop app) | `agy plugin install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` (needs git) |
 | Kimi Code (terminal `kimi` and the `kimi app` desktop) | in a session: `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` |
 
 Start a new session afterwards. If you installed the plugin earlier as `theaipanel@theaipanel`, it keeps working in

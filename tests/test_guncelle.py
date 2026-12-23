@@ -349,7 +349,7 @@ class TestAkis(unittest.TestCase):
         self._eklenti_kopyasi(self.ev / ".gemini" / "config" / "plugins" / "theaipanel", "0.12.1")
         _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
         self.assertIn("güncelleyemedikleri", metin)
-        self.assertIn("agy plugin install <depo>/plugin", metin)
+        self.assertIn("agy plugin install https://github.com/Ahmopasha/theaipanel/tree/main/plugin`", metin)
         self.assertFalse([c for c in self.cagrilar if "plugin" in c])
 
     def test_current_antigravity_and_kimi_get_no_line(self):
@@ -394,6 +394,41 @@ class TestAkis(unittest.TestCase):
         self.assertIn("Kimi masaüstü (theaipanel, şu an 0.6.4)", metin)
         self.assertIn("kaynak klasör bulunamadı", metin)
         self.assertIn("Update", metin)
+
+    def test_kimi_desktop_folder_left_behind_after_removal_is_not_reported(self):
+        # Kimi eklentiyi kaldırınca klasörü diskte bırakabiliyor; kayıtta yoksa kurulu sayılmaz (2026-12-23'te görüldü).
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        eklentiler = self.ev.joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon",
+                                      "runtime", "kimi-code", "home", "plugins")
+        kimi = eklentiler / "managed" / "theaipanel@theaipanel"
+        kimi.mkdir(parents=True)
+        (kimi / "kimi.plugin.json").write_text(json.dumps({"version": "0.6.4"}))
+        (eklentiler / "installed.json").write_text(json.dumps({"version": 1, "plugins": [{"id": "kimi-pdf"}]}))
+        self.assertEqual(guncelle.kimi_masaustu_eklentileri(), {})
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertNotIn("Kimi masaüstü", metin)
+        (eklentiler / "installed.json").write_text(json.dumps(
+            {"version": 1, "plugins": [{"id": "x", "root": str(kimi)}, {"id": "kimi-pdf"}]}))
+        self.assertEqual(guncelle.kimi_masaustu_eklentileri(), {"theaipanel": "0.6.4"})
+        (eklentiler / "installed.json").write_text("{bozuk")            # okunamayan kayıt: eskisi gibi klasöre güvenilir
+        self.assertEqual(guncelle.kimi_masaustu_eklentileri(), {"theaipanel": "0.6.4"})
+
+    def test_claude_account_plugin_gets_a_note_only_when_it_is_behind(self):
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        kok = self.ev / ".claude" / "plugins" / "synced" / "kurulus_hesap"
+        (kok / "theaipanel" / ".claude-plugin").mkdir(parents=True)
+        (kok / "manifest.json").write_text(json.dumps({"plugins": [{"name": "theaipanel"}]}))
+        bildirim = kok / "theaipanel" / ".claude-plugin" / "plugin.json"
+        bildirim.write_text(json.dumps({"name": "theaipanel", "version": "0.12.1"}))
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertIn("Claude hesabınızdaki eklenti (theaipanel, bu bilgisayardaki kopya 0.12.1)", metin)
+        self.assertIn("Check for updates", metin)
+        self.assertFalse([c for c in self.cagrilar if "plugin" in c], "bu kopya için komut çalıştırılmaz")
+        bildirim.write_text(json.dumps({"name": "theaipanel", "version": "0.12.2"}))
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertNotIn("Claude hesabınızdaki eklenti", metin)
 
     def _kimi(self, kurulu: str, kaynak: str, beceri: str = "---\nname: theaipanel\n---\neski\n"):
         """Kimi masaüstü: kurulu kopya, pazar kaydı ve kaydın gösterdiği kaynak klasör."""

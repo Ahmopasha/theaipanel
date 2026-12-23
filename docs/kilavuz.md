@@ -115,6 +115,9 @@ eklenir: aracın ne zaman ve nasıl paneli çağıracağını anlatan bir **bece
 sunan **MCP sunucusu**. Kurulum projeye değil kullanıcıya yapılır: bir kez kurarsınız, o araçta açtığınız her projede
 çalışır.
 
+**Kendi uygulamanız için adım adım kurulum** (Claude, ChatGPT, Gemini, Kimi, VS Code):
+[docs/uygulamalar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/uygulamalar.md). Aşağıdaki tablolar aynı bilginin özetidir.
+
 Bu iki parçayı kurmanın iki yolu vardır. Bir araçta **yalnızca birini** kullanın; ikisi birden kuruluysa panel o
 araçta iki kez görünür.
 
@@ -131,8 +134,8 @@ uygulamada denendiği: [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel
 (kurulum ve MCP ayar şablonlarıyla; kaynağı `agensi/` klasöründe). TheAIWorkers'ın becerisi:
 [Agensi](https://www.agensi.io/skills/theaiworkers-multi-model-code-team). İki durumda da `theaipanel` ya da `theaiworkers` programının kurulu olması gerekir.
 
-**Masaüstü uygulamasından kullananlar için: eklenti olarak.** Claude Code, Codex, Antigravity ve Kimi masaüstü için
-panel bir eklenti olarak kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır
+**Masaüstü uygulamasından kullananlar için: eklenti olarak.** Claude, ChatGPT (Codex bölümü), Gemini (Antigravity
+bölümü) ve Kimi masaüstü uygulamaları için panel bir eklenti olarak kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır
 (`theaipanel` komutu yine kurulu olmalı). Claude masaüstünde eklenti uygulamanın içinden, terminal açmadan eklenir;
 öteki araçlarda kurulum komutu terminalde bir kez çalıştırılır, sonrası uygulamanın arayüzündedir.
 
@@ -140,8 +143,8 @@ panel bir eklenti olarak kurulur; aracın Plugins sayfasında görünür ve arac
 |---|---|
 | Claude masaüstü (terminalsiz) | **Plugins** sayfası → **Add** → **Add marketplace** → `Ahmopasha/theaipanel` yazın → "From your marketplaces" altında The AI Panel'in yanındaki **+**. Eklenti Claude hesabınıza kaydedilir; Code sekmesinde ve Cowork'te kullanılır, terminaldeki Claude Code'a da kendiliğinden gelir. Bu yolu seçtiyseniz Claude Code için `integrate` çalıştırmayın ve eklentiyi terminalden ayrıca kurmayın. |
 | Claude Code (terminalden) | `claude plugin marketplace add Ahmopasha/theaipanel`, sonra `claude plugin install theaipanel@ahmopasha` (bir oturumun içinde aynı komutlar `/plugin ...` diye yazılır). Bu kurulum yalnızca o bilgisayarda kalır. |
-| Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@ahmopasha`. Codex masaüstünde: **Plugins** sayfasında **Ahmopasha** başlığı. |
-| Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude`. **Bilinen sınır:** Antigravity masaüstü bugün karar pencerelerini göstermiyor ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)); başlatma ve kararları `theaipanel ui` üzerinden verin. |
+| Codex (ChatGPT masaüstü uygulamasının Codex bölümü) | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@ahmopasha`. Uygulamada: **Plugins** sayfasında **Ahmopasha** başlığı. Uygulamada pazarı terminalsiz eklemek için **Plugins → Add → Add a marketplace** de vardır (Source: `Ahmopasha/theaipanel`); menüde gördük, denemedik. |
+| Antigravity (Gemini masaüstü uygulamasının Antigravity bölümü) | `agy plugin install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` (git kurulu olmalı). Uygulamada **Antigravity → Plugins → Installed** altında görünür. Antigravity'de kendi pazarınızı ekleme yolu yoktur; her eklenti böyle tek tek kurulur. **Bilinen sınır:** Antigravity masaüstü bugün karar pencerelerini göstermiyor ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)); başlatma ve kararları `theaipanel ui` üzerinden verin. |
 | VS Code (1.151+, Copilot sohbeti) | Ayarlara `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ekleyin, sonra sohbetteki eklenti listesinden `theaipanel` kurun. Ayrıntı: aşağıdaki «VS Code» bölümü. |
 | Kimi Code (terminaldeki `kimi` ve `kimi app` masaüstü) | bir oturumda `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` |
 | Kimi masaüstü (Work ve Chat sekmeli uygulama) | [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-masaüstü-uygulamaları-için) |

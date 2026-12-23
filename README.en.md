@@ -110,16 +110,24 @@ With real CLIs: `theaipanel doctor` → `theaipanel setup --force` → `theaipan
 ## Using it from agent tools
 
 This repository is a plugin marketplace named `ahmopasha`. First install the panel itself with
-`pipx install theaipanel`, then in Claude Code run `/plugin marketplace add Ahmopasha/theaipanel` and
-`/plugin install theaipanel@ahmopasha` (Codex: `codex plugin marketplace add Ahmopasha/theaipanel`,
-`codex plugin add theaipanel@ahmopasha`).
+`pipx install theaipanel` (once, in a terminal), then add the plugin to the app you use:
+
+| App | Add the plugin |
+|---|---|
+| Claude desktop app | No terminal: **Plugins** page → **Add** → **Add marketplace** → `Ahmopasha/theaipanel` → the **+** next to The AI Panel. Use it from the Code tab or Cowork. |
+| Claude Code (terminal only) | `theaipanel integrate --tools claude` |
+| ChatGPT desktop app (Codex) | `codex plugin marketplace add Ahmopasha/theaipanel`, then `codex plugin add theaipanel@ahmopasha`. The app also has **Plugins → Add → Add a marketplace** (Source: `Ahmopasha/theaipanel`); we saw the form but have not submitted it. |
+| Gemini desktop app (Antigravity) | `agy plugin install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` (needs git) |
+| Kimi Code | `theaipanel integrate --tools kimi`, or as a plugin: `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` |
+
+Step by step for each app, in Turkish: [docs/uygulamalar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/uygulamalar.md).
 
 There are two ways to connect the panel to a tool; use only one per tool, or the panel shows up twice there.
 
 | You use the tool from | Way | Where it shows in the tool |
 |---|---|---|
 | the terminal | `theaipanel integrate` | in the Skills and MCP server lists. Not on the Plugins page: `integrate` installs a skill file and an MCP server registration, not a plugin. |
-| its desktop app | the plugin (commands above, run once in a terminal) | on the Plugins page |
+| its desktop app | the plugin (table above) | on the Plugins page |
 
 `integrate` skips a tool where the panel is already installed as a plugin and says why
 (`theaipanel integrate --tools <tool> --force` installs anyway). Per-app details, in Turkish:

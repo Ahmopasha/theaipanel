@@ -232,6 +232,58 @@ class TestEntegre(unittest.TestCase):
         for arac in entegre.ARAC_SIRASI:                          # panelin eklentisi kardeş ürünü engellemez
             self.assertEqual(entegre.kurulu_eklentiler(arac, kardes), [], arac)
 
+    # --- Claude hesabına eklenen eklenti: kurulum kaydı olmaz, Claude Code onu <ad>@synced diye yükler ---
+
+    def hesap_eklentisi(self, yer="synced", ad="theaipanel", surum="0.13.3", klasor=True):
+        """Claude hesabından gelen eklentinin diskteki izi (2026-12-24'te görülen düzen)."""
+        if yer == "synced":
+            kok = self.ev / ".claude" / "plugins" / "synced" / "kurulus_hesap"
+            eklenti, girdi = kok / ad, {"pluginId": "plugin_01", "name": ad, "version": "0001"}
+        else:
+            kok = self.ev.joinpath("Library", "Application Support", "Claude", "local-agent-mode-sessions", "hesap",
+                                   "kurulus", "rpm")
+            eklenti, girdi = kok / "plugin_01", {"id": "plugin_01", "name": ad}
+        kok.mkdir(parents=True, exist_ok=True)
+        (kok / "manifest.json").write_text(json.dumps({"plugins": [girdi, {"pluginId": "plugin_02", "id": "plugin_02",
+                                                                           "name": "baska"}]}))
+        if klasor:
+            (eklenti / ".claude-plugin").mkdir(parents=True)
+            (eklenti / ".claude-plugin" / "plugin.json").write_text(json.dumps({"name": ad, "version": surum}))
+        return kok
+
+    def test_plugin_added_to_the_claude_account_is_found_without_an_install_record(self):
+        self.assertIsNone(entegre.claude_hesap_eklentisi("theaipanel"))
+        self.hesap_eklentisi("masaustu", surum="0.13.2")
+        self.assertEqual(entegre.claude_hesap_eklentisi("theaipanel"), ("masaustu", "0.13.2"))
+        self.hesap_eklentisi("synced")                    # terminaldeki Claude Code'un indirdiği kopya önce gelir
+        self.assertEqual(entegre.claude_hesap_eklentisi("theaipanel"), ("synced", "0.13.3"))
+        self.assertEqual(entegre.kurulu_eklentiler("claude"), ["theaipanel@synced"])
+        self.assertIsNone(entegre.claude_hesap_eklentisi("theaiworkers"))
+        self.assertIsNone(entegre.claude_hesap_eklentisi("baska"), "bildirimde adı var ama klasörü yok")
+        self.eklenti_kur("claude")                        # terminalden kurulan da varsa ikisi birlikte yazılır
+        self.assertEqual(entegre.kurulu_eklentiler("claude"), ["theaipanel@ahmopasha", "theaipanel@synced"])
+
+    def test_account_plugin_turned_off_or_unreadable_counts_as_none(self):
+        kok = self.hesap_eklentisi("synced")
+        (self.ev / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": {"theaipanel@synced": False}}))
+        self.assertEqual(entegre.kurulu_eklentiler("claude"), [], "kullanıcı bu bilgisayarda kapatmış")
+        (self.ev / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": ["liste"]}))
+        self.assertEqual(entegre.kurulu_eklentiler("claude"), ["theaipanel@synced"])
+        (kok / "manifest.json").write_text('{"plugins": "bozuk"}')
+        self.assertEqual(entegre.kurulu_eklentiler("claude"), [])
+        (kok / "manifest.json").write_text("{bozuk")
+        self.assertEqual(entegre.kurulu_eklentiler("claude"), [])
+
+    def test_claude_is_skipped_when_the_plugin_comes_from_the_account(self):
+        self.hesap_eklentisi("synced")
+        kod, cikti = self.calistir(["claude"])
+        self.assertEqual(kod, 0)
+        self.assertIn("theaipanel@synced", cikti)
+        self.assertIn("hesabınıza eklediğiniz eklenti", cikti)
+        self.assertIn("theaipanel integrate --tools claude --force", cikti)
+        self.assertFalse((self.ev / ".claude" / "skills").exists())
+        self.assertFalse(self.gunluk.exists() and "mcp add" in self.gunluk.read_text())
+
     def test_unreadable_plugin_records_count_as_no_plugin(self):
         (self.ev / ".claude" / "plugins").mkdir(parents=True)
         (self.ev / ".claude" / "plugins" / "installed_plugins.json").write_text("{bozuk")
@@ -316,7 +368,11 @@ class TestEntegre(unittest.TestCase):
         kardes = entegre.Urun("theaiworkers", lambda: None, "theaiworkers")
         self.assertIn("codex plugin add theaiworkers@ahmopasha", entegre.eklenti_adimi("codex", kardes))
         self.assertIn("plugin-workers", entegre.eklenti_adimi("agy", kardes))
-        self.assertIn("<depo>/plugin`", entegre.eklenti_adimi("agy"))
+        self.assertIn("agy plugin install https://github.com/Ahmopasha/theaipanel/tree/main/plugin`",
+                      entegre.eklenti_adimi("agy"))
+        self.assertIn("agy plugin install https://github.com/Ahmopasha/theaipanel/tree/main/plugin-workers`",
+                      entegre.eklenti_adimi("agy", kardes))
+        self.assertIn("Add marketplace", entegre.eklenti_adimi("claude"))       # terminalsiz yol önce yazılır
         self.assertIn("/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin`",
                       entegre.eklenti_adimi("kimi"))
         self.assertIn("/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin-workers`",

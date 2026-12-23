@@ -363,15 +363,43 @@ def kimi_code_eklentisi(ad: str) -> tuple[str, str | None] | None:
                                     ("kimi.plugin.json", ".kimi-plugin/plugin.json"))
 
 
+def kimi_masaustu_klasorleri(ad: str) -> list[pathlib.Path]:
+    """Kimi masaüstü uygulamasında (Work ve Chat sekmeli) KURULU eklentimizin klasörleri. Uygulama eklentiyi
+    kaldırınca plugins/managed/<ad>@<pazar> klasörünü diskte bırakabiliyor (2026-12-23'te görüldü: kayıt silinmiş,
+    0.6.4 klasörü duruyordu); bu yüzden klasörün yanında uygulamanın kaydına (plugins/installed.json) da bakılır.
+    Kayıt dosyası yoksa ya da okunamıyorsa eskisi gibi yalnızca klasöre güvenilir."""
+    kok = _kimi_kok().joinpath("runtime", "kimi-code", "home", "plugins")
+    try:
+        klasorler = sorted(k for k in kok.joinpath("managed").glob(f"{ad}@*") if k.is_dir())
+    except OSError:
+        return []
+    try:
+        kayit = json.loads(kok.joinpath("installed.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return klasorler
+    girdiler = kayit.get("plugins") if isinstance(kayit, dict) else None
+    if not isinstance(girdiler, list):
+        return klasorler
+    kayitli = set()
+    for e in girdiler:
+        if isinstance(e, dict):
+            kayitli.add(str(e.get("id") or ""))
+            kayitli.add(pathlib.PurePath(str(e.get("root") or "")).name)
+    return [k for k in klasorler if k.name in kayitli or ad in kayitli]
+
+
+def claude_hesap_eklentileri() -> dict[str, tuple[str, str | None]]:
+    """Claude hesabına eklenmiş eklentilerimiz: {ad: (nerede görüldü, sürüm)} (bkz. entegre.claude_hesap_eklentisi).
+    Bu kopyayı Claude kaynağından kendisi günceller; bu komut yenileyemez."""
+    from .entegre import claude_hesap_eklentisi
+    return {ad: bulunan for ad in AILE if (bulunan := claude_hesap_eklentisi(ad))}
+
+
 def kimi_masaustu_eklentileri() -> dict[str, str | None]:
     """Kimi masaüstü uygulamasına kurulu eklentilerimiz: {ad: sürüm} (uygulamanın yönettiği kopyadan)."""
-    kok = _kimi_kok().joinpath("runtime", "kimi-code", "home", "plugins", "managed")
     sonuc: dict[str, str | None] = {}
     for ad in AILE:
-        try:
-            klasorler = sorted(kok.glob(f"{ad}@*"))
-        except OSError:
-            continue
+        klasorler = kimi_masaustu_klasorleri(ad)
         if klasorler:
             surumler = [s for s in (_bildirim_surumu(k, ("kimi.plugin.json",)) for k in klasorler) if s]
             sonuc[ad] = max(surumler, key=surum_demeti) if surumler else None
@@ -386,11 +414,7 @@ def kimi_kaynaklari() -> dict[str, tuple[pathlib.Path, str | None]]:
     kok = _kimi_kok()
     sonuc: dict[str, tuple[pathlib.Path, str | None]] = {}
     for ad in AILE:
-        try:
-            kurulular = sorted(kok.joinpath("runtime", "kimi-code", "home", "plugins", "managed").glob(f"{ad}@*"))
-        except OSError:
-            continue
-        for kurulu in kurulular:
+        for kurulu in kimi_masaustu_klasorleri(ad):
             pazar = kurulu.name.split("@", 1)[1]
             try:
                 kayit = json.loads((kok / "plugin-market" / pazar / f"{ad}.json").read_text(encoding="utf-8"))
@@ -458,6 +482,7 @@ def elle_kalanlar(yeni: dict | None = None, agy_elle: dict[str, str] | None = No
     satirlar = []
     kimi = kimi_masaustu_eklentileri()
     kimi_kaynak = kimi_kaynaklari()
+    claude_hesap = claude_hesap_eklentileri()
 
     def var_mi(kosul) -> bool:
         try:
@@ -466,10 +491,23 @@ def elle_kalanlar(yeni: dict | None = None, agy_elle: dict[str, str] | None = No
             return False
     for ad in AILE:
         if ad in (agy_elle or {}):
-            satirlar.append(_(f"Antigravity ({ad}): {agy_elle[ad]}; depoyu indirip `agy plugin install <depo>/"
-                              f"{'plugin' if ad == 'theaipanel' else 'plugin-workers'}` ile yeniden kurun",
-                              f"Antigravity ({ad}): {agy_elle[ad]}; download the repository and install it again with "
-                              f"`agy plugin install <repo>/{'plugin' if ad == 'theaipanel' else 'plugin-workers'}`"))
+            adres = (f"https://github.com/Ahmopasha/theaipanel/tree/main/"
+                     f"{'plugin' if ad == 'theaipanel' else 'plugin-workers'}")
+            satirlar.append(_(f"Antigravity ({ad}): {agy_elle[ad]}; `agy plugin install {adres}` ile yeniden kurun",
+                              f"Antigravity ({ad}): {agy_elle[ad]}; install it again with `agy plugin install "
+                              f"{adres}`"))
+        hesap = claude_hesap.get(ad)
+        son = ((yeni or {}).get(ad) or {}).get("surum")
+        if hesap is not None and not (hesap[1] and son and _kiyas(hesap[1], son) >= 0):
+            satirlar.append(_(
+                f"Claude hesabınızdaki eklenti ({ad}, bu bilgisayardaki kopya {hesap[1] or '?'}): Claude bunu "
+                f"kaynağından kendisi günceller, bu komut yenileyemez. Beklemeden almak için Claude uygulamasında "
+                f"Plugins sayfasında pazarın Check for updates seçeneğini kullanın; terminaldeki Claude Code yeni "
+                f"sürümü bir sonraki açılışında indirir.",
+                f"The plugin on your Claude account ({ad}, the copy on this computer is {hesap[1] or '?'}): Claude "
+                f"updates it from its source itself; this command cannot refresh it. To get it without waiting, use "
+                f"the marketplace's Check for updates on the Plugins page of the Claude app; Claude Code in the "
+                f"terminal downloads the new version the next time it starts."))
         if ad in kimi and ad not in (kimi_adimli or set()):
             son = ((yeni or {}).get(ad) or {}).get("surum")
             kaynak_surumu = (kimi_kaynak.get(ad) or (None, None))[1]
@@ -778,6 +816,9 @@ def calistir(cfg: dict, *, sadece_bak: bool = False, evet: bool = False, girdi=i
                               ("Antigravity", antigravity_eklentileri())):
         for anahtar, surum in eklentiler.items():
             out(_(f"  {marka} eklentisi {anahtar}: {surum or '?'}", f"  {marka} plugin {anahtar}: {surum or '?'}"))
+    for ad, (_yer, surum) in claude_hesap_eklentileri().items():
+        out(_(f"  Claude hesabınızdaki eklenti {ad}: {surum or '?'} (Claude kendisi günceller)",
+              f"  Plugin on your Claude account {ad}: {surum or '?'} (Claude updates it itself)"))
     out("\n" + _("Sizde kalan: açık ajan oturumlarını (Claude Code, Codex, Antigravity, Kimi, VS Code sohbeti) ve "
                  "açıksa `theaipanel ui`'ı kapatıp yeniden açın; çalışan MCP sunucuları eski sürümle çalışmaya "
                  "devam eder.",

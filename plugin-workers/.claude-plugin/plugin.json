@@ -8,6 +8,7 @@
   "homepage": "https://github.com/Ahmopasha/theaipanel",
   "repository": "https://github.com/Ahmopasha/theaipanel",
   "license": "MIT",
+  "icon": "./assets/icon.png",
   "keywords": [
     "code",
     "multi-model",

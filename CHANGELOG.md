@@ -4,6 +4,72 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [0.13.4] - 2026-12-24
+
+Paneli kullandığınız uygulamaya nasıl ekleyeceğiniz artık tek sayfada, uygulama başına adım adım yazıyor. Claude
+uygulamasının Plugins sayfasından hesabınıza eklediğiniz eklentiyi `integrate`, `update` ve `uninstall` tanır.
+Antigravity (Gemini masaüstü) eklentisi GitHub adresinden tek komutla kurulur. TheAIWorkers programı (0.1.4) ve VS Code
+eklentileri (0.1.1) değişmedi; `theaiworkers integrate` aynı çekirdeği kullandığından aynı düzeltmeleri alır.
+
+### Eklendi
+- **Uygulama başına kurulum sayfası:** [docs/uygulamalar.md](docs/uygulamalar.md). Claude, ChatGPT (Codex), Gemini
+  (Antigravity), Kimi Code, Kimi ve VS Code için ayrı, kısa bölümler: her biri `pipx install theaipanel` adımıyla
+  başlar, TheAIWorkers'ın adımını ayrıca verir, kurulumun nerede görüneceğini ve hangi adımı gerçek uygulamada
+  gördüğümüzü söyler. README'deki tablodan her uygulamanın bölümüne doğrudan gidilir; README.en.md'ye uygulama başına
+  kısa bir tablo eklendi. Ayrıntılar `docs/ajanlar.md` sayfasında kaldı.
+- **Claude masaüstünden terminalsiz eklenti kurulumu** (`integrate`'in yazdığı adımda da): Plugins sayfası → Add →
+  Add marketplace → `Ahmopasha/theaipanel` → eklentinin yanındaki +.
+- **Claude eklenti tanımında `icon` alanı** (`plugin/` ve `plugin-workers/`; simge dosyası zaten pakette). Claude
+  Code'un belgesine göre bu alan yalnızca Anthropic'in eklenti dizinindeki liste içindir ve Claude Code onu yüklerken
+  yok sayar. Claude uygulaması, kendi pazarından eklenen eklentiyi genel bir fiş simgesiyle gösteriyor; bunu
+  değiştirmenin belgelenmiş bir yolu yok, bu alanın uygulamadaki görünümü değiştirip değiştirmeyeceğini bilmiyoruz.
+
+### Değişti
+- **Antigravity eklentisi GitHub adresinden kurulur:**
+  `agy plugin install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` (TheAIWorkers için adresin sonu
+  `plugin-workers`). Belgelerdeki ve komut çıktılarındaki "önce Claude Code eklentisi, sonra `agy plugin import
+  claude`" ve "depoyu indirin" adımlarının yerini aldı. Belgeler Antigravity'ye Gemini masaüstü uygulamasından
+  nasıl ulaşıldığını ve Antigravity'de kendi pazarını ekleme yolu olmadığını da söyler.
+
+### Düzeltildi
+- **`integrate`, Claude hesabınıza eklediğiniz eklentiyi görmüyordu.** Bu eklentinin `installed_plugins.json` içinde
+  kaydı olmaz; `integrate` Claude Code'a bir de beceri ve MCP kaydı kurar, panel iki kez görünürdü. Artık Claude
+  Code'un indirdiği kopyaya (`~/.claude/plugins/synced/`) ve o yoksa Claude masaüstünün kendi kopyasına bakılır;
+  eklenti bulunursa araç atlanır ve nedeni yazılır (`theaipanel@synced`). Eklenti o bilgisayarda
+  `claude plugin disable theaipanel@synced` ile kapatılmışsa kurulu sayılmaz. Yalnızca okunur.
+- **`update` bu eklenti için bir şey söylemiyordu.** Bilgisayardaki kopya PyPI'daki sürümden eskiyse artık yazar:
+  Claude bu eklentiyi kaynağından kendisi günceller, `update` yenileyemez; beklemeden almak için Plugins sayfasında
+  pazarın Check for updates seçeneği.
+- **`uninstall` bu eklentinin nereden kaldırılacağını yazmıyordu.** Artık yazar: Claude uygulamasında Plugins
+  sayfasında eklentinin menüsünden Remove.
+- **Kimi (Work ve Chat sekmeli) uygulamasında kaldırılmış eklenti kurulu sanılıyordu.** Kimi eklentiyi kaldırınca
+  klasörünü diskte bırakabiliyor; `update` bu klasöre bakıp "Kimi masaüstü (theaipanel, şu an 0.6.4)" diye eski sürüm
+  uyarısı veriyor, `uninstall` de kaldırma ipucu yazıyordu. Artık klasör yalnızca Kimi'nin kayıt dosyasında
+  (`plugins/installed.json`) geçiyorsa kurulu sayılır. Kayıt dosyası yoksa ya da okunamıyorsa eskisi gibi klasöre
+  güvenilir.
+
+### Denendi
+- Bu Mac'te gerçek kurulumla, yalnızca okuyarak (24 Aralık 2026; Claude masaüstü 19.56994.1, Claude Code 2.1.357):
+  iki eklenti Claude uygulamasından hesaba eklendikten ve terminalde `claude` bir kez açıldıktan sonra
+  `theaipanel integrate --dry-run --tools claude` Claude Code'u `theaipanel@synced` diye atladı; düzeltmeden önce
+  aynı komut kurulum yapacağını söylüyordu. `theaipanel update --check` Kimi için yanlış uyarıyı artık vermiyor;
+  `theaipanel uninstall --dry-run` Claude hesabındaki eklentinin ipucunu yazıyor, Kimi ipucunu yazmıyor.
+- Claude hesabından gelen eklentinin diskteki düzeni belgelenmiş değil; bu Mac'te gördüğümüz düzene göre yazıldı.
+  Claude düzeni değiştirirse `integrate` eklentiyi göremeyebilir (o durumda eski davranışa döner). Windows ve Linux'ta
+  Claude masaüstünün veri klasörü alışılmış yerinde aranır; oralarda denenmedi.
+- Antigravity kurulumu yalıtılmış bir ev klasöründe denendi: `agy` 1.6.3 ve Gemini uygulamasının içindeki `agy`
+  1.5.31, iki eklentiyi de GitHub adresinden kurdu (birer beceri, birer MCP sunucusu). Gerçek uygulamada iki eklenti
+  Plugins → Installed altında görüldü; o kurulum indirilmiş klasörden yapılmıştı.
+- Gerçek uygulamalarda görülenler (kullanıcının ekranlarından): iki eklenti Claude uygulamasının Claude ve Code
+  sekmelerinde, ChatGPT uygulamasının Codex bölümünde, Kimi Code masaüstünde (1.8.0; Install custom plugin ile
+  GitHub adresinden) ve Kimi uygulamasının Work sekmesinde (3.2.35; sohbetten kurdurularak) kurulu göründü. Kimi'nin
+  Chat sekmesindeki Plugins sayfasında görünmediler. ChatGPT uygulamasında pazarı terminalsiz ekleme penceresi (Plugins → Add → Add a
+  marketplace) görüldü ve belgeye yazıldı, ama gönderilip denenmedi. **Görülmeyenler:** Claude'daki Remove ve Check
+  for updates adımları, Codex'te eklentiyi uygulamadan + ile kurmak, Antigravity'deki ⋮ menüsü; bunlar araçların belgelerinden yazıldı. Kimi Code
+  masaüstünde eklentinin becerisinin `/` listesindeki görünümü ve panelin MCP sunucusunun bir oturumda bağlanması da
+  henüz görülmedi.
+- Testler: `tests/test_entegre.py` (3 yeni), `tests/test_guncelle.py` (2 yeni), `tests/test_kaldir.py` (1 yeni).
+
 ## [0.13.3] - 2026-12-23
 
 `integrate` ile eklenti arasındaki ayrım artık komutun kendisinde ve belgelerde açık: `integrate` aracı terminalden

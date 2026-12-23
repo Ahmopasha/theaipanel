@@ -31,12 +31,15 @@ theaipanel 0.12.2 ya da daha yenisi gerekir; birlikte kurulur. Güncellemek içi
 
 Beceri Agensi'de de ücretsiz listeleniyor: [TheAIWorkers: Multi-Model Code Team](https://www.agensi.io/skills/theaiworkers-multi-model-code-team) (program ayrıca kurulur).
 
-Eklenti olarak (theaipanel eklentisinden ayrı kurulur):
+Eklenti olarak (theaipanel eklentisinden ayrı kurulur; her uygulama için adım adım:
+[uygulamalar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/uygulamalar.md)):
 
 | Araç | Eklentiyi kurmak |
 |---|---|
 | Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaiworkers@ahmopasha` |
-| Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaiworkers@ahmopasha` |
+| Claude masaüstü (terminalsiz) | **Plugins** sayfası → **Add** → **Add marketplace** → `Ahmopasha/theaipanel` → TheAIWorkers'ın yanındaki **+** |
+| Codex (ChatGPT masaüstü uygulamasının Codex bölümü) | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaiworkers@ahmopasha` |
+| Antigravity (Gemini masaüstü uygulamasının Antigravity bölümü) | `agy plugin install https://github.com/Ahmopasha/theaipanel/tree/main/plugin-workers` (git kurulu olmalı) |
 | VS Code | `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ayarı, sonra sohbetin eklenti listesinden `theaiworkers` |
 | Kimi Code | bir oturumda `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin-workers` |
 

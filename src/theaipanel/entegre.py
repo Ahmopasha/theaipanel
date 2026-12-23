@@ -127,10 +127,60 @@ def _json_sozluk(yol: pathlib.Path) -> dict:
     return veri if isinstance(veri, dict) else {}
 
 
+def claude_masaustu_kokleri() -> list[pathlib.Path]:
+    """Claude masaüstü uygulamasının veri klasörü adayları (macOS'ta görüldü; Windows ve Linux yolları uygulamanın
+    alışılmış yerleridir, orada denenmedi)."""
+    adaylar = [ev() / "Library" / "Application Support" / "Claude"]
+    if os.environ.get("APPDATA"):
+        adaylar.append(pathlib.Path(os.environ["APPDATA"]) / "Claude")
+    adaylar.append(ev() / ".config" / "Claude")
+    return adaylar
+
+
+def claude_hesap_eklentisi(ad: str) -> tuple[str, str | None] | None:
+    """Claude HESABINA eklenmiş eklenti (Claude uygulamasının ya da claude.ai'nin Plugins sayfasından): (nerede
+    görüldü, sürüm) ya da None. Yalnızca okur. Böyle bir eklentinin Claude Code'da kurulum kaydı olmaz
+    (installed_plugins.json boş kalır); Claude Code onu `<ad>@synced` adıyla yükler. İki yerde iz bırakır
+    (2026-12-24'te Claude Code 2.1.357 ve Claude masaüstü 19.56994.1 ile görüldü):
+      - "synced": ~/.claude/plugins/synced/<hesap>/manifest.json içinde plugins[].name ve yanında <ad>/ klasörü
+        (terminaldeki Claude Code'un indirdiği kopya);
+      - "masaustu": <Claude veri klasörü>/local-agent-mode-sessions/*/*/rpm/manifest.json içinde plugins[].name ve
+        yanında plugin_<kimlik>/ klasörü (masaüstü uygulamasının kopyası).
+    Kullanıcı eklentiyi bu bilgisayarda kapattıysa (settings.json: enabledPlugins["<ad>@synced"] = false) yok sayılır."""
+    etkinler = _json_sozluk(ev() / ".claude" / "settings.json").get("enabledPlugins")
+    if isinstance(etkinler, dict) and etkinler.get(f"{ad}@synced") is False:
+        return None
+
+    def bak(bildirimler, klasor_adi) -> list[str | None]:
+        """Eklentiyi içeren ilk bildirimdeki sürüm ([sürüm] ya da [None]); hiçbirinde yoksa boş liste."""
+        for bildirim in bildirimler:
+            kayitlar = _json_sozluk(bildirim).get("plugins")
+            for e in kayitlar if isinstance(kayitlar, list) else []:
+                if isinstance(e, dict) and e.get("name") == ad:
+                    klasor = bildirim.parent / klasor_adi(e)
+                    if klasor.is_dir():
+                        surum = _json_sozluk(klasor / ".claude-plugin" / "plugin.json").get("version")
+                        return [str(surum) if surum else None]
+        return []
+    try:
+        bulunan = bak(sorted((ev() / ".claude" / "plugins" / "synced").glob("*/manifest.json")), lambda e: ad)
+        if bulunan:
+            return "synced", bulunan[0]
+        for kok in claude_masaustu_kokleri():
+            bulunan = bak(sorted((kok / "local-agent-mode-sessions").glob("*/*/rpm/manifest.json")),
+                          lambda e: str(e.get("id") or "-"))
+            if bulunan:
+                return "masaustu", bulunan[0]
+    except (OSError, UnicodeError):
+        pass
+    return None
+
+
 def kurulu_eklentiler(arac: str, urun: Urun = PANEL) -> list[str]:
     """Ürünün bu araca EKLENTİ olarak kurulu kopyaları (aracın kendi verdiği adlarla; yoksa boş liste). Yalnızca okur.
     `integrate` aynı araca bir de beceri ve MCP kaydı yazarsa ürün o araçta iki kez görünür; bunu önlemek için bakılır.
-    Konumlar (2026-12): Claude Code ~/.claude/plugins/installed_plugins.json; Codex config.toml içinde
+    Konumlar (2026-12): Claude Code ~/.claude/plugins/installed_plugins.json ve Claude hesabından gelen eklenti
+    (`<ad>@synced`, bkz. claude_hesap_eklentisi); Codex config.toml içinde
     [plugins."ad@pazar"]; Antigravity ~/.gemini/config/plugins/<ad>; Kimi Code $KIMI_CODE_HOME/plugins/installed.json
     (Kimi Code 2.9.0'ın yazdığı kayıt: {"plugins": [{"id": ..., "enabled": ...}]}; Work ve Chat sekmeli Kimi
     uygulamasının kendi evi ayrıdır ve integrate oraya yazmadığı için burada sayılmaz)."""
@@ -139,7 +189,8 @@ def kurulu_eklentiler(arac: str, urun: Urun = PANEL) -> list[str]:
     try:
         if arac == "claude":
             kayit = _json_sozluk(ev() / ".claude" / "plugins" / "installed_plugins.json").get("plugins")
-            return sorted(k for k in (kayit if isinstance(kayit, dict) else {}) if bizim(k) and "@" in k)
+            kurulu = {k for k in (kayit if isinstance(kayit, dict) else {}) if bizim(k) and "@" in k}
+            return sorted(kurulu | ({f"{ad}@synced"} if claude_hesap_eklentisi(ad) else set()))
         if arac == "codex":
             metin = codex_ayar_dosyasi().read_text(encoding="utf-8")
             return sorted(set(re.findall(rf'^\[plugins\."({re.escape(ad)}@[^"]+)"\]', metin, re.MULTILINE)))
@@ -161,26 +212,28 @@ def eklenti_adimi(arac: str, urun: Urun = PANEL) -> str:
     """Bu araca eklenti kurmanın kısa yolu (tek satır). Masaüstü uygulamasından kullanmak isteyenler içindir."""
     ad = urun.pazar_eklentisi or urun.ad
     klasor = "plugin" if urun.ad == PANEL.ad else "plugin-workers"
-    kimi_url = f"https://github.com/{DEPO}/tree/main/{klasor}"
+    kimi_url = f"https://github.com/{DEPO}/tree/main/{klasor}"     # Antigravity de aynı adresi kabul eder
     kimi_tr = (f"github.com/{DEPO} deposunu" if urun.ad == PANEL.ad
                else f"github.com/{DEPO} deposundaki {klasor} klasörünü")
     kimi_en = (f"the github.com/{DEPO} repository" if urun.ad == PANEL.ad
                else f"the {klasor} folder of the github.com/{DEPO} repository")
     return {
-        "claude": _(f"terminalde bir kez `claude plugin marketplace add {DEPO}`, sonra `claude plugin install "
-                    f"{ad}@{PAZAR}`. Claude masaüstü uygulamasında da görünür (mesaj kutusunun yanındaki + düğmesi → "
-                    f"Plugins).",
-                    f"once in a terminal `claude plugin marketplace add {DEPO}`, then `claude plugin install "
-                    f"{ad}@{PAZAR}`. It also shows up in the Claude desktop app (the + button next to the message "
-                    f"box → Plugins)."),
+        "claude": _(f"Claude masaüstü uygulamasında Plugins sayfası → Add → Add marketplace → `{DEPO}` yazın, "
+                    f"sonra \"From your marketplaces\" altında eklentinin yanındaki + işaretine basın (eklenti Claude "
+                    f"hesabınıza kaydedilir; terminal gerekmez). Terminalden kurmak isterseniz: `claude plugin "
+                    f"marketplace add {DEPO}`, sonra `claude plugin install {ad}@{PAZAR}`. İkisinden birini seçin.",
+                    f"in the Claude desktop app: Plugins page → Add → Add marketplace → type `{DEPO}`, then press + "
+                    f"next to the plugin under \"From your marketplaces\" (the plugin is saved to your Claude "
+                    f"account; no terminal needed). To install it from a terminal instead: `claude plugin "
+                    f"marketplace add {DEPO}`, then `claude plugin install {ad}@{PAZAR}`. Pick one of the two."),
         "codex": _(f"terminalde bir kez `codex plugin marketplace add {DEPO}`, sonra `codex plugin add {ad}@{PAZAR}` "
                    f"(ya da masaüstü uygulamasında Plugins sayfasında Ahmopasha başlığı altından kurun).",
                    f"once in a terminal `codex plugin marketplace add {DEPO}`, then `codex plugin add {ad}@{PAZAR}` "
                    f"(or install it in the desktop app from the Plugins page, under the Ahmopasha heading)."),
-        "agy": _(f"depoyu indirin, sonra `agy plugin install <depo>/{klasor}`. Masaüstü uygulamasında Plugins → "
-                 f"Installed altında görünür.",
-                 f"download the repository, then `agy plugin install <repo>/{klasor}`. It shows up in the desktop "
-                 f"app under Plugins → Installed."),
+        "agy": _(f"terminalde bir kez `agy plugin install {kimi_url}` (git kurulu olmalı). Gemini masaüstü "
+                 f"uygulamasında Antigravity → Plugins → Installed altında görünür.",
+                 f"once in a terminal `agy plugin install {kimi_url}` (git must be installed). It shows up in the "
+                 f"Gemini desktop app under Antigravity → Plugins → Installed."),
         "kimi": _(f"Kimi Code'da (terminaldeki kimi ya da `kimi app` ile açılan masaüstü; ikisi aynı kurulumu "
                   f"paylaşır) bir oturumda `/plugins install {kimi_url}` yazın; masaüstünde Settings → Plugins → "
                   f"Install custom plugin alanına aynı adresi de yapıştırabilirsiniz. Work ve Chat sekmeli Kimi "
@@ -227,6 +280,9 @@ def eklenti_uyarisi(arac: str, eklentiler: list[str], urun: Urun = PANEL, *, yin
                     goster: bool = False) -> str:
     """Araçta ürün zaten eklenti olarak kuruluyken yazılan uyarı (atlandı ya da --force ile yine de kuruldu)."""
     adlar = ", ".join(eklentiler)
+    if any(e.endswith("@synced") for e in eklentiler):
+        adlar += _("; @synced: Claude uygulamasının Plugins sayfasından hesabınıza eklediğiniz eklenti",
+                   "; @synced: the plugin you added to your account on the Claude app's Plugins page")
     kaldir = f"{urun.ad} uninstall --tools {arac}"
     if yine_de:
         return _(f"Uyarı: {urun.ad} bu araçta eklenti olarak da kurulu ({adlar}). İkisi birlikte kurulu olunca beceri "

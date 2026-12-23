@@ -378,6 +378,12 @@ def eklenti_komutlari(urun: Urun = PANEL) -> list[str]:
             f" (installed under the marketplace's old name; new installs use {ad}@ahmopasha)")
         satirlar.append(_(f"Claude Code: oturumda /plugin uninstall {anahtar}{eski}",
                           f"Claude Code: in a session /plugin uninstall {anahtar}{eski}"))
+    from .entegre import claude_hesap_eklentisi
+    if claude_hesap_eklentisi(ad):
+        satirlar.append(_(f"Claude (hesabınızdaki eklenti): Claude uygulamasında Plugins sayfasında {ad} eklentisini "
+                          f"açın, menüsünden Remove'u seçin",
+                          f"Claude (the plugin on your account): on the Plugins page of the Claude app open the {ad} "
+                          f"plugin and choose Remove from its menu"))
     try:
         codex = codex_ayar_dosyasi().read_text(encoding="utf-8")
     except OSError:
@@ -395,9 +401,8 @@ def eklenti_komutlari(urun: Urun = PANEL) -> list[str]:
     for kimlik in kurulu_eklentiler("kimi", urun):
         satirlar.append(_(f"Kimi Code: oturumda /plugins remove {kimlik}",
                           f"Kimi Code: in a session /plugins remove {kimlik}"))
-    kimi = ev().joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon", "runtime",
-                         "kimi-code", "home", "plugins", "managed")
-    if var_mi(lambda: any(kimi.glob(f"{ad}@*"))):
+    from .guncelle import kimi_masaustu_klasorleri
+    if var_mi(lambda: kimi_masaustu_klasorleri(ad)):
         satirlar.append(_("Kimi masaüstü: Plugins sayfasından kaldırın",
                           "Kimi desktop: remove it on the Plugins page"))
     if var_mi(lambda: vscode.eklenti_kurulumlari(ad)):
