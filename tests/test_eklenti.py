@@ -74,6 +74,35 @@ class TestClaudePlugin(unittest.TestCase):
         self.assertEqual(kayit["name"], "theaipanel")
         self.assertEqual((KOK / kayit["source"]["path"]).resolve(), EKLENTI.resolve())
 
+    def test_kimi_manifest_matches_the_others_and_kimi_codes_rules(self):
+        # Kimi Code (2.9.0) tanımı eklenti kökünde kimi.plugin.json olarak arar. Kuralları: ad kimliktir; MCP komutu
+        # PATH'teki bir ad ya da "./" ile başlayan bir yol olmalıdır ("/bin/sh" gibi mutlak yol reddedilir).
+        import re
+        kimi = _json(EKLENTI / "kimi.plugin.json")
+        claude = _json(EKLENTI / ".claude-plugin" / "plugin.json")
+        codex = _json(EKLENTI / ".codex-plugin" / "plugin.json")
+        self.assertEqual((kimi["name"], kimi["version"]), ("theaipanel", __version__))
+        self.assertRegex(kimi["name"], r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*(@[A-Za-z0-9_-]+)?$")
+        self.assertEqual(kimi["description"], claude["description"])
+        self.assertEqual(kimi["skills"], "./skills/")
+        self.assertTrue((EKLENTI / kimi["skills"] / "theaipanel" / "SKILL.md").is_file())
+        for alan in ("displayName", "shortDescription", "longDescription", "developerName", "websiteURL"):
+            self.assertEqual(kimi["interface"][alan], codex["interface"][alan], alan)
+        self.assertEqual(list(kimi["mcpServers"]), ["theaipanel"])
+        sunucu = kimi["mcpServers"]["theaipanel"]
+        self.assertEqual(sunucu["command"], "sh")
+        self.assertIsNone(re.search(r"[/\\]", sunucu["command"]), "Kimi Code yol içeren komutu yok sayar")
+        agy = _json(EKLENTI / "mcp_config.json")["mcpServers"]["theaipanel"]
+        self.assertEqual(sunucu["args"], agy["args"], "öteki araçlarla aynı başlatıcı")
+        self.assertEqual(sunucu["toolTimeoutMs"], 900_000)
+        for desteklenmeyen in ("tools", "apps", "inject", "configFile", "config_file", "bootstrap"):
+            self.assertNotIn(desteklenmeyen, kimi)
+
+    @unittest.skipIf(os.name == "nt", "POSIX kabuk gerekir")
+    def test_kimi_launcher_finds_the_panel_without_the_shell_path(self):
+        sunucu = _json(EKLENTI / "kimi.plugin.json")["mcpServers"]["theaipanel"]
+        self._baslaticiyi_dene(["/bin/sh" if sunucu["command"] == "sh" else sunucu["command"], *sunucu["args"]])
+
     def test_every_tool_gets_the_same_mcp_server(self):
         # Codex ve Antigravity satır içi başlatıcıyı kullanır; Claude Code aynı adımları betikten çalıştırır.
         agy = _json(EKLENTI / "mcp_config.json")["mcpServers"]   # Antigravity bu adı okur

@@ -41,6 +41,8 @@ Kaldırmak için (her biri önce gösterir ve sorar; önce görmek için --dry-r
   theaipanel uninstall --data    yalnızca panel çalışmaları (Çöp Sepeti'ne)
   theaipanel uninstall --models  yalnızca panelin indirdiği modeller
   theaipanel uninstall --self    panelin kendisi: integrate kurulumu, ayarlar, önbellek, program
+  theaipanel uninstall --all     hepsi: --models, --data ve --self birlikte (seçenekler birlikte de yazılabilir;
+                                 her bölüm ayrıca sorulur)
 
 Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).
 
@@ -81,7 +83,8 @@ komutlar:
     ui            web arayüzünü açar (yalnızca bu bilgisayardan erişilir)
     skill         ajan araçları için beceri dosyasını (SKILL.md) gösterir ya da bir klasöre yazar
     integrate     paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex,
-                  Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı)
+                  Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı). Eklenti (plugin) kurmaz; araçta panel
+                  zaten eklenti olarak kuruluysa o aracı atlar
     uninstall     panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç sorar (önce
                   listeler; klasörler Çöp Sepeti'ne taşınır)
     update        pazar yerimizdeki araçları (theaipanel, theaiworkers, eklentileri) tek komutla günceller;
@@ -422,7 +425,7 @@ seçenekler:
 
 
 ====================================================================================================
-theaipanel integrate — paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı)
+theaipanel integrate — paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu (Claude Code, Codex, Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı). Eklenti (plugin) kurmaz; araçta panel zaten eklenti olarak kuruluysa o aracı atlar
 ====================================================================================================
 
 kullanım: theaipanel integrate [-h] [--tools araçlar] [--skill-only | --mcp-only] [--dry-run] [--force]
@@ -434,14 +437,16 @@ seçenekler:
   --skill-only     yalnızca beceri dosyası
   --mcp-only       yalnızca MCP kaydı
   --dry-run        yapılacakları yazar, hiçbir şeyi değiştirmez
-  --force          var olan kaydı ve beceri dosyasını yeniler
+  --force          var olan kaydı ve beceri dosyasını yeniler; panel eklenti olarak kurulu olan araca da
+                   kurar
 
 
 ====================================================================================================
 theaipanel uninstall — panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç sorar (önce listeler; klasörler Çöp Sepeti'ne taşınır)
 ====================================================================================================
 
-kullanım: theaipanel uninstall [-h] [--tools araçlar] [--data] [--models] [--self] [--dry-run] [--yes]
+kullanım: theaipanel uninstall [-h] [--tools araçlar] [--data] [--models] [--self] [--all] [--dry-run]
+                               [--yes]
 
 seçenekler:
   -h, --help       bu yardımı gösterir
@@ -452,6 +457,8 @@ seçenekler:
   --models         yalnızca panelin indirdiği yerel modelleri siler (ayrıca sorulur)
   --self           panelin kendisini kaldırır: integrate kurulumu, ayarlar, önbellek ve pipx ile kurulduysa
                    program (her adım ayrıca sorulur; çalışmalar kalır)
+  --all            üç bölümü birden kaldırır: --models, --data ve --self birlikte yazılmış gibi çalışır (bu
+                   sırayla; her bölüm ayrıca sorulur, --yes bu soruları geçmez)
   --dry-run        bulunanları yazar, hiçbir şeyi değiştirmez
   --yes            integrate kurulumu için sormaz (çalışmalar, modeller, ayarlar ve program için yine sorar)
 

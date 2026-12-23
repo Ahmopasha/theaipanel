@@ -351,6 +351,18 @@ def _kimi_kok() -> pathlib.Path:
     return ev().joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon")
 
 
+def kimi_code_eklentisi(ad: str) -> tuple[str, str | None] | None:
+    """Kimi Code'a (terminaldeki kimi ve `kimi app` masaüstü; ortak $KIMI_CODE_HOME) eklenti olarak kurulu ürün:
+    (kimlik, sürüm) ya da None. Kayıt plugins/installed.json içindedir; sürüm Kimi'nin kopyasındaki tanımdan."""
+    from .entegre import PANEL, Urun, kimi_kok, kurulu_eklentiler
+    kimlikler = kurulu_eklentiler("kimi", PANEL if ad == PANEL.ad else Urun(ad, lambda: None, ad))
+    if not kimlikler:
+        return None
+    kimlik = kimlikler[0]
+    return kimlik, _bildirim_surumu(kimi_kok() / "plugins" / "managed" / kimlik,
+                                    ("kimi.plugin.json", ".kimi-plugin/plugin.json"))
+
+
 def kimi_masaustu_eklentileri() -> dict[str, str | None]:
     """Kimi masaüstü uygulamasına kurulu eklentilerimiz: {ad: sürüm} (uygulamanın yönettiği kopyadan)."""
     kok = _kimi_kok().joinpath("runtime", "kimi-code", "home", "plugins", "managed")
@@ -482,6 +494,17 @@ def elle_kalanlar(yeni: dict | None = None, agy_elle: dict[str, str] | None = No
                     f"market\", then press Update on Plugins → Personal; on later updates this command refreshes "
                     f"the source folder. Only the skill text ages: the plugin calls the installed {ad} command, so "
                     f"the program itself is current."))
+        kimi_code = kimi_code_eklentisi(ad)
+        son = ((yeni or {}).get(ad) or {}).get("surum")
+        if kimi_code is not None and not (kimi_code[1] and son and _kiyas(kimi_code[1], son) >= 0):
+            klasor = "plugin" if ad == "theaipanel" else "plugin-workers"
+            satirlar.append(_(
+                f"Kimi Code eklentisi ({ad}, şu an {kimi_code[1] or '?'}): Kimi Code'da eklentiyi güncelleyen bir "
+                f"komut yok; bir oturumda yeniden kurun: /plugins install https://github.com/Ahmopasha/theaipanel/"
+                f"tree/main/{klasor}",
+                f"Kimi Code plugin ({ad}, now {kimi_code[1] or '?'}): Kimi Code has no command that updates a "
+                f"plugin; install it again in a session: /plugins install https://github.com/Ahmopasha/theaipanel/"
+                f"tree/main/{klasor}"))
         if var_mi(lambda a=ad: vscode.eklenti_kurulumlari(a)):
             satirlar.append(_(f"VS Code sohbet eklentisi ({ad}): Uzantılar görünümünde Agent Plugins altından "
                               f"güncelleyin",

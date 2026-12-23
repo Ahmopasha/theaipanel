@@ -160,6 +160,8 @@ Kaldırmak için (her biri önce gösterir ve sorar; önce görmek için --dry-r
   theaipanel uninstall --data    yalnızca panel çalışmaları (Çöp Sepeti'ne)
   theaipanel uninstall --models  yalnızca panelin indirdiği modeller
   theaipanel uninstall --self    panelin kendisi: integrate kurulumu, ayarlar, önbellek, program
+  theaipanel uninstall --all     hepsi: --models, --data ve --self birlikte (seçenekler birlikte de yazılabilir;
+                                 her bölüm ayrıca sorulur)
 
 Belgeler: README.md ve docs/ klasörü (https://github.com/Ahmopasha/theaipanel).
 """
@@ -350,7 +352,9 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--force", action="store_true", help="farklı bir SKILL.md varsa üzerine yazar")
 
     p = sub.add_parser("integrate", help="paneli ajan araçlarına bağlar: beceri dosyası ve MCP sunucusu "
-                                         "(Claude Code, Codex, Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı)")
+                                         "(Claude Code, Codex, Antigravity, Kimi Code; VS Code'a yalnız MCP kaydı). "
+                                         "Eklenti (plugin) kurmaz; araçta panel zaten eklenti olarak kuruluysa o "
+                                         "aracı atlar")
     p.add_argument("--tools", dest="araclar", metavar="araçlar",
                    help="virgülle: claude,codex,agy,kimi,vscode. Verilmezse: bulunan araçlar listelenir ve hangilerine "
                         "kurulacağı sorulur")
@@ -358,7 +362,8 @@ def _ayristirici() -> argparse.ArgumentParser:
     g.add_argument("--skill-only", dest="yalniz_beceri", action="store_true", help="yalnızca beceri dosyası")
     g.add_argument("--mcp-only", dest="yalniz_mcp", action="store_true", help="yalnızca MCP kaydı")
     p.add_argument("--dry-run", dest="goster", action="store_true", help="yapılacakları yazar, hiçbir şeyi değiştirmez")
-    p.add_argument("--force", action="store_true", help="var olan kaydı ve beceri dosyasını yeniler")
+    p.add_argument("--force", action="store_true",
+                   help="var olan kaydı ve beceri dosyasını yeniler; panel eklenti olarak kurulu olan araca da kurar")
 
     p = sub.add_parser("uninstall", help="panelin kurduklarını kaldırır; seçeneksiz: integrate kurulumu, araç araç "
                                          "sorar (önce listeler; klasörler Çöp Sepeti'ne taşınır)")
@@ -373,6 +378,9 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--self", dest="kendisi", action="store_true",
                    help="panelin kendisini kaldırır: integrate kurulumu, ayarlar, önbellek ve pipx ile kurulduysa "
                         "program (her adım ayrıca sorulur; çalışmalar kalır)")
+    p.add_argument("--all", dest="hepsi", action="store_true",
+                   help="üç bölümü birden kaldırır: --models, --data ve --self birlikte yazılmış gibi çalışır (bu sırayla; her "
+                        "bölüm ayrıca sorulur, --yes bu soruları geçmez)")
     p.add_argument("--dry-run", dest="goster", action="store_true", help="bulunanları yazar, hiçbir şeyi değiştirmez")
     p.add_argument("--yes", action="store_true",
                    help="integrate kurulumu için sormaz (çalışmalar, modeller, ayarlar ve program için yine sorar)")
@@ -501,10 +509,12 @@ def _cmd_kaldir(args, _parser) -> int:
                 "Warning: the configuration could not be read; the works' location is unknown. Only the panel's "
                 "own files are moved from the settings folder; the cache folder is left alone."))
         cfg = {"works_dir": config.expand(config.DEFAULT_WORKS_DIR), "_calisma_yeri_belirsiz": True}
+    if args.hepsi:                      # --all: üç bölüm birden; her biri yine kendi onayını sorar
+        args.veri = args.modeller = args.kendisi = True
     if not args.goster and (args.veri or args.modeller or args.kendisi) and not sys.stdin.isatty():
-        print(_("--data, --models ve --self her zaman sorar; bir terminalde çalıştırın. Önce görmek için "
+        print(_("--data, --models, --self ve --all her zaman sorar; bir terminalde çalıştırın. Önce görmek için "
                 "--dry-run ekleyin.",
-                "--data, --models and --self always ask; run them in a terminal. Add --dry-run to see first."))
+                "--data, --models, --self and --all always ask; run them in a terminal. Add --dry-run to see first."))
         return 2
     if not args.goster and not args.yes and not sys.stdin.isatty():
         print(_("Soru sorulamıyor. Önce görmek için: theaipanel uninstall --dry-run; onaylıyorsanız --yes ekleyin "

@@ -63,6 +63,11 @@ class TestUninstall(unittest.TestCase):
         self.assertIn("Codex: codex plugin remove theaipanel@theaipanel", satirlar)
         self.assertNotIn("baska", "\n".join(satirlar))
         self.assertNotIn("marketplace remove", "\n".join(satirlar))
+        self.assertNotIn("Kimi Code", "\n".join(satirlar))
+        (self.ev / ".kimi-code" / "plugins").mkdir(parents=True)
+        (self.ev / ".kimi-code" / "plugins" / "installed.json").write_text(json.dumps(
+            {"version": 1, "plugins": [{"id": "theaipanel", "enabled": True}, {"id": "kimi-pdf", "enabled": True}]}))
+        self.assertIn("Kimi Code: oturumda /plugins remove theaipanel", kaldir.eklenti_komutlari())
 
     def test_old_marketplace_install_is_named_as_such(self):
         # Eski pazar adıyla kurulmuş eklenti yalnızca o adla kaldırılır; satır bunu ve yeni adı söyler.
@@ -344,6 +349,41 @@ class TestUninstall(unittest.TestCase):
             kod = cli.main(["uninstall", "--data", "--yes"])
         self.assertEqual(kod, 2, "--data her zaman sorar; --yes onu geçmez")
         self.assertIn("terminalde", out.getvalue())
+
+    def test_all_stands_for_models_data_and_self_and_each_part_still_asks(self):
+        from theaipanel import cli
+        self.kur()
+        self.calisma("2026-01-01_deneme")
+        config.USER_CONFIG_DIR.mkdir(parents=True)
+        (config.USER_CONFIG_DIR / "config.yaml").write_text("x: 1\n")
+        cagrilar = []
+        with mock.patch.object(kaldir, "calistir", side_effect=lambda cfg, **k: cagrilar.append(k) or 0), \
+                mock.patch.object(sys.stdin, "isatty", return_value=True), redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(["uninstall", "--all"]), 0)
+            self.assertEqual(cli.main(["uninstall", "--data", "--models"]), 0)
+        self.assertEqual([(k["modeller"], k["veri"], k["kendisi"]) for k in cagrilar],
+                         [(True, True, True), (True, True, False)])
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch.object(sys.stdin, "isatty", return_value=False):
+            kod = cli.main(["uninstall", "--all", "--yes"])
+        self.assertEqual(kod, 2, "--all her zaman sorar; --yes onu geçmez")
+        # Üç bölüm birlikte: her biri kendi onayını ister; hepsine "hayır" denirse hiçbir şey kaldırılmaz.
+        with mock.patch.object(kaldir, "pipx_ile_kurulu", return_value="/opt/pipx"):
+            sorular, satirlar = [], []
+            kod = kaldir.calistir(self.cfg, veri=True, modeller=True, kendisi=True, out=satirlar.append,
+                                  girdi=lambda istem: sorular.append(istem) or "",
+                                  calistir_komut=lambda argv: self.fail("program kaldırılmamalı"))
+        self.assertEqual(kod, 0, satirlar)
+        self.assertGreaterEqual(len(sorular), 3, "çalışmalar, integrate kurulumu ve ayarlar ayrı ayrı sorulur")
+        self.assertTrue((self.calismalar / "2026-01-01_deneme").is_dir())
+        self.assertTrue((self.ev / ".claude/skills/theaipanel").is_dir())
+        self.assertTrue((config.USER_CONFIG_DIR / "config.yaml").is_file())
+
+    def test_uninstall_text_says_the_options_combine(self):
+        self.kur()
+        kod, cikti = self.calistir(goster=True)
+        self.assertIn("aynı komutta birlikte yazılabilir; üçü birden: --all", cikti)
+        self.assertIn("Birlikte yazılabilirler; üçü birden: --all", cikti)
 
 
 if __name__ == "__main__":

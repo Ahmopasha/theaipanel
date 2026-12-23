@@ -101,7 +101,7 @@ Bu sayfa ilk bakış içindir. Ayrıntılar [kullanım kılavuzundadır](https:/
 |---|---|
 | Vitrin örneği, gerçek CLI'larla ilk deneme, güncelleme (`theaipanel update`) | [Kurulum ve ilk deneme](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kilavuz.md#kurulum-ve-ilk-deneme) |
 | Tarayıcıdaki arayüz adım adım, ekran görüntüleri, «Kim ne yaptı» raporu | [Web arayüzü](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kilavuz.md#web-arayüzü) |
-| Claude Code, Codex, Antigravity, Kimi içinden eklenti olarak kullanmak | [Ajan araçlarından kullanmak](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kilavuz.md#ajan-araçlarından-kullanmak-beceri-skill-ve-mcp) |
+| Claude Code, Codex, Antigravity, Kimi içinden kullanmak: terminalden `integrate` ile, masaüstü uygulamasından eklenti olarak | [Ajan araçlarından kullanmak](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kilavuz.md#ajan-araçlarından-kullanmak-beceri-skill-ve-mcp) |
 | VS Code eklentileri ve Copilot sohbeti | [VS Code](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kilavuz.md#vs-code) |
 | Aboneliksiz, bilgisayarınızda çalışan modeller | [Yerel modeller (Ollama)](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kilavuz.md#yerel-modeller-ollama) |
 | Bütün komutlar ve seçenekleri | [Komutlar](https://github.com/Ahmopasha/theaipanel/blob/main/docs/kilavuz.md#komutlar) |

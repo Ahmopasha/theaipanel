@@ -5,8 +5,8 @@ models read your text, an editor model merges their findings into a plan, and a 
 **you** decide at the decision gate. Rounds repeat until a stopping rule is met. The agent runs the steps and explains
 the results; it never makes a gate decision for you.
 
-This plugin works in Claude Code, Codex and Antigravity. The Kimi desktop app can convert this folder into its own
-plugin format and install it from there. The plugin contains a skill and the registration of a local MCP server; the
+This plugin works in Claude Code, Codex, Antigravity and Kimi Code (`kimi.plugin.json`). The Kimi app with the Work
+and Chat tabs can convert this folder into its own plugin format and install it from there. The plugin contains a skill and the registration of a local MCP server; the
 panel itself is a separate program.
 
 ## Requirements
@@ -31,6 +31,7 @@ This repository is a plugin marketplace named `ahmopasha`. After `pipx install t
 | Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, then `/plugin install theaipanel@ahmopasha` |
 | Codex | `codex plugin marketplace add Ahmopasha/theaipanel`, then `codex plugin add theaipanel@ahmopasha` |
 | Antigravity | with the Claude Code plugin installed: `agy plugin import claude` |
+| Kimi Code (terminal `kimi` and the `kimi app` desktop) | in a session: `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` |
 
 Start a new session afterwards. If you installed the plugin earlier as `theaipanel@theaipanel`, it keeps working in
 Claude Code; in Codex, remove it and add `theaipanel@ahmopasha`.

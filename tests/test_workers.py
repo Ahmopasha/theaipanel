@@ -412,6 +412,12 @@ class TestWorkersEklentisi(unittest.TestCase):
         self.assertTrue((e / "skills" / "theaiworkers" / "SKILL.md").is_file())
         for dosya in (".mcp.json", ".codex-mcp.json", "mcp_config.json"):
             self.assertIn("theaiworkers", json.loads((e / dosya).read_text(encoding="utf-8"))["mcpServers"])
+        # Kimi Code tanımı: ad kimliktir; MCP komutu yol içermez (Kimi Code yol içeren komutu yok sayar).
+        kimi = json.loads((e / "kimi.plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual((kimi["name"], kimi["version"], kimi["skills"]), ("theaiworkers", __version__, "./skills/"))
+        agy = json.loads((e / "mcp_config.json").read_text(encoding="utf-8"))["mcpServers"]["theaiworkers"]
+        self.assertEqual(kimi["mcpServers"], {"theaiworkers": {"command": "sh", "args": agy["args"],
+                                                               "toolTimeoutMs": 900_000}})
 
     def test_marketplaces_list_the_workers_plugin(self):
         # theaiworkers aynı "ahmopasha" pazarında, theaipanel'den ayrı bir eklenti olarak kurulur.

@@ -110,26 +110,40 @@ bir rapor vardır. Üst menüdeki "Kim ne yaptı" sayfası bütün çalışmalar
 
 ## Ajan araçlarından kullanmak: beceri (Skill) ve MCP
 
-Panel; Claude Code, Codex, Antigravity ve Kimi Code içinden bir eklenti gibi kullanılabilir. Her araca iki parça
+Panel; Claude Code, Codex, Antigravity ve Kimi Code içinden kullanılabilir. Her araca iki parça
 eklenir: aracın ne zaman ve nasıl paneli çağıracağını anlatan bir **beceri dosyası** (SKILL.md) ve panelin araçlarını
 sunan **MCP sunucusu**. Kurulum projeye değil kullanıcıya yapılır: bir kez kurarsınız, o araçta açtığınız her projede
 çalışır.
+
+Bu iki parçayı kurmanın iki yolu vardır. Bir araçta **yalnızca birini** kullanın; ikisi birden kuruluysa panel o
+araçta iki kez görünür.
+
+| Aracı nereden kullanıyorsunuz? | Yol | Araçta nerede görünür |
+|---|---|---|
+| Terminalden | `theaipanel integrate` | Skills (beceriler) ve MCP sunucuları listelerinde. Plugins sayfasında görünmez: `integrate` eklenti kurmaz. |
+| Masaüstü uygulamasından | Eklenti (plugin) | Plugins (eklentiler) sayfasında |
+
+`integrate`, seçtiğiniz araçta panel zaten eklenti olarak kuruluysa o aracı atlar ve nedenini yazar. İki yol da
+`theaipanel` programının kurulu olmasını ister. Hangi uygulamada neyin nerede göründüğü ve hangi adımların gerçek
+uygulamada denendiği: [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#terminalden-mi-masaüstü-uygulamasından-mı).
 
 **Agensi'de:** Beceri, SKILL.md standardını kullanan ajanlar için [Agensi](https://www.agensi.io/skills/the-ai-panel-multi-model-text-review)'de de ücretsiz listeleniyor
 (kurulum ve MCP ayar şablonlarıyla; kaynağı `agensi/` klasöründe). TheAIWorkers'ın becerisi:
 [Agensi](https://www.agensi.io/skills/theaiworkers-multi-model-code-team). İki durumda da `theaipanel` ya da `theaiworkers` programının kurulu olması gerekir.
 
-**Eklenti olarak (önerilen):** Claude Code, Codex, Antigravity ve Kimi masaüstü için panel bir eklenti olarak da
-kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır (`theaipanel` komutu yine kurulu
-olmalı).
+**Masaüstü uygulamasından kullananlar için: eklenti olarak.** Claude Code, Codex, Antigravity ve Kimi masaüstü için
+panel bir eklenti olarak kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır
+(`theaipanel` komutu yine kurulu olmalı). Kurulum komutu terminalde bir kez çalıştırılır; sonrası uygulamanın
+arayüzündedir.
 
 | Araç | Eklentiyi kurmak |
 |---|---|
-| Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaipanel@ahmopasha` |
-| Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@ahmopasha` |
+| Claude Code | terminalde `claude plugin marketplace add Ahmopasha/theaipanel`, sonra `claude plugin install theaipanel@ahmopasha` (bir oturumun içinde aynı komutlar `/plugin ...` diye yazılır). Claude masaüstünde: mesaj kutusunun yanındaki **+** → **Plugins**. |
+| Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@ahmopasha`. Codex masaüstünde: **Plugins** sayfasında **Ahmopasha** başlığı. |
 | Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude`. **Bilinen sınır:** Antigravity masaüstü bugün karar pencerelerini göstermiyor ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)); başlatma ve kararları `theaipanel ui` üzerinden verin. |
 | VS Code (1.151+, Copilot sohbeti) | Ayarlara `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ekleyin, sonra sohbetteki eklenti listesinden `theaipanel` kurun. Ayrıntı: aşağıdaki «VS Code» bölümü. |
-| Kimi masaüstü | [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-önerilen) |
+| Kimi Code (terminaldeki `kimi` ve `kimi app` masaüstü) | bir oturumda `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` |
+| Kimi masaüstü (Work ve Chat sekmeli uygulama) | [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-masaüstü-uygulamaları-için) |
 
 Depo bir eklenti pazarıdır (pazar adı `ahmopasha`). Aynı pazarda kardeş araç TheAIWorkers da var (kod görevini
 yalıtılmış işçi modellere bölümler hâlinde yaptırır); ayrı kurulur: `pipx install theaiworkers`, sonra
@@ -146,9 +160,10 @@ yeniden kurun: `codex plugin remove theaipanel@theaipanel`, `codex plugin market
 > `codex plugin add theaipanel@ahmopasha`).
 
 Aynı araçta eklentiyle `integrate`'i birlikte kullanmayın. Kimi masaüstü ve kaldırma adımları:
-[docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-önerilen).
+[docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md#eklenti-olarak-kurmak-masaüstü-uygulamaları-için).
 
-**`integrate` ile:**
+**Terminalden kullananlar için: `integrate` ile.** Bu komut eklenti kurmaz; beceri dosyasını ve MCP kaydını aracın
+kendi klasörlerine yazar.
 
 ```bash
 theaipanel integrate --dry-run      # hangi araçların bulunduğunu ve nereye ne yazılacağını gösterir
@@ -158,7 +173,8 @@ theaipanel integrate --tools claude,codex   # yalnızca bu araçlara kurar (sorm
 
 Panel onayınız olmadan hiçbir araca kurulum yapmaz: `--tools` vermezseniz bulduğu araçları numaralı listeler,
 seçtiklerinizi bir kez daha sorar. Paneli yeni bir sürüme yükselttikten sonra beceri dosyalarını tazelemek için
-`theaipanel integrate --force` çalıştırın; araçta yeni bir oturum açın.
+`theaipanel integrate --force` çalıştırın; araçta yeni bir oturum açın. Panel bir araçta zaten eklenti olarak
+kuruluysa `integrate` o aracı atlar (yine de kurmak için `--tools <araç> --force`).
 Geri almak için `theaipanel uninstall`: kurulu olanları araç araç listeler ve hangilerinden kaldırılacağını sorar (önce
 `--dry-run` ile neyin kaldırılacağını görün).
 
@@ -296,7 +312,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | `theaipanel adapters [--json]` | desteklenen yapay zekâ araçlarını, çaba düzeylerini ve veri notlarını listeler |
 | `theaipanel ui [--port N] [--no-browser]` | yerel web arayüzünü açar |
 | `theaipanel integrate [--tools claude,codex,agy,kimi] [--skill-only\|--mcp-only] [--dry-run] [--force]` | ajan araçlarına beceri dosyası ve MCP sunucusu ekler (seçimi size sorar) |
-| `theaipanel uninstall [--tools ...] [--data] [--models] [--self] [--dry-run] [--yes]` | seçeneksiz: `integrate` ile kurulanları araç araç numaralı listeler, hangilerinden kaldırılacağını sorar (`1,3` ya da `hepsi`; `--tools claude,codex` ile sormadan seçilir; ortak beceri klasörü onu kullanan bütün araçlar seçilince kaldırılır). `--data`: yalnızca çalışmalar klasöründeki panel çalışmaları. `--models`: yalnızca panelin indirdiği modeller. `--self`: panelin kendisi (integrate kurulumu, ayarlar, önbellek, pipx ile kurulduysa program; çalışmalar kalır). Her bölüm ayrıca sorar; klasörler Çöp Sepeti'ne |
+| `theaipanel uninstall [--tools ...] [--data] [--models] [--self] [--all] [--dry-run] [--yes]` | seçeneksiz: `integrate` ile kurulanları araç araç numaralı listeler, hangilerinden kaldırılacağını sorar (`1,3` ya da `hepsi`; `--tools claude,codex` ile sormadan seçilir; ortak beceri klasörü onu kullanan bütün araçlar seçilince kaldırılır). `--data`: yalnızca çalışmalar klasöründeki panel çalışmaları. `--models`: yalnızca panelin indirdiği modeller. `--self`: panelin kendisi (integrate kurulumu, ayarlar, önbellek, pipx ile kurulduysa program; çalışmalar kalır). Her bölüm ayrıca sorar; klasörler Çöp Sepeti'ne |
 | `theaipanel update [--check] [--yes]` | pazar yerimizdeki araçları tek komutla günceller: pipx'teki theaipanel ve theaiworkers, Claude Code, Codex ve Antigravity eklentileri, `integrate` kopyaları (önce gösterir ve sorar; `--check` yalnızca gösterir) |
 | `theaipanel skill [--write klasör] [--force]` | beceri dosyasını (SKILL.md) basar ya da bir klasöre yazar |
 | `theaipanel mcp` | paneli MCP sunucusu olarak çalıştırır (araçlar kendisi başlatır) |
@@ -382,6 +398,8 @@ Panel yalnızca aşağıdaki yerlere yazar ve yalnızca kendi kurduğunu ya da o
 - `theaipanel uninstall --data`: çalışmalar klasöründeki panel çalışmaları (klasördeki başka dosyalara dokunmaz)
 - `theaipanel uninstall --models`: panelin indirdiği yerel modeller
 - `theaipanel uninstall --self`: panelin kendisi: `integrate` kurulumu, ayarlar, önbellek ve en sonda program
+- `theaipanel uninstall --all`: üçü birden (`--models`, `--data`, `--self`). Seçenekler aynı komutta birlikte de
+  yazılabilir; her bölüm için ayrıca sorulur
 
 Ajan araçlarının ayar dosyalarının yanındaki `*.theaipanel-<tarih>.bak` yedeklerini panel güvenlik için bırakır ve
 yerlerini yazar.

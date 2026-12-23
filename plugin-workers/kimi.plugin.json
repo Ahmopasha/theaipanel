@@ -1,0 +1,35 @@
+{
+  "name": "theaiworkers",
+  "version": "0.1.4",
+  "description": "Split a code task into sections for isolated worker models and get a patch with risk notes from an advisor model. Two approval gates stay with you; it runs no code or tests. Needs the theaiworkers command.",
+  "keywords": [
+    "code",
+    "multi-model",
+    "team",
+    "patch",
+    "mcp"
+  ],
+  "author": {
+    "name": "Ahmopasha"
+  },
+  "homepage": "https://github.com/Ahmopasha/theaipanel",
+  "license": "MIT",
+  "interface": {
+    "displayName": "TheAIWorkers",
+    "shortDescription": "A model team for a code task, with two approval gates",
+    "longDescription": "Isolated worker models each do one section of a code task; an advisor model reads the patch for risks. You approve the team plan and the patch. No code or tests are run.",
+    "developerName": "Ahmopasha",
+    "websiteURL": "https://github.com/Ahmopasha/theaipanel"
+  },
+  "skills": "./skills/",
+  "mcpServers": {
+    "theaiworkers": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "for d in \"$HOME/.local/bin\" /opt/homebrew/bin /usr/local/bin; do [ -x \"$d/theaiworkers\" ] && exec \"$d/theaiworkers\" mcp; done; command -v theaiworkers >/dev/null 2>&1 && exec theaiworkers mcp; echo \"theaiworkers bulunamadi: pipx install theaiworkers\" >&2; exit 127"
+      ],
+      "toolTimeoutMs": 900000
+    }
+  }
+}

@@ -200,6 +200,130 @@ class TestEntegre(unittest.TestCase):
         self.assertEqual(self.gunluk.read_text().count("mcp add"), 1)
         self.assertFalse((self.ev / ".claude").exists())
 
+    # --- eklenti: integrate eklenti kurmaz, kurulu eklentiyi bulur ve çift kurulumu önler ---
+
+    def eklenti_kur(self, arac, ad="theaipanel", pazar="ahmopasha"):
+        if arac == "claude":
+            yol = self.ev / ".claude" / "plugins" / "installed_plugins.json"
+            yol.parent.mkdir(parents=True, exist_ok=True)
+            yol.write_text(json.dumps({"version": 2, "plugins": {f"{ad}@{pazar}": [{"version": "0.13.2"}],
+                                                                 "baska@pazar": [{"version": "1"}]}}))
+        elif arac == "codex":
+            (self.ev / ".codex" / "config.toml").write_text(f'[plugins."{ad}@{pazar}"]\nenabled = true\n')
+        elif arac == "agy":
+            (self.ev / ".gemini" / "config" / "plugins" / ad).mkdir(parents=True)
+        elif arac == "kimi":
+            yol = self.ev / ".kimi-code" / "plugins" / "installed.json"
+            yol.parent.mkdir(parents=True, exist_ok=True)
+            yol.write_text(json.dumps({"version": 1, "plugins": [{"id": ad, "enabled": True}, {"id": "kimi-pdf"}]}))
+
+    def test_installed_plugins_are_found_per_tool_under_their_own_names(self):
+        for arac in entegre.ARAC_SIRASI:
+            self.assertEqual(entegre.kurulu_eklentiler(arac), [], arac)
+        self.eklenti_kur("claude", pazar="theaipanel")            # pazarın eski adıyla kurulmuş eklenti de bulunur
+        self.eklenti_kur("codex")
+        self.eklenti_kur("agy")
+        self.eklenti_kur("kimi")
+        self.assertEqual(entegre.kurulu_eklentiler("claude"), ["theaipanel@theaipanel"])
+        self.assertEqual(entegre.kurulu_eklentiler("codex"), ["theaipanel@ahmopasha"])
+        self.assertEqual(entegre.kurulu_eklentiler("agy"), ["theaipanel"])
+        self.assertEqual(entegre.kurulu_eklentiler("kimi"), ["theaipanel"])
+        kardes = entegre.Urun("theaiworkers", lambda: None, "theaiworkers")
+        for arac in entegre.ARAC_SIRASI:                          # panelin eklentisi kardeş ürünü engellemez
+            self.assertEqual(entegre.kurulu_eklentiler(arac, kardes), [], arac)
+
+    def test_unreadable_plugin_records_count_as_no_plugin(self):
+        (self.ev / ".claude" / "plugins").mkdir(parents=True)
+        (self.ev / ".claude" / "plugins" / "installed_plugins.json").write_text("{bozuk")
+        (self.ev / ".kimi-code" / "plugins").mkdir(parents=True)
+        (self.ev / ".kimi-code" / "plugins" / "installed.json").write_text('["liste"]')
+        self.assertEqual(entegre.kurulu_eklentiler("claude"), [])
+        self.assertEqual(entegre.kurulu_eklentiler("kimi"), [])
+
+    def test_tool_with_the_plugin_is_skipped_and_nothing_is_written(self):
+        self.eklenti_kur("claude", pazar="theaipanel")
+        self.eklenti_kur("codex")
+        kod, cikti = self.calistir(["claude", "codex", "agy"])
+        self.assertEqual(kod, 0, cikti)
+        self.assertEqual(cikti.count("atlandı: theaipanel bu araçta zaten eklenti olarak kurulu"), 2, cikti)
+        self.assertIn("(theaipanel@theaipanel)", cikti)
+        self.assertIn("theaipanel integrate --tools claude --force", cikti)
+        self.assertFalse((self.ev / ".claude" / "skills").exists())
+        self.assertFalse((self.ev / ".codex" / "skills").exists())
+        cagrilar = self.gunluk.read_text()
+        self.assertNotIn("/claude mcp", cagrilar)
+        self.assertNotIn("/codex mcp", cagrilar)
+        self.assertIn("/agy mcp add theaipanel", cagrilar, "eklentisi olmayan araca kurulur")
+        self.assertTrue((self.ev / ".gemini/config/skills/theaipanel/SKILL.md").is_file())
+
+    def test_only_skipped_tools_means_no_new_session_line(self):
+        self.eklenti_kur("claude")
+        kod, cikti = self.calistir(["claude"])
+        self.assertEqual(kod, 0, cikti)
+        self.assertNotIn("Yeni bir oturum açın", cikti)
+        self.assertNotIn("Not: bu kurulum bir eklenti", cikti)
+        self.assertFalse(self.gunluk.exists())
+
+    def test_dry_run_says_the_plugin_tool_will_be_skipped(self):
+        self.eklenti_kur("agy")
+        kod, cikti = self.calistir(["agy"], goster=True)
+        self.assertEqual(kod, 0)
+        self.assertIn("atlanacak: theaipanel bu araçta zaten eklenti olarak kurulu (theaipanel)", cikti)
+        self.assertNotIn("mcp add", cikti)
+
+    def test_force_installs_next_to_the_plugin_and_warns_about_the_duplicate(self):
+        self.eklenti_kur("claude")
+        kod, cikti = self.calistir(["claude"], force=True)
+        self.assertEqual(kod, 0, cikti)
+        self.assertIn("Uyarı: theaipanel bu araçta eklenti olarak da kurulu (theaipanel@ahmopasha)", cikti)
+        self.assertIn("iki kez görünür", cikti)
+        self.assertIn("theaipanel uninstall --tools claude", cikti)
+        self.assertTrue((self.ev / ".claude/skills/theaipanel/SKILL.md").is_file())
+        self.assertIn("mcp add --scope user theaipanel", self.gunluk.read_text())
+
+    def test_install_says_it_is_not_a_plugin_and_where_it_shows_up(self):
+        kod, cikti = self.calistir(["claude"])
+        self.assertEqual(kod, 0, cikti)
+        self.assertIn("Not: bu kurulum bir eklenti (plugin) değildir", cikti)
+        self.assertIn("Skills (beceriler) ve MCP sunucuları listelerinde görünür", cikti)
+        self.assertIn(entegre.EKLENTI_BELGESI, cikti)
+
+    def test_question_explains_skill_and_mcp_versus_plugin_and_skips_plugin_tools(self):
+        self.eklenti_kur("codex")
+        secilen, metin = self.sor("hepsi", "e")
+        self.assertEqual(secilen, ["claude", "agy", "kimi"], "eklentisi olan araç seçilse de kurulmaz")
+        self.assertRegex(metin, r"2\. Codex .*\[eklenti olarak zaten kurulu\]")
+        self.assertNotIn("1. Claude Code  (" + str(self.bin / "claude") + ")  [", metin)
+        self.assertIn("Bu komut eklenti (plugin) kurmaz", metin)
+        self.assertIn("bir beceri dosyası (Skill) ve theaipanel MCP sunucusu kaydı", metin)
+        self.assertIn("Eklenti olarak kurmak için:", metin)
+        self.assertIn("claude plugin install theaipanel@ahmopasha", metin)
+        self.assertNotIn("codex plugin add", metin, "eklentisi zaten kurulu araç için adım yazılmaz")
+        self.assertIn("Atlanacak", metin)
+        self.assertIn("theaipanel integrate --tools codex --force", metin)
+
+    def test_question_with_only_plugin_tools_chosen_installs_nothing(self):
+        self.eklenti_kur("codex")
+        istemler = []
+        yanitlar = iter(["2"])
+        satirlar = []
+        secilen = entegre.secimi_sor({}, girdi=lambda i: istemler.append(i) or next(yanitlar), out=satirlar.append)
+        self.assertIsNone(secilen)
+        self.assertEqual(len(istemler), 1, "onay sorusu sorulmaz")
+        self.assertIn("Kurulacak araç kalmadı", "\n".join(satirlar))
+
+    def test_sibling_product_gets_its_own_plugin_steps(self):
+        kardes = entegre.Urun("theaiworkers", lambda: None, "theaiworkers")
+        self.assertIn("codex plugin add theaiworkers@ahmopasha", entegre.eklenti_adimi("codex", kardes))
+        self.assertIn("plugin-workers", entegre.eklenti_adimi("agy", kardes))
+        self.assertIn("<depo>/plugin`", entegre.eklenti_adimi("agy"))
+        self.assertIn("/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin`",
+                      entegre.eklenti_adimi("kimi"))
+        self.assertIn("/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin-workers`",
+                      entegre.eklenti_adimi("kimi", kardes))
+        for arac in entegre.TUM_ARACLAR:
+            self.assertTrue(entegre.eklenti_adimi(arac))
+
 
 if __name__ == "__main__":
     unittest.main()

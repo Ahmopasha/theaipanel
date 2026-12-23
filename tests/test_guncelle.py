@@ -366,6 +366,23 @@ class TestAkis(unittest.TestCase):
         self.assertNotIn("Antigravity", metin)
         self.assertNotIn("Kimi", metin)
 
+    def test_kimi_code_plugin_gets_a_reinstall_line_only_when_stale(self):
+        # Kimi Code'da (terminal ve `kimi app`) eklentiyi güncelleyen komut yok: eskiyse yeniden kurma satırı yazılır.
+        self._venv("theaipanel", "0.12.2")
+        self.pipx = {"theaipanel": "0.12.2"}
+        ev = self.ev / ".kimi-code" / "plugins"
+        (ev / "managed" / "theaipanel").mkdir(parents=True)
+        (ev / "installed.json").write_text(json.dumps({"version": 1, "plugins": [{"id": "theaipanel", "enabled": True}]}))
+        (ev / "managed" / "theaipanel" / "kimi.plugin.json").write_text(json.dumps({"name": "theaipanel", "version": "0.12.1"}))
+        self.assertEqual(guncelle.kimi_code_eklentisi("theaipanel"), ("theaipanel", "0.12.1"))
+        self.assertIsNone(guncelle.kimi_code_eklentisi("theaiworkers"))
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertIn("Kimi Code eklentisi (theaipanel, şu an 0.12.1)", metin)
+        self.assertIn("/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin", metin)
+        (ev / "managed" / "theaipanel" / "kimi.plugin.json").write_text(json.dumps({"name": "theaipanel", "version": "0.12.2"}))
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}))
+        self.assertNotIn("Kimi Code eklentisi", metin)
+
     def test_stale_kimi_desktop_note_names_the_version_and_the_way(self):
         self._venv("theaipanel", "0.12.2")
         self.pipx = {"theaipanel": "0.12.2"}

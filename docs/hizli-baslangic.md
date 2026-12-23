@@ -92,6 +92,11 @@ theaipanel integrate --dry-run   # neyin nereye yazılacağını gösterir
 theaipanel integrate            # Claude Code, Codex, Antigravity, Kimi Code: kurulu olanlara ekler
 ```
 
+`integrate` aracı terminalden kullananlar içindir: bir beceri dosyası (Skill) ve MCP sunucusu kaydı ekler, eklenti
+(plugin) kurmaz; bu yüzden panel aracın Plugins sayfasında görünmez. Aracın masaüstü uygulamasını kullanıyorsanız
+paneli eklenti olarak kurun: [ajanlar.md](ajanlar.md#eklenti-olarak-kurmak-masaüstü-uygulamaları-için). Bir araçta
+ikisinden yalnızca birini kurun.
+
 Yeni bir oturumda "taslak.md'yi panele inceletelim" deyin ve amacı, okuru, kalite çıtasını, teslimi söyleyin. Ajan
 çalışmayı açar ve görev tanımını sizin söylediklerinizle doldurur. Metni göndermeden önce, karar adımında ve son kabulde panel size
 kendisi sorar; o pencereyi siz yanıtlarsınız. Ayrıntı: [ajanlar.md](ajanlar.md).

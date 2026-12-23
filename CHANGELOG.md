@@ -4,6 +4,70 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [0.13.3] - 2026-12-23
+
+`integrate` ile eklenti arasındaki ayrım artık komutun kendisinde ve belgelerde açık: `integrate` aracı terminalden
+kullananlar içindir ve eklenti kurmaz; eklenti, aracın masaüstü uygulamasını kullananlar içindir. `integrate` aynı
+araca iki kez kurulumu önler. Eklenti paketlerine Kimi Code tanımı eklendi. `uninstall` için `--all` eklendi.
+TheAIWorkers programı (0.1.4) ve VS Code eklentileri (0.1.1) değişmedi; `theaiworkers integrate` aynı çekirdeği
+kullandığından theaipanel 0.13.3 ile aynı davranır. TheAIWorkers'ın eklenti klasörüne (`plugin-workers/`) yalnızca
+Kimi Code tanımı eklendi; sürümü 0.1.4 kaldı.
+
+### Eklendi
+- **`integrate` ne kurduğunu söyler.** Soru listesinden önce ve kurulumdan sonra: bu komut eklenti (plugin) kurmaz,
+  her araca bir beceri dosyası (Skill) ve MCP sunucusu kaydı ekler; panel bu yüzden aracın Plugins sayfasında değil,
+  Skills ve MCP sunucuları listelerinde görünür. Masaüstü uygulamasında eklenti olarak kullanmak isteyenler için
+  bulunan her aracın eklenti kurma adımı da yazılır.
+- **`integrate` çift kurulumu önler.** Seçilen araçta ürün zaten eklenti olarak kuruluysa o araç atlanır ve nedeni
+  yazılır; soru listesinde aracın yanında `[eklenti olarak zaten kurulu]` görünür. Yine de kurmak için
+  `theaipanel integrate --tools <araç> --force`; o zaman çift kurulum uyarısı ve geri alma komutu yazılır. Kurulu
+  eklenti yalnızca okunarak bulunur: Claude Code `~/.claude/plugins/installed_plugins.json` (pazarın eski adıyla
+  kurulmuş `theaipanel@theaipanel` de), Codex `config.toml` içindeki `[plugins."..."]`, Antigravity
+  `~/.gemini/config/plugins/<ad>`, Kimi Code `~/.kimi-code/plugins/installed.json`. VS Code'da bu denetim zaten vardı.
+  `theaipanel update` beceri kopyalarını `--force` ile tazelediği için bundan etkilenmez.
+- **Kimi Code eklentisi.** `plugin/` ve `plugin-workers/` klasörlerine Kimi Code'un aradığı tanım dosyası
+  (`kimi.plugin.json`) eklendi: beceri klasörü ve MCP sunucusu (öteki araçlardaki başlatıcının aynısı; Kimi Code yol
+  içeren komutu yok saydığı için komut `/bin/sh` yerine `sh`). Kimi Code'da (terminaldeki `kimi` ve `kimi app`
+  masaüstü; ikisi aynı kurulumu paylaşır) bir oturumda
+  `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin` ile kurulur; masaüstünde aynı adres
+  Settings → Plugins → Install custom plugin alanına yapıştırılır. `uninstall` kurulu Kimi Code eklentisinin kaldırma
+  komutunu (`/plugins remove`) yazar. `update` Kimi Code eklentisini yenileyemez (Kimi Code'da bunu yapan komut yok);
+  eklenti eskiyse yeniden kurma komutunu "güncelleyemedikleri" listesinde yazar.
+- **`theaipanel uninstall --all`.** `--models`, `--data` ve `--self` birlikte yazılmış gibi çalışır (bu sırayla). Her
+  bölüm yine kendi onayını sorar; `--yes` bu soruları geçmez.
+
+### Değişti
+- **`uninstall` metni seçeneklerin birlikte yazılabildiğini söyler.** `--data`, `--models` ve `--self` zaten aynı
+  komutta kullanılabiliyordu; onay öncesindeki "Geride kalanlar" satırı, kapanıştaki "Diğer seçenekler" satırı ve
+  `theaipanel help` artık bunu ve `--all`'u yazar.
+- **Belgeler terminal ile masaüstü uygulamasını ayırır.** `docs/ajanlar.md` iki yolu karşılaştıran bir tabloyla
+  açılır (kimin için, ne kurar, araçta nerede görünür), panelin bir araçta iki kez göründüğü durumu nasıl
+  tanıyacağınızı ve her masaüstü uygulamasında eklentinin nerede göründüğünü anlatır. `docs/kilavuz.md`,
+  `docs/hizli-baslangic.md`, `README.en.md` ve `workers/README.md` aynı ayrımı kısaca söyler. Eklenti bölümünün başlığı
+  "Eklenti olarak kurmak (masaüstü uygulamaları için)" oldu; eski bağlantılar sayfanın başına düşer.
+- **Kimi'nin iki masaüstü uygulaması ayrı anlatılır.** Work ve Chat sekmeli Kimi uygulaması kendi klasörünü kullanır;
+  `integrate` ona ulaşmaz, panel ona eklenti olarak kurulur. `kimi app` ile açılan Kimi Code masaüstü ise Kimi'nin
+  belgesine göre terminaldeki `kimi` ile aynı beceri klasörünü ve `mcp.json` dosyasını okur; `integrate --tools kimi`
+  ona da yeter.
+
+### Denendi
+- Bu Mac'te gerçek kurulumla (23 Aralık 2026, Claude Code 2.1.357, Codex 0.177.4, Antigravity 1.6.3, Kimi Code 2.9.0):
+  `theaipanel integrate --dry-run` Claude Code'daki (`theaipanel@theaipanel`) ve Codex'teki (`theaipanel@ahmopasha`)
+  eklentiyi buldu ve iki aracı atladı. Çift kurulumun Claude Code ve Codex'te nasıl göründüğü kullanıcının
+  ekranlarından alındı.
+- Masaüstü uygulamalarındaki arayüz adımları (Claude masaüstünde + menüsü, Codex ve Antigravity'de Plugins sayfası)
+  araçların kendi belgelerinden yazıldı, uygulamalarda tek tek denenmedi; hangisinin denendiği `docs/ajanlar.md`
+  tablosunda yazar.
+- Kimi Code eklentisi terminaldeki Kimi Code 2.9.0 ile, yalıtılmış bir ayar klasöründe (`KIMI_CODE_HOME`) ve yerel
+  klasörden denendi: `/plugins install <depo>/plugin` ve `<depo>/plugin-workers` tanımı kabul etti (durum "ok",
+  birer beceri), iki MCP sunucusu da bağlandı (9 ve 12 araç) ve `integrate` kurulu eklentiyi Kimi'nin yazdığı kayıttan
+  buldu. Tanımın kuralları Kimi Code'un kurulu kodundan okundu. **Denenmeyenler:** GitHub adresinden kurulum (adres
+  biçimi Kimi belgesinden; bu sürüm yayımlanmadan denenemez) ve Kimi Code masaüstünün arayüzü (uygulama bu Mac'te
+  kurulu değildi). Gerçek bir Kimi oturumunda eklentinin becerisinin çağrılması da denenmedi (yalıtılmış klasörde
+  hesap yoktu).
+- Testler: `tests/test_entegre.py` (10 yeni), `tests/test_kaldir.py` (2 yeni), `tests/test_eklenti.py` (2 yeni),
+  `tests/test_guncelle.py` (1 yeni); `tests/test_workers.py` Kimi tanımını da denetler.
+
 ## [0.13.2] - 2026-12-22
 
 `theaipanel update` Antigravity eklentisini de yeniler ve Kimi masaüstünün kaynak klasörünü güncel tutar. Başka kod

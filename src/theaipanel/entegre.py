@@ -112,6 +112,135 @@ def codex_ayar_dosyasi() -> pathlib.Path:
     return codex_kok() / "config.toml"
 
 
+# --- eklentiler: integrate eklenti kurmaz; kurulu eklentiyi bulur ve çift kurulumu önler ------------------------------
+
+DEPO = "Ahmopasha/theaipanel"                               # eklenti pazarımızın deposu (pazar adı: ahmopasha)
+PAZAR = "ahmopasha"
+EKLENTI_BELGESI = f"https://github.com/{DEPO}/blob/main/docs/ajanlar.md"
+
+
+def _json_sozluk(yol: pathlib.Path) -> dict:
+    try:
+        veri = json.loads(yol.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return veri if isinstance(veri, dict) else {}
+
+
+def kurulu_eklentiler(arac: str, urun: Urun = PANEL) -> list[str]:
+    """Ürünün bu araca EKLENTİ olarak kurulu kopyaları (aracın kendi verdiği adlarla; yoksa boş liste). Yalnızca okur.
+    `integrate` aynı araca bir de beceri ve MCP kaydı yazarsa ürün o araçta iki kez görünür; bunu önlemek için bakılır.
+    Konumlar (2026-12): Claude Code ~/.claude/plugins/installed_plugins.json; Codex config.toml içinde
+    [plugins."ad@pazar"]; Antigravity ~/.gemini/config/plugins/<ad>; Kimi Code $KIMI_CODE_HOME/plugins/installed.json
+    (Kimi Code 2.9.0'ın yazdığı kayıt: {"plugins": [{"id": ..., "enabled": ...}]}; Work ve Chat sekmeli Kimi
+    uygulamasının kendi evi ayrıdır ve integrate oraya yazmadığı için burada sayılmaz)."""
+    ad = urun.pazar_eklentisi or urun.ad
+    bizim = lambda k: isinstance(k, str) and (k == ad or k.startswith(f"{ad}@"))  # noqa: E731
+    try:
+        if arac == "claude":
+            kayit = _json_sozluk(ev() / ".claude" / "plugins" / "installed_plugins.json").get("plugins")
+            return sorted(k for k in (kayit if isinstance(kayit, dict) else {}) if bizim(k) and "@" in k)
+        if arac == "codex":
+            metin = codex_ayar_dosyasi().read_text(encoding="utf-8")
+            return sorted(set(re.findall(rf'^\[plugins\."({re.escape(ad)}@[^"]+)"\]', metin, re.MULTILINE)))
+        if arac == "agy":
+            return [ad] if (ev() / ".gemini" / "config" / "plugins" / ad).is_dir() else []
+        if arac == "kimi":
+            kayit = _json_sozluk(kimi_kok() / "plugins" / "installed.json").get("plugins")
+            return sorted({e["id"] for e in (kayit if isinstance(kayit, list) else [])
+                           if isinstance(e, dict) and bizim(e.get("id")) and e.get("enabled", True) is not False})
+        if arac == VSCODE:
+            from . import vscode
+            return sorted({f"{ad}@{e['pazar']}" for e in vscode.eklenti_kurulumlari(ad) if e.get("etkin")})
+    except (OSError, UnicodeError):
+        pass
+    return []
+
+
+def eklenti_adimi(arac: str, urun: Urun = PANEL) -> str:
+    """Bu araca eklenti kurmanın kısa yolu (tek satır). Masaüstü uygulamasından kullanmak isteyenler içindir."""
+    ad = urun.pazar_eklentisi or urun.ad
+    klasor = "plugin" if urun.ad == PANEL.ad else "plugin-workers"
+    kimi_url = f"https://github.com/{DEPO}/tree/main/{klasor}"
+    kimi_tr = (f"github.com/{DEPO} deposunu" if urun.ad == PANEL.ad
+               else f"github.com/{DEPO} deposundaki {klasor} klasörünü")
+    kimi_en = (f"the github.com/{DEPO} repository" if urun.ad == PANEL.ad
+               else f"the {klasor} folder of the github.com/{DEPO} repository")
+    return {
+        "claude": _(f"terminalde bir kez `claude plugin marketplace add {DEPO}`, sonra `claude plugin install "
+                    f"{ad}@{PAZAR}`. Claude masaüstü uygulamasında da görünür (mesaj kutusunun yanındaki + düğmesi → "
+                    f"Plugins).",
+                    f"once in a terminal `claude plugin marketplace add {DEPO}`, then `claude plugin install "
+                    f"{ad}@{PAZAR}`. It also shows up in the Claude desktop app (the + button next to the message "
+                    f"box → Plugins)."),
+        "codex": _(f"terminalde bir kez `codex plugin marketplace add {DEPO}`, sonra `codex plugin add {ad}@{PAZAR}` "
+                   f"(ya da masaüstü uygulamasında Plugins sayfasında Ahmopasha başlığı altından kurun).",
+                   f"once in a terminal `codex plugin marketplace add {DEPO}`, then `codex plugin add {ad}@{PAZAR}` "
+                   f"(or install it in the desktop app from the Plugins page, under the Ahmopasha heading)."),
+        "agy": _(f"depoyu indirin, sonra `agy plugin install <depo>/{klasor}`. Masaüstü uygulamasında Plugins → "
+                 f"Installed altında görünür.",
+                 f"download the repository, then `agy plugin install <repo>/{klasor}`. It shows up in the desktop "
+                 f"app under Plugins → Installed."),
+        "kimi": _(f"Kimi Code'da (terminaldeki kimi ya da `kimi app` ile açılan masaüstü; ikisi aynı kurulumu "
+                  f"paylaşır) bir oturumda `/plugins install {kimi_url}` yazın; masaüstünde Settings → Plugins → "
+                  f"Install custom plugin alanına aynı adresi de yapıştırabilirsiniz. Work ve Chat sekmeli Kimi "
+                  f"uygulaması ayrıdır: sohbete \"{kimi_tr} eklentiye çevirip kişisel pazarıma kaydet\" yazın, sonra "
+                  f"Plugins → Personal sekmesinde + ile kurun.",
+                  f"in Kimi Code (kimi in the terminal or the desktop opened with `kimi app`; they share one "
+                  f"install) type `/plugins install {kimi_url}` in a session; in the desktop you can also paste the "
+                  f"same address under Settings → Plugins → Install custom plugin. The Kimi app with the Work and "
+                  f"Chat tabs is separate: type \"turn {kimi_en} into a plugin and register it in my personal "
+                  f"marketplace\" in chat, then install it with + on the Plugins → Personal tab."),
+        VSCODE: _(f"kullanıcı ayarlarına \"chat.plugins.marketplaces\": [\"{DEPO}\"] ekleyin, sonra sohbetin "
+                  f"eklenti listesinden {ad} kurun.",
+                  f"add \"chat.plugins.marketplaces\": [\"{DEPO}\"] to your user settings, then install {ad} from "
+                  f"the chat's plugin list."),
+    }[arac]
+
+
+def eklenti_degil_notu(araclar, urun: Urun = PANEL) -> list[str]:
+    """`integrate`'in ne kurduğunu ve eklentinin ayrı bir yol olduğunu anlatan satırlar (araclar: adımı yazılacaklar)."""
+    satirlar = [
+        _(f"Bu komut eklenti (plugin) kurmaz. Seçtiğiniz her araca iki parça ekler: bir beceri dosyası (Skill) ve "
+          f"{urun.ad} MCP sunucusu kaydı (VS Code'a yalnız MCP kaydı). Bu yüzden {urun.ad} aracın Plugins "
+          f"(eklentiler) sayfasında görünmez; Skills (beceriler) ve MCP sunucuları listelerinde görünür. Aracı "
+          f"terminalden kullanıyorsanız bu kurulum yeter.",
+          f"This command does not install a plugin. Each tool you choose gets two parts: a skill file (Skill) and "
+          f"the {urun.ad} MCP server registration (VS Code gets the MCP registration only). So {urun.ad} does not "
+          f"show on the tool's Plugins page; it shows in its Skills and MCP server lists. If you use the tool from "
+          f"the terminal, this is all you need."),
+        _(f"Aracın masaüstü uygulamasını kullanıyor ve {urun.ad}'i Plugins sayfasında bir eklenti olarak görmek "
+          f"istiyorsanız bu komut yerine eklentiyi kurun. Aynı araca ikisini birden kurmayın; {urun.ad} iki kez "
+          f"görünür.",
+          f"If you use the tool's desktop app and want {urun.ad} as a plugin on its Plugins page, install the plugin "
+          f"instead of running this command. Do not install both in the same tool; {urun.ad} would show up twice."),
+    ]
+    if araclar:
+        satirlar.append(_("Eklenti olarak kurmak için:", "To install it as a plugin:"))
+        satirlar += [f"  {MARKA[a]}: {eklenti_adimi(a, urun)}" for a in araclar]
+    satirlar.append(_(f"Ayrıntı: {EKLENTI_BELGESI} (\"Eklenti olarak kurmak\" bölümü)",
+                      f"Details: {EKLENTI_BELGESI} (section \"Eklenti olarak kurmak\")"))
+    return satirlar
+
+
+def eklenti_uyarisi(arac: str, eklentiler: list[str], urun: Urun = PANEL, *, yine_de: bool = False,
+                    goster: bool = False) -> str:
+    """Araçta ürün zaten eklenti olarak kuruluyken yazılan uyarı (atlandı ya da --force ile yine de kuruldu)."""
+    adlar = ", ".join(eklentiler)
+    kaldir = f"{urun.ad} uninstall --tools {arac}"
+    if yine_de:
+        return _(f"Uyarı: {urun.ad} bu araçta eklenti olarak da kurulu ({adlar}). İkisi birlikte kurulu olunca beceri "
+                 f"ve MCP sunucusu iki kez görünür. Yalnızca birini bırakın; bu kurulumu geri almak için: {kaldir}",
+                 f"Warning: {urun.ad} is also installed as a plugin in this tool ({adlar}). With both installed the "
+                 f"skill and the MCP server show up twice. Keep only one; to undo this install: {kaldir}")
+    return _(f"{'atlanacak' if goster else 'atlandı'}: {urun.ad} bu araçta zaten eklenti olarak kurulu ({adlar}). "
+             f"Buraya bir de beceri ve MCP kaydı eklenirse {urun.ad} iki kez görünür. Eklenti yeterlidir. Yine de "
+             f"eklemek için: {urun.ad} integrate --tools {arac} --force",
+             f"{'will be skipped' if goster else 'skipped'}: {urun.ad} is already installed as a plugin in this tool "
+             f"({adlar}). Adding a skill and an MCP registration here as well would make {urun.ad} show up twice. The "
+             f"plugin is enough. To add them anyway: {urun.ad} integrate --tools {arac} --force")
+
+
 def beceri_metni(urun: Urun = PANEL) -> str:
     return pathlib.Path(urun.beceri_dosyasi()).read_text(encoding="utf-8")
 
@@ -396,19 +525,34 @@ def secimi_sor(cfg: dict, girdi=input, out=print, urun: Urun = PANEL) -> list[st
         out(_("Bu bilgisayarda desteklenen bir ajan aracı bulunamadı (Claude Code, Codex, Antigravity, Kimi Code).",
               "No supported agent tool was found on this computer (Claude Code, Codex, Antigravity, Kimi Code)."))
         return None
+    eklentili = {a: kurulu_eklentiler(a, urun) for a in bulunan}
     out(_("Bu bilgisayarda bulunan ajan araçları:", "Agent tools found on this computer:"))
     for i, a in enumerate(bulunan, 1):
-        out(f"  {i}. {MARKA[a]}  ({binler[a]})")
+        out(f"  {i}. {MARKA[a]}  ({binler[a]})"
+            + (_("  [eklenti olarak zaten kurulu]", "  [already installed as a plugin]") if eklentili[a] else ""))
     eksik = [MARKA[a] for a in TUM_ARACLAR if not binler[a]]
     if eksik:
         out(_(f"Kurulu değil, listede yok: {', '.join(eksik)}", f"Not installed, not listed: {', '.join(eksik)}"))
-    out(_(f"Seçtiğiniz her araca bir beceri dosyası (SKILL.md) ve {urun.ad} MCP kaydı eklenir (VS Code'a yalnız MCP "
-          f"kaydı; VS Code'da önerilen yol pazar yeri eklentisidir).",
-          f"Each tool you choose gets a skill file (SKILL.md) and the {urun.ad} MCP registration (VS Code gets the MCP "
-          f"registration only; the marketplace plugin is the recommended way there)."))
+    out("")
+    for satir in eklenti_degil_notu([a for a in bulunan if not eklentili[a]], urun):
+        out(satir)
+    out("")
     secilen = numarayla_sec(bulunan, _("Hangilerine kurulsun?", "Install to which?"), girdi, out)
     if not secilen:
         return None
+    atlanan = [a for a in secilen if eklentili[a]]
+    if atlanan:
+        # Eklentisi olan araca bir de beceri ve MCP kaydı yazılmaz (ürün iki kez görünürdü); isteyen --force ile kurar.
+        out(_(f"Atlanacak (içlerinde {urun.ad} zaten eklenti olarak kurulu; bir de buradan kurulursa iki kez "
+              f"görünür): {', '.join(MARKA[a] for a in atlanan)}. Yine de kurmak için: {urun.ad} integrate --tools "
+              f"{','.join(atlanan)} --force",
+              f"Skipped ({urun.ad} is already installed there as a plugin; installing here as well would show it "
+              f"twice): {', '.join(MARKA[a] for a in atlanan)}. To install anyway: {urun.ad} integrate --tools "
+              f"{','.join(atlanan)} --force"))
+        secilen = [a for a in secilen if not eklentili[a]]
+        if not secilen:
+            out(_("Kurulacak araç kalmadı; hiçbir şey yazılmadı.", "No tool left to install to; nothing was written."))
+            return None
     try:
         onay = girdi(_(f"{', '.join(MARKA[a] for a in secilen)} için kurulsun mu? [e/H]: ",
                        f"Install for {', '.join(MARKA[a] for a in secilen)}? [y/N]: ")).strip().lower()
@@ -477,8 +621,17 @@ def calistir(cfg: dict, araclar: list[str] | None, *, beceri: bool = True, mcp: 
               "Rule: each agent tool needs its own skill folder. These tools point to the same folder, so no skill is "
               f"written for them: {', '.join(MARKA[a] for a in ARAC_SIRASI if a in ortak)} (check CODEX_HOME and "
               "KIMI_CODE_HOME)."))
+    islenen = 0
     for arac in secilen:
         out(f"\n{MARKA[arac]}" + ("" if binler[arac] else _(" (kurulu değil)", " (not installed)")))
+        # VS Code'da eklenti denetimini MCP kaydı kendisi yapar (vscode.mcp_kaydet); öteki araçlarda burada.
+        eklentiler = kurulu_eklentiler(arac, urun) if arac != VSCODE else []
+        if eklentiler and not force:
+            out("  " + eklenti_uyarisi(arac, eklentiler, urun, goster=goster))
+            continue
+        islenen += 1
+        if eklentiler:
+            out("  " + eklenti_uyarisi(arac, eklentiler, urun, yine_de=True))
         if beceri and arac == VSCODE:
             out(f"  {_('beceri', 'skill')}: " + _("VS Code'a yazılmaz; beceri pazar yeri eklentisiyle gelir "
                                                   "(chat.plugins.marketplaces). Araçlar MCP kaydıyla da çalışır.",
@@ -515,7 +668,14 @@ def calistir(cfg: dict, araclar: list[str] | None, *, beceri: bool = True, mcp: 
     if beceri and urun.eski_ortak and not set(secilen) & ortak:
         out("")
         hata |= eski_ortak_kopyayi_tasi(cfg, secilen, binler, force=False, goster=goster, out=out)
-    if not goster:
+    if not goster and islenen:
         out("\n" + _("Yeni bir oturum açın; araçlar becerileri ve MCP sunucularını oturum başında yükler.",
                      "Open a new session; the tools load skills and MCP servers when a session starts."))
+    if islenen:
+        out(_(f"Not: bu kurulum bir eklenti (plugin) değildir. {urun.ad} aracın Plugins sayfasında görünmez; Skills "
+              f"(beceriler) ve MCP sunucuları listelerinde görünür. Masaüstü uygulamasında eklenti olarak kullanmak "
+              f"isterseniz adımlar: {EKLENTI_BELGESI} (\"Eklenti olarak kurmak\" bölümü)",
+              f"Note: this install is not a plugin. {urun.ad} does not show on the tool's Plugins page; it shows in "
+              f"its Skills and MCP server lists. To use it as a plugin in a desktop app, see: {EKLENTI_BELGESI} "
+              f"(section \"Eklenti olarak kurmak\")"))
     return 1 if hata else 0

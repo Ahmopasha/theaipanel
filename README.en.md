@@ -114,6 +114,17 @@ This repository is a plugin marketplace named `ahmopasha`. First install the pan
 `/plugin install theaipanel@ahmopasha` (Codex: `codex plugin marketplace add Ahmopasha/theaipanel`,
 `codex plugin add theaipanel@ahmopasha`).
 
+There are two ways to connect the panel to a tool; use only one per tool, or the panel shows up twice there.
+
+| You use the tool from | Way | Where it shows in the tool |
+|---|---|---|
+| the terminal | `theaipanel integrate` | in the Skills and MCP server lists. Not on the Plugins page: `integrate` installs a skill file and an MCP server registration, not a plugin. |
+| its desktop app | the plugin (commands above, run once in a terminal) | on the Plugins page |
+
+`integrate` skips a tool where the panel is already installed as a plugin and says why
+(`theaipanel integrate --tools <tool> --force` installs anyway). Per-app details, in Turkish:
+[docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel/blob/main/docs/ajanlar.md).
+
 ## Sibling tool: TheAIWorkers
 
 TheAIWorkers splits a coding task into sections and has an isolated worker model do each one. It runs no code and

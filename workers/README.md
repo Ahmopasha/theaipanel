@@ -38,10 +38,11 @@ Eklenti olarak (theaipanel eklentisinden ayrı kurulur):
 | Claude Code | `/plugin marketplace add Ahmopasha/theaipanel`, sonra `/plugin install theaiworkers@ahmopasha` |
 | Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaiworkers@ahmopasha` |
 | VS Code | `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ayarı, sonra sohbetin eklenti listesinden `theaiworkers` |
+| Kimi Code | bir oturumda `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin-workers` |
 
 Eklenti yerine yalnız MCP kaydı ve beceri dosyası için: `theaiworkers integrate` (araçları sorar; `--tools
 claude,codex,vscode`, `--dry-run`). Geri almak `theaiworkers uninstall`, durum ve çift kayıt uyarıları
-`theaiworkers doctor`. Aynı araçta eklentiyle `integrate`'i birlikte kullanmayın.
+`theaiworkers doctor`. Aynı araçta eklentiyle `integrate`'i birlikte kullanmayın: `integrate` eklenti kurmaz (beceri ve MCP kaydı aracın Plugins sayfasında görünmez) ve theaiworkers o araçta zaten eklenti olarak kuruluysa aracı atlar (theaipanel 0.13.3 ve sonrası kuruluyken).
 
 VS Code'da onaylar (Kapı 1 ve Kapı 2) sohbetteki soru kartıyla gelir: «Vazgeç» ya da eylemin adı («Ekip planını
 onayla», «Dosyaları çalışma ağacına yaz»). Yalnız eylemin adı onay sayılır; kart kapanır ya da gösterilemezse adım

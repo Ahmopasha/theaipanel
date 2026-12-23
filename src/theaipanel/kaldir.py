@@ -391,6 +391,10 @@ def eklenti_komutlari(urun: Urun = PANEL) -> list[str]:
             return False
     if var_mi(lambda: (ev() / ".gemini" / "config" / "plugins" / ad).is_dir()):
         satirlar.append(f"Antigravity: agy plugin uninstall {ad}")
+    from .entegre import kurulu_eklentiler
+    for kimlik in kurulu_eklentiler("kimi", urun):
+        satirlar.append(_(f"Kimi Code: oturumda /plugins remove {kimlik}",
+                          f"Kimi Code: in a session /plugins remove {kimlik}"))
     kimi = ev().joinpath("Library", "Application Support", "kimi-desktop", "daimon-share", "daimon", "runtime",
                          "kimi-code", "home", "plugins", "managed")
     if var_mi(lambda: any(kimi.glob(f"{ad}@*"))):
@@ -475,15 +479,18 @@ def _kalanlar(self_ile: bool) -> str:
     if self_ile:
         return _("Geride kalanlar: ajan araçlarının ayar dosyaları yerinde kalır (yalnız panelin kaydı çıkarılır) ve "
                  "değiştirilmeden önceki yedekleri silinmez. Çalışmalarınız için --data, indirdiği modeller için "
-                 "--models.",
+                 "--models; bu seçenekler aynı komutta birlikte yazılabilir.",
                  "What stays: the agent tools' config files stay in place (only the panel's entry is removed) and "
-                 "their backups are not deleted. For your works use --data, for downloaded models --models.")
+                 "their backups are not deleted. For your works use --data, for downloaded models --models; these "
+                 "options can be given together in one command.")
     return _("Geride kalanlar: ajan araçlarının ayar dosyaları yerinde kalır (yalnız panelin kaydı çıkarılır) ve "
               "değiştirilmeden önceki yedekleri silinmez. Panelin kendi ayarları ve önbelleği için --self, "
-              "çalışmalarınız için --data, indirdiği modeller için --models.",
+              "çalışmalarınız için --data, indirdiği modeller için --models. Bu seçenekler aynı komutta birlikte "
+              "yazılabilir; üçü birden: --all (her bölüm için ayrıca sorulur).",
               "What stays: the agent tools' config files stay in place (only the panel's entry is removed) and "
               "their backups are not deleted. For the panel's own settings and cache use --self, for your works "
-              "--data, for downloaded models --models.")
+              "--data, for downloaded models --models. These options can be given together in one command; all "
+              "three at once: --all (each part asks separately).")
 
 def _entegre_bolumu(cfg: dict, *, goster: bool, evet: bool, araclar: list[str] | None, hepsi: bool,
                     girdi, out, urun: Urun = PANEL) -> bool:
@@ -646,7 +653,7 @@ def calistir(cfg: dict, *, veri: bool = False, modeller: bool = False, kendisi: 
              evet: bool = False, araclar: list[str] | None = None, girdi=input, out=print,
              calistir_komut=_calistir) -> int:
     """Seçeneksiz: integrate kurulumu (araç seçimiyle). --models, --data, --self: yalnızca seçilen bölümler, bu
-    sırayla (modeller Ollama'yı ve kaydı gerektirdiği için önce, program en son)."""
+    sırayla (modeller Ollama'yı ve kaydı gerektirdiği için önce, program en son). --all üçünü birden seçer (cli)."""
     hata = False
     yalniz_entegre = not (veri or modeller or kendisi)
     if yalniz_entegre:
@@ -672,7 +679,9 @@ def calistir(cfg: dict, *, veri: bool = False, modeller: bool = False, kendisi: 
             out(f"  {satir}")
     if yalniz_entegre:
         out("\n" + _("Diğer seçenekler: --data (panel çalışmaları), --models (panelin indirdiği modeller), "
-                     "--self (panelin kendisi: ayarlar, önbellek, program)",
+                     "--self (panelin kendisi: ayarlar, önbellek, program). Birlikte yazılabilirler; üçü birden: "
+                     "--all (her bölüm için ayrıca sorulur)",
                      "Other options: --data (panel works), --models (models the panel downloaded), "
-                     "--self (the panel itself: settings, cache, program)"))
+                     "--self (the panel itself: settings, cache, program). They can be combined; all three at once: "
+                     "--all (each part asks separately)"))
     return 1 if hata else 0
