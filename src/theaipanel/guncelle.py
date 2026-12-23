@@ -363,29 +363,41 @@ def kimi_code_eklentisi(ad: str) -> tuple[str, str | None] | None:
                                     ("kimi.plugin.json", ".kimi-plugin/plugin.json"))
 
 
+def _kimi_kayitlari() -> list[dict] | None:
+    """Kimi masaüstü uygulamasının eklenti kaydındaki (plugins/installed.json) girdiler; dosya yoksa ya da
+    okunamıyorsa None."""
+    yol = _kimi_kok().joinpath("runtime", "kimi-code", "home", "plugins", "installed.json")
+    try:
+        kayit = json.loads(yol.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    girdiler = kayit.get("plugins") if isinstance(kayit, dict) else None
+    return [e for e in girdiler if isinstance(e, dict)] if isinstance(girdiler, list) else None
+
+
+def _kimi_kaydi(girdiler: list[dict], klasor: pathlib.Path) -> dict | None:
+    """Kurulu klasörü gösteren kayıt girdisi: kökü (root) o klasör olan, yoksa kimliği (id) klasörün adı olan."""
+    for e in girdiler:
+        if pathlib.PurePath(str(e.get("root") or "")).name == klasor.name:
+            return e
+    return next((e for e in girdiler if str(e.get("id") or "") == klasor.name), None)
+
+
 def kimi_masaustu_klasorleri(ad: str) -> list[pathlib.Path]:
     """Kimi masaüstü uygulamasında (Work ve Chat sekmeli) KURULU eklentimizin klasörleri. Uygulama eklentiyi
-    kaldırınca plugins/managed/<ad>@<pazar> klasörünü diskte bırakabiliyor (2026-12-23'te görüldü: kayıt silinmiş,
-    0.6.4 klasörü duruyordu); bu yüzden klasörün yanında uygulamanın kaydına (plugins/installed.json) da bakılır.
-    Kayıt dosyası yoksa ya da okunamıyorsa eskisi gibi yalnızca klasöre güvenilir."""
-    kok = _kimi_kok().joinpath("runtime", "kimi-code", "home", "plugins")
+    plugins/managed altında tutar: bugünkü sürümlerde <ad> (3.2.35'te görüldü, 2026-12-24), eskilerinde
+    <ad>@<pazar>. Eklentiyi kaldırınca klasörü diskte bırakabiliyor (2026-12-23'te görüldü: kayıt silinmiş, 0.6.4
+    klasörü duruyordu); bu yüzden klasör yalnızca uygulamanın kaydındaki (plugins/installed.json) bir girdi onu
+    gösteriyorsa kurulu sayılır. Kayıt dosyası yoksa ya da okunamıyorsa yalnızca klasöre güvenilir."""
+    yonetilen = _kimi_kok().joinpath("runtime", "kimi-code", "home", "plugins", "managed")
     try:
-        klasorler = sorted(k for k in kok.joinpath("managed").glob(f"{ad}@*") if k.is_dir())
+        klasorler = [k for k in (yonetilen / ad, *sorted(yonetilen.glob(f"{ad}@*"))) if k.is_dir()]
     except OSError:
         return []
-    try:
-        kayit = json.loads(kok.joinpath("installed.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    girdiler = _kimi_kayitlari()
+    if girdiler is None:
         return klasorler
-    girdiler = kayit.get("plugins") if isinstance(kayit, dict) else None
-    if not isinstance(girdiler, list):
-        return klasorler
-    kayitli = set()
-    for e in girdiler:
-        if isinstance(e, dict):
-            kayitli.add(str(e.get("id") or ""))
-            kayitli.add(pathlib.PurePath(str(e.get("root") or "")).name)
-    return [k for k in klasorler if k.name in kayitli or ad in kayitli]
+    return [k for k in klasorler if _kimi_kaydi(girdiler, k) is not None]
 
 
 def claude_hesap_eklentileri() -> dict[str, tuple[str, str | None]]:
@@ -408,23 +420,36 @@ def kimi_masaustu_eklentileri() -> dict[str, str | None]:
 
 def kimi_kaynaklari() -> dict[str, tuple[pathlib.Path, str | None]]:
     """Kimi masaüstüne kurulu eklentilerimizin kayıtlı kaynak klasörleri: {ad: (klasör, oradaki sürüm)}.
-    Kimi eklentiyi bir kaynak klasörden kaydeder (`plugin-market/<pazar>/<ad>.json` içindeki sourcePath) ve Update
-    düğmesiyle oradan yeniden kopyalar. Yalnızca bizim becerimizi içeren, okunabilen klasörler döner."""
+    Kimi eklentiyi bir kaynak klasörden kaydeder ve Update düğmesiyle oradan yeniden kopyalar. Kaynak iki yerde
+    yazar: kurulum kaydındaki originalSource (bugünkü sürümler) ve `plugin-market/<pazar>/<ad>.json` içindeki
+    sourcePath (pazar, eski düzende klasör adındaki <ad>@<pazar>; bugünkü düzende `personal`). Yalnızca bizim
+    becerimizi içeren, okunabilen klasörler döner."""
     from .kaldir import _bizim_beceri_mi
     kok = _kimi_kok()
+    girdiler = _kimi_kayitlari() or []
     sonuc: dict[str, tuple[pathlib.Path, str | None]] = {}
     for ad in AILE:
         for kurulu in kimi_masaustu_klasorleri(ad):
-            pazar = kurulu.name.split("@", 1)[1]
-            try:
-                kayit = json.loads((kok / "plugin-market" / pazar / f"{ad}.json").read_text(encoding="utf-8"))
-                klasor = pathlib.Path(str(kayit["sourcePath"]))
-                if not klasor.is_absolute() or klasor.is_symlink() or not (klasor / "kimi.plugin.json").is_file():
+            adaylar = [str((_kimi_kaydi(girdiler, kurulu) or {}).get("originalSource") or "")]
+            pazarlar = [kurulu.name.split("@", 1)[1]] if "@" in kurulu.name else ["personal"]
+            for pazar in pazarlar:
+                try:
+                    kayit = json.loads((kok / "plugin-market" / pazar / f"{ad}.json").read_text(encoding="utf-8"))
+                    adaylar.append(str(kayit["sourcePath"]))
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass
+            for aday in adaylar:
+                klasor = pathlib.Path(aday)
+                try:
+                    if (not aday or not klasor.is_absolute() or klasor.is_symlink()
+                            or not (klasor / "kimi.plugin.json").is_file()):
+                        continue
+                except OSError:
                     continue
-            except (OSError, ValueError, KeyError, TypeError):
-                continue
-            if _bizim_beceri_mi(klasor / "skills" / ad, ad):
-                sonuc[ad] = (klasor, _bildirim_surumu(klasor, ("kimi.plugin.json",)))
+                if _bizim_beceri_mi(klasor / "skills" / ad, ad):
+                    sonuc[ad] = (klasor, _bildirim_surumu(klasor, ("kimi.plugin.json",)))
+                    break
+            if ad in sonuc:
                 break
     return sonuc
 

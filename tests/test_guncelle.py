@@ -447,6 +447,40 @@ class TestAkis(unittest.TestCase):
             {"id": "theaipanel", "market": "theaipanel", "sourcePath": str(kaynak_klasor), "pluginVersion": kaynak}))
         return yonetilen, kaynak_klasor
 
+    def test_kimi_desktop_new_layout_is_found_and_the_stale_old_folder_is_not(self):
+        # Kimi 3.2.35 (2026-12-24'te görüldü): kurulu kopya managed/<ad>, kaynak kayıttaki originalSource. Eski
+        # düzenden kalan <ad>@<pazar> klasörü kayıtta yoksa sayılmaz (0.13.4 onu kurulu sanıp 0.6.4 yazıyordu).
+        yeni_beceri = "---\nname: theaipanel\n---\nyeni\n"
+        self._venv("theaipanel", "0.12.2", beceri=yeni_beceri)
+        self.pipx = {"theaipanel": "0.12.2"}
+        eski, _eski_kaynak = self._kimi("0.6.4", "0.6.4")
+        kok = self.ev.joinpath("Library", "Application Support", "kimi-desktop", "daimon-share")
+        eklentiler = kok.joinpath("daimon", "runtime", "kimi-code", "home", "plugins")
+        kurulu = eklentiler / "managed" / "theaipanel"
+        kaynak = kok / "plugin-sources" / "theaipanel-plugin" / "personal" / "theaipanel"
+        for klasor in (kurulu, kaynak):
+            (klasor / "skills" / "theaipanel").mkdir(parents=True)
+            (klasor / "kimi.plugin.json").write_text(json.dumps({"name": "theaipanel", "version": "0.12.1"}))
+            (klasor / "skills" / "theaipanel" / "SKILL.md").write_text("---\nname: theaipanel\n---\neski\n")
+        girdi = {"id": "theaipanel", "root": str(kurulu), "source": "local-path", "originalSource": str(kaynak)}
+        (eklentiler / "installed.json").write_text(json.dumps({"version": 1, "plugins": [girdi, {"id": "kimi-pdf"}]}))
+        self.assertEqual(guncelle.kimi_masaustu_klasorleri("theaipanel"), [kurulu])
+        self.assertEqual(guncelle.kimi_masaustu_eklentileri(), {"theaipanel": "0.12.1"})
+        self.assertEqual(guncelle.kimi_kaynaklari(), {"theaipanel": (kaynak, "0.12.1")})
+        _kod, metin = self._calistir(getir=_pypi({"theaipanel": "0.12.2"}), evet=True)
+        self.assertNotIn("0.6.4", metin)
+        self.assertEqual(json.loads((kaynak / "kimi.plugin.json").read_text())["version"], "0.12.2")
+        self.assertEqual((kaynak / "skills" / "theaipanel" / "SKILL.md").read_text(encoding="utf-8"), yeni_beceri)
+        self.assertEqual(json.loads((kurulu / "kimi.plugin.json").read_text())["version"], "0.12.1")
+        self.assertEqual(json.loads((eski / "kimi.plugin.json").read_text())["version"], "0.6.4")
+        # Kayıtta kaynak yazmıyorsa kişisel pazarın kaydına (plugin-market/personal/<ad>.json) bakılır.
+        (eklentiler / "installed.json").write_text(json.dumps({"plugins": [{"id": "theaipanel", "root": str(kurulu)}]}))
+        self.assertEqual(guncelle.kimi_kaynaklari(), {})
+        (kok / "daimon" / "plugin-market" / "personal").mkdir(parents=True)
+        (kok / "daimon" / "plugin-market" / "personal" / "theaipanel.json").write_text(json.dumps(
+            {"id": "theaipanel", "sourcePath": str(kaynak)}))
+        self.assertEqual(guncelle.kimi_kaynaklari(), {"theaipanel": (kaynak, "0.12.2")})
+
     def test_kimi_source_folder_is_refreshed_and_the_button_is_left_to_the_user(self):
         yeni_beceri = "---\nname: theaipanel\n---\nyeni\n"
         self._venv("theaipanel", "0.12.2", beceri=yeni_beceri)

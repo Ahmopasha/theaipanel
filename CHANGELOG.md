@@ -4,6 +4,28 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [0.13.5] - 2026-12-24
+
+Tek düzeltme: `update` ve `uninstall`, Kimi (Work ve Chat sekmeli) uygulamasının bugünkü kurulum düzenini tanır.
+TheAIWorkers programı (0.1.4) ve VS Code eklentileri (0.1.1) değişmedi.
+
+### Düzeltildi
+- **Kimi uygulamasına bugün kurulan eklenti bulunamıyor, eski bir klasör kurulu sanılıyordu.** Kimi 3.2.35 eklentiyi
+  `plugins/managed/<ad>` klasörüne kurar ve kaynağını kurulum kaydına (`originalSource`) yazar; önceki sürümler
+  `<ad>@<pazar>` klasörünü kullanıyordu. 0.13.4 yalnızca eski adı arıyordu ve kayıtta aynı kimlikle bir girdi
+  görünce eski düzenden kalmış, kaldırılmış klasörü kurulu sayıyordu: `update` "Kimi masaüstü (theaipanel, şu an
+  0.6.4): kaynak klasör bulunamadı" yazıyordu. Artık iki klasör adı da aranır, bir klasör yalnızca kayıttaki bir girdi
+  onu gösteriyorsa kurulu sayılır, kaynak klasör de kayıttan (yoksa kişisel pazarın kaydından) bulunur. Böylece
+  `update` Kimi'nin kaynak klasöründeki beceri dosyasını ve sürüm numarasını yeniler; Kimi'de **Plugins → Personal**
+  sekmesinde Update'e basmak yine size kalır.
+
+### Denendi
+- Bu Mac'te gerçek kurulumla, yalnızca okuyarak (Kimi 3.2.35; iki eklenti aynı gün sohbetten kurdurulmuştu):
+  `theaipanel update --check` kurulu sürümü 0.13.3 olarak buldu, kaynak klasörü gösterdi ve yenilemeyi önerdi; 0.6.4
+  satırı kalktı. **Denenmedi:** kaynak klasör yenilendikten sonra Kimi 3.2.35'te Update düğmesinin görünmesi ve
+  eklentiyi oradan yeniden kopyalaması; bu davranış önceki Kimi sürümlerinde görülmüştü.
+- Testler: `tests/test_guncelle.py` (1 yeni).
+
 ## [0.13.4] - 2026-12-24
 
 Paneli kullandığınız uygulamaya nasıl ekleyeceğiniz artık tek sayfada, uygulama başına adım adım yazıyor. Claude
