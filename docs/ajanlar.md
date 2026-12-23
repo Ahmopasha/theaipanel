@@ -41,7 +41,8 @@ Kimi Code'da `integrate` kopyası `/skill:theaipanel`, eklentinin becerisi `/ski
 (ikincisi Kimi'nin belgesindeki adlandırma kuralından; birlikte görmedik).
 
 Birini kaldırın: `integrate` kopyası için `theaipanel uninstall --tools claude,codex`; eklenti için aşağıdaki tablodaki
-kaldırma komutu.
+kaldırma komutu. Claude Code'da üçüncü bir kopya da olabilir: Claude masaüstünden hesabınıza eklediğiniz eklenti
+([aşağıda](#eklenti-olarak-kurmak-masaüstü-uygulamaları-için)).
 
 ## `integrate` ile kurmak (terminalden kullananlar için)
 
@@ -119,22 +120,47 @@ paylaşmaz.
 | Araç | Kurulum | Kaldırma |
 |---|---|---|
 | Claude Code | terminalde `claude plugin marketplace add Ahmopasha/theaipanel`, sonra `claude plugin install theaipanel@ahmopasha` (bir oturumun içinde aynı komutlar `/plugin ...` diye yazılır) | `claude plugin uninstall theaipanel@ahmopasha` (oturumda `/plugin uninstall ...`) |
+| Claude masaüstü (terminalsiz; eklentiyi Claude hesabınıza ekler) | Uygulamada **Plugins** sayfası (kenar çubuğunda **Customize** görünüyorsa onun altında) → **Add** → **Add marketplace** → `Ahmopasha/theaipanel` yazın. The AI Panel "From your marketplaces" başlığı altında çıkar; yanındaki **+** işaretine basın. | Plugins sayfasında eklentiyi açın → menüsü → **Remove**. Pazarı da kaldırmak için **Add** → **Manage marketplaces** → **Remove** |
 | Codex | `codex plugin marketplace add Ahmopasha/theaipanel`, sonra `codex plugin add theaipanel@ahmopasha` | `codex plugin remove theaipanel@ahmopasha` |
 | Antigravity | Claude Code eklentisi kuruluysa `agy plugin import claude` (Claude Code'daki bütün eklentileri aktarır); değilse depoyu indirip `agy plugin install <depo>/plugin` | `agy plugin uninstall theaipanel` |
 | Kimi masaüstü (Work ve Chat sekmeli) | Kimi'ye "github.com/Ahmopasha/theaipanel deposunu eklentiye çevirip kişisel pazarıma kaydet" deyin, sonra **Plugins → Personal** sekmesinde ＋ | Plugins sayfasından |
 | Kimi Code (terminaldeki `kimi` ve `kimi app` masaüstü; ortak kurulum) | bir oturumda `/plugins install https://github.com/Ahmopasha/theaipanel/tree/main/plugin`, sonra `/reload` ya da yeni oturum. Masaüstünde aynı adres **Settings → Plugins → Install custom plugin** alanına da yapıştırılır. Kimi "üçüncü taraf eklenti" uyarısı gösterir; **Trust and install** seçilir. | `/plugins remove theaipanel` |
 | VS Code | ayarlara `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]`, sonra sohbetin eklenti listesinden `theaipanel` | sohbetin eklenti listesinden |
 
-**Masaüstü uygulamasında nerede görünür, arayüzden ne yapılabilir?** Kurulum komutları terminalde bir kez
-çalıştırılır; sonrası uygulamanın arayüzündedir. "Denendi" sütunu neyi kendi gözümüzle gördüğümüzü söyler.
+**Masaüstü uygulamasında nerede görünür, arayüzden ne yapılabilir?** Claude masaüstü dışında kurulum komutları
+terminalde bir kez çalıştırılır; sonrası uygulamanın arayüzündedir. "Denendi" sütunu neyi kendi gözümüzle gördüğümüzü söyler.
 
 | Uygulama | Eklenti kurulduktan sonra | Denendi mi |
 |---|---|---|
-| Claude masaüstü (Code sekmesi) | Terminalde kullanıcı düzeyinde kurulan eklenti uygulamada da yüklenir (aynı ayar dosyaları). Eklenti listesi: mesaj kutusunun yanındaki **+** düğmesi → **Add plugins** ya da **Plugins → Manage plugins**. | Uygulamanın başlattığı bir oturumda eklentinin de `integrate` kopyasının da yüklendiği görüldü (2026-12-23). + menüsündeki adımlar [Claude Code belgesinden](https://code.claude.com/docs/en/discover-plugins); pazarı uygulamanın arayüzünden eklemeyi denemedik, belge de anlatmıyor. |
+| Claude masaüstü, eklenti uygulamadan eklendiyse (hesaba kurulur) | **Plugins** sayfasında hem Claude hem Code sekmesinde kurulu görünür. `/` yazınca beceri Code sekmesinde `theaipanel:theaipanel`, Claude (sohbet) sekmesinde `/theaipanel` adıyla çıkar. | Bir kullanıcı pazarı uygulamadan ekleyip eklentiyi **+** ile kurdu ve bunları gördü (2026-12-24, yukarıdaki tablodaki adımlar). Adımlar [Claude'un eklenti belgesinde](https://claude.com/docs/plugins/overview) de var. Sohbet sekmesinde panelin çalışıp çalışmadığını denemedik (aşağıdaki nota bakın). |
+| Claude masaüstü (Code sekmesi), eklenti terminalden kurulduysa | Terminalde kullanıcı düzeyinde kurulan eklenti uygulamanın Code sekmesinde de yüklenir (aynı ayar dosyaları). Eklenti listesi: mesaj kutusunun yanındaki **+** düğmesi → **Add plugins** ya da **Plugins → Manage plugins**. | Uygulamanın başlattığı bir oturumda eklentinin de `integrate` kopyasının da yüklendiği görüldü (2026-12-23). + menüsündeki adımlar [Claude Code belgesinden](https://code.claude.com/docs/en/discover-plugins). |
 | Codex masaüstü | **Plugins** sayfasında **Ahmopasha** başlığı altında The AI Panel ve TheAIWorkers çıkar; eklentiyi açıp **+** ile kurarsınız. | Terminalde eklenen pazarın uygulamada göründüğü görüldü (Codex 0.177.4, 2026-12-23). + ile kurmak [OpenAI belgesinden](https://developers.openai.com/codex/plugins); pazarı arayüzden eklemeyi denemedik. |
 | Antigravity masaüstü | **Plugins → Installed** altında görünür; kaldırmak için eklentinin ⋮ menüsünden **Uninstall**. Uygulamanın Marketplace sekmesi yalnızca resmî pazarı gösterir; kendi depomuzdaki eklenti arayüzden kurulamaz. | Kurulum komutu denendi (1.6.2). Arayüz adımları [Antigravity belgesinden](https://antigravity.google/docs/plugins); uygulamada ayrıca bakmadık. |
 | Kimi masaüstü (Work ve Chat sekmeli) | **Plugins → Personal** sekmesinde; güncelleme için aynı yerdeki Update düğmesi. | Önceki sürümlerde denendi. |
 | Kimi Code masaüstü (`kimi app`) | **Settings → Plugins** altında. Eklentinin becerisi `/skill:theaipanel:theaipanel` adıyla çağrılır (`integrate` kopyası `/skill:theaipanel`). | Eklenti tanımı (`plugin/kimi.plugin.json`) terminaldeki Kimi Code ile, yalıtılmış bir ayar klasöründe denendi (2026-12-23): 2.9.0 ile yerel klasörden, 2.11.0 ile yukarıdaki GitHub adresinden kuruldu; ikisinde de tanım kabul edildi, beceri bulundu, MCP sunucusu bağlandı. Eklentinin masaüstü uygulamasının arayüzünden kurulumu (Install custom plugin) **denenmedi**; adımlar [Kimi belgesinden](https://www.kimi.com/code/docs/en/kimi-code-desktop/settings-and-extensions.html). |
+
+**Claude'da iki ayrı eklenti kaydı vardır: hesabınızdaki ve bu bilgisayardaki.** Aşağıdakiler
+[Claude'un](https://claude.com/docs/plugins/overview) ve
+[Claude Code'un](https://code.claude.com/docs/en/plugins/loading#synced-plugins) belgelerinden; kendi
+gördüklerimizi ayrıca belirttik.
+
+- Claude masaüstünün (ya da claude.ai'nin) Plugins sayfasından eklediğiniz eklenti **hesabınıza** kaydedilir. Sohbette,
+  Cowork'te ve Claude Code'da yeniden kurmadan kullanılır. Terminaldeki Claude Code onu, aynı hesapla giriş yaptığınız
+  bir sonraki oturumda kendisi indirir ve `theaipanel@synced` adıyla yükler (Claude Code 2.1.273 ve sonrası).
+- Terminalde `claude plugin install` ile kurduğunuz eklenti **yalnızca o bilgisayarda** kalır; hesabınıza eklenmez.
+- İkisini birden yaparsanız panel Claude Code'da iki eklenti olarak görünür. Birini seçin: hesabınızdakini Plugins
+  sayfasından, bilgisayardakini `claude plugin uninstall theaipanel@ahmopasha` ile kaldırırsınız.
+- **`integrate` hesabınızdaki eklentiyi henüz tanımaz** (0.13.3). Eklentiyi Claude masaüstünden eklediyseniz Claude
+  Code için `theaipanel integrate` çalıştırmayın; çalıştırırsanız panel iki kez görünür ve
+  `theaipanel uninstall --tools claude` ile geri alınır. `theaipanel update` ve `theaipanel uninstall` da bu eklentiyi
+  göstermez.
+- Hesabınızdaki eklenti kaynağından kendiliğinden güncellenir; beklemeden almak için Plugins sayfasında
+  pazarın **Check for updates** seçeneği. `theaipanel update` bu kopyayı yenileyemez.
+- Panelin MCP sunucusu bilgisayarınızda çalışan bir programdır. Claude'un belgesine göre böyle bir bağlayıcı Claude
+  Code'da ve masaüstü uygulamasında bilgisayarınızda çalışan Cowork oturumlarında çalışır, **olağan sohbette çalışmaz**.
+  Paneli Code sekmesinden ya da Cowork'ten kullanın.
+- Bu yol eklentiyi terminalsiz kurar, ama `theaipanel` programının kendisi yine kurulu olmalıdır
+  (`pipx install theaipanel`).
 
 **Güncelleme:** `theaipanel update` Claude Code, Codex ve Antigravity eklentilerini kendisi yeniler (önce gösterir, bir kez sorar). Claude Code'da pazar yerini yenileyip eklentiyi günceller; Codex'te `codex plugin marketplace upgrade` kurulu eklentiyi de yeniler; Antigravity'de eklentiyi Claude Code'un ya da Codex'in yenilenen kopyasından `agy plugin install <klasör>` ile yeniden kurar (var olanın yerine geçer). `agy plugin import claude` kullanmaz, çünkü o komut Claude Code'daki bütün eklentileri Antigravity'ye aktarır. Antigravity eklentisini indirdiğiniz bir klasörden kurduysanız ve Claude Code'da da Codex'te de eklenti yoksa, komut bunu söyler; depoyu yeniden indirip `agy plugin install <depo>/plugin` çalıştırın. Kimi masaüstünde eklentiyi güncelleyen bir komut yoktur: Plugins sayfasındaki Update düğmesi eklentiyi, Kimi'ye kaydedildiği kaynak klasörden yeniden kopyalar ve o klasördeki sürüm kurulu olandan farklıysa görünür. `theaipanel update` bu kaynak klasördeki beceri dosyasını ve sürüm numarasını yeniler (yalnızca bu iki dosya; Kimi'nin kurulu kopyasına dokunmaz), size **Plugins → Personal** sekmesinde Update'e basmak kalır. Yukarıdaki cümleyi Kimi'ye yalnızca ilk kurulumda söylersiniz; kaynak klasörü silerseniz ya da eklentiyi pazardan kaldırırsanız bir kez daha. Kimi'de eskiyen yalnızca beceri metnidir; eklenti kurulu `theaipanel` komutunu çağırdığından program günceldir. Kimi Code eklentisini (terminaldeki `kimi` ve `kimi app`) `update` yenileyemez, çünkü Kimi Code'da bunu yapan bir komut yoktur; eklenti eskiyse `update` yeniden kurma komutunu yazar (`/plugins install <aynı adres>`). Denenen sürümler (2026-12-22): Claude Code 2.1.355, Codex 0.177.4, Antigravity 1.6.2.
 

@@ -133,12 +133,13 @@ uygulamada denendiği: [docs/ajanlar.md](https://github.com/Ahmopasha/theaipanel
 
 **Masaüstü uygulamasından kullananlar için: eklenti olarak.** Claude Code, Codex, Antigravity ve Kimi masaüstü için
 panel bir eklenti olarak kurulur; aracın Plugins sayfasında görünür ve aracın kendi komutuyla kaldırılır
-(`theaipanel` komutu yine kurulu olmalı). Kurulum komutu terminalde bir kez çalıştırılır; sonrası uygulamanın
-arayüzündedir.
+(`theaipanel` komutu yine kurulu olmalı). Claude masaüstünde eklenti uygulamanın içinden, terminal açmadan eklenir;
+öteki araçlarda kurulum komutu terminalde bir kez çalıştırılır, sonrası uygulamanın arayüzündedir.
 
 | Araç | Eklentiyi kurmak |
 |---|---|
-| Claude Code | terminalde `claude plugin marketplace add Ahmopasha/theaipanel`, sonra `claude plugin install theaipanel@ahmopasha` (bir oturumun içinde aynı komutlar `/plugin ...` diye yazılır). Claude masaüstünde: mesaj kutusunun yanındaki **+** → **Plugins**. |
+| Claude masaüstü (terminalsiz) | **Plugins** sayfası → **Add** → **Add marketplace** → `Ahmopasha/theaipanel` yazın → "From your marketplaces" altında The AI Panel'in yanındaki **+**. Eklenti Claude hesabınıza kaydedilir; Code sekmesinde ve Cowork'te kullanılır, terminaldeki Claude Code'a da kendiliğinden gelir. Bu yolu seçtiyseniz Claude Code için `integrate` çalıştırmayın ve eklentiyi terminalden ayrıca kurmayın. |
+| Claude Code (terminalden) | `claude plugin marketplace add Ahmopasha/theaipanel`, sonra `claude plugin install theaipanel@ahmopasha` (bir oturumun içinde aynı komutlar `/plugin ...` diye yazılır). Bu kurulum yalnızca o bilgisayarda kalır. |
 | Codex | `codex plugin marketplace add Ahmopasha/theaipanel` ve `codex plugin add theaipanel@ahmopasha`. Codex masaüstünde: **Plugins** sayfasında **Ahmopasha** başlığı. |
 | Antigravity | (Claude Code eklentisi kuruluysa) `agy plugin import claude`. **Bilinen sınır:** Antigravity masaüstü bugün karar pencerelerini göstermiyor ([#2191](https://github.com/google-antigravity/antigravity-cli/issues/2191)); başlatma ve kararları `theaipanel ui` üzerinden verin. |
 | VS Code (1.151+, Copilot sohbeti) | Ayarlara `"chat.plugins.marketplaces": ["Ahmopasha/theaipanel"]` ekleyin, sonra sohbetteki eklenti listesinden `theaipanel` kurun. Ayrıntı: aşağıdaki «VS Code» bölümü. |
