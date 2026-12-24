@@ -438,9 +438,11 @@ export async function calismaAyarSayfasi(ad, signal) {
   const hataKutusu = bildirim();
   ustBildirimler.append(basariKutusu, hataKutusu);
   const icerik = oge("div");
-  const geri = baglanti(yazi("calismaya_don"), calismaYolu(ad));
-  sayfa.append(oge("h1", yazi("calisma_ayarlari") + " — " + ad),
-    oge("p", yazi("calisma_ayarlari_notu"), "ikincil-metin"), ustBildirimler, icerik, geri);
+  const geri = oge("p", null, "alt-baglantilar");
+  geri.append(baglanti(yazi("calismaya_don"), calismaYolu(ad)));
+  const baslik = oge("header", null, "calisma-basligi");
+  baslik.append(oge("h1", yazi("calisma_ayarlari") + " — " + ad), oge("p", yazi("calisma_ayarlari_notu"), "ikincil-metin"));
+  sayfa.append(baslik, ustBildirimler, icerik, geri);
 
   function bildir(mesaj, hata = false) {
     basariKutusu.textContent = hata ? "" : mesaj;

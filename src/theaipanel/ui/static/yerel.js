@@ -1,5 +1,6 @@
 // Yerel modeller sayfası (Ollama): kurulum, indirme, silme.
 import { bildirim, dugme, oge, yazi } from "./dom.js";
+import { kodluMetin } from "./markdown.js";
 import { istek, sayfayiYenile } from "./temel.js";
 import { gbYaz, metinDoldur, onayPenceresi } from "./ortak.js";
 
@@ -49,7 +50,7 @@ export async function yerelSayfasi(signal) {
     const etiket = oge("label", metinDoldur(ad, {model: is_.model}), "ilerleme-etiketi");
     etiket.htmlFor = cubuk.id;
     const ayrinti = oge("p", is_.toplam ? `${gbYaz(is_.tamam)} / ${gbYaz(is_.toplam)}` : is_.ileti, "ikincil-metin");
-    bolum(null, etiket, cubuk, ayrinti).classList.add("is-kutusu");
+    bolum("yerel_suren_is", etiket, cubuk, ayrinti).classList.add("is-kutusu");
     setTimeout(() => { if (!signal.aborted) sayfayiYenile(); }, 1500);
     return sayfa;
   }
@@ -77,13 +78,13 @@ export async function yerelSayfasi(signal) {
   } else {
     durumBolumu.append(oge("p", metinDoldur("yerel_calisiyor", {surum: veri.surum})));
   }
-  durumBolumu.append(oge("p", metinDoldur("yerel_bilgiler", {klasor: veri.klasor, disk: gbYaz(veri.bos_disk),
-    bellek: gbYaz(veri.bellek)}), "ikincil-metin"));
+  durumBolumu.append(kodluMetin(oge("p", null, "ikincil-metin"), metinDoldur("yerel_bilgiler", {klasor: veri.klasor,
+    disk: gbYaz(veri.bos_disk), bellek: gbYaz(veri.bellek)})));
 
   if (veri.calisiyor) {
     const modeller = bolum("yerel_kurulu_modeller");
     if (!veri.modeller.length) modeller.append(oge("p", yazi("yerel_model_yok"), "bos"));
-    const liste = oge("ul", null, "panel-listesi");
+    const liste = oge("ul", null, "panel-listesi model-listesi");
     for (const m of veri.modeller) {
       const satir = oge("li", null, "model-satiri");
       const silTus = dugme("yerel_sil", async () => {

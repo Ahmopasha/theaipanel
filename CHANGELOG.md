@@ -4,6 +4,31 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [Yayımlanmadı]
+
+Tasarım denetimi: web arayüzü, bağımsız bir modelle `DESIGN.md` kurallarına göre ölçüldü ve uyumsuzluklar düzeltildi.
+
+### Düzeltildi
+- **"Sıra sizde" penceresi odaksız açılıyordu**; artık ilk düğme odaklıdır. Kısa ekranda (yan çevrilmiş telefon) sığmayan
+  pencere kendi içinde kayar.
+- **Yeni çalışma:** yanlış türde dosya seçilince hata dosya alanının altında yazar ve odak alana gider. İkinci adımda
+  ayar bölümleri artık bir panelin içinde değil, kendi panellerindedir. Dosya etiketi .docx'i de söyler.
+- **Listeler:** Yerel modeller, Arşiv ve Çöp kutusu satırlarında sütunlar satırdan satıra kaymaz. Çalışmalar listesinde
+  tarih tek satırdadır.
+- **Seçim kutuları** öteki alanlarla aynı boyda ve köşededir (Safari'de 25 piksel, telefonda 44 yerine 22–25 pikseldi).
+- **Okuma genişliği:** raporlar ve açıklamalar 65–75 karakterlik satırlarla okunur (90–139 karaktere çıkıyordu).
+- **Düğmeler:** her sayfada tek birincil düğme; "Kalan önerileri kabul et / reddet" ve "Taslağı at" artık devre dışı
+  gibi soluk ya da bağlantı gibi vurgulu görünmez; tehlike düğmesinin kenarı üzerine gelince yeşile dönmez.
+- **Boşluk ve yapı:** birbirine yapışık açıklama, düğme ve hatalar ayrıldı; paneller arası boşluk her yerde aynı; başlıksız
+  panellere başlık eklendi; son kabul düğmeleri kendi panelindedir.
+- **Telefon:** karar kartındaki metin kesilmez, bütün düğmeler en az 44 pikseldir, tabloda `hakem-1` gibi adlar bölünmez.
+- Toplamı bilinmeyen indirmede ilerleme çubuğu boş görünmez; dosya yolları ve model adı alanı eş aralıklı yazılır; sayfa
+  başlığındaki nötr rozet görünür; listelerdeki hata bildirimi kaydırınca da ekranda kalır; geniş tablolar klavyeyle
+  kaydırılır.
+
+### Değişti
+- `DESIGN.md` arayüzle eşitlendi: koyu tema renkleri, küçük düğme, belge sekmeleri, kart ve panel ayrımı, dokunma boyu.
+
 ## [0.13.5] - 2026-12-24
 
 Tek düzeltme: `update` ve `uninstall`, Kimi (Work ve Chat sekmeli) uygulamasının bugünkü kurulum düzenini tanır.

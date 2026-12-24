@@ -2,13 +2,13 @@
 // Bu dosya sayfa yönlendirmesini ve çalışma sayfalarını taşır; öteki parçalar: temel.js (istek, taslak),
 // ortak.js (ortak arayüz parçaları), karar.js, son-taslak.js, performans.js, ayar.js, yerel.js.
 import { baglanti, bildirim, dugme, dugmeBekliyor, oge, yazi } from "./dom.js";
-import { markdown } from "./markdown.js";
+import { kodluMetin, markdown } from "./markdown.js";
 import { belirtecVar, belirteciAl, istek, kirliTaslaklar, sayfaYenileyiciyiAyarla, taslakOku, taslakSil, taslakYaz } from "./temel.js";
 import { alan, calismaYolu, durumAnahtari, durumRozeti, eylemCalistir, olcutSecici, onayPenceresi, onayliGonderim, panoyaKopyala, secici, tarih, turBilgisi, veriKorumaliBasla } from "./ortak.js";
 import { kararFormu } from "./karar.js";
 import { bastanSonaPaneli, sonTaslakDuzenleyici } from "./son-taslak.js";
 import { dosyaIndir, performansKutusu, performansSayfasi } from "./performans.js";
-import { ayarFormu, calismaAyarSayfasi } from "./ayar.js";
+import { ayarAlani, ayarFormu, calismaAyarSayfasi } from "./ayar.js";
 import { yerelSayfasi } from "./yerel.js";
 
 
@@ -112,8 +112,15 @@ async function listeSayfasi(signal, rolTanimli) {
     satir.append(calismaEylemleri(calisma, hataKutusu));
     liste.append(satir);
   }
-  sayfa.append(hataKutusu, liste, ornekBolumu, altBaglantilar);
+  sayfa.append(ustBildirimler(hataKutusu), liste, ornekBolumu, altBaglantilar);
   return sayfa;
+}
+
+// Sayfa üstündeki yapışkan bildirim alanı: sayfa kaydırılınca da görünür.
+function ustBildirimler(...kutular) {
+  const alan_ = oge("div", null, "ust-bildirimler");
+  alan_.append(...kutular);
+  return alan_;
 }
 
 // Arşivle ve sil: çalışan iş için düğmeler kapalıdır (sunucu da reddeder). Silme önce onay penceresi açar.
@@ -159,9 +166,9 @@ async function arsivSayfasi(signal) {
   const {calismalar} = await istek("/api/arsiv", {signal});
   const sayfa = oge("div");
   const hataKutusu = bildirim();
-  sayfa.append(oge("h1", yazi("arsiv")), hataKutusu);
+  sayfa.append(oge("h1", yazi("arsiv")), ustBildirimler(hataKutusu));
   if (!calismalar.length) sayfa.append(oge("p", yazi("arsiv_bos"), "bos"));
-  const liste = oge("ul", null, "calisma-listesi");
+  const liste = oge("ul", null, "calisma-listesi arsiv-listesi");
   for (const calisma of calismalar) {
     const satir = oge("li", null, "calisma-satiri arsiv-satiri");
     const tus = dugme("arsivden_cikar", async () => {
@@ -186,9 +193,9 @@ async function copSayfasi(signal) {
   const {cop, gun} = await istek("/api/cop", {signal});
   const sayfa = oge("div");
   const hataKutusu = bildirim();
-  sayfa.append(oge("h1", yazi("cop_kutusu")), hataKutusu);
+  sayfa.append(oge("h1", yazi("cop_kutusu")), ustBildirimler(hataKutusu));
   if (!cop.length) sayfa.append(oge("p", yazi("cop_bos"), "bos"));
-  const liste = oge("ul", null, "calisma-listesi");
+  const liste = oge("ul", null, "calisma-listesi cop-listesi");
   for (const oge_ of cop) {
     const satir = oge("li", null, "calisma-satiri cop-satiri");
     const api = "/api/cop/" + encodeURIComponent(oge_.cop_ad);
@@ -202,7 +209,7 @@ async function copSayfasi(signal) {
         tus.disabled = false;
       }
     }
-    const geriTus = dugme("geri_al", () => yap(geriTus, () => istek(api + "/geri-al", {method: "POST"})), "birincil");
+    const geriTus = dugme("geri_al", () => yap(geriTus, () => istek(api + "/geri-al", {method: "POST"})));
     const silTus = dugme("kalici_sil", async () => {
       const secim = await onayPenceresi(yazi("kalici_sil_soru").replace("{ad}", oge_.ad),
         [["evet_kalici_sil", "tehlike"], ["vazgec"]]);
@@ -284,7 +291,8 @@ function sekmeler(veri, secili, degisti) {
       const md = !veri.son_metin_yol || /\.md$/i.test(veri.son_metin_yol);
       icerik.replaceChildren(md ? markdown(veri.son_metin) : oge("pre", veri.son_metin, "duz-metin"));
       if (veri.son_metin_tam_yol) {
-        icerik.prepend(oge("p", yazi("son_metin_dosyasi").replace("{yol}", veri.son_metin_tam_yol), "ikincil-metin"));
+        icerik.prepend(kodluMetin(oge("p", null, "ikincil-metin metin-yolu"),
+          yazi("son_metin_dosyasi").replace("{yol}", veri.son_metin_tam_yol)));
       }
     } else if (anahtar === "ozet_md" && veri.ozet_kisa_md) {
       // Önce birkaç satırlık özet; tur tablosu, kim ne yaptı ve kullanım isteyen için açılır bölümde.
@@ -309,7 +317,7 @@ function sekmeler(veri, secili, degisti) {
     tus.focus();
   });
   cubuk.append(...tuslar);
-  bolum.append(cubuk, arac, icerik);
+  bolum.append(oge("h2", yazi("belgeler")), cubuk, arac, icerik);
   sec(secili);
   return bolum;
 }
@@ -390,7 +398,7 @@ function baslatmaFormu(olcutler, iseBasla) {
   const bildirimler = oge("div", null, "ust-bildirimler");
   bildirimler.append(hataKutusu);
   alanlar.append(alan("olcut", olcut), baslat);
-  form.append(bildirimler, alanlar);
+  form.append(oge("h2", yazi("ilk_tur")), bildirimler, alanlar);
   const gonder = onayliGonderim(form, alanlar, hataKutusu);
   form.addEventListener("submit", (olay) => {
     olay.preventDefault();
@@ -512,7 +520,9 @@ async function calismaSayfasi(ad, signal) {
         return tus;
       });
       alanlar.append(...eylemler);
-      govde.append(alanlar);
+      const kararPaneli = oge("section", null, "panel");
+      kararPaneli.append(oge("h2", yazi("karariniz")), alanlar);
+      govde.append(kararPaneli);
     }
     if (veri.durum === "son_kabul" && veri.son_taslak) {
       const kaydet = (body) => istek(api + "/son-taslak", {method: "PUT", body});
@@ -598,6 +608,23 @@ async function yeniSayfasi(signal) {
   olustur.type = "submit";
   const hataKutusu = bildirim();
   const dosyaBilgisi = bildirim("status");
+  // Dosya hatası alanın hemen altında yazar ve odak alana gider.
+  const dosyaAlani = ayarAlani("dosya", dosya);
+  const dosyaHatasi = oge("p", null, "ayar-alan-hatasi");
+  dosyaHatasi.id = "dosya-hatasi";
+  dosyaHatasi.setAttribute("role", "alert");
+  dosyaAlani.append(dosyaHatasi);
+  function dosyaHatasiGoster(mesaj) {
+    dosyaHatasi.textContent = mesaj;
+    if (!mesaj) {
+      dosya.removeAttribute("aria-invalid");
+      dosya.removeAttribute("aria-describedby");
+      return;
+    }
+    dosya.setAttribute("aria-invalid", "true");
+    dosya.setAttribute("aria-describedby", dosyaHatasi.id);
+    dosya.focus();
+  }
   const bildirimler = oge("div", null, "ust-bildirimler");
   bildirimler.append(hataKutusu, dosyaBilgisi);
   let okuyucu;
@@ -607,7 +634,7 @@ async function yeniSayfasi(signal) {
   async function wordOku(dosyaVerisi) {
     const sira = ++wordSirasi;
     if (dosyaVerisi.size > WORD_SINIRI) {
-      hataKutusu.textContent = yazi("word_buyuk");
+      dosyaHatasiGoster(yazi("word_buyuk"));
       dosya.value = "";
       return;
     }
@@ -625,7 +652,7 @@ async function yeniSayfasi(signal) {
         + (yanit.atlanan_resim ? " " + yazi("word_resim").replace("{n}", yanit.atlanan_resim) : "");
       taslagiKaydet();
     } catch (hata) {
-      if (sira === wordSirasi && !signal.aborted) hataKutusu.textContent = hata.message || yazi("dosya_hatasi");
+      if (sira === wordSirasi && !signal.aborted) dosyaHatasiGoster(hata.message || yazi("dosya_hatasi"));
     } finally {
       if (sira === wordSirasi) {
         olustur.disabled = false;
@@ -643,12 +670,13 @@ async function yeniSayfasi(signal) {
     olustur.textContent = yazi("ileri_ayarlar");
     olustur.removeAttribute("aria-busy");
     hataKutusu.textContent = "";
+    dosyaHatasiGoster("");
     const dosyaVerisi = dosya.files[0];
     if (!dosyaVerisi) return;
     const secilenUzanti = dosyaVerisi.name.match(/\.([^.]+)$/)?.[1].toLowerCase();
     if (secilenUzanti === "docx") return wordOku(dosyaVerisi);
     if (!uzantilar.includes(secilenUzanti)) {
-      hataKutusu.textContent = yazi("uzanti_hatasi");
+      dosyaHatasiGoster(yazi("uzanti_hatasi"));
       dosya.value = "";
       return;
     }
@@ -663,7 +691,7 @@ async function yeniSayfasi(signal) {
       taslagiKaydet();
     });
     okuma.addEventListener("error", () => {
-      if (okuyucu === okuma) hataKutusu.textContent = yazi("dosya_hatasi");
+      if (okuyucu === okuma) dosyaHatasiGoster(yazi("dosya_hatasi"));
     });
     okuma.addEventListener("loadend", () => {
       if (okuyucu !== okuma) return;
@@ -678,7 +706,7 @@ async function yeniSayfasi(signal) {
   const alt = oge("div", null, "eylemler tam-genislik");
   alt.append(olustur);
   alanlar.append(
-    alan("ad", ad, "tam-genislik"), alan("dosya", dosya), alan("uzanti", uzanti),
+    alan("ad", ad, "tam-genislik"), dosyaAlani, alan("uzanti", uzanti),
     alan("metin", metin, "tam-genislik"), alan("brief", brief, "tam-genislik"),
     alan("olcut", olcut), baslatEtiket, alt,
   );
@@ -719,7 +747,8 @@ async function yeniSayfasi(signal) {
   alanlar.addEventListener("change", taslagiKaydet);
 
   // 2. adım: bu çalışmanın ayarları. Başlangıç değerleri son çalışmadan (yoksa genel ayarlardan) gelir.
-  const ikinci = oge("section", null, "panel yeni-ayarlar");
+  // Ayar formunun bölümleri kendi panelleridir; bu adım ikinci bir panelle sarılmaz (DESIGN.md: iç içe panel yok).
+  const ikinci = oge("section", null, "yeni-ayarlar");
   ikinci.hidden = true;
   const kaynak = varsayilanAyarlar.kaynak === "son_calisma"
     ? yazi("ayar_kaynagi_son").replace("{ad}", varsayilanAyarlar.calisma)
@@ -748,8 +777,9 @@ async function yeniSayfasi(signal) {
     }).finally(() => ayarSonrasi?.());
   }), (mesaj, hata) => { ikinciHata.textContent = hata ? mesaj : ""; }, null,
   {calismaya: true, tus: "olustur_ve_baslat", geri: geriTus});
-  ikinci.append(oge("h2", yazi("adim_ayarlar")), oge("p", kaynak, "ikincil-metin"), ikinciBildirimler,
-    ayarFormuDugumu);
+  const ikinciBaslik = oge("header", null, "calisma-basligi");
+  ikinciBaslik.append(oge("h2", yazi("adim_ayarlar")), oge("p", kaynak, "ikincil-metin"));
+  ikinci.append(ikinciBaslik, ikinciBildirimler, ayarFormuDugumu);
   const gonder = onayliGonderim(ikinci, gonderimKilidi, ikinciHata);
 
   form.addEventListener("submit", (olay) => {
@@ -834,7 +864,8 @@ async function sayfayiAc() {
   } finally {
     if (!signal.aborted) {
       kok.setAttribute("aria-busy", "false");
-      kok.focus();
+      // Sayfa açılırken karar penceresi çıktıysa odak pencerededir; sayfa odağı geri almaz.
+      if (!document.querySelector(".pencere-arkasi")) kok.focus();
     }
   }
 }

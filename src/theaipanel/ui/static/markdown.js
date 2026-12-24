@@ -53,6 +53,9 @@ export function tabloBaslangici(satir, ayrac) {
 
 export function tablo(satirlar, i, hedef) {
   const kutu = oge("div", null, "tablo-kutusu");
+  kutu.tabIndex = 0;                        // yana kayan tablo klavyeyle de kaydırılabilsin
+  kutu.setAttribute("role", "region");
+  kutu.setAttribute("aria-label", yazi("tablo"));
   const tablo = oge("table");
   const bas = oge("thead");
   const govde = oge("tbody");
@@ -62,6 +65,8 @@ export function tablo(satirlar, i, hedef) {
     for (const metin of hucreDizisi) {
       const hucre = satirIci(oge(baslik ? "th" : "td"), metin);
       if (baslik) hucre.scope = "col";
+      // Boşluksuz hücre (hakem-1, sahte-editor): tireden de bölünmez, tablo yana kayar.
+      else if (!/\s/.test(metin)) hucre.className = "tek-parca";
       tr.append(hucre);
     }
     return tr;

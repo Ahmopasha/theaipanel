@@ -67,6 +67,8 @@ export function onayPenceresi(mesaj, secenekler, baslik) {
       h.id = "pencere-basligi";
       pencere.setAttribute("aria-labelledby", h.id);
       pencere.append(h);
+    } else {
+      pencere.setAttribute("aria-labelledby", metin.id);
     }
     const tuslar = oge("div", null, "eylemler");
     const dugmeler = secenekler.map(([anahtar, sinif], sira) => dugme(anahtar, () => bitir(anahtar),

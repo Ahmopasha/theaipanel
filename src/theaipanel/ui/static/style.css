@@ -51,7 +51,7 @@
   --mono-ailesi: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --mono-boyutu: .875rem;
   --mono-satiri: 1.45;
-  --okuma-genisligi: 72ch;
+  --okuma-genisligi: 36rem;       /* Inter'de satır başına yaklaşık 70–75 karakter (ch birimi "0" genişliğidir, uzun kalır) */
 
   font: var(--govde-agirligi) var(--govde-boyutu)/var(--govde-satiri) var(--yazi-ailesi);
   scrollbar-color: var(--soluk) var(--zemin);
@@ -258,6 +258,15 @@ button, input, textarea, select {
   font: inherit;
 }
 
+/* Düğme yazısı içinde durduğu metnin (soluk not, vurgulu bildirim) rengini almaz. */
+button {
+  color: var(--metin);
+}
+
+small {
+  font-size: var(--etiket-boyutu);
+}
+
 button, .birincil, input::file-selector-button {
   min-height: 2.5rem;
   padding: var(--bosluk-sm) 14px;
@@ -431,6 +440,11 @@ a.birincil:hover, button.birincil:enabled:hover {
   line-height: var(--etiket-satiri);
 }
 
+/* Nötr rozet zemin renginde bir yüzeyde (sayfa başlığı, reddedilen kart) kaybolmasın. */
+:where(.calisma-basligi, .madde[data-karar="ret"]) .rozet {
+  background: var(--yuzey);
+}
+
 .durum-bitti {
   background: var(--vurgu-zemin);
   color: var(--vurgu);
@@ -501,7 +515,15 @@ a.birincil:hover, button.birincil:enabled:hover {
 }
 
 .is-kutusu {
-  margin-bottom: var(--bosluk-lg);
+  margin-bottom: var(--bosluk-xl);
+}
+
+.yerel-duzeni > .is-kutusu {
+  margin-bottom: 0;
+}
+
+.gunluk + p {
+  margin-top: var(--bosluk-sm);
 }
 
 .is-durumu {
@@ -512,7 +534,7 @@ a.birincil:hover, button.birincil:enabled:hover {
   margin: var(--bosluk-sm) 0 0;
 }
 
-code, pre, .ayar-yolu, [name="model"], [name="ozel_model_adi"] {
+code, pre, .ayar-yolu, [name="model"], [name="ozel_model_adi"], #yerel-model-adi {
   font: var(--mono-boyutu)/var(--mono-satiri) var(--mono-ailesi);
 }
 
@@ -628,8 +650,7 @@ fieldset {
 }
 
 .madde-kimligi {
-  font-family: var(--mono-ailesi);
-  font-size: var(--etiket-boyutu);
+  font: var(--mono-boyutu)/var(--mono-satiri) var(--mono-ailesi);
   color: var(--soluk);
   white-space: nowrap;
 }
@@ -658,6 +679,18 @@ fieldset {
   flex-wrap: wrap;
   gap: var(--bosluk-sm);
   align-items: center;
+}
+
+/* Not düğmelerin altında kendi satırında durur; okuma genişliği iç boşlukla sağlanır. */
+.toplu-karar > p.ikincil-metin {
+  flex: 0 0 100%;
+  max-inline-size: none;
+  padding-inline-end: max(0px, 100% - var(--okuma-genisligi));
+}
+
+/* Etiketli alanın yanındaki düğme alanla aynı hizada. */
+.eylemler > label + button {
+  align-self: end;
 }
 
 .madde-alanlari, .yeni-alanlar, .ayar-alanlari {
@@ -731,6 +764,10 @@ fieldset {
   white-space: pre-wrap;
 }
 
+.ayar-alan-hatasi:empty {
+  display: none;
+}
+
 .ayar-alan-hatasi:not(.ayar-alani *) {
   margin-top: var(--bosluk-sm);
 }
@@ -757,11 +794,24 @@ label > span {
 
 input:not([type="checkbox"]), textarea, select {
   width: 100%;
-  min-height: 2.5rem;
+  min-height: 2.625rem;          /* eş aralıklı yazılı alan da yanındaki alanla aynı boyda */
   padding: var(--bosluk-sm);
   background: var(--yuzey);
   border: 1px solid var(--kontrol-kenari);
   border-radius: var(--kose-sm);
+}
+
+/* Seçim kutusu öteki alanlarla aynı biçimde: tarayıcının kendi görünümü köşe, boy ve boşluk kurallarını yok sayar.
+   Ok işareti paletten çizilir (dış görsel yok). */
+select {
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--soluk) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--soluk) 50%);
+  background-position: right 16px center, right 11px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  text-overflow: ellipsis;
 }
 
 input[type="file"] {
@@ -777,7 +827,7 @@ input:enabled:hover, select:enabled:hover, textarea:enabled:hover {
 }
 
 button:disabled, input:disabled, select:disabled, textarea:disabled, input:disabled::file-selector-button {
-  background: var(--zemin);
+  background-color: var(--zemin);
   border-color: var(--kenar);
   color: var(--soluk);
   cursor: not-allowed;
@@ -791,6 +841,14 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, input:disab
 
 textarea {
   resize: vertical;
+}
+
+/* Karar kartındaki metin kesilmeden görünsün: destekleyen tarayıcıda kutu içeriğe göre büyür, ötekilerde satır
+   sayısı karar.js'te tahmin edilir. */
+.madde textarea {
+  field-sizing: content;
+  min-height: 4rem;
+  max-height: 45rem;
 }
 
 .madde .eylemler {
@@ -841,7 +899,8 @@ textarea {
   padding-top: var(--bosluk-md);
 }
 
-.rehber-giris, .rehber-icerigi :is(p, dl, ol), .calisma-basligi p,
+.rehber-giris, .rehber-icerigi :is(p, dl, ol), .calisma-basligi p, .bolum-aciklamasi, p.ikincil-metin,
+.son-taslak > p,
 .madde-aciklamasi, .yeni-form textarea, .madde textarea, .son-metin pre,
 .markdown > :is(p, ol, ul, blockquote, h2, h3, h4, h5, h6) {
   max-inline-size: var(--okuma-genisligi);
@@ -910,7 +969,7 @@ th, td {
   min-width: 4ch;
 }
 
-.tablo-kutusu th {
+.tablo-kutusu :is(th, .tek-parca) {
   white-space: nowrap;
 }
 
@@ -948,16 +1007,27 @@ th {
 
 /* Çalışma listesinde satır eylemleri, arşiv/çöp kutusu bağlantıları */
 .calisma-satiri {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, .65fr) minmax(0, 1.3fr) auto;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1.65fr) auto;
 }
 
 /* Arşiv ve çöp kutusu satırları: kendi sütunları (çalışma listesinin beş sütununu paylaşmaz). */
-.arsiv-satiri {
+.arsiv-listesi, .cop-listesi, .model-listesi {
+  display: grid;
+  column-gap: var(--bosluk-md);
+}
+
+.arsiv-listesi {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
-.cop-satiri {
+.cop-listesi {
   grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
+/* Satırlar sütunları listeden alır: içeriği uzun ya da kısa olsa da her satırda aynı yerde dururlar. */
+.arsiv-satiri, .cop-satiri, .model-satiri {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
 }
 
 .satir-eylemleri {
@@ -985,6 +1055,10 @@ th {
   color: var(--hata);
 }
 
+button.tehlike:enabled:hover, button.tehlike-ikincil:enabled:hover {
+  border-color: var(--hata);
+}
+
 button.tehlike:enabled:hover {
   background: color-mix(in srgb, var(--hata) 85%, var(--metin));
 }
@@ -1006,6 +1080,8 @@ button.tehlike:enabled:hover {
 
 .pencere {
   width: min(32rem, 100%);
+  max-height: calc(100dvh - 2 * var(--bosluk-md));
+  overflow-y: auto;
   padding: var(--bosluk-lg);
   border: 1px solid var(--pencere-kenari);
   border-radius: var(--kose-lg);
@@ -1029,7 +1105,7 @@ h2[tabindex="-1"]:focus {
   outline: none;
 }
 
-.yeni-ayarlar > h2, .yeni-form > h2 {
+.yeni-form > h2 {
   margin-top: 0;
 }
 
@@ -1055,7 +1131,7 @@ h2[tabindex="-1"]:focus {
     padding: var(--bosluk-md);
   }
 
-  button, input:not([type="checkbox"]), select, textarea,
+  button, .birincil, .ilgili-madde, input:not([type="checkbox"]), select, textarea,
   input::file-selector-button, .onay-kutusu, .son-metin summary {
     min-height: 44px;
   }
@@ -1074,6 +1150,10 @@ h2[tabindex="-1"]:focus {
   .son-metin summary {
     padding-block: var(--bosluk-sm);
   }
+
+  .satir-eylemleri {
+    justify-content: flex-start;
+  }
 }
 
 .belge-araclari {
@@ -1086,8 +1166,15 @@ h2[tabindex="-1"]:focus {
 /* Son kabul: son taslağı düzenleme */
 .son-taslak textarea {
   inline-size: 100%;
-  font-family: var(--mono-ailesi);
-  line-height: 1.5;
+  font: var(--mono-boyutu)/var(--mono-satiri) var(--mono-ailesi);
+}
+
+.son-taslak > p ~ p {
+  margin-top: var(--bosluk-sm);
+}
+
+.son-taslak > :is(button, form) {
+  margin-top: var(--bosluk-md);
 }
 
 .son-taslak-alanlari {
@@ -1107,6 +1194,16 @@ h2[tabindex="-1"]:focus {
 /* Kim ne yaptı */
 .performans {
   margin-top: var(--bosluk-lg);
+}
+/* Çalışma sayfasında paneller arası boşluğu ızgara verir. */
+.calisma-icerigi > .performans {
+  margin-top: 0;
+}
+.performans[open] > summary, .performans-tablosu[open] > summary, .ayrintili-rapor[open] > summary {
+  margin-bottom: var(--bosluk-md);
+}
+.performans > p + p {
+  margin-top: var(--bosluk-sm);
 }
 .performans > summary {
   cursor: pointer;
@@ -1154,7 +1251,7 @@ h2[tabindex="-1"]:focus {
 }
 .performans-tablosu > summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--etiket-agirligi);
 }
 .performans-tablosu table {
   font-size: 0.875rem;
@@ -1175,9 +1272,12 @@ h2[tabindex="-1"]:focus {
   list-style: none;
 }
 
+.model-listesi {
+  grid-template-columns: minmax(0, 1.2fr) 6rem minmax(0, 1.6fr) auto;
+}
+
 .model-satiri {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) 6rem minmax(0, 1.6fr) auto;
   align-items: center;
   gap: var(--bosluk-sm) var(--bosluk-md);
   padding-block: var(--bosluk-sm);
@@ -1191,6 +1291,7 @@ h2[tabindex="-1"]:focus {
 .model-adi {
   font-family: var(--mono-ailesi);
   font-size: var(--mono-boyutu);
+  line-height: var(--mono-satiri);
   overflow-wrap: anywhere;
 }
 
@@ -1199,6 +1300,7 @@ h2[tabindex="-1"]:focus {
 }
 
 .model-satiri > button {
+  justify-self: start;
   padding: 4px 12px;
 }
 
@@ -1252,6 +1354,19 @@ h2[tabindex="-1"]:focus {
   background: var(--vurgu);
 }
 
+/* Toplam bilinmiyor: dolu kısım ortada durur, bir yüzde gibi okunmaz. Sayfa sık yenilendiği için hareket yok. */
+.ilerleme:indeterminate {
+  background: linear-gradient(90deg, var(--kenar) 35%, var(--vurgu) 35% 65%, var(--kenar) 65%);
+}
+
+.ilerleme:indeterminate::-webkit-progress-bar {
+  background: transparent;
+}
+
+.ilerleme:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+
 @media (max-width: 40rem) {
   .model-satiri, .indirme-satiri {
     grid-template-columns: minmax(0, 1fr);
@@ -1264,6 +1379,21 @@ h2[tabindex="-1"]:focus {
   .model-satiri > button {
     justify-self: start;
   }
+}
+
+@media (max-width: 40rem) {
+  .gorsel-temasi button {
+    min-height: 44px;
+  }
+}
+
+/* Panel içindeki açıklamadan sonra gelen düğme satırı metne yapışmaz. */
+.panel > p + .eylemler {
+  margin-top: var(--bosluk-md);
+}
+
+.metin-yolu {
+  margin-bottom: var(--bosluk-md);
 }
 
 /* Fark görünümü (changes.diff): eklenen ve silinen satırlar renkli zeminde; işaretler (+ / -) yerinde kalır. */
@@ -1319,6 +1449,10 @@ h2[tabindex="-1"]:focus {
 
 .karar-sayaci .ilerleme {
   margin: 0;
+}
+
+.karar-sayaci ~ :is(.hata, .bildirim):not(:empty) {
+  margin-top: var(--bosluk-sm);
 }
 
 .karar-sayaci-metni strong {

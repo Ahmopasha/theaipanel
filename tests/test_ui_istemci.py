@@ -242,7 +242,7 @@ class TestUiIstemci(unittest.TestCase):
         }.items():
             with self.subTest(ad=ad):
                 self.assertRegex(kok[1], rf"--{ad}\s*:\s*{deger}\b")
-        self.assertRegex(kok[1], r"--okuma-genisligi\s*:\s*(?:6[5-9]|7[0-5])ch\b")
+        self.assertRegex(kok[1], r"--okuma-genisligi\s*:\s*36rem\b")
 
         for secici, zemin in {
             ".rozet": "zemin", ".durum-bitti": "vurgu-zemin", ".durum-hata": "hata-zemin",
@@ -272,10 +272,13 @@ class TestUiIstemci(unittest.TestCase):
     def test_arsiv_cop_ve_yerel_sayfalari_kendi_satirlarini_kullanir(self):
         kaynak = self.oku("app.js")
         css = self.css_kaynagi()
-        for sinif, sutun in ((".arsiv-satiri", "minmax(0, 1fr) auto auto"),
-                             (".cop-satiri", "minmax(0, 1fr) auto auto auto")):
+        # Sütunları liste tanımlar, satırlar subgrid ile alır: içerik uzunluğu sütunları satırdan satıra kaydırmaz.
+        for sinif, sutun in ((".arsiv-listesi", "minmax(0, 1fr) auto auto"),
+                             (".cop-listesi", "minmax(0, 1fr) auto auto auto"),
+                             (".model-listesi", "minmax(0, 1.2fr) 6rem minmax(0, 1.6fr) auto")):
             with self.subTest(sinif=sinif):
                 self.assertRegex(css, rf"{re.escape(sinif)}\s*\{{\s*grid-template-columns:\s*{re.escape(sutun)};")
+        self.assertRegex(css, r"\.arsiv-satiri, \.cop-satiri, \.model-satiri\s*\{[^}]*grid-template-columns:\s*subgrid")
         self.assertIn('if (calismalar.length) sayfa.append(liste);', kaynak)
         self.assertIn('if (cop.length) sayfa.append(liste);', kaynak)
         yerel = (STATIK / "yerel.js").read_text(encoding="utf-8")
@@ -409,7 +412,7 @@ class TestUiIstemci(unittest.TestCase):
         css = self.css_kaynagi()
         self.assertRegex(css, r"\.tablo-kutusu\s*\{[^}]*overflow-x:\s*auto")
         self.assertRegex(css, r"\.tablo-kutusu :is\(th, td\)\s*\{[^}]*overflow-wrap:\s*normal")
-        self.assertRegex(css, r"\.tablo-kutusu th\s*\{[^}]*white-space:\s*nowrap")
+        self.assertRegex(css, r"\.tablo-kutusu :is\(th, \.tek-parca\)\s*\{[^}]*white-space:\s*nowrap")
 
     def test_karar_sayaci_verilen_ve_bekleyen_kararlari_sayar(self):
         self.javascript_calistir("""
@@ -746,6 +749,47 @@ class TestUiIstemci(unittest.TestCase):
           await dosya.tetikle("change");
           assert.ok(dugumBul(form, (d) => d.textContent === yazi("word_buyuk")));
           assert.equal(gidenler.length, 1);
+
+          // Yanlış tür: hata dosya alanının altında yazar, alan işaretlenir ve odak ona gider; geçerli dosyada silinir.
+          const dosyaHatasi = dugumBul(form, (d) => d.id === "dosya-hatasi");
+          let odak = 0;
+          dosya.focus = () => { odak += 1; };
+          dosya.files = [{name: "sunum.pdf"}];
+          await dosya.tetikle("change");
+          assert.equal(dosyaHatasi.textContent, yazi("uzanti_hatasi"));
+          assert.equal(dosyaHatasi.ebeveyn, dosya.ebeveyn.ebeveyn);
+          assert.equal(dosya.nitelikler.get("aria-invalid"), "true");
+          assert.equal(odak, 1);
+          dosya.files = [];
+          await dosya.tetikle("change");
+          assert.equal(dosyaHatasi.textContent, "");
+          assert.equal(dosya.nitelikler.has("aria-invalid"), false);
+        """)
+
+    def test_tasarim_denetimi_kurallari(self):
+        # 2026-12-24 tasarım denetiminde bulunan uyumsuzluklar geri gelmesin.
+        css, js = self.css_kaynagi(), self.oku("app.js")
+        self.assertNotIn('"panel yeni-ayarlar"', js)                       # iç içe panel yok
+        self.assertRegex(js, r'if \(!document\.querySelector\("\.pencere-arkasi"\)\) kok\.focus\(\)')
+        self.assertRegex(css, r"(?m)^select\s*\{[^}]*appearance:\s*none")
+        self.assertRegex(css, r"(?m)^button\s*\{\s*color:\s*var\(--metin\)")
+        self.assertRegex(css, r"\.calisma-icerigi > \.performans\s*\{\s*margin-top:\s*0")
+        self.assertRegex(css, r"\.ilerleme:indeterminate\s*\{")
+        self.assertRegex(css, r"\.pencere\s*\{[^}]*max-height:[^}]*overflow-y:\s*auto")
+        self.assertNotRegex(js, r'(?m)^    \w+: ".*\.\.\.",$')              # üç nokta tek karakter: "…"
+
+    def test_indirme_dugmesi_calisma_sayfasinda_birincil_degil(self):
+        self.javascript_calistir("""
+          URL.createObjectURL = () => "blob:x";
+          const veri = {svg: "<svg/>", svg_koyu: "<svg/>", markdown: "| A |\\n|---|\\n| hakem-1 |\\n| iki söz |",
+            rapor: {satirlar: [{rol: "hakem"}]}};
+          const indir = (kutu) => dugumBul(kutu, (d) => d.tur === "button" && d.textContent === yazi("png_indir"));
+          assert.equal(indir(performansIcerigi(veri, "x")).className, "");
+          assert.equal(indir(performansIcerigi(veri, "x", true)).className, "birincil");
+          const hucre = (metin) => dugumBul(markdown(veri.markdown), (d) => d.tur === "td"
+            && d.children.join("") === metin);
+          assert.equal(hucre("hakem-1").className, "tek-parca");
+          assert.equal(hucre("iki söz").className, "");
         """)
 
     def test_yeni_calisma_onaydan_sonra_metin_degisirse_eski_onay_gecmez(self):

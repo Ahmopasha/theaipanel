@@ -1,6 +1,6 @@
 // Son kabul: baştan sona fark ve son taslağı tarayıcıda düzenleme.
 import { bildirim, dugme, oge, yazi } from "./dom.js";
-import { farkGorunumu } from "./markdown.js";
+import { farkGorunumu, kodluMetin } from "./markdown.js";
 import { kirliTaslaklar, taslakOku, taslakSil, taslakYaz } from "./temel.js";
 import { eylemCalistir, metinSatiri, panoyaKopyala } from "./ortak.js";
 
@@ -44,11 +44,11 @@ export function sonTaslakDuzenleyici(sonTaslak, kaydet, eylemAlanlari, kaydedili
     sayac.textContent = n ? yazi("yazar_notu_var").replace("{n}", n) : yazi("yazar_notu_yok");
   }
   sayaciGoster(sonTaslak.metin);
-  const konum = oge("p", yazi("son_metin_konumu").replace("{yol}", sonTaslak.yol), "ikincil-metin");
+  const konum = kodluMetin(oge("p", null, "ikincil-metin"), yazi("son_metin_konumu").replace("{yol}", sonTaslak.yol));
   bolum.append(oge("h2", yazi("son_taslak")), oge("p", yazi("son_taslak_aciklama")), konum, sayac, bildirimler);
   if (sonTaslak.panel_hali_var) {
     const yol = sonTaslak.yol.replace(/(\.[^./]+)$/, ".panel$1");
-    bolum.append(oge("p", yazi("panel_hali_saklandi").replace("{yol}", yol), "ikincil-metin"));
+    bolum.append(kodluMetin(oge("p", null, "ikincil-metin"), yazi("panel_hali_saklandi").replace("{yol}", yol)));
   }
 
   const alanlar = oge("fieldset", null, "son-taslak-alanlari");

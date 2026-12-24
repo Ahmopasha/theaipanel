@@ -32,8 +32,8 @@ TEMALAR = {"acik": "light", "koyu": "dark"}
 # Yerel modeller sayfası bilgisayardaki Ollama'ya bakar; görüntü her makinede aynı olsun diye yanıt sabitlenir.
 YEREL = {"kurulu": True, "calisiyor": True, "surum": "0.13.1", "klasor": "~/.ollama/models", "bos_disk": 182e9,
          "bellek": 24e9, "kaldirilabilir": True, "onerilen": ["qwen3:8b", "gemma3:12b"],
-         "modeller": [{"ad": "qwen3:8b", "boyut": 5.2e9, "kullanan": ["hakem B"]},
-                      {"ad": "gemma3:12b-it-qat", "boyut": 8.9e9, "kullanan": []}], "is": None}
+         "modeller": [{"ad": "qwen3:8b", "boyut": 5.2e9, "kullanan": ["hakem B"], "panelin": True},
+                      {"ad": "gemma3:12b-it-qat", "boyut": 8.9e9, "kullanan": [], "panelin": False}], "is": None}
 
 SUNUCU = """
 import os, sys

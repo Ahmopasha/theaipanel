@@ -39,7 +39,8 @@ export function svgdenPng(svgMetni, olcek = 2) {
   });
 }
 
-export function performansIcerigi(veri, dosyaAdi) {
+// birincil: indirme düğmesi yalnızca kendi sayfasında birincildir; çalışma sayfasında birincil eylem karardır.
+export function performansIcerigi(veri, dosyaAdi, birincil = false) {
   const kutu = oge("div", null, "performans-icerigi");
   if (!veri.rapor) {
     kutu.append(oge("p", yazi("kim_ne_yapti_bos"), "bos"));
@@ -88,7 +89,7 @@ export function performansIcerigi(veri, dosyaAdi) {
       birak();
       pngTus.disabled = false;
     }
-  }, "birincil");
+  }, birincil ? "birincil" : null);
   const svgTus = dugme("svg_indir", () => dosyaIndir(svgBlob(), dosya(".svg")));
   const kopyaTus = dugme("tabloyu_kopyala", async () => {
     const tamam = await panoyaKopyala(veri.markdown);
@@ -142,9 +143,9 @@ export async function performansSayfasi(signal) {
   const veri = await istek("/api/performans", {signal});
   const sayfa = oge("div");
   const bolum = oge("section", null, "panel performans");
-  bolum.append(oge("p", yazi("kim_ne_yapti_aciklama"), "ikincil-metin"),
+  bolum.append(oge("h2", yazi("butun_calismalar")), oge("p", yazi("kim_ne_yapti_aciklama"), "ikincil-metin"),
     oge("p", yazi("kim_ne_yapti_hepsi"), "ikincil-metin"),
-    performansIcerigi(veri, "kim-ne-yapti-tum-calismalar"));
+    performansIcerigi(veri, "kim-ne-yapti-tum-calismalar", true));
   sayfa.append(oge("h1", yazi("kim_ne_yapti")), bolum);
   return sayfa;
 }
