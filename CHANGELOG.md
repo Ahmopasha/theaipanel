@@ -4,9 +4,10 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
-## [Yayımlanmadı]
+## [0.13.6] - 2026-12-24
 
 Tasarım denetimi: web arayüzü, bağımsız bir modelle `DESIGN.md` kurallarına göre ölçüldü ve uyumsuzluklar düzeltildi.
+TheAIWorkers programı (0.1.4) ve VS Code eklentileri (0.1.1) değişmedi.
 
 ### Düzeltildi
 - **"Sıra sizde" penceresi odaksız açılıyordu**; artık ilk düğme odaklıdır. Kısa ekranda (yan çevrilmiş telefon) sığmayan
@@ -28,6 +29,12 @@ Tasarım denetimi: web arayüzü, bağımsız bir modelle `DESIGN.md` kuralları
 
 ### Değişti
 - `DESIGN.md` arayüzle eşitlendi: koyu tema renkleri, küçük düğme, belge sekmeleri, kart ve panel ayrımı, dokunma boyu.
+- `docs/ajanlar.md`: Kimi 3.2.35'te güncellemenin sonuna kadar çalıştığı görüldü (0.13.5 notunda "Denenmedi" yazan adım):
+  `theaipanel update` sonrasında Update düğmesi çıktı ve kurulu kopya yenilendi.
+
+### Denendi
+- Ekranlar Safari'nin motoruyla (WebKit) masaüstü ve telefon boyunda, açık ve koyu temada, örnek veriyle ölçüldü.
+  **Denenmedi:** Chrome ve Firefox.
 
 ## [0.13.5] - 2026-12-24
 
