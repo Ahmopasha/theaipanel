@@ -43,8 +43,9 @@
   gideceği gösterilir; onaydan sonra metni ya da ayarları değiştirirseniz onay yeniden sorulur.
 - **Ayarlar (çalışmanın):** bir çalışmanın sayfasındaki Ayarlar bağlantısı yalnızca o çalışmanın hakemlerini, editörünü,
   düzelticisini, bağımsız hakemini, modellerini, çaba düzeylerini, tur sayısını ve karar modunu açar. Sayfanın
-  başındaki **hazır ayarlar** formu tek tıkla doldurur: Hızlı (2 hakem, en çok 3 tur), Dengeli (3 hakem, 5 tur),
-  Titiz (bütün hakemler, 6 tur). Düğme kaydetmez; önce değiştirebilir, sonra kaydedersiniz. Genel ayarlar
+  başındaki **hazır ayarlar** formu tek tıkla doldurur: Tek hakem (kısa ve basit metinler, en çok 2 tur), Hızlı
+  (2 hakem, en çok 3 tur), Dengeli (3 hakem, 5 tur), Titiz (yerel model dışında bütün hakemler, 6 tur). Düğme
+  kaydetmez; önce değiştirebilir, sonra kaydedersiniz. Genel ayarlar
   (veri koruma desenleri, `ollama.max_ctx`, zaman aşımları, kullanım sınırları, çalışmalar klasörü) web arayüzünde
   değil, ayar dosyasında (`~/.config/theaipanel/config.yaml`) durur; yeni çalışmanın başlangıç değerleri de oradan gelir.
 - **Yerel modeller:** Ollama'yı kurma, model indirme ve silme.

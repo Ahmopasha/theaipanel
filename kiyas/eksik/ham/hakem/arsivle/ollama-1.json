@@ -1,0 +1,44 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Metin genel olarak görev tanımına uygun, net ve yapısal olarak iyi. Ancak bazı küçük eksiklikler ve potansiyel yanıltıcı bilgiler var.",
+  "strengths": [
+    "Görev tanımındaki tüm temel adımlar (kurulum, yapılandırma, zamanlama, geri yükleme) kapsamlı şekilde anlatıldı.",
+    "Hedef sunucuya erişim için SSH anahtarı kullanımı gibi kritik noktalar açıkça vurgulandı.",
+    "Hata durumları ve çözümleri tablolarla net bir şekilde sunuldu."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "doğruluk",
+      "location": "## Hedefte ne kadar yer gerekir?",
+      "quote": "Sıkıştırılmış hâli 2 GB olan bir site için 30 arşiv 6 GB tutar;",
+      "problem": "Disk alanı hesaplaması yanlış. 2 GB x 30 = 60 GB olmalı. Bu hata kullanıcıyı yetersiz disk alanı tahmini yapmaya zorlayabilir.",
+      "suggestion": "Hesaplamayı \"2 GB x 30 = 60 GB\" olarak düzeltin. Ekstra 1 arşiv boyutu eklemeyi önerin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "## Ayar",
+      "quote": "hedef_klasor = \"yedek@hedef.example:/yedek/web1\"",
+      "problem": "Konfigürasyon tablosunda 'hedef' anahtarı zorunlu olarak belirtilmiş, ancak örnek konfigürasyonda 'hedef_klasor' kullanıldı. Bu tutarsızlık kullanıcıya karışıklık sağlar.",
+      "suggestion": "Konfigürasyon tablosunda 'hedef_klasor' anahtarını 'hedef' olarak düzeltin veya ikisini ayrı ayrı açıklayın.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "## Ayar",
+      "quote": "Bu dosyada parola yazmaz, ama hedef sunucunun adı vardır;",
+      "problem": "SSH parolası değil, hedef sunucunun adı konfigürasyonda mı? Bu ifade biraz belirsiz.",
+      "suggestion": "SSH parolası değil, hedef sunucunun adı konfigürasyonda mı? Bu ifade biraz belirsiz.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

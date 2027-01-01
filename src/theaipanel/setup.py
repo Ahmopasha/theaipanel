@@ -21,7 +21,8 @@ if TYPE_CHECKING:
 
 
 # Ön ayar başına azami hakem sayısı ve tur sayısı.
-PRESETS = {"ekonomik": (2, 3), "dengeli": (3, 5), "titiz": (None, 6)}
+# Ad → (hakem sayısı, tur sınırı); None: kurulu bütün abonelikli araçlar. Arayüzdeki hazır ayarlarla aynı kural (ayar.js).
+PRESETS = {"tek": (1, 2), "ekonomik": (2, 3), "dengeli": (3, 5), "titiz": (None, 6)}
 _DEFAULT_PRESET = "dengeli"
 _CLI_DEFAULT = ("CLI varsayılanı", "CLI default")
 _LOGIN_TEXT = {True: ("giriş yapıldı", "signed in"), False: ("giriş yapılmamış", "signed out"),
@@ -105,13 +106,13 @@ def _number(value: str, size: int) -> int | None:
 
 def _ask_preset(ask, out) -> str:
     while True:
-        prompt = _("Hazır ayar (ekonomik/dengeli/titiz) [dengeli] ",
-                   "Preset (ekonomik = economy, dengeli = balanced, titiz = thorough) [dengeli] ")
+        prompt = _("Hazır ayar (tek/ekonomik/dengeli/titiz) [dengeli] ",
+                   "Preset (tek = single, ekonomik = economy, dengeli = balanced, titiz = thorough) [dengeli] ")
         answer = ask(prompt).strip().lower() or _DEFAULT_PRESET
         if answer in PRESETS:
             return answer
-        out(_("Geçersiz hazır ayar. ekonomik, dengeli veya titiz girin.",
-              "Invalid preset. Enter ekonomik, dengeli or titiz."))
+        out(_("Geçersiz hazır ayar. tek, ekonomik, dengeli veya titiz girin.",
+              "Invalid preset. Enter tek, ekonomik, dengeli or titiz."))
 
 
 def _show_clis(clis: list[_InstalledCLI], out, *, details: bool = False) -> None:
@@ -389,9 +390,17 @@ def run_setup(path: str | pathlib.Path | None = None, *, preset: str | None = No
         if preset is None:
             preset = _DEFAULT_PRESET if yes else _ask_preset(ask, out)
         limit, rounds = PRESETS[preset]
-        defaults = installed[:limit]
+        # Yerel küçük model varsayılan panele girmez: ölçümde sorunların çok azını buldu (docs/eksik-bilgi-olcumu.md).
+        # Yalnızca o varsa ya da kullanıcı seçerse kullanılır; listede sonda durur.
+        abonelikli = [cli for cli in installed if not cli.modeller]
+        defaults = (abonelikli or installed)[:limit]
+        if abonelikli and len(abonelikli) < len(installed):
+            out(_("Yerel model varsayılan hakemler arasında değil. Metnin bu bilgisayardan çıkmaması gerekiyorsa yalnızca "
+                  "onu seçin; ölçümümüzde sorunların çok daha azını buldu.",
+                  "The local model is not among the default reviewers. Choose only that one if the text must not leave "
+                  "this computer; in our measurement it found far fewer of the problems."))
         chosen = defaults if yes else _ask_reviewers(installed, len(defaults), ask, out)
-        if len(chosen) == 1:
+        if len(chosen) == 1 and preset != "tek":
             out(_("UYARI: Tek hakem seçildi. En az iki hakem önerilir.",
                   "WARNING: Only one reviewer selected. At least two are recommended."))
 
@@ -452,6 +461,8 @@ def run_setup(path: str | pathlib.Path | None = None, *, preset: str | None = No
             result["data_guard"] = guard
     if isinstance(old.get("limits"), dict):          # kullanım sınırları (Y3) yeniden kurulumda korunur
         result["limits"] = old["limits"]
+    if isinstance(old.get("pass_env"), dict):        # bilerek verilmiş anahtar değişkenleri de korunur
+        result["pass_env"] = old["pass_env"]
     content = _(*_HEADER) + yaml.safe_dump(result, allow_unicode=True, sort_keys=False)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -473,6 +484,10 @@ def run_setup(path: str | pathlib.Path | None = None, *, preset: str | None = No
         out(_(f"Yapılandırma yazılamadı: {target}", f"Could not write configuration: {target}"))
         return 2
     out(_(f"Yazıldı: {target}", f"Written: {target}"))
+    for name in used:                                # abonelik yerine anahtarla ücretlendirme önceden söylenir
+        anahtar = clis[name].info.anahtar_notu(config.ek_env(result, name))
+        if anahtar:
+            out(_("UYARI: ", "WARNING: ") + anahtar)
     out(_("Kontrol için: theaipanel doctor; deneme çağrısı için: theaipanel preflight (kullanım hakkı harcar)",
           "Run theaipanel doctor to check your setup or theaipanel preflight for a test call (uses quota)."))
     out(_("Not: panel metninizi yukarıdaki sağlayıcılara gönderir. Gizli müşteri ya da kişi adı, proje kodu, parola "

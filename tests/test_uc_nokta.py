@@ -1,4 +1,4 @@
-"""Y1: ortamda sağlayıcı adresi değiştirilmişse (ANTHROPIC_BASE_URL, OPENAI_BASE_URL) metnin gittiği yer görünür."""
+"""Y1: ortamda sağlayıcı adresi değiştirilmişse (ANTHROPIC_BASE_URL) metnin gittiği yer görünür."""
 import contextlib
 import io
 import json
@@ -61,11 +61,10 @@ class TestEndpointHost(unittest.TestCase):
         info = ADAPTERS["claude"].info
         self.assertIsNone(info.endpoint({}))
         self.assertIsNone(info.endpoint({"ANTHROPIC_BASE_URL": "https://api.anthropic.com"}))
-        self.assertIsNone(ADAPTERS["codex"].info.endpoint({"OPENAI_BASE_URL": "https://api.openai.com/v1"}))
         self.assertEqual(info.note({}), info.data_note)
         self.assertIsNone(ADAPTERS["agy"].info.endpoint({"ANTHROPIC_BASE_URL": "https://x.example"}))
-        self.assertEqual(ADAPTERS["codex"].info.endpoint({"OPENAI_BASE_URL": "https://gw.example/v1"}),
-                         {"env": "OPENAI_BASE_URL", "host": "gw.example"})
+        # Codex bu değişkeni okumaz: metin yine OpenAI'a gider, not da bunu söylemeli.
+        self.assertIsNone(ADAPTERS["codex"].info.endpoint({"OPENAI_BASE_URL": "https://gw.example/v1"}))
 
 
 class TestEndpointSurfaces(unittest.TestCase):

@@ -29,7 +29,7 @@ ESKI_SECENEKLER = {
     "--araclar": "--tools", "--tarayici-yok": "--no-browser", "--yaz": "--write", "--yalniz-beceri": "--skill-only",
     "--yalniz-mcp": "--mcp-only", "--goster": "--dry-run",
 }
-PRESET_ALIASES = {"economy": "ekonomik", "balanced": "dengeli", "thorough": "titiz"}   # İngilizce → iç ad
+PRESET_ALIASES = {"single": "tek", "economy": "ekonomik", "balanced": "dengeli", "thorough": "titiz"}   # İngilizce → iç ad
 ESKI_ON_AYARLAR = {v: k for k, v in PRESET_ALIASES.items()}
 
 
@@ -223,8 +223,9 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--force", action="store_true", help="ayar dosyası varsa üzerine yazar")
 
     p = sub.add_parser("setup", help="kurulu yapay zekâ araçlarına göre rolleri seçip ayar dosyasını yazar")
-    p.add_argument("--preset", dest="on_ayar", choices=["economy", "balanced", "thorough"],
-                   help="hazır ayar: economy (az kullanım), balanced (dengeli), thorough (titiz). Verilmezse: balanced")
+    p.add_argument("--preset", dest="on_ayar", choices=["single", "economy", "balanced", "thorough"],
+                   help="hazır ayar: single (tek hakem; kısa ve basit metinler), economy (az kullanım), balanced "
+                        "(dengeli), thorough (titiz). Verilmezse: balanced")
     p.add_argument("--yes", action="store_true", help="soru sormadan önerilen seçimleri kullanır")
     p.add_argument("--force", action="store_true", help="ayar dosyası varsa yedeğini alıp üzerine yazar")
 
@@ -804,6 +805,7 @@ def _gunluk_ozeti(run_dir: pathlib.Path, son: int = 10) -> None:
 
 def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
     from .adapters import ADAPTERS, catalog
+    from .config import ek_env
 
     bins = cfg.get("bins") or {}
     rows = []
@@ -819,7 +821,7 @@ def cmd_adaptorler(cfg: dict, *, as_json: bool = False) -> int:
             "efforts": info.efforts or info.effort_choices,
             "can_edit": info.can_edit,
             "prompt_channel": info.prompt_channel,
-            "data_note": info.data_note if as_json else info.note(),
+            "data_note": info.data_note if as_json else info.note(ek=ek_env(cfg, info.name)),
             "endpoint": ADAPTERS[info.name].configured_endpoint(cfg),
         })
 

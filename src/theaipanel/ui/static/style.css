@@ -655,6 +655,17 @@ fieldset {
   white-space: nowrap;
 }
 
+.bulan-hakem {
+  color: var(--soluk);
+  font-size: var(--etiket-boyutu);
+  white-space: nowrap;
+}
+
+.kucuk-maddeler {
+  margin: var(--bosluk-md) 0 var(--bosluk-sm);
+  color: var(--soluk);
+}
+
 .madde .gelismis {
   margin-top: var(--bosluk-sm);
 }
@@ -899,7 +910,7 @@ textarea {
   padding-top: var(--bosluk-md);
 }
 
-.rehber-giris, .rehber-icerigi :is(p, dl, ol), .calisma-basligi p, .bolum-aciklamasi, p.ikincil-metin,
+.rehber-giris, .rehber-icerigi :is(p, dl, ol), .calisma-basligi p, .bolum-aciklamasi, .kucuk-maddeler, p.ikincil-metin,
 .son-taslak > p,
 .madde-aciklamasi, .yeni-form textarea, .madde textarea, .son-metin pre,
 .markdown > :is(p, ol, ul, blockquote, h2, h3, h4, h5, h6) {

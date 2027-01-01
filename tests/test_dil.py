@@ -176,6 +176,9 @@ class TestCliLanguage(unittest.TestCase):
             code, _ = self.run_cli("setup", "--preset", "balanced", "--yes", lang="en")
         self.assertEqual(code, 0)
         self.assertEqual(run.call_args.kwargs["preset"], "dengeli")
+        with mock.patch.object(cli, "run_setup", return_value=0) as run:
+            self.run_cli("setup", "--preset", "single", "--yes", lang="en")
+        self.assertEqual(run.call_args.kwargs["preset"], "tek")
 
     def test_commands_named_in_english_messages_parse(self):
         """Ingilizce mesajlarda onerilen her komut ve bayrak gercekten ayristirilabilir."""

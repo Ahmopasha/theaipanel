@@ -1,0 +1,122 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin karar notunun temel iskeletini kuruyor; ancak üç cihazın kapasitesi belirtilen ihtiyacı karşılamıyor, cihaz bedeli ile istenen ödenek uyuşmuyor, garanti ve takvim kendi içinde çelişiyor, puanlar yeniden üretilemiyor ve reçine kullanımının güvenlik gerekleri ile üç yıllık maliyetin kapsamı açıklanmıyor. Bu haliyle komisyonun istenen ödeneğin kapsamını ve kararın sonuçlarını bilerek güvenilir bir karar vermesi mümkün değil.",
+  "strengths": [
+    "İstenen karar, ödenek tutarı, toplantı tarihi ve son öneri açıkça belirtilmiş.",
+    "İhtiyaç, seçenekler, karşılaştırma, maliyet, takvim ve öneri biçimindeki bölümleme karar notuna uygun ve izlenebilir.",
+    "Üç cihazın fiyat, malzeme, garanti, servis ve ayrıntı düzeyi aynı tabloda karşılaştırılmış.",
+    "Derslerin başlangıç tarihi ve kurulumun bu tarihe kadar tamamlanması gerektiği belirtilerek takvim ihtiyacı görünür kılınmış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk ve eksiksizlik",
+      "location": "1. İhtiyaç",
+      "quote": "Laboratuvar yılda 90 gün açıktır. B modeli bir cihaz günde 2 parça basar; üç cihaz yıllık ihtiyacı karşılar ve bir cihaz bakımdayken de işin çoğu yürür.",
+      "problem": "Verilen sayılarla üç cihaz yılda en fazla 90 × 2 × 3 = 540 parça basabilir; bu, yaklaşık 900 parçalık ihtiyacın 360 parça altındadır. Bir cihaz bakımdayken kapasite 360 parçaya, yani ihtiyacın yalnızca %40'ına düşer; dolayısıyla işin çoğunun yürüyeceği iddiası da desteklenmiyor. Önerilen üç cihazın yeterliliği, kararın temel gerekçesi olduğu için bu hata komisyonu doğrudan yanıltır.",
+      "suggestion": "Kapasite hesabını açık formülle verin ve cihaz sayısını, üretim varsayımlarını veya laboratuvarın açık gün sayısını buna göre düzeltin. Kesintisiz çalışmada bile en az beş cihaz gerektiğini, bakım ve arıza yedeği için ayrıca kapasite payı bulunması gerektiğini dikkate alarak öneriyi ve ödeneği yeniden oluşturun.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "2. Seçenekler ve 4. Maliyet",
+      "quote": "| Üç adet B modeli | 223.200 TL |",
+      "problem": "Seçenekler tablosundaki 62.000 TL birim fiyat üzerinden üç cihaz 186.000 TL eder; maliyet tablosundaki 223.200 TL ile arada 37.200 TL fark vardır. Fark KDV'den kaynaklanıyor olabilir, ancak vergi veya başka bir ek kalem açıklanmamıştır. Bu nedenle istenen ödeneğin dayanağı ve kalemde kalacak tutar doğrulanamıyor.",
+      "suggestion": "Birim fiyatın KDV dâhil veya hariç olduğunu açıkça yazın; varsa vergi, nakliye ve kurulum kalemlerini ayrı gösterin. Cihaz toplamını, istenen 223.200 TL ödeneği ve alım sonrası kalan tutarı aynı varsayımlarla yeniden hesaplayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "4. Maliyet",
+      "quote": "| Üç yıllık toplam maliyet | 367.200 TL |",
+      "problem": "Bu tutar ile istenen 223.200 TL arasındaki 144.000 TL'nin hangi giderlerden oluştuğu belirtilmemiştir. Reçine ve diğer sarf malzemeleri, olası temizleme ve kürleme donanımı, güvenlik yatırımları, kurulum, atık bertarafı ve garanti dışı giderlerin bu toplamda yer alıp almadığı anlaşılmıyor. Komisyon hem istenen paranın kapsamını hem de ileride çıkacak ek giderleri göremiyor.",
+      "suggestion": "Üç yıllık maliyeti kalemlere ve mümkünse yıllara ayırın; miktar, birim maliyet ve hesaplama varsayımlarını gösterin. İlk ödenekte karşılananlar ile sonradan işletme bütçesinden karşılanacak giderleri ayırın ve her kalemin 367.200 TL'ye dâhil olup olmadığını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "2. Seçenekler ve 4. Maliyet",
+      "quote": "Garanti kapsamındaki onarımlar ücretsizdir. Üç yılın tamamında garanti geçerlidir; bu sürede onarım için ayrıca para ayrılmasına gerek yoktur.",
+      "problem": "Seçenekler tablosunda B modelinin garantisi iki yıl olarak verilirken burada üç yılın tamamında garanti geçerli olduğu söyleniyor. Ayrıca garanti kapsamındaki onarımların ücretsiz olması, garanti dışında kalan hasar veya parçalar için gider doğmayacağı anlamına gelmez. Üçüncü yıl için onarım bütçesi gerekmediği sonucu bu haliyle güvenilir değildir.",
+      "suggestion": "Garanti süresini ve kapsamını tek bir doğru bilgiyle düzeltin. Üç yıllık koruma isteniyorsa uzatılmış garantinin bedelini maliyete ekleyin; aksi halde üçüncü yılın onarım riskini ve öngörülen bütçeyi belirtin. Garanti istisnalarını da kısaca açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk ve eksiksizlik",
+      "location": "Başlangıç ve 5. Takvim",
+      "quote": "- Siparişin en geç 19 Temmuz 2027 Pazartesi günü verilmesi gerekir.",
+      "problem": "Komisyonun kararı 26 Temmuz 2027'de verileceği hâlde sipariş için son tarih bundan bir hafta önce, 19 Temmuz 2027 olarak gösterilmiştir. Karar verilmeden önce sipariş verilmesi gereken bu takvim uygulanabilir değildir. Ayrıca teslim süresi ve satın alma adımlarının süreleri verilmediğinden 4 Ekim tarihine yetişmenin neden mümkün olduğu izlenemiyor.",
+      "suggestion": "Karar ve sipariş tarihlerini tutarlı biçimde düzeltin. Komisyon kararı, sipariş, öngörülen teslim, kurulum, deneme baskısı ve kullanıma açılma aşamalarını tarihleriyle gösterin; tedarik gecikmesi için zaman payı ve gecikme hâlindeki sonucu ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Eksiksizlik ve açıklık",
+      "location": "3. Karşılaştırma",
+      "quote": "Cihazlar üç ölçütle, 10 üzerinden puanlandı. Fiyat puanı düşük fiyata, servis puanı servisin yakınlığına göre verildi. Güvenilirlik puanı, aynı modeli kullanan dört okulla yapılan görüşmelere dayanır.",
+      "problem": "Ölçüt ağırlıkları, ham verilerin 10 üzerinden puanlara dönüştürülme kuralları ve görüşme bulgularının puanlara nasıl yansıtıldığı verilmemiştir. Bir üye ağırlıklı puanların nasıl hesaplandığını sorarsa metinden yanıt bulamaz; bu durum görev tanımındaki açık başarısızlık ölçütünü gerçekleştirir.",
+      "suggestion": "Her ölçütün ağırlığını ve toplam formülünü yazın; fiyat ve servis için puanlama cetveli, güvenilirlik için ise model bazında görüşme sayısı, arıza verileri ve puanlama ölçütü ekleyin. Bir örnek hesapla ağırlıklı puanın yeniden üretilebilmesini sağlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "3. Karşılaştırma, ağırlıklı puan tablosu",
+      "quote": "| C modeli | 6 | 5 | 6 | 6,85 |",
+      "problem": "A ve B satırlarındaki sonuçlar, sırasıyla %40 fiyat, %35 güvenilirlik ve %25 servis ağırlıklarıyla tam olarak üretilebilmektedir. Aynı ağırlıklarla C modelinin puanı 6 × 0,40 + 5 × 0,35 + 6 × 0,25 = 5,65 olur; tablodaki 6,85 ile uyuşmaz. Böylece ortak ve tutarlı bir hesaplama kullanıldığı doğrulanamıyor.",
+      "suggestion": "Yayımlanacak ağırlıklarla bütün satırları yeniden hesaplayıp bağımsız olarak kontrol edin. C modelinin puanını veya ilgili ham puanları düzeltin ve hesaplamada kullanılan gerçek ağırlıkları tabloya ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "2. Seçenekler ve 3. Karşılaştırma",
+      "quote": "Fiyat puanı düşük fiyata, servis puanı servisin yakınlığına göre verildi.",
+      "problem": "Fiyat puanları bu kurala göre tutarlı değildir: 41.000 TL'lik C modeli 6 puan alırken daha pahalı olan 48.000 TL'lik A modeli 8 ve 62.000 TL'lik B modeli 7 puan almıştır. Düşük fiyata yüksek puan veriliyorsa C'nin A ve B'den düşük puan alması açıklama gerektirir.",
+      "suggestion": "Fiyat puanını açık bir formül veya eşik tablosuyla yeniden hesaplayın. Vergi, garanti veya başka bir unsur puana dâhilse ölçütü yeniden adlandırıp bunu açıklayın; aksi halde sıralamayı fiyatlarla tutarlı biçimde düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik ve güvenlik",
+      "location": "2. Seçenekler ve 5. Takvim",
+      "quote": "| Malzeme | filament | reçine | filament |",
+      "problem": "Önerilen B modeli reçine kullandığı hâlde metinde kimyasal maruziyet, havalandırma, kişisel koruyucu donanım, reçinenin saklanması, temizleme ve kürleme işlemleri, kimyasal atık yönetimi veya öğrencilerin güvenli erişimi ele alınmıyor. İki araştırma görevlisine yalnızca cihaz kullanımının gösterilmesi bu güvenlik gereksinimlerini karar öncesinde görünür kılmaz. Bunlar ek gider ve kurulum süresi de doğurabilir.",
+      "suggestion": "Reçineli sistemin güvenlik ve altyapı gereksinimlerini ayrı bir başlıkta belirtin; gerekli donanım ve KKD'yi, havalandırma uygunluğunu, kimyasal saklama ve atık düzenini, kullanıcı yetkisini ve güvenlik eğitimini sorumluları, maliyetleri ve tamamlanma tarihleriyle birlikte ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "minor",
+      "category": "Eksiksizlik ve yapı",
+      "location": "2. Seçenekler",
+      "quote": "Dört seçenek değerlendirildi. Üçü cihaz alımıdır:",
+      "problem": "Metin dört seçenek değerlendirildiğini söylüyor, ancak yalnızca A, B ve C cihaz alımı seçenekleri gösteriliyor. Cihaz alımı dışındaki dördüncü seçeneğin ne olduğu ve neden elendiği belirtilmediği için değerlendirme anlatısı eksik kalıyor.",
+      "suggestion": "Dördüncü seçeneği kısaca tanımlayıp değerlendirme sonucunu ve elenme gerekçesini ekleyin. Böyle bir seçenek yoksa cümleyi üç seçenek değerlendirildiği şekilde düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

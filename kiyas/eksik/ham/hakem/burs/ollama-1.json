@@ -1,0 +1,55 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin genel olarak amaca uygun olmasına rağmen, belirli kritik ve önemli hatalar barındırıyor. Özellikle 'Sık sorulanlar' bölümünde 2,40 ortalama ile başvuru olasılığına dair yanıtlama, görev tanımındaki şartlara aykırı. Ayrıca bazı bilgilerin doğruluğu ve eksiksizliği konusunda iyileştirmeler gerekli.",
+  "strengths": [
+    "Metin, burs başvurusu sürecini adım adım açıklamaktadır.",
+    "İlgili belgeler ve prosedürler net şekilde listelenmiştir.",
+    "Zaman çizelgesi ve ödeme detayları açık ve anlaşılır şekilde sunulmuştur."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "doğruluk",
+      "location": "7. Sık sorulanlar",
+      "quote": "Ortalamam 2,40. Başvurabilir miyim? Evet. Ortalama ayrıca puana da etki eder.",
+      "problem": "Metin, görev tanımında belirtilen en düşük ortalama (2,50) şartını ihlal ederek hatalı bilgi vermektedir. 2,40 ortalama ile başvuru yapılamaz.",
+      "suggestion": "Yanıt, 'Ortalamam 2,40. Başvurabilir miyim?' sorusuna 'Hayır' olarak değiştirilmeli ve bu durumda başvuru olasılığı kalmamaktadır.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "5. Değerlendirme",
+      "quote": "Lisans ve ön lisans başvuruları kendi kontenjanlarında, en yüksek puandan başlayarak sıralanır. Puanlar eşitse gelir puanı yüksek olan öne geçer. Her kontenjan için on kişilik bir yedek liste yapılır.",
+      "problem": "Yedek liste seçilenlerin nasıl haberdar edileceği ve bu kişilerin ne zaman başvurabileceğine dair bilgi eksik.",
+      "suggestion": "Yedek liste seçilenlerin bilgilendirilmesi prosedürü ve bu kişilerin başvuru süresi eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "doğruluk",
+      "location": "8. Sık sorulanlar",
+      "quote": "Programın toplam bütçesi, bütün öğrenciler üç ay staj yaparsa 1.620.000 TL'dir.",
+      "problem": "Bu bilgi, metinde kaynakça veya tarih belirtmeden verilmiş olup doğruluk kontrolüne açık bir ifadedir.",
+      "suggestion": "Bu bilgiye tarih ve/veya kaynakça eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "5. Değerlendirme",
+      "quote": "Ailenin gelir durumu: en çok 50 puan",
+      "problem": "'Gelir durumu' ifadesi, öğrencilerin gelirini nasıl hesaplayacakları konusunda net bir açıklama sunmamaktadır.",
+      "suggestion": "'Gelir durumu' kriterinin nasıl değerlendirileceği örneklerle açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

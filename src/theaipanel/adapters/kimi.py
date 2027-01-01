@@ -66,6 +66,9 @@ class KimiAdapter(Adapter):
                    "Sistem istemine AGENTS.md eklenmez.",
                    "Düzelticide de araç yok: düzeltilmiş metni yanıtında verir, dosyayı panel yazar."),
         auth_args=None, models_args=None,
+        env_izin=("KIMI_CODE_*", "KIMI_OAUTH_HOST", "KIMI_DISABLE_TELEMETRY"),
+        # KIMI_MODEL_NAME ile birlikte geçici bir sağlayıcı tanımlar. Bilerek kullanan pass_env'e KIMI_MODEL_* yazar.
+        anahtar_env=("KIMI_MODEL_API_KEY",),
     )
     name = info.name
 

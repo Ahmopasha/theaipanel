@@ -56,6 +56,10 @@ class AgyAdapter(Adapter):
                    "Onay gerektiren araçlar başsız modda reddedilir.",
                    "Düzelticide de araç yok: düzeltilmiş metni yanıtında verir, dosyayı panel yazar."),
         auth_args=None, models_args=("models",),
+        # GEMINI_API_KEY tek başına etkisizdir; agy onu ancak kullanıcı agy'nin kendi ayarında modelProvider: gemini
+        # seçtiyse kullanır (antigravity.google/docs/cli/install). O bilinçli seçim bozulmasın diye verilir.
+        env_izin=("AGY_*", "ANTIGRAVITY_*", "GEMINI_API_KEY", "GOOGLE_GEMINI_BASE_URL", "GOOGLE_CLOUD_PROJECT",
+                  "GOOGLE_CLOUD_LOCATION", "GOOGLE_APPLICATION_CREDENTIALS"),
     )
     name = info.name
 

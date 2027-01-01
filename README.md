@@ -16,6 +16,7 @@ editör, iki hakemin önerdiği bir komutu neden plana almadığını yazıyor. 
 
 [![Ahmopasha/theaipanel MCP server](https://glama.ai/mcp/servers/Ahmopasha/theaipanel/badges/score.svg)](https://glama.ai/mcp/servers/Ahmopasha/theaipanel)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/ahmopasha/theaipanel)
+[![Listed in agentic-awesome-skills](https://img.shields.io/badge/Listed%20in-agentic--awesome--skills-blue)](https://github.com/sickn33/agentic-awesome-skills/tree/main/skills/the-ai-panel)
 
 > Durum: erken sürüm. Panelin bütün iletileri, raporları ve web arayüzü Türkçedir; yalnızca komut ve seçenek adları İngilizcedir. macOS ve Linux; Windows deneysel.
 
@@ -53,6 +54,12 @@ Kısacası güçlü bir modelle çalışan biri için fark küçük ve pahalı, 
 Bulguları tek planda toplamanın ve kararı yazara bırakmanın yazara ne kazandırdığı ölçülmedi: deneyde karar veren
 bir insan yoktu. Ölçüm küçüktür (iki metin, üçer koşu, tek değerlendirici). Tablolar, sınırlar ve ham kayıtlar:
 [Tek model mi, panel mi?](https://github.com/Ahmopasha/theaipanel/blob/main/docs/tek-model-ve-panel.md)
+
+**Daha zor bir ölçüm (1 Ocak 2027):** altı metinden bilgi sildik; modeller yalnızca yazılı hatayı değil, eksik bilgiyi
+de bulmalıydı. Güçlü tek model 60 sorunun %92 ile %97'sini buldu; iki farklı model birlikte ortalama %96, üç farklı
+model %98. Aynı modele üç kez sormak ortalama %94'te kaldı, ama en iyi model üç okumada hepsini buldu. Kısa ve basit bir
+metinde tek hakem yetebilir; bunun için bir hazır ayar var. Sayılar ve sınırlar:
+[Eksik bilgiyi kim fark ediyor?](https://github.com/Ahmopasha/theaipanel/blob/main/docs/eksik-bilgi-olcumu.md)
 
 ## İlk izleniminizi merak ediyoruz
 

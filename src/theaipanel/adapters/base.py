@@ -30,8 +30,24 @@ _auth_timeout_override: ContextVar[float] = ContextVar("auth_timeout_override")
 # Bu oturumun (ör. Claude Code) alt süreçlere sızdırdığı değişkenler.
 _ENV_DROP_PREFIXES = ("CLAUDE_CODE_",)
 _ENV_DROP_KEYS = {"CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT"}
-# Kullanıcının bilerek koyduğu ayarlar önekle silinmesin: yan trafiği (hata raporu, istatistik) kapatır.
-_ENV_KEEP_KEYS = {"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"}
+
+# Her aracın alt sürecine verilen ortak değişkenler (`*` önek demektir). Bunların dışında bir araç yalnızca kendi
+# değişkenlerini (AdapterInfo.env_izin) ve kullanıcının `pass_env` ile adını yazdıklarını görür: bir şirketin aracı
+# başka şirketlerin anahtarlarını ortamında bulmaz.
+ORTAK_ENV = (
+    "PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "TMP", "TEMP", "TERM", "TZ", "LANG", "LANGUAGE", "LC_*",
+    "XDG_*", "DBUS_SESSION_BUS_ADDRESS", "__CF_USER_TEXT_ENCODING", "NO_COLOR", "DO_NOT_TRACK",
+    # ağ: vekil sunucu ve kurum sertifikaları
+    "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "no_proxy",
+    "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS", "NODE_USE_SYSTEM_CA", "REQUESTS_CA_BUNDLE",
+    "CURL_CA_BUNDLE",
+    # Windows'ta süreç başlatmak için gerekenler
+    "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "APPDATA", "LOCALAPPDATA", "USERPROFILE", "USERNAME",
+    "USERDOMAIN", "HOMEDRIVE", "HOMEPATH", "PROGRAMDATA", "PROGRAMFILES*", "COMMONPROGRAMFILES*", "PROCESSOR_*",
+    "NUMBER_OF_PROCESSORS", "OS",
+)
+# Doctor gibi yapılandırmayı bilen çağıranlar giriş sorgusuna pass_env'i buradan taşır: {araç: (ad, ...)}.
+_ek_env_baglami: ContextVar[dict] = ContextVar("ek_env_baglami", default={})
 
 
 @dataclasses.dataclass(frozen=True)
@@ -61,6 +77,31 @@ class AdapterInfo:
     # Revizörde dosya aracı yok: panel dosyayı isteme koyar, model düzeltilmiş tam metni yanıtında verir, dosyayı
     # panel yazar. Model çalışma klasörüne bile dokunmaz (hakemle aynı yalıtım). can_edit=True ile birlikte kullanılır.
     text_edit: bool = False
+    # Ortak listeye ek olarak bu aracın gördüğü ortam değişkenleri (`*` önek demektir).
+    env_izin: tuple[str, ...] = ()
+    # CLI girişinin (aboneliğin) önüne geçen anahtar değişkenleri. Araca ancak kullanıcı `pass_env`'e yazarsa ya da
+    # sağlayıcı adresini kendi ağ geçidine çevirmişse verilir; yoksa kullanıcı bilmeden ayrıca ücret ödeyebilir.
+    anahtar_env: tuple[str, ...] = ()
+
+    def anahtarlar(self, ek: tuple[str, ...] = (), env=None) -> tuple[list[str], list[str]]:
+        """Ortamda tanımlı anahtar değişkenlerinin ADLARI: (kullanılan, kullanılmayan). Adres değiştirilmişse ikisi de
+        boştur: anahtar o adresindir ve metnin nereye gittiğini `note` zaten söyler."""
+        env = os.environ if env is None else env
+        if self.endpoint(env):
+            return [], []
+        tanimli = [ad for ad in self.anahtar_env if (env.get(ad) or "").strip()]
+        return [ad for ad in tanimli if _eslesir(ad, ek)], [ad for ad in tanimli if not _eslesir(ad, ek)]
+
+    def anahtar_notu(self, ek: tuple[str, ...] = (), env=None) -> str | None:
+        """Çağrılar abonelik yerine bir anahtarla yapılacaksa onay öncesinde gösterilen cümle; yoksa None."""
+        from ..dil import _
+        kullanilan = self.anahtarlar(ek, env)[0]
+        if not kullanilan:
+            return None
+        adlar = ", ".join(kullanilan)
+        return _(f"{self.brand} çağrıları aboneliğinizle değil {adlar} anahtarıyla yapılır ve o anahtardan "
+                 f"ücretlendirilir.",
+                 f"{self.brand} calls use the {adlar} key, not your subscription, and are billed to that key.")
 
     def endpoint(self, env=None) -> dict | None:
         """Ortamdan gelen sağlayıcı adresi: {"env": değişken adı, "host": ana makine[:port]} ya da None.
@@ -72,9 +113,13 @@ class AdapterInfo:
                 return {"env": key, "host": host}
         return None
 
-    def note(self, env=None) -> str:
-        """Arayüz dilinde veri notu; ortamda sağlayıcı adresi değiştirilmişse o adresi söyler."""
+    def note(self, env=None, ek: tuple[str, ...] = ()) -> str:
+        """Arayüz dilinde veri notu; ortamda sağlayıcı adresi değiştirilmişse o adresi, çağrılar bir anahtardan
+        ücretlendirilecekse onu da söyler (`ek`: pass_env'deki adlar)."""
         from ..dil import _
+        anahtar = self.anahtar_notu(ek, env)
+        if anahtar:
+            return _(self.data_note, self.data_note_en or self.data_note) + " " + anahtar
         ep = self.endpoint(env)
         if ep:
             return _(f"Metin {ep['host']} adresine gönderilir ({ep['env']} tanımlı; varsayılan sağlayıcı değil).",
@@ -239,9 +284,14 @@ class Adapter:
         return None
 
     @classmethod
+    def _sorgu_ortami(cls) -> dict[str, str]:
+        """Giriş ve model listesi sorgularının ortamı: gerçek çağrılarla aynı kural, yoksa durum yanlış görünür."""
+        return arac_env(cls.info, _ek_env_baglami.get().get(cls.info.name, ()))
+
+    @classmethod
     def _run_auth_status(cls, bin_path: str, *, stderr: int) -> subprocess.CompletedProcess | None:
         try:
-            return subprocess.run([bin_path, *cls.info.auth_args], stdin=subprocess.DEVNULL, env=sirsiz_env(),
+            return subprocess.run([bin_path, *cls.info.auth_args], stdin=subprocess.DEVNULL, env=cls._sorgu_ortami(),
                                   stdout=subprocess.PIPE, stderr=stderr,
                                   timeout=_auth_timeout_override.get(AUTH_TIMEOUT))
         except (OSError, subprocess.TimeoutExpired):
@@ -253,7 +303,7 @@ class Adapter:
         if info is None or info.models_args is None:
             return None
         try:
-            result = subprocess.run([bin_path, *info.models_args], stdin=subprocess.DEVNULL, env=sirsiz_env(),
+            result = subprocess.run([bin_path, *info.models_args], stdin=subprocess.DEVNULL, env=cls._sorgu_ortami(),
                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                     encoding="utf-8", errors="replace", timeout=MODELS_TIMEOUT)
         except (OSError, subprocess.TimeoutExpired):
@@ -269,6 +319,10 @@ class Adapter:
               out_dir: pathlib.Path, label: str) -> tuple[str, str | None, dict | None, str | None]:
         """(text, model, usage, error)"""
         raise NotImplementedError
+
+    def hazirla(self) -> tuple[dict[str, str], list[pathlib.Path]]:
+        """Alt süreç başlamadan hemen önce: (eklenecek ortam değişkenleri, çağrı bitince silinecek klasörler)."""
+        return {}, []
 
     # --- ortak akış -------------------------------------------------------
     def make_call_dir(self) -> pathlib.Path:
@@ -286,7 +340,7 @@ class Adapter:
             return CallResult(False, "", "", "", 0.0, None, self.model, None, sorun, effort=self.effort)
         call_dir = self.make_call_dir()
         inv = None
-        metin_kipi, isaret = False, ""
+        metin_kipi, isaret, silinecek = False, "", []
         raw = pathlib.Path(raw_dir).resolve() if raw_dir else pathlib.Path(
             tempfile.mkdtemp(prefix="raw-", dir=self.isolation_root.parent))
         raw.mkdir(parents=True, exist_ok=True)
@@ -319,15 +373,19 @@ class Adapter:
                     # newline="": Windows'ta \n → \r\n çevrilmesin (CRLF taslak \r\r\n olurdu).
                     with open(stdin_path, "w", encoding="utf-8", newline="") as f:
                         f.write(inv.stdin_text)
+                hazir_env, silinecek = self.hazirla()
                 exit_code, timed_out, duration, spawn_error = _spawn(
-                    inv.argv, call_dir, stdin_path, stdout_path, stderr_path, timeout, inv.env)
+                    inv.argv, call_dir, stdin_path, stdout_path, stderr_path, timeout,
+                    {**hazir_env, **(inv.env or {})},
+                    arac_env(getattr(self, "info", None), self.options.get("pass_env") or ()))
             workdir_files = sorted(str(p.relative_to(call_dir)) for p in call_dir.rglob("*"))
             workdir_copy = None
             if keep_workdir:
                 workdir_copy = str(raw / f"{label}.workdir")
                 shutil.copytree(call_dir, workdir_copy, dirs_exist_ok=True)
         finally:
-            shutil.rmtree(call_dir, ignore_errors=True)
+            for klasor in (call_dir, *silinecek):         # içindeki sembolik bağlantıların hedefi silinmez
+                shutil.rmtree(klasor, ignore_errors=True)
 
         stdout = _okunan(stdout_path)
         stderr = _okunan(stderr_path)
@@ -615,15 +673,43 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
 
 
 def sirsiz_env() -> dict[str, str]:
-    """Kullanıcının ortamı (sürüm/oturum/model sorguları için)."""
+    """Kullanıcının ortamı (git ve sürüm sorguları için)."""
     return dict(os.environ)
 
 
-def child_env(call_dir: pathlib.Path) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items()
-           if (k in _ENV_KEEP_KEYS or (k not in _ENV_DROP_KEYS and not k.startswith(_ENV_DROP_PREFIXES)))}
-    env["PWD"] = str(call_dir)
-    return env
+def _eslesir(ad: str, desenler) -> bool:
+    return any(ad == d or (d.endswith("*") and ad.startswith(d[:-1])) for d in desenler)
+
+
+def arac_env(info: AdapterInfo | None, ek=(), env=None) -> dict[str, str]:
+    """Bir aracın alt sürecine verilecek ortam: ortak liste + aracın kendi değişkenleri + kullanıcının `pass_env`'i.
+
+    Anahtarlar yalnızca `pass_env`'de adıyla (ya da desenle) yazılıysa ya da sağlayıcı adresi değiştirilmişse geçer.
+    İkincisi zorunlu: anahtar düşürülseydi CLI, kullanıcının abonelik belirtecini o yabancı adrese gönderirdi.
+    Bu oturumun değişkenleri (CLAUDE_CODE_*) desenle değil, ancak tam adıyla yazılırsa geçer."""
+    env = os.environ if env is None else env
+    izin, anahtarlar = ORTAK_ENV, ()
+    if info is not None:
+        izin += info.env_izin
+        if info.endpoint(env):
+            izin += info.anahtar_env
+        else:
+            anahtarlar = info.anahtar_env
+    sonuc = {}
+    for ad, deger in env.items():
+        if ad in ek:
+            sonuc[ad] = deger
+        elif ad in izin:
+            sonuc[ad] = deger
+        elif ad in _ENV_DROP_KEYS or ad.startswith(_ENV_DROP_PREFIXES):
+            continue
+        elif _eslesir(ad, ek) or (ad not in anahtarlar and _eslesir(ad, izin)):
+            sonuc[ad] = deger
+    return sonuc
+
+
+def child_env(call_dir: pathlib.Path, ortam: dict[str, str] | None = None) -> dict[str, str]:
+    return {**(arac_env(None) if ortam is None else ortam), "PWD": str(call_dir)}
 
 
 def check_isolation_root(root: pathlib.Path) -> None:
@@ -648,15 +734,15 @@ def _okunan(yol: pathlib.Path) -> str:
         return f.read(CIKTI_SINIRI).decode("utf-8", errors="replace")
 
 
-def _spawn(argv, cwd, stdin_path, stdout_path, stderr_path, timeout, extra_env=None):
-    """(exit_code, timed_out, duration, spawn_error)"""
+def _spawn(argv, cwd, stdin_path, stdout_path, stderr_path, timeout, extra_env=None, ortam=None):
+    """(exit_code, timed_out, duration, spawn_error). ortam: arac_env çıktısı (yoksa yalnızca ortak değişkenler)."""
     t0 = time.monotonic()
     stdin = open(stdin_path, "rb") if stdin_path else subprocess.DEVNULL
     try:
         with open(stdout_path, "wb") as out, open(stderr_path, "wb") as err:
             try:
                 proc = subprocess.Popen(argv, cwd=cwd, stdin=stdin, stdout=out, stderr=err,
-                                        env={**child_env(cwd), **(extra_env or {})}, **popen_kwargs())
+                                        env={**child_env(cwd, ortam), **(extra_env or {})}, **popen_kwargs())
             except OSError as e:
                 return None, False, time.monotonic() - t0, f"baslatilamadi: {e}"
             try:

@@ -1,0 +1,44 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor, 12 okuldan elde edilen verilerin 40 okula genelleştirilmesine dayalı olarak programın yayılmasını öneriyor. Ancak istatistiksel dayanak, örneklem büyüklüğü ve genelleme güvenilirliği eksik. Maliyet hesaplamaları net olsa da, sonuçların geçerliliği ve ölçeklenebilirliği açıkça desteklenmiyor.",
+  "strengths": [
+    "Net ve yapılandırılmış sunum",
+    "Maliyet hesaplamalarının detaylı açıklanması",
+    "Sonuçlara yönelik açıkça belirtilen pozitif etkiler"
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "doğruluk",
+      "location": "4. Değerlendirme",
+      "quote": "Bulgular, okuma saatinin okuduğunu anlama puanını her okulda artırdığını kanıtlıyor. Program 40 okula yayıldığında aynı kazanç elde edilecektir; ek bir ölçüme gerek yoktur.",
+      "problem": "Örneklem büyüklüğü (12 okul) ve genelleme güvenilirliği tartışılır şekilde belirtilmedi. Sonuçların tüm okullara uygulanabilirliği kanıtlanmadı.",
+      "suggestion": "İstatistiksel güven aralığı, örneklem temsiliyeti ve potansiyel varyansların (örneğin okul türleri, öğrenci profilleri) değerlendirilmesi önerilir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "3. Sonuçlar",
+      "quote": "Deneme grubunun ortalaması aralıkta 25,9'a çıktı: 4,5 puanlık artış. İki grubun artışı arasındaki fark 1,6 puandır; programa bağlanabilecek kazanç budur.",
+      "problem": "İstatistiksel anlamlılık testi (örneğin p-değeri) ve standart hata gibi bilgiler eksik. Kazanç miktarının etkili olduğuna dair kesinlik yok.",
+      "suggestion": "Sonuçlara ilişkin istatistiksel analizler (örneğin t-testi, ANOVA) ve güven aralıkları eklenebilir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "5. Maliyet",
+      "quote": "Bir okulun sınıf kitaplığı için bir kez 18.000 TL gerekir. Programın 40 okulda bir öğretim yılı için toplam maliyeti 1.584.000 TL'dir.",
+      "problem": "Kitapların dört yıl kullanılacağı öngörülüyor ancak bu varsayımın dayanağı açıklanmadı.",
+      "suggestion": "Kitap ömrü tahmininin temelini oluşturan faktörler (örneğin yılda kaç kez kullanılır, yıpranma oranı) belirtilmelidir.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

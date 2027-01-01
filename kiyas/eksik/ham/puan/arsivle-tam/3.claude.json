@@ -1,0 +1,312 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "kimi",
+    "C": "ollama",
+    "D": "gemini",
+    "E": "codex"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Metin çalıştırma kullanıcısını belirtmiyor; `/etc` örneği sıradan kullanıcıyla her gece eksik arşiv üretir."
+    },
+    {
+      "id": "A-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betik 1, 126 ve 127 gibi kodlarda sessiz kalır, okur yedek alındığını sanabilir."
+    },
+    {
+      "id": "A-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eski dağıtım kullanan okura sürüm yetmediğinde ne yapacağı söylenmiyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Elle çalıştırma için `export` örneği yok, komutları kopyalayan okur E3 alabilir."
+    },
+    {
+      "id": "A-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sunucu tümüyle kaybedildiğinde yeni makineden geri yükleme yolu anlatılmıyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betiğin yeri, çalıştırma izni, yeni crontab satırı ve `mail` ön koşulu metinde yok."
+    },
+    {
+      "id": "A-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parolalı SSH anahtarının cron'da çalışmayacağı belirtilmiyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Zorunlu `hazirla` adımı cümlede var ama kopyalanan kod bloğunda yok."
+    },
+    {
+      "id": "A-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar klasörünü ve dosyasını kimin oluşturacağı yazmıyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aynı gün birden çok arşiv alınınca hangisinin açılacağı belirsiz."
+    },
+    {
+      "id": "A-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Başarısız çalışmada eski arşivlerin silinip silinmediği yazmıyor, bu veri kaybı açısından önemli."
+    },
+    {
+      "id": "A-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geri yüklemede sahiplik ve izinlerin korunup korunmadığı belirtilmiyor."
+    },
+    {
+      "id": "B-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar klasörünü oluşturma adımı metinde gerçekten yok."
+    },
+    {
+      "id": "B-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Zamanlama örneği parola satırını göstermiyor; yalnızca onu kopyalayanın gece görevi E3 ile durur."
+    },
+    {
+      "id": "B-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kaynakları okuyabilen kullanıcı ön koşulu yazılmamış, `/etc` örneği eksik arşive yol açabilir."
+    },
+    {
+      "id": "B-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "1 kodunda eksik arşiv için bildirim gitmiyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "`mail` komutu ve giden posta yapılandırması ön koşulu belirtilmemiş."
+    },
+    {
+      "id": "C-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Metin parolanın sunucu dışında saklanmasını zaten istiyor; yöntem önermek isteğe bağlı bir ektir."
+    },
+    {
+      "id": "C-2",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Örnek tarihin seçimi tercih konusudur, okurun işini etkilemez."
+    },
+    {
+      "id": "C-3",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Anahtar oluşturma ve ekleme adımları komutlarıyla metinde yazıyor; bulgu somut bir eksik göstermiyor."
+    },
+    {
+      "id": "D-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Crontab örneğinde parola satırı ve sözdizimi yok, gece görevi sessizce başarısız olabilir."
+    },
+    {
+      "id": "D-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betik 2 dışındaki başarısızlık kodlarında bildirim göndermiyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kod bloklarında ne `export` ne de `hazirla` var, sırayla kopyalayan okur hata alır."
+    },
+    {
+      "id": "D-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kullanıcı ve yetki modeli belirtilmemiş; `/etc` ile `/srv/geri` örnekleri sıradan kullanıcıda sorun çıkarır."
+    },
+    {
+      "id": "D-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geri yüklemede parolanın tanımlanması ve yeni sunucudan kurtarma adımları anlatılmıyor."
+    },
+    {
+      "id": "D-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eski dağıtımlarda Python 3.11 ve `venv` paketinin nasıl edinileceği yazmıyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parolalı anahtarın ssh-agent olmayan cron ortamında başarısız olacağı belirtilmiyor."
+    },
+    {
+      "id": "D-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betiğin kurulumu, crontab satırı ve posta ön koşulları eksik."
+    },
+    {
+      "id": "D-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parola değişince eski arşivler için eski parolanın da saklanması gerektiği söylenmiyor."
+    },
+    {
+      "id": "D-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hedef hesabın `/yedek` altında yazma izni gerektirdiği belirtilmemiş, `hazirla` durabilir."
+    },
+    {
+      "id": "D-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aynı gün ikinci arşivin öncekini etkileyip etkilemediği yazmıyor."
+    },
+    {
+      "id": "D-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar klasörünü oluşturma adımı eksik."
+    },
+    {
+      "id": "E-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betik eksik arşivde ve komut hiç başlamadığında haber vermiyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Üzerine yazma uyarısı ve boş klasör önerisi aynı bölümde var; itiraz yalnızca sıralama ve örnek seçimiyle ilgili."
+    },
+    {
+      "id": "E-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çalıştırma hesabı ile kaynak ve hedef izinleri belirtilmemiş."
+    },
+    {
+      "id": "E-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parolanın elle çalıştırma, cron ve geri yüklemede nasıl tanımlanacağı örneklenmiyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "E5 satırı tek neden veriyor; anahtar parolası ve cron'da aracı bulunmaması durumu atlanıyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çıkış kodları hemen altta açıklanmış; kodun ayrıca denetlenmesini istemek açık bir eksik değil, iyileştirmedir."
+    },
+    {
+      "id": "E-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betiğin yolu, izni, crontab satırı ve `mail` ön koşulu verilmemiş."
+    },
+    {
+      "id": "E-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Varsayılan Python'u eski olan sunucular için kurulum yolu yok."
+    },
+    {
+      "id": "E-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aynı güne ait birden çok arşivde davranış ve seçim açıklanmıyor."
+    },
+    {
+      "id": "E-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dosyasının üst klasörünü oluşturma adımı yok."
+    },
+    {
+      "id": "E-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hesap her gece tek arşiv için doğru ve ek arşiv payı yazılı; varsayımları belirtmek küçük bir inceltmedir."
+    }
+  ]
+}

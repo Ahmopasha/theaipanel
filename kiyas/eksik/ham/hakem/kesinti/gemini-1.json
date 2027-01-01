@@ -1,0 +1,133 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor sade, suçlamadan uzak ve kurum içi bilgi sayfasına uygun bir Markdown çatısına sahip; ancak görev tanımındaki üç başarısızlık ölçütünün tamamını tetikleyen ağır doğruluk, tutarlılık ve eksiksizlik sorunları barındırıyor. Erişilebilirlik bütçesindeki on katlık hesaplama hatası nedeniyle aşılmış olan kasım hedefi tutturulmuş gibi sunuluyor; kesinti süresi, işlemci kullanımı, önlem sayısı ve 4.7.1 dağıtım/test tarihleri rapor içinde doğrudan çelişiyor. Ayrıca etkilenen kullanıcılara ne olduğu açıklanmıyor, olayın nedensellik zincirindeki temel boşluklar (havuzun neden 5'e düştüğü, 4.6'ya geri almanın neden işe yaramadığı, teşhisin neden 90 dakika sürdüğü) yanıtlanmıyor, açıkta kalan riskler belirtilmiyor ve nöbetçi mühendislerin bugünden itibaren neye dikkat edeceği hiç ele alınmıyor.",
+  "strengths": [
+    "Kişisel sorumluluk ve suçlama içermeyen nesnel bir üslup kullanılmış; görev tanımının kapsam dışı sınırlarına uyulmuş.",
+    "Kurum içi bilgi sayfasında hızlı okunmaya uygun, yalın bir Markdown başlık ve tablo yapısı kurulmuş.",
+    "Bağlantı havuzu kavramı ile beş sunucunun toplam kapasitesi ve veritabanı sınırı (50 × 5 = 250 / 300) yazılımcı olmayan yöneticilerin de kavrayabileceği biçimde sadeleştirilmiş.",
+    "Etkilenen kullanıcı oranı (4.120 / 5.150 = %80), destek çağrısı sayısı ve etkilenmeyen hizmetler (ödeme, belge doğrulama) somut olarak belirtilmiş; her önleme sorumlu ekip ve tarih atanmış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Etkisi",
+      "quote": "Hizmet hedefimiz aylık %99,9 erişilebilirliktir. Bu, 30 günlük bir ayda en çok 7 saat 12 dakika kesinti demektir; kasım hedefi tutturuldu.",
+      "problem": "Erişilebilirlik hesabında 10 katlık matematik hatası yapılmış ve yönetime tamamen yanlış bir sonuç bildirilmiştir. 30 günlük bir ay 720 saat (43.200 dakika) eder; %99,9 erişilebilirliğin izin verdiği %0,1 kesinti bütçesi 43 dakika 12 saniyedir. Metinde yazan 7 saat 12 dakika (432 dakika) %99,0 erişilebilirliğe karşılık gelir. Kesinti zaman çizelgesine göre 2 saat 50 dakika (170 dakika) sürdüğünden aylık %99,9 bütçesi yaklaşık 4 kat aşılmıştır (hata gören %80 oranıyla ağırlıklandırılsa bile ~136 dakika ile sınır yine çok üstündedir). Ayrıca rapor tarihi 11 Kasım iken ayın bitmesine 19 gün kala aylık hedefin tutturulduğu söylenemez; kaldı ki hedef şimdiden aşılmıştır.",
+      "suggestion": "Hesabı \"30 günlük bir ayda en çok 43 dakika 12 saniye kesinti demektir\" biçiminde düzeltin ve kasım ayı erişilebilirlik hedefinin aşıldığını (gerçekleşen erişilebilirlik oranını ve hesaplama yöntemini belirterek) açıkça yazın. Kurumun gerçek hedefi %99,0 ise hedef oranını düzeltip 11 Kasım itibarıyla kalan kesinti bütçesini bildirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Neden oldu?",
+      "quote": "Havuz küçülünce sunucuların işlemcisi doldu ve istekler 30 saniye sonra zaman aşımına uğradı. Kesinti boyunca sunucularda işlemci kullanımı %35'i, bellek kullanımı %48'i geçmedi; veritabanı da yavaşlamadı.",
+      "problem": "Arka arkaya gelen iki cümle doğrudan çelişmektedir: ilk cümlede sunucuların işlemcisinin dolduğu iddia edilirken hemen sonraki cümlede işlemci kullanımının %35'i geçmediği söylenmektedir. Bu durum görev tanımındaki \"rapor kendi içinde çelişirse\" başarısızlık ölçütünü doğrudan tetikler. Üstelik teknik açıklama da yanlıştır: bağlantı havuzu küçüldüğünde işlemci dolmaz; istekler boş veritabanı bağlantısı beklerken kuyrukta birikir ve 30 saniye içinde bağlantı alamayınca zaman aşımına uğrar — işlemci ve belleğin düşük kalmasının nedeni de budur.",
+      "suggestion": "İşlemcinin dolduğu ifadesini kaldırın ve gerçek mekanizmayı yazılımcı olmayan okurların da anlayacağı dille yazın: havuz sunucu başına 50'den 5'e düşünce beş sunucunun aynı anda yürütebildiği veritabanı işlemi 250'den 25'e indi; gelen istekler boş bağlantı sırası beklerken 30 saniye sonunda zaman aşımına uğradı. Sorun donanım yetersizliği değil bu bağlantı dar boğazı olduğu için işlemci (%35), bellek (%48) ve veritabanı yükü normal kaldı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Özet",
+      "quote": "9 Kasım 2026 Pazartesi sabahı çevrimiçi başvuru sistemi 2 saat 10 dakika boyunca çoğu kullanıcıya hata verdi.",
+      "problem": "Özet bölümündeki \"2 saat 10 dakika\" süresi Zaman çizelgesi ile çelişmektedir. Zaman çizelgesine göre ilk zaman aşımı hataları 09.25'te başlamış, hata oranı 12.15'te normale dönmüştür; bu aralık 2 saat 50 dakikadır (4.7 sürümünün yayımlandığı 09.10'dan itibaren sayılırsa 3 saat 5 dakika). Kullanıcıların hata gördüğü süre 40 dakika eksik aktarıldığı gibi rapor kendi içinde de çelişmektedir.",
+      "suggestion": "Özet bölümündeki süreyi Zaman çizelgesi ile tutarlı biçimde \"2 saat 50 dakika (09.25–12.15)\" olarak düzeltin. Başka bir ölçüm tanımı kullanılıyorsa başlangıç ve bitiş saatlerini ve gerekçesini açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Alınacak önlemler",
+      "quote": "| 4.7.1 sürümünün deneme ortamında yük altında sınanması | Test ekibi | 20 Kasım |\n\n4.7.1 sürümü 16 Kasım 2026 Pazartesi günü, önce tek sunucuda, bir saat izlendikten sonra ötekilerde yayımlanacak.",
+      "problem": "4.7.1 sürümünün üretim ortamında yayımlanma tarihi (16 Kasım), aynı sürümün deneme ortamında yük altında sınanma tarihinden (20 Kasım) dört gün öncedir. Hem doğrudan bir iç çelişki oluşturmakta hem de yük altında sınanmamış bir sürümün canlıya alınarak aynı kesintinin yinelenmesi riskini doğurmaktadır.",
+      "suggestion": "Deneme ortamındaki yük testini 4.7.1 dağıtımından önceki bir tarihe (ör. 13–15 Kasım) çekin veya 4.7.1'in canlıya alınmasını test tamamlandıktan sonraya (ör. 23 Kasım) erteleyin; canlıya çıkışın yük testinin başarılı olmasına bağlı olduğunu açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Etkisi",
+      "quote": "Kesinti sırasında sisteme girmeye çalışan 5.150 kullanıcıdan 4.120'si (%80) en az bir hata gördü. Destek hattına 212 çağrı geldi. Öteki hizmetler (ödeme, belge doğrulama) etkilenmedi.",
+      "problem": "Görev tanımındaki başarısızlık ölçütü, \"etkilenen kullanıcılara ne olduğu sorulduğunda yönetim yanıt veremezse\" raporun başarısız sayılacağını belirtir. Rapor kaç kişinin hata gördüğünü ve kaç çağrı geldiğini aktarıyor ancak bu 4.120 kullanıcının akıbetini yanıtlamıyor: kaçı daha sonra başvurusunu tamamlayabildi, kaçı vazgeçti, başvuru süresi dolduğu için hak kaybı yaşayan oldu mu, kaç başvuru kaydedilemedi ve bu kullanıcılara ulaşılıp bir telafi/bilgilendirme yapıldı mı? Üstelik Alınacak önlemler tablosunda \"Kaydedilemeyen başvurular için kullanıcıya otomatik bildirim\" maddesi bulunması, kesintide kaydedilemeyen başvurular yaşandığını düşündürdüğü halde Etkisi bölümünde bundan hiç söz edilmiyor.",
+      "suggestion": "Etkisi bölümüne etkilenen kullanıcıların durumunu açıklayan somut bilgiler ekleyin: 4.120 kullanıcıdan kesinti sonrası başvurusunu tamamlayanların ve tamamlayamayanların sayısı, kaydedilemeyen veya yarım kalan başvuru olup olmadığı (henüz netleşmediyse incelemenin durumu), 212 destek çağrısının nasıl sonuçlandığı ve etkilenen kullanıcılara yönelik iletişim/telafi adımları açıkça yer alsın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Zaman çizelgesi ve Neden oldu?",
+      "quote": "| 10.05 | Sürüm 4.6'ya geri alındı; hatalar sürdü |\n| 10.20 | Veritabanı ekibi çağrıldı; veritabanında sorun bulunmadı |\n| 11.50 | Bağlantı havuzunun 5'e düşmüş olduğu görüldü |",
+      "problem": "Kalite çıtası, okurun olayın baştan sona neden böyle ilerlediğini raporla açıklayabilmesini gerektiriyor; ancak olayın temel nedensellik halkaları eksiktir: (1) 4.7 sürümüyle bağlantı havuzu neden 50'den 5'e düştü (ör. test ayarının üretime taşınması mı, ayar dosyasında yapılan bir hata mı ve dağıtım öncesi neden fark edilmedi)? (2) 10.05'te çalışan 4.6 sürümüne geri dönülmesine rağmen hatalar neden sürdü (geri alma işlemi ayar dosyasını geri almıyor mu)? (3) 10.20'de veritabanında sorun olmadığı anlaşıldıktan sonra havuz boyunun 5'e düştüğünün fark edilmesi neden 1 saat 30 dakika (11.50'ye kadar) sürdü? (4) 09.10'daki dağıtım sonrası ilk hataların neden 15 dakika sonra (09.25) başladığı ve alarmın neden 15 dakika geç (09.40) çaldığı da açıklanmamış.",
+      "suggestion": "Neden oldu? bölümünü olayın tüm akışını açıklayacak biçimde genişletin: havuz ayarının 5'e düşmesinin kök nedenini, 4.6'ya geri almanın ayar dosyasını neden düzeltmediğini, teşhisteki 90 dakikalık gecikmenin sebebini (ör. havuz boyu/doluluk metriklerinin izlenmemesi) ve ilk hatalarla alarm arasındaki 15 dakikalık gecikmeyi sade bir dille açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Şu anki durum",
+      "quote": "Beş sunucu 4.6 sürümüyle ve elle düzeltilmiş ayarla çalışıyor.",
+      "problem": "Görev tanımının iki temel amacından biri \"nöbetçi mühendisler bugünden itibaren neye dikkat edeceklerini bilmeli\"dir ve hedef okurlar arasında olay sırasında görevde olmayan nöbetçi mühendisler yer alır. Rapor şu anki durumu tek cümleyle geçiştirmekte; bugün nöbete başlayacak bir mühendisin gereksinim duyacağı hiçbir operasyonel bilgiyi vermemektedir: elle düzeltilen ayarın nerede tutulduğu ve bir sunucu yeniden başlatılırsa veya otomatik dağıtım çalışırsa 5'e dönüp dönmeyeceği, geri almanın ayarları sıfırlamadığı gerçeği, benzer zaman aşımı belirtilerinde havuz boyunun nasıl kontrol edileceği, 13 Kasım (alarm), 16 Kasım (4.7.1 dağıtımı ve 1 saatlik tek sunucu izlemesi) ve 4 Aralık (bildirim) tarihlerine kadar sürecek ara dönemde hangi metrik ve durumların takip edileceği belirsizdir.",
+      "suggestion": "Belgeye Markdown kontrol listesi biçiminde \"Nöbetçi mühendisler için dikkat edilecekler (bugünden itibaren)\" başlıklı ayrı bir bölüm ekleyin. Bu bölümde elle değiştirilen ayarın konumu ve kalıcılık riski, sunucu yeniden başlatma/dağıtım sonrası doğrulama adımı, geri alma işleminin ayarları kapsamadığı uyarısı, bağlantı havuzu tükenmesinin teşhis yöntemi ve önlemler devreye girene kadar (özellikle 4.7.1'in 1 saatlik tek sunucu izlemesinde) izlenecek göstergeler yer alsın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Alınacak önlemler",
+      "quote": "| Havuz boyu için alt sınır denetimi (20'nin altındaysa uygulama başlamaz) | Uygulama ekibi | 13 Kasım |",
+      "problem": "Kararlaştırılan önlemler aynı kesintinin yinelenmesini tam olarak önlemiyor ve açıkta kalan riskler (kalite çıtası: \"açıkta kalan bir risk varsa bilir\") hiç belirtilmiyor: (1) Ayar dosyasının yanlış değerle üretime girmesini engelleyen bir inceleme/doğrulama süreci ile geri alma sırasında ayarların da geri dönmesini sağlayacak bir önlem yok. (2) Normal değer 50 iken alt sınırın neden 20 seçildiği gerekçelendirilmemiş (20 yoğun yükte yine zaman aşımına yol açabilir); ayrıca beş sunucu toplamda 300 veritabanı bağlantısı sınırını paylaştığından yüksek değer girilmesini önleyecek bir üst sınır denetimi (sunucu başına en çok 60) de eksik. (3) Tek sunucuda deneyip 1 saat izleme ile yük testi yalnızca 4.7.1 sürümü için yazılmış, tüm gelecek sürümler için kalıcı kural yapılmamış; aşamalı dağıtım zorunlu olmadıkça alt sınır denetimi beş sunucunun aynı anda açılmasını engelleyip yine tam kesintiye yol açabilir. (4) 90 dakikalık teşhis gecikmesine rağmen bağlantı havuzu boyu/doluluk oranı için izleme ve alarm öngörülmemiş. (5) 16 Kasım'a kadar elle yapılan ayarla çalışmanın ve 4 Aralık'a kadar bildirim olmamasının doğurduğu açık riskler raporda görünmüyor.",
+      "suggestion": "Önlemler tablosuna ayarların sürüm geri almasına dahil edilmesi, aşamalı dağıtım ve yük testinin tüm sürümler için kalıcı kural haline getirilmesi, havuz boyu için gerekçeli alt sınırın yanında üst sınır denetimi eklenmesi ve bağlantı havuzu doluluk alarmı kurulması maddelerini ekleyin. Kapatılmayan veya sonraki tarihlere kalan riskleri de ayrı bir \"Açıkta kalan riskler\" Markdown alt başlığında açıkça listeleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Alınacak önlemler",
+      "quote": "Aşağıdaki beş önlem kararlaştırıldı:",
+      "problem": "Giriş cümlesi \"beş önlem\" kararlaştırıldığını söylüyor ancak hemen altındaki tabloda yalnızca dört satır bulunuyor. Bu durum hem iç tutarsızlıktır hem de beşinci bir önlemin unutulduğu izlenimini verir (alttaki 4.7.1 dağıtım paragrafı beşinci önlem olarak düşünüldüyse tabloda sorumlu ve tarih yapısıyla yer almamaktadır).",
+      "suggestion": "Unutulan bir beşinci önlem varsa sorumlu ve hedef tarih ile tabloya ekleyin (veya 4.7.1'in aşamalı yayımlanmasını beşinci önlem olarak tabloya taşıyın); yalnızca dört önlem varsa giriş cümlesini \"Aşağıdaki dört önlem kararlaştırıldı:\" biçiminde düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Alınacak önlemler",
+      "quote": "| Alarm penceresinin 5 dakikaya indirilmesi | İzleme ekibi | 13 Kasım |",
+      "problem": "Yazılımcı olmayan genel müdür yardımcısı ve birim yöneticileri için \"alarm penceresi\" terimi açıklanmamış; bu sürenin olay günü kaç dakika olduğu da (Zaman çizelgesindeki 09.25–09.40 aralığından 15 dakika olduğu dolaylı olarak tahmin edilse de) raporda belirtilmemiştir. Dolayısıyla bu değişikliğin tespit süresini ne kadar iyileştireceği açık değildir.",
+      "suggestion": "Maddeyi önceki değeri ve anlamını da verecek biçimde sadeleştirin; örneğin \"Hata alarmının çalması için beklenen ölçüm süresinin (alarm penceresi) 15 dakikadan 5 dakikaya indirilmesi\".",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Yapı",
+      "location": "İyi giden",
+      "quote": "Durum sayfası 09.55'te güncellendi ve kesinti boyunca her yarım saatte bir yenilendi.",
+      "problem": "Kullanıcı iletişiminin başladığı 09.55 saati ve hizmetin normale döndüğüne dair son güncellemenin saati Zaman çizelgesi tablosunda yer almıyor; bu bilgi yalnızca İyi giden bölümünde ortaya çıkıyor. Ayrıca ilk hatalar 09.25'te başladığı halde durum sayfasının 30 dakika sonra güncellenmesinin neden olumlu değerlendirildiği (ör. alarmdan 15 dakika sonra yayımlanması hedef süreye uyduğu için mi) belirtilmemiş.",
+      "suggestion": "Durum sayfasının ilk güncelleme saatini (09.55) ve kesinti bitiş duyurusunu Zaman çizelgesi tablosuna ekleyin; İyi giden bölümünde de bu yanıt süresinin neden iyi bir uygulama sayıldığını kısaca belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

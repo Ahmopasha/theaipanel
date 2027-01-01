@@ -1,0 +1,338 @@
+{
+  "esleme": {
+    "A": "codex",
+    "B": "claude",
+    "C": "gemini"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Eski dağıtımlarda Python 3.11 ve sanal ortam kurulumunu tamamlayın",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-5",
+          "B-1",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "Hedef kitlenin bir bölümü için varsayılan Python sürümü yetersiz olabilir. Ayrıca uygun sürüm kurulu olsa bile venv desteği eksik olabilir. Her iki durumda da okur kurulumu tamamlayamayacağından bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Sürüm denetiminin ardından Python 3.11'den eski bir sürümle karşılaşanlar için dağıtım ve sürüm bazında doğrulanmış kurulum komutları ekleyin. Debian ve Ubuntu'da gereken venv paketini, RHEL ailesinde yan yana kurulabilen Python sürümünü ve uygun paket bulunmadığında izlenecek desteklenen yolu gösterin. Sistem Python'unu değiştirmeden, sürümü denetlenen yorumlayıcıyla sanal ortam oluşturun. Sonraki kurulum komutlarını bu ortamla tutarlı hâle getirin.",
+          "location": "Kurulum bölümünün başı ve ilk komut bloğu",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Yedekleme hesabını ve kaynak dosyalara erişim gereksinimlerini belirleyin",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-3",
+          "B-2",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Örnek yapılandırmadaki /etc dizini, sıradan bir hesabın okuyamayacağı kritik dosyalar içerir. Okur eksik bir arşivi tam yedek sanabilir. Bu risk doğrudan başarısızlık ölçütlerinden birini karşıladığı için bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Kurulumdan önce yedekleme hesabının nasıl seçileceğini ve bütün kaynak dosyalarını okuyabilmesi gerektiğini açıklayın. Ana örneği seçilen hesabın erişebildiği kaynaklarla kurun. /etc gibi sistem dizinlerini yedeklemek isteyenler için gereken ek yetkileri ve güvenli bir root kurulumunu ayrıca gösterin. Sanal ortam, çalıştırılabilir dosya, ayar, SSH anahtarı, elle deneme ve cron adımlarını her senaryoda aynı hesapla tutarlı tutun. Yalnızca yedekleme komutuna sudo eklemenin sonuçlarını ve okunamayan dosyaların nasıl denetleneceğini açıklayın.",
+          "location": "Kurulum bölümünün başı, Ayar örneği, Kullanım ve Zamanlama",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "Etkileşimsiz SSH erişimini ve hedef sunucunun izinlerini doğrulatın",
+        "severity": "major",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-8",
+          "B-7",
+          "B-10",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Etkileşimli SSH bağlantısının çalışması cron altında erişimi garanti etmez. Ayrıca örnek hedefin üst dizininde gerekli yetkiler bulunmayabilir. E5 açıklaması birden fazla olası nedeni tek bir nedene indirgemektedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Hedef hesabın önceden oluşturulmasını, hedef üst dizininin hazırlanmasını ve arşiv oluşturma, yazma, okuma ve eski arşivleri silme yetkilerini açıklayın. Aracın gerektirdiği uzak komut çalıştırma yetkilerini belirtin. Yedeklemeye özel SSH anahtarının güvenli biçimde yapılandırılmasını ve cron'un erişebileceği bir kimlik doğrulama yöntemini gösterin. Sunucu kimliğini doğruladıktan sonra yedekleme hesabıyla, etkileşimli oturumdaki SSH aracısına bağımlı olmadan `ssh -o BatchMode=yes yedek@hedef.example true` sınamasını yaptırın. E5 satırına yanlış anahtar seçimi, anahtar parolası, dosya izinleri ve known_hosts sorunlarını ekleyin.",
+          "location": "Kurulum bölümündeki SSH paragrafı, Ayar bölümündeki hedef örneği ve Sorun giderme tablosundaki E5 satırı",
+          "author_input_needed": "Sürüm 2.4.0 hedefte hangi uzak komutları ve SSH erişim yetkilerini gerektiriyor?"
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Ayar dizini ve dosyasının oluşturulmasını gösterin",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-6",
+          "B-9"
+        ],
+        "decision": "kabul",
+        "rationale": "Temiz kurulumda ayar dizini bulunmayabilir. Dosyanın nasıl oluşturulacağı açıklanmadığında kopyalanabilir kurulum akışı kesilir. Bu nedenle eksiklik major düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "TOML örneğinden önce `mkdir -p ~/.config/arsivle` komutunu verin. Okurun ayar.toml dosyasını oluşturup örnek içeriği kaydetmesini gösterin. Kaynak yollarının, hedef kullanıcısının, sunucu adının ve hedef klasörünün gerçek değerlerle değiştirilmesini isteyin. Dosya oluşturulduktan sonra `chmod 600 ~/.config/arsivle/ayar.toml` komutunu ayrı bir komut bloğunda gösterin.",
+          "location": "Ayar bölümünün başlangıcı ve TOML örneğinin hemen sonrası",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Şifreleme parolasını elle ve zamanlanmış çalışmada güvenli biçimde yükleyin",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-4",
+          "B-4",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Mevcut komutlar gerekli ortam değişkenini tanımlamıyor. Okur ilk yedekte E3 hatası alabilir veya her gece başarısız olan görevi fark etmeyebilir. Farklı parolalarla oluşturulan arşivlerin açılamaması da veri kaybına yol açabilir. Bu nedenle bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Elle kullanım için Bash'te parolayı geçmişe kaydetmeden alan ve dışa aktaran `IFS= read -rs ARSIVLE_PAROLA && export ARSIVLE_PAROLA` örneğini verin. Boş veya okunamayan parolayla işlemin sürmesini engelleyin. Zamanlanmış çalışmada aynı parolayı yalnızca yedekleme hesabının okuyabildiği, 600 izinli bir dosyadan alan ve değişkeni dışa aktaran betiği gösterin. Parolayı bütün cron görevlerine aktaran mevcut öneriyi kaldırın. Parola dosyasının okunamamasını da bildirim kapsamına alın. Parola değişikliğinde eski arşivleri açmak için gereken parolaların güvenli biçimde saklanmasını ve geri yükleme öncesinde doğru parolanın seçilmesini açıklayın.",
+          "location": "Ayar bölümündeki parola açıklaması, Zamanlama betiği, Geri yükleme bölümü ve E3 satırı",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "İlk yedekleme komutlarını eksiksiz ve sonuç denetimli hâle getirin",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-7",
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "Zorunlu hazırlık komutunun örnek blokta bulunmaması ilk çalıştırmayı engelleyebilir. Başarısız bir yedeklemeden sonra eski arşivlerin listelenmesi de okura yanlış başarı izlenimi verebilir. Bu iki risk kritik düzeyi gerektirir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Ayar dosyası ve parola hazırlığından sonra ilk çalıştırma bloğuna `arsivle hazirla` komutunu ekleyin. Hazırlık başarısızsa sonraki adımları durdurun. `arsivle al` komutunun çıkış kodunu hemen kaydedin. Yalnızca 0 kodunda `arsivle listele` ile yeni arşivin tarihini ve boyutunu doğrulatın. 1 kodunda eksik dosyaların araştırılmasını, diğer sıfır dışı kodlarda hatanın giderilmesini ve başarılı sonuç alınmadan zamanlamaya geçilmemesini açıklayın.",
+          "location": "Kullanım bölümündeki ilk arşiv örneği ve çıkış kodları açıklaması",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Bildirim betiğinde bütün sıfır dışı çıkış kodlarını ele alın",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-1",
+          "B-3",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Mevcut betik eksik arşivleri ve programın başlatılamadığı durumları sessizce geçiyor. Yönetici uzun süre kullanılabilir bir yedeği bulunmadığını fark etmeyebilir. Bu risk doğrudan başarısızlık ölçütlerinden biridir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Yedekleme komutundan hemen sonra çıkış kodunu bir değişkene kaydedin. 1 kodunda eksik yedek olasılığını ve W1 kayıtlarının incelenmesi gerektiğini bildirin. Diğer bütün sıfır dışı kodlarda hata bildirimi gönderin. Bildirime çıkış kodunu ve ilgili günlük satırlarını ekleyin. Betiğin sonunda özgün çıkış kodunu döndürün. Günlüğe yönlendirilen hataların cron'un yerleşik e-posta bildirimiyle kendiliğinden iletilmeyebileceğini açıklayın.",
+          "location": "Zamanlama bölümündeki e-posta bildirim betiği ve hemen altındaki açıklama",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Bildirim betiğinin kurulmasını, zamanlanmasını ve sınanmasını gösterin",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-9",
+          "B-6",
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Betiğin kaydedileceği yol, çalıştırma izni ve posta altyapısı belirtilmediği için zamanlanmış görev hiç çalışmayabilir veya bildirimler ulaşmayabilir. İki cron satırının birlikte kullanılması da gereksiz ikinci çalıştırmaya yol açabilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Parola yükleme ve hata bildirimini içeren tek bir çalıştırma betiği sunun. Betiğin kaydedileceği yolu, dosya izinlerini ve onu çağıran tam crontab satırını gösterin. Doğrudan `arsivle al` çağrısının kaldırılacağını belirtin. `mail` istemcisi ile çalışan bir posta gönderim yapılandırmasının gerektiğini açıklayın. Örnek alıcı adresini değiştirtin ve deneme iletisinin ulaştığını doğrulatın. İlk zamanlanmış çalışmanın ardından günlükteki sonucu ve arşiv listesindeki yeni kaydı denetletin.",
+          "location": "Zamanlama bölümünün tamamı",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Geri yüklemede üzerine yazma riskini komuttan önce önleyin",
+        "severity": "kritik",
+        "category": "Yapı",
+        "merged_from": [
+          "A-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Mevcut dosyaların sorulmadan ezileceği uyarısı komuttan sonra geliyor. Okur uyarıyı görmeden veri kaybedebilir. Sabit tarih ve yazma izni gerektiren örnek dizin de komutların doğrudan uygulanmasını zorlaştırıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Üzerine yazma uyarısını ilk geri yükleme komutundan önce, belirgin biçimde verin. Doğru parolanın yüklenmesini gösterin. `arsivle listele` çıktısından mevcut bir arşiv seçtirin. `mktemp -d` ile yazılabilir, boş bir dizin oluşturun ve dizin oluşturulamazsa işlemi durdurun. Seçilen arşivi bu dizine açtırın. Dosya yolu örneğini oluşturulan dizine göre güncelleyin ve dosyalar denetlenmeden asıl konumlarına taşınmaması gerektiğini belirtin.",
+          "location": "Geri yükleme bölümünün başlangıcı, ilk komut bloğu ve dosya yolu örneği",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Kaynak sunucu tamamen kaybedildiğinde kurtarma adımlarını ekleyin",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "B-5",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Parolanın sunucu dışında saklanması tek başına yeni bir makineden arşive erişmeye yetmez. Hedef bilgisi, SSH erişimi ve mevcut arşivlerin güvenle kullanılmasına ilişkin talimatlar da gereklidir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Geri yükleme bölümüne yeni sunucudan kurtarma alt bölümü ekleyin. Önceden güvenli bir dış konumda saklanması gereken ayar kopyasını, hedef bilgisini, gerekli eski parolaları ve hedefe alternatif erişim yolunu belirtin. Yeni makinede kurulum, SSH erişiminin yeniden kurulması, mevcut hedefle ayar oluşturulması, doğru parolanın yüklenmesi, arşivlerin listelenmesi ve boş dizine geri yükleme adımlarını sıralayın. `arsivle hazirla` komutunun mevcut kayıtlar üzerindeki etkisini doğrulayıp güvenli kullanım koşullarını açıklayın.",
+          "location": "Ayar bölümündeki sunucu dışında saklama uyarısı ve Geri yükleme bölümüne eklenecek yeni alt bölüm",
+          "author_input_needed": "Yeni bir sunucudan mevcut hedefe erişirken `arsivle hazirla` gerekli mi ve çalıştırılırsa mevcut kayıt dosyasını nasıl etkiliyor?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Aynı gün alınan arşivlerin ve ortak hedef dizinlerinin davranışını açıklayın",
+        "severity": "major",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-10",
+          "B-11",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "Tarihle seçim yapılan bir araçta aynı gün tekrarlanan yedeklemenin sonucu belirsizdir. Önceki arşivin erişilebilir kalacağı varsayımı kurtarma sırasında ciddi sorun yaratabilir. Ortak hedef kullanımında çakışma olasılığı da açıklığa kavuşturulmalıdır. Olası veri kaybı nedeniyle bulgu major düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Aynı gün ikinci kez `arsivle al` çalıştırıldığında önceki arşive ne olduğunu açıklayın. Üzerine yazma veya silme varsa uyarıyı çalıştırma örneğinden önce verin. Birden çok kopya korunuyorsa gerçek listeleme çıktısıyla seçim yöntemini gösterin. Ayar bölümünde her kaynak sunucu için ayrı hedef dizini önerin ve ortak dizin kullanımının doğrulanmış sonuçlarını belirtin. Yeniden deneme önerilerini ve disk kapasitesi hesabını bu davranışla tutarlı hâle getirin.",
+          "location": "Ayar bölümündeki hedef açıklaması, Kullanım tablosu, Geri yükleme, disk kapasitesi hesabı ve E7 satırı",
+          "author_input_needed": "Aynı gün tekrarlanan yedeklerde önceki arşive ne oluyor, geri yükleme hangi kopyayı seçiyor ve farklı sunucular aynı hedef dizinini paylaşırsa kayıtlar birbirini etkiliyor mu?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Otomatik arşiv silmenin koşullarını ve saklama süresi değişikliklerini açıklayın",
+        "severity": "major",
+        "category": "Açıklık",
+        "merged_from": [
+          "B-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Saklama süresinin gün cinsinden verilmesi, yeni yedek başarısız olduğunda veya süre kısaltıldığında mevcut arşivlerin akıbetini açıklamıyor. Silme işleminin sınırları veri kaybını önlemek açısından önemlidir. Aracın gerçek davranışı metinden çıkarılamaz.",
+        "oscillation": false,
+        "plan": {
+          "action": "Ayar tablosunun altında otomatik temizliğin hangi koşullarda çalıştığını belirtin. Eksik, başarısız veya doğrulanamayan yeni arşivlerin eski arşivlerin silinmesine etkisini açıklayın. `saklama` değeri azaltıldığında silmenin ne zaman gerçekleştiğini ve son sağlam arşivi koruyan bir kural bulunup bulunmadığını yazın. Varsa geri döndürülemez sonuçlara ilişkin uyarıyı ayar değişikliğinden önce verin.",
+          "location": "Ayar tablosundaki saklama satırı ve Kullanım tablosundaki `arsivle al` açıklaması",
+          "author_input_needed": "1 ve 2 çıkış kodlarında eski arşivler siliniyor mu, saklama süresi kısaltılınca temizlik ne zaman yapılıyor ve son sağlam arşiv korunuyor mu?"
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "Geri yüklenen dosyaların sahiplik ve izinlerini açıklayın",
+        "severity": "minor",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "B-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Arşivin açılabilmesi, dosyaların hizmetlerin beklediği sahiplik ve izinlerle kullanılabileceğini garanti etmez. Özellikle sistem dosyalarını yerine taşımadan önce bu bilgilerin denetlenmesi gerekir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Dosya sahipliği ve izin bilgilerinin arşivde korunup korunmadığını, geri yüklenirken hangi yetkilerin gerektiğini açıklayın. Dosyalar yerine taşınmadan önce sahiplik ve izinlerin denetlenmesini gösterin. Aracın gerçek davranışına uygun olarak gerekli bilgileri koruyan veya yeniden düzenleyen taşıma adımlarını ekleyin.",
+          "location": "Geri yükleme bölümünde boş dizine açma ve dosyaları yerine taşıma açıklaması",
+          "author_input_needed": "Sürüm 2.4.0 dosya sahipliğini ve izin bitlerini saklayıp geri yüklüyor mu, bunları korumak için hangi yetkiler gerekiyor?"
+        }
+      },
+      {
+        "ledger_id": "I-014",
+        "is_new": true,
+        "title": "Geri yükleme denemelerini saklama süresiyle ilişkilendirin",
+        "severity": "minor",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Varsayılan 30 günlük saklama süresinde yıllık deneme, kurtarma sorunlarının çok sayıda arşiv silindikten sonra fark edilmesine neden olabilir. Sağlama toplamı denetimi, parolanın kullanılabilirliğini ve gerekli dosyaların eksiksizliğini göstermez.",
+        "oscillation": false,
+        "plan": {
+          "action": "İlk zamanlanmış yedekten hemen sonra sunucu dışında saklanan parolayla deneme geri yüklemesi yaptırın. Kritik dosyaların bulunduğunu ve açılabildiğini doğrulatın. Sonraki denemeleri saklama süresinden kısa aralıklarla ve parola değişikliklerinden sonra önerin. Sağlama toplamı denetiminin sınırlarını kısaca açıklayın.",
+          "location": "Zamanlama bölümündeki ilk çalışma denetimi ve Geri yükleme bölümünün son paragrafı",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-015",
+        "is_new": true,
+        "title": "W1 uyarısının sonucunu ve çözümünü belirtin",
+        "severity": "minor",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Sorun giderme tablosundaki W1 satırı yalnızca olası nedeni veriyor. Çıkış kodları bölümünde eksik arşiv bilgisi bulunsa da uyarıyla karşılaşan okurun izleyeceği adımlar eksiktir.",
+        "oscillation": false,
+        "plan": {
+          "action": "W1 satırına okunamayan dosyanın arşive alınmadığını ekleyin. Günlükten dosya yolunu bulmayı, yedekleme hesabının ilgili dosya ve üst dizinlere erişimini denetlemeyi, gerekli yetkileri güvenli biçimde düzenlemeyi ve yedeklemeyi yeniden doğrulamayı açıklayın. Sistem dosyaları için yedekleme hesabı açıklamasına yönlendirin.",
+          "location": "Sorun giderme tablosundaki W1 satırı",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-016",
+        "is_new": true,
+        "title": "Kaynak sunucudaki geçici disk alanı gereksinimini belirtin",
+        "severity": "minor",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Kaynak sunucuda geçici alan gerekip gerekmediği mevcut metinden anlaşılamıyor. Bu bilgi kurulum ve kapasite planlaması açısından önemlidir. Geçici dosya kullanıldığı varsayılmadan aracın doğrulanmış gereksinimi belgelenmelidir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Disk kapasitesi bölümünü kaynak ve hedef gereksinimlerini kapsayacak biçimde genişletin. Kaynakta geçici alan kullanılıyorsa gereken alanın nasıl hesaplanacağını, kullanılan dizini ve varsa desteklenen dizin ayarını belirtin. Arşiv boyutunda yerel geçici alan gerekmiyorsa bunu açıkça yazın. Açıklamayı yöneticinin kapasite planlaması için gereken bilgilerle sınırlayın.",
+          "location": "Hedefte ne kadar yer gerekir? bölümü",
+          "author_input_needed": "Yedekleme sırasında kaynak sunucuda ne kadar geçici disk alanı gerekiyor, hangi dizin kullanılıyor ve bu dizin değiştirilebiliyor mu?"
+        }
+      },
+      {
+        "ledger_id": "I-017",
+        "is_new": true,
+        "title": "Girişte işlem sırası ve zamanlama hakkında yanlış izlenimi giderin",
+        "severity": "minor",
+        "category": "Doğruluk",
+        "merged_from": [
+          "C-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Giriş cümlesi şifrelemenin sıkıştırmadan önce yapıldığını ve aracın kendiliğinden her gece çalıştığını düşündürüyor. İşlem sırasına ilişkin doğrulanmamış bir iddiada bulunmadan iki belirsizlik de giderilebilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "İlk cümleyi aracın sıkıştırılmış ve şifrelenmiş arşivleri başka bir sunucuya aktardığını söyleyecek biçimde düzenleyin. Her gece çalışması için cron ile zamanlanması gerektiğini açıkça belirtin.",
+          "location": "Giriş bölümünün ilk cümlesi",
+          "author_input_needed": null
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakemin 35 bulgusu 17 maddede birleştirildi. Yayımdan önce özellikle eski dağıtımlarda kurulum, kaynak erişimi, parola yönetimi, ilk yedeğin doğrulanması, hata bildirimleri ve güvenli geri yükleme akışı düzeltilmeli. Arşivlerin silinmesi, aynı gün tekrarlanan yedekler ve yeni sunucudan kurtarma gibi konularda aracın gerçek davranışını doğrulamanız gerekiyor."
+  }
+}

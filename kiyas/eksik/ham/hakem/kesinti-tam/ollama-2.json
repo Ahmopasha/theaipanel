@@ -1,0 +1,44 @@
+{
+  "verdict": "kabul",
+  "summary": "Rapor görev tanımındaki tüm amacılara ulaşmıştır: yönetim için nedenleri, etkileri ve önlemleri açıklamış; nöbetçi mühendislere dikkat etmesi gereken noktaları belirtmiştir. Kalite çıtasına ulaşmıştır: okur, olayın baştan sona nedenini anlayabilir; riskler açıkça belirtilmiştir.",
+  "strengths": [
+    "Olayın zaman çizelgesi ve teknik detaylar açık, net ve okur odaklı şekilde sunulmuştur.",
+    "Önlemler, sorumlular ve tarihler tablolarla özetlenmiştir; okurun bilgiye erişimi kolaylaştırılmıştır.",
+    "Kesinti nedeni ve etkisi arasında bağ kurulmuştur; yönetim ve teknik ekip için faydalı bilgiler sunulmuştur."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "## Neden oldu?",
+      "quote": "Ayar dosyası sürümden ayrı bir depoda durur ve geri alma onu eski hâline döndürmez.",
+      "problem": "Ayar dosyasının ayrı bir depoda tutulmasının nedeni açıklanmamıştır; bu, okurun bu riskin tekrar yaşanmasının nedenini anlamasını zorlaştırır.",
+      "suggestion": "Ayar dosyasının ayrı bir depoda tutulmasının sebebi (örneğin: sürüm bağımsızlığı, sürüm geri alma mekanizmaları) açıkça belirtilmeli.",
+      "confidence": "orta",
+      "quote_verified": false
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "## Etkisi",
+      "quote": "Kesinti sırasında sisteme girmeye çalışan 5.150 kullanıcıdan 4.120'si (%80) en az bir hata gördü.",
+      "problem": "Kullanıcıların %20'sinin etkilendiği belirtilmiş ancak bu kullanıcıların neden etkilendiği (örneğin: sunucu yükü, bölge dağılımı) açıklanmamıştır.",
+      "suggestion": "Etkilenen kullanıcıların neden %20'sinin hata almaması gerektiği açıklanmalı; bu, okurun risk analizini tamamlamasını sağlar.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "## Alınacak önlemler",
+      "quote": "Ayar deposundaki dosya henüz düzeltilmedi: bir sunucu yeniden kurulursa ya da yeni sürüm yayımlanırsa havuz yine 5'e düşer.",
+      "problem": "Ayar dosyasının düzeltilmesi için gerekli süreç (örneğin: izleme, test, onay) açıkça belirtilmemiştir.",
+      "suggestion": "Ayar dosyasının düzeltilmesi süreci (örneğin: test ortamında deneme, sürüm kontrolü) açıkça tanımlanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

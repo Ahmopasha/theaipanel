@@ -439,7 +439,10 @@ class TestOllamaGorunurluk(OllamaTabani):
         self.assertTrue(ollama[0]["can_edit"])
 
 
-SAHTE_OLLAMA = """import http.server, json, os, sys
+# HTTPServer açılırken makine adını çözer (socket.getfqdn) ve bazı macOS makinelerinde bu uzun sürer; TCPServer çözmez.
+# Açılış yine de gecikirse 15 saniyede çağrı yığını ollama-serve.log'a yazılır (panel 20 saniye bekler).
+SAHTE_OLLAMA = """import faulthandler, http.server, json, os, socketserver, sys
+faulthandler.dump_traceback_later(15)
 if sys.argv[1:] != ["serve"]:
     sys.exit(3)
 host, port = os.environ["OLLAMA_HOST"].rsplit(":", 1)
@@ -450,7 +453,10 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         g = json.dumps({"version": "9.9"} if self.path == "/api/version" else {"models": []}).encode()
         self.send_response(200); self.send_header("Content-Length", str(len(g))); self.end_headers(); self.wfile.write(g)
-http.server.HTTPServer((host, int(port)), H).serve_forever()
+socketserver.TCPServer.allow_reuse_address = True
+s = socketserver.TCPServer((host, int(port)), H)
+faulthandler.cancel_dump_traceback_later()
+s.serve_forever()
 """
 
 
@@ -607,8 +613,12 @@ class TestYerelModelYonetimi(OllamaTabani):
         cfg = {"ollama": {"base_url": f"http://127.0.0.1:{port}"}}
         with mock.patch.dict(os.environ, {"PATH": str(betik.parent) + os.pathsep + os.environ["PATH"],
                                           "SAHTE_IZ": str(iz)}):
-            s = ym.baslat(cfg)
             self.addCleanup(ym.durdur)
+            try:
+                s = ym.baslat(cfg)
+            except ym.YerelHata as e:
+                gunluk = ym.onbellek() / "ollama-serve.log"
+                self.fail(f"{e}\n--- ollama-serve.log ---\n{gunluk.read_text(encoding='utf-8', errors='replace')}")
             self.assertEqual(s, {"surum": "9.9", "baslatildi": True})
             self.assertEqual(iz.read_text(), f"127.0.0.1:{port}", "servis yalnızca bu bilgisayara bağlanır")
             self.assertEqual(ym.baslat(cfg)["baslatildi"], False, "çalışanı ikinci kez başlatmaz")

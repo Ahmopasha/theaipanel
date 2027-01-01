@@ -228,6 +228,7 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
             kararlar["sha256"] = hashlib.sha256(bayt).hexdigest()
             # Editörün önerisi dosyada öylece duran (kullanıcının henüz seçmediği) plan maddeleri.
             kararlar["onay_bekleyen"] = onay_bekleyen_planlar(run_dir / f"tur-{kt:02d}")
+            kararlar["bulan_hakemler"] = _bulan_hakemler(run_dir / f"tur-{kt:02d}")
         else:
             kararlar = None
     son_ad = meta.get("final_text")
@@ -265,6 +266,18 @@ def ayrinti(run_dir: pathlib.Path, is_bilgisi: dict | None = None) -> dict:
                          if d == "hakem_eksik" else None),
     })
     return bilgi
+
+
+def _bulan_hakemler(rd: pathlib.Path) -> dict:
+    """Her maddeyi kaç hakemin bildirdiği: {"toplam": gelen rapor, "maddeler": {kayıt no: sayı}}. Okunamazsa boş döner."""
+    from ..report import bulan_hakem_sayisi
+    eslesme, editor = _json(rd / "mapping.json", {}), _json(rd / "editor.json", {})
+    try:
+        toplam = sum(1 for m in eslesme.values() if m.get("ok"))
+        maddeler = {it["ledger_id"]: n for it in editor["items"] if (n := bulan_hakem_sayisi(it))}
+    except (AttributeError, KeyError, TypeError):
+        return {"toplam": 0, "maddeler": {}}
+    return {"toplam": toplam, "maddeler": maddeler}
 
 
 def _bastan_sona_fark(run_dir: pathlib.Path, meta: dict) -> str | None:

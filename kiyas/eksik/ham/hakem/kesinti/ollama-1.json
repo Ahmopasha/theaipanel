@@ -1,0 +1,44 @@
+{
+  "verdict": "kabul",
+  "summary": "Rapor, kesintinin nedenini, etkisini ve alınacak önlemleri açıkça anlatıyor. Okurun ihtiyaç duyacağı bilgiler yer alıyor.",
+  "strengths": [
+    "Rapor, olayın başından sonuna kadar açık bir şekilde anlatılıyor.",
+    "Önlemler ve zamanlama bilgileri net ve somut şekilde verilmiş.",
+    "Kesintinin etkisi sayılarla desteklenmiş ve hizmet hedefiyle karşılaştırılmış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Neden oldu? bölümü",
+      "quote": "Havuz boyu için alt sınır denetimi (20'nin altındaysa uygulama başlamaz)",
+      "problem": "Havuz boyu sınırlamasının neden 20 olarak belirlendiği açıkça açıklanmadı.",
+      "suggestion": "20 sınırının teknik nedenleri (örneğin, sunucu kapasitesi, veritabanı sınırlamaları) belirtilmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "doğruluk",
+      "location": "Neden oldu? bölümü",
+      "quote": "Veritabanında sorun bulunmadı",
+      "problem": "Veritabanında sorunun olmadığını iddia etmekle birlikte kaynak ya da gerekçe belirtilmedi.",
+      "suggestion": "Veritabanı ekibinin incelemeleri, log analizleri gibi gerekçeler eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": false
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "Etkisi bölümü",
+      "quote": "Hizmet hedefimiz aylık %99,9 erişilebilirliktir",
+      "problem": "Hizmet hedefinin nasıl hesaplandığı (örneğin, 30 günlük ayda 7 saat 12 dakika kesinti) açıklayıcı değildir.",
+      "suggestion": "Hedefin hesaplaması için örnek bir formül veya açıklama eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

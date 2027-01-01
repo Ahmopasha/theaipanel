@@ -1,0 +1,267 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "claude",
+    "C": "codex"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Erişilebilirlik bütçesi on kat yanlış hesaplanmış; aşılan kasım hedefi tutturulmuş gibi sunuluyor",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-1",
+          "B-1",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem de aynı hatayı saptadı ve hesap metinden doğrulanıyor. 30 gün 43.200 dakikadır; %99,9 hedefi 43 dakika 12 saniye kesintiye izin verir, 7 saat 12 dakika ise %99,0'ın karşılığıdır. Zaman çizelgesindeki 2 saat 50 dakika (170 dakika), hata gören %80 oranıyla ağırlıklandırılsa bile (yaklaşık 136 dakika) bu payın çok üstündedir. Ayrıca 11 Kasım'da ay bitmeden hedefin tutturulduğu söylenemez. Yönetim bu cümleyle gerçeğin tersine bir sonuca varır.",
+        "oscillation": false,
+        "plan": {
+          "action": "Cümleyi \"Bu, 30 günlük bir ayda en çok 43 dakika 12 saniye kesinti demektir\" biçiminde düzeltin. \"Kasım hedefi tutturuldu\" ifadesini kaldırın; bu kesintiyle kasım payının aşıldığını, kullanılan kesinti süresini (I-003 ile aynı süre) ve hesap yöntemini bir iki cümleyle yazın. Hedefin aşılmasının bir sonucu varsa (bildirim, taahhüt) onu da ekleyin.",
+          "location": "Etkisi, ikinci paragraf",
+          "author_input_needed": "Hizmet hedefi gerçekten aylık %99,9 mu? Erişilebilirlik nasıl ölçülüyor (kısmi kesinti tam kesinti mi sayılıyor, hata oranıyla mı ağırlıklandırılıyor) ve bu olay hesaba kaç dakika olarak yansıyor? Hedefin aşılmasının kurum içinde bir sonucu var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "\"İşlemci doldu\" açıklaması hemen ardındaki %35 ölçümüyle çelişiyor; zaman aşımı mekanizması yanlış anlatılmış",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-2",
+          "B-2",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Art arda iki cümle birbirini yalanlıyor; bu, görev tanımındaki \"rapor kendi içinde çelişirse\" ölçütünü doğrudan tetikler. Yanlış mekanizma, nöbetçi mühendisleri sonraki olayda yanlış göstergeye (işlemci) baktırır. Metindeki ölçümler (işlemci %35, bellek %48, veritabanı yavaşlamadı) isteklerin boş bağlantı beklerken zaman aşımına uğradığını gösteriyor; yine de bunu yazarın kayıtlardan doğrulaması gerekir.",
+        "oscillation": false,
+        "plan": {
+          "action": "\"Sunucuların işlemcisi doldu\" ifadesini çıkarın. Mekanizmayı sade dille yazın: havuz sunucu başına 50'den 5'e düşünce beş sunucunun aynı anda yürütebildiği veritabanı işlemi 250'den 25'e indi; istekler boş bağlantı için sıra bekledi ve 30 saniye içinde bağlantı alamayınca zaman aşımına uğradı. İşlemci, bellek ve veritabanı ölçümlerini \"sorun donanım yetersizliği değildi, bu yüzden bu göstergeler normal göründü\" bağlamında bırakın.",
+          "location": "Neden oldu?",
+          "author_input_needed": "Kayıtlar, 30 saniyelik zaman aşımının boş veritabanı bağlantısı beklenirken oluştuğunu doğruluyor mu?"
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "Özetteki kesinti süresi (2 saat 10 dakika) zaman çizelgesiyle (09.25–12.15 = 2 saat 50 dakika) uyuşmuyor",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-3",
+          "B-6",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Yönetimin en çok aktaracağı sayı 40 dakika eksik ve rapor kendi çizelgesiyle çelişiyor. 2 saat 10 dakika yalnızca 10.05'teki geri almadan sayılınca çıkıyor; kullanıcı etkisinin başlangıcı bu değil. B bunu major saydı. Çelişki tanımlı bir başarısızlık ölçütü olduğu ve sayı özetin ilk cümlesinde durduğu için kritik olarak tutuyorum.",
+        "oscillation": false,
+        "plan": {
+          "action": "Süreyi \"2 saat 50 dakika (09.25–12.15)\" olarak düzeltin. Aynı süreyi Etkisi bölümündeki hizmet hedefi hesabında da kullanın (I-001). Süre raporda tek bir tanımla geçsin.",
+          "location": "Özet, ilk cümle",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "4.7.1'in canlıya çıkışı (16 Kasım) yük sınamasından (20 Kasım) önce; geçiş ve durdurma koşulları da yok",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-4",
+          "B-7",
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Takvim hem iç çelişki hem de \"aynı kesinti yinelenirse\" ölçütü açısından doğrudan risk: sürüm sınanmadan dört gün önce canlıya çıkıyor. B ve C major dedi; iki başarısızlık ölçütüne birden dokunduğu için kritik yapıyorum. C'nin eklediği nokta da yerinde: tek sunucudaki bir saatlik izlemede yayının hangi koşulda durdurulacağı yazılmamış.",
+        "oscillation": false,
+        "plan": {
+          "action": "Yük sınaması ile yayın tarihlerini, sınama yayından önce bitecek biçimde yeniden sıralayın. Yayın paragrafına \"yük sınaması başarıyla tamamlanmadan yayımlanmaz\" koşulunu ekleyin. Tek sunucudan ötekilere geçiş için ölçülebilir başarı ve durdurma koşullarını (ör. hata oranı, bağlantı bekleme süresi eşiği) yazın.",
+          "location": "Alınacak önlemler: tablonun son satırı ve altındaki paragraf",
+          "author_input_needed": "Yük sınaması 16 Kasım'dan önceye mi çekilecek, yoksa yayın 20 Kasım sonrasına mı ertelenecek? Yeni tarihler nedir? Tek sunucudaki bir saatlik izlemede hangi eşik aşılırsa yayın durdurulacak?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Etkilenen kullanıcıların ve kaydedilemeyen başvuruların akıbeti yazılmamış",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-5",
+          "B-4",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "Görev tanımı, yönetimin \"etkilenen kullanıcılara ne oldu?\" sorusunu yanıtlayamamasını açıkça başarısızlık sayıyor. Rapor yalnızca hata gören sayısını ve çağrı sayısını veriyor. Önlem tablosundaki \"kaydedilemeyen başvurular\" satırı böyle başvurular olduğunu ima ediyor, ama Etkisi bölümü bundan hiç söz etmiyor. 4 Aralık'taki bildirim de geleceğe dönük; bu olaydan etkilenenleri kapsamıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Etkisi bölümüne kullanıcıların akıbetini anlatan bir paragraf ekleyin: kaydedilemeyen ya da yarım kalan başvuru sayısı, sonradan başvurusunu tamamlayanlar, süre ya da hak kaybı olup olmadığı, bu kullanıcılara ne zaman ve nasıl ulaşıldığı, ne yapmaları gerektiği ve 212 çağrının nasıl sonuçlandığı. Henüz bilinmeyenleri \"henüz bilinmiyor; [sorumlu ekip], [tarih]\" biçiminde açıkça yazın.",
+          "location": "Etkisi, ilk paragrafın ardına",
+          "author_input_needed": "Kesintide kaç başvuru kaydedilemedi ya da yarım kaldı? 4.120 kullanıcıdan kaçı sonradan başvurusunu tamamladı? Son başvuru tarihi kaçıran ya da hak kaybı yaşayan oldu mu? Bu kullanıcılara ulaşıldı mı, nasıl ve ne zaman? Süre uzatımı ya da başka bir telafi var mı? Bilinmeyenleri kim, hangi tarihe kadar inceleyecek?"
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "Kök neden eksik: havuz neden 5'e düştü, neden önceden fark edilmedi, 4.6'ya geri alma neden işe yaramadı",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-6",
+          "B-3",
+          "B-5",
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "Kalite çıtası okurun olayın baştan sona neden böyle ilerlediğini açıklayabilmesini istiyor. \"Neden oldu?\" bölümü doğrudan \"Havuz küçülünce\" diye başlıyor; ayarın nasıl değiştiği ve geri almanın neden düzeltmediği hiçbir yerde yok. Bu bilgi olmadan önlemlerin aynı kesintiyi engelleyip engellemeyeceği de değerlendirilemez. B-5 major verilmişti; aynı nedensellik boşluğunun parçası olduğu için kritik kayıtta birleştirdim. A-6'daki 90 dakikalık teşhis gecikmesi I-007'de, alarm gecikmesi I-011'de, B-5'teki geri alma önlemi I-009'da ele alınıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "\"Neden oldu?\" bölümünü nedensellik sırasıyla yeniden kurun: (1) 4.7 ile hangi ayar, hangi işlemle 50'den 5'e indi; (2) bu değişiklik yayın öncesinde neden görülmedi; (3) 4.6'ya geri alma ayarı neden geri getirmedi (geri almanın neyi kapsadığı); (4) 09.10'daki yayından sonra ilk hatalar neden 09.25'te başladı. Henüz doğrulanmamış halkaları \"açık soru\" olarak belirtin ve araştırılmasını sorumlusu ve tarihiyle önlem tablosuna ekleyin.",
+          "location": "Neden oldu? (gerekirse Zaman çizelgesi 10.05 satırına kısa not)",
+          "author_input_needed": "4.7 sürümünde havuz boyu neden ve nasıl 5 oldu (ör. deneme ortamı değeri mi, ayar dosyasında yazım hatası mı)? Yayın öncesinde neden fark edilmedi? 4.6'ya geri alma ayar dosyasını kapsıyor mu; kapsamıyorsa neden? İlk hatalar yayından neden 15 dakika sonra başladı?"
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "10.20–11.50 arasındaki 90 dakikalık teşhis süresi boş; gecikmenin nedeni ve havuzun nasıl bulunduğu yazılmamış",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "B-10",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Kesintinin yarısından fazlası bu aralıkta geçiyor ve çizelgede tek satır yok. Okur kesintinin neden bu kadar uzadığını açıklayamaz; nöbetçiler de sonraki olayda teşhisi nasıl kısaltacaklarını öğrenemez. A-6'nın üçüncü maddesi de aynı noktaya değiniyor (o bulgu I-006'ya bağlandı).",
+        "oscillation": false,
+        "plan": {
+          "action": "Zaman çizelgesine 10.20–11.50 arasındaki başlıca kontrolleri ve havuz boyuna bakılmasını sağlayan bulguyu satır olarak ekleyin. \"Neden oldu?\" bölümünde teşhisin neden geciktiğini bir iki cümleyle açıklayın (ör. havuz boyu ve doluluğu izlenmiyorsa bunu yazın). Benzer belirtide ilk bakılacak kontrolü nöbetçi bölümüne (I-008) taşıyın.",
+          "location": "Zaman çizelgesi (10.20 ile 11.50 arası) ve Neden oldu?",
+          "author_input_needed": "10.20–11.50 arasında nelere bakıldı? Havuz boyunun 5 olduğu nasıl ve hangi bulguyla fark edildi? Teşhisi geciktiren etken neydi (havuz boyu ya da doluluğu için bir gösterge var mıydı)?"
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Nöbetçi mühendisler bugünden itibaren neye dikkat edeceklerini rapordan öğrenemiyor; elle düzeltmenin kalıcılığı belirsiz",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-7",
+          "B-8",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Görev tanımının iki amacından biri bu ve rapor hiç karşılamıyor: \"Şu anki durum\" tek cümle. Elle yapılan düzeltmenin yeniden başlatma, yeniden yayın ya da yeni sunucu eklenmesi sonrasında korunup korunmadığı bilinmiyor. Alt sınır denetimi 4.7.1'e kadar canlıda olmayacağından bu açık bir risk, ama risk olarak adlandırılmamış. B major dedi; amacın yarısı karşılanmadığı için kritik.",
+        "oscillation": false,
+        "plan": {
+          "action": "\"Şu anki durum\"dan sonra \"Nöbetçi mühendisler için: bugünden itibaren\" başlıklı, Markdown madde listesi biçiminde bir bölüm ekleyin. İçeriği: her sunucuda beklenen havuz boyu (50) ve etkin değerin nereden denetleneceği; elle düzeltmenin hangi durumda kaybolabileceği ve yeniden başlatma ya da yayın sonrası doğrulama adımı; yalnızca sürümü geri almanın ayarı düzeltmediği uyarısı; \"bağlantı zaman aşımı\" görülürse ilk yapılacak kontrol; önlemler devreye girene kadar (13 Kasım, 4.7.1 yayını ve bir saatlik izleme dahil) izlenecek göstergeler; kimin çağrılacağı. Elle düzeltmenin kalıcılığını açık risk olarak adlandırın (I-009'daki risk listesiyle tutarlı).",
+          "location": "Şu anki durum bölümünün ardına yeni bölüm",
+          "author_input_needed": "Elle düzeltilen ayar nerede tutuluyor; sunucu yeniden başlatılınca, yeniden yayın yapılınca ya da yeni sunucu eklenince 5'e döner mi? Etkin havuz boyu hangi komut ya da ekrandan denetlenir? Ara dönemde hangi göstergeler izlenmeli ve sapma görülürse hangi ekip çağrılmalı?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Önlemler yinelenmeyi tam kapatmıyor; açıkta kalan riskler adlandırılmamış",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Kalite çıtası \"açıkta kalan bir risk varsa bilir\" diyor; raporda risk bölümü yok. Hakemin saydığı boşluklar metinden görülüyor: geri almanın ayarı kapsamaması için önlem yok (B-5 de aynı önlemi istiyor), havuz göstergesi için izleme yok, kademeli yayın ve yük sınaması yalnızca 4.7.1 için yazılmış, alt sınırın neden 20 olduğu gerekçesiz. Öte yandan hangi ek önlemlerin alınacağı kurumun kararıdır; yazar kararlaştırılmamış önlemi karar gibi yazmamalı. Bu yüzden risklerin açıkça listelenmesi kesin, yeni önlemler ise yazarın yanıtına bağlı.",
+        "oscillation": false,
+        "plan": {
+          "action": "\"Alınacak önlemler\"in ardına \"Açıkta kalan riskler\" alt başlığı ekleyin ve önlemle kapatılmayan ya da ileri tarihe kalan riskleri madde madde yazın: 4.7.1'e kadar elle ayarla çalışma, geri almanın ayarı kapsamaması, havuz boyu ve doluluğunun izlenmemesi, kademeli yayının kalıcı kural olmaması, 4 Aralık'a kadar kaydedilemeyen başvuru bildiriminin olmaması. Kararlaştırılan ek önlemleri sorumlusu ve tarihiyle tabloya ekleyin; kararlaştırılmayanları risk listesinde \"önlem henüz kararlaştırılmadı\" notuyla bırakın. Alt sınırın neden 20 seçildiğini bir cümleyle gerekçelendirin.",
+          "location": "Alınacak önlemler tablosu ve ardına yeni \"Açıkta kalan riskler\" alt başlığı",
+          "author_input_needed": "Şu ek önlemlerden hangileri kararlaştırıldı (sorumlu ve tarih): ayarların geri almaya dahil edilmesi ya da geri alma sonrası ayar denetimi; havuz boyu ve doluluk alarmı; kademeli yayın ve yük sınamasının tüm sürümler için kalıcı kural olması; üst sınır denetimi? Alt sınır neden 50 değil de 20 seçildi?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "\"Beş önlem\" deniyor, tabloda dört satır var",
+        "severity": "major",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-9",
+          "B-9",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "İç tutarsızlık; ayrıca kararlaştırılmış bir önlem tablodan düşmüşse sorumlusu ve tarihi olan bir iş izlenmeden kalır. C minor dedi; başarısızlık ölçütündeki çelişki kapsamına girdiği ve eksik bir iş olasılığı taşıdığı için A ve B'nin major derecesini koruyorum.",
+        "oscillation": false,
+        "plan": {
+          "action": "Karar listesini denetleyin. Beşinci önlem kademeli yayınsa sorumlusu ve tarihiyle tabloya satır olarak ekleyin (kalıcı kural olup olmadığı I-009'daki yanıta göre yazılsın). Başka bir önlem düşmüşse onu ekleyin. Yalnızca dört önlem varsa giriş cümlesini \"dört önlem\" yapın.",
+          "location": "Alınacak önlemler, giriş cümlesi ve tablo",
+          "author_input_needed": "Kararlaştırılan beşinci önlem nedir, sorumlusu ve tarihi ne? Tablonun altındaki kademeli yayın mı, yoksa tablodan düşmüş başka bir önlem mi?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "\"Alarm penceresi\" tanımsız; alarmın 15 dakika geç çaldığı sorun olarak anlatılmamış",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-10",
+          "B-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Yazılımcı olmayan okur bu önlemin neyi çözdüğünü anlayamaz. Çizelgede ilk hatalar 09.25, alarm 09.40; gecikme görülüyor ama raporda adı konmamış ve eski değer verilmemiş. Küçük bir ekleme yeterli.",
+        "oscillation": false,
+        "plan": {
+          "action": "\"Neden oldu?\" bölümüne ya da çizelgenin 09.40 satırına alarmın ilk hatalardan 15 dakika sonra çaldığını ve nedenini bir cümleyle ekleyin. Önlem satırını eski değeri ve anlamıyla yazın: \"Hata alarmının çalması için beklenen ölçüm süresinin (alarm penceresi) [eski değer] dakikadan 5 dakikaya indirilmesi\".",
+          "location": "Alınacak önlemler, ikinci satır; Neden oldu? ya da Zaman çizelgesi 09.40",
+          "author_input_needed": "Olay günü alarm penceresi kaç dakikaydı (15 mi)? Alarmın 15 dakika geç çalmasının nedeni bu pencere miydi?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Durum sayfası güncellemeleri (09.55 ve bitiş duyurusu) zaman çizelgesinde yok",
+        "severity": "minor",
+        "category": "Yapı",
+        "merged_from": [
+          "A-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Kullanıcı iletişimi olayın akışının parçası ve yalnızca \"İyi giden\" bölümünde geçiyor; çizelgeye eklemek ucuz ve okura yararlı. 09.55 alarmdan 15 dakika sonra olduğundan \"iyi giden\" sayılması metinden gerekçelendirilebilir; bir cümle yeter.",
+        "oscillation": false,
+        "plan": {
+          "action": "Zaman çizelgesine \"09.55 | Durum sayfası güncellendi\" satırını ve kesintinin bittiğini bildiren son güncellemenin satırını ekleyin. \"İyi giden\" bölümünde ilk güncellemenin alarmdan 15 dakika sonra yapıldığını belirtin; bir hedef süre varsa ona uyulduğunu yazın.",
+          "location": "Zaman çizelgesi; İyi giden",
+          "author_input_needed": "Kesintinin bittiğini bildiren son durum sayfası güncellemesi saat kaçta yapıldı? Durum sayfası için bir hedef yanıt süresi var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "Özet, yalnızca özeti okuyan yönetici için yetersiz: neden gündelik dille yok; etki, hedef durumu ve süren risk yok",
+        "severity": "minor",
+        "category": "Yapı",
+        "merged_from": [
+          "B-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Yönetici okurların bir bölümü yalnızca özeti okuyacaktır. \"Bağlantı havuzu\" özette açıklanmadan geçiyor; etkilenen kullanıcı sayısı, hizmet hedefinin durumu ve kalıcı düzeltmenin tarihi özette yok. Öteki kayıtlar düzeltildikten sonra birkaç cümleyle tamamlanabilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Özeti öteki düzeltmeler bittikten sonra yeniden yazın: düzeltilmiş süre (I-003); nedenin gündelik dille anlatımı (ör. \"sunucuların veritabanına aynı anda açabildiği bağlantı sayısı 50'den 5'e düştü\"; nasıl düştüğü I-006'daki yanıta göre); hata gören kullanıcı sayısı (4.120, %80) ve başvuruların akıbeti (I-005); kasım hedefinin durumu (I-001); kalıcı düzeltmenin tarihi ve o zamana kadarki açık risk (I-004, I-009).",
+          "location": "Özet",
+          "author_input_needed": null
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakem de büyük revizyon istedi ve bulgular büyük ölçüde örtüşüyor: 32 bulguyu 13 kayıtta topladım, hepsini kabul ettim (6 kritik, 4 major, 3 minor). Rapor şu haliyle görev tanımındaki üç başarısızlık ölçütünü de tetikliyor: kendi içinde çelişiyor (kesinti süresi, işlemci açıklaması, önlem sayısı, 4.7.1 sınama ve yayın tarihleri), aşılan erişilebilirlik hedefini tutturulmuş gösteriyor ve etkilenen kullanıcıların akıbeti ile nöbetçilerin neye dikkat edeceği yazılmamış. I-003 ve I-013 dışındaki kayıtlar sizden gerçek bilgi bekliyor; en ağırları kök neden (havuz neden 5'e düştü, geri alma neden işe yaramadı), kaydedilemeyen başvuruların sayısı ve akıbeti, elle düzeltmenin kalıcılığı ve 4.7.1 takvimidir. Bu bilgileri uydurmadım; her kaydın sorusu author_input_needed alanında."
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor sade yapısı, suçlamadan uzak dili ve somut verileriyle iyi bir temel sunuyor; ancak görev tanımındaki başarısızlık ölçütlerinin tümünü etkileyen kritik eksikler ve kendi içinde çelişkiler içerdiğinden yayımlanmadan önce büyük revizyon gerektiriyor. Özellikle ayar dosyasının ayrı depoda tutulması ile 16 Kasım 4.7.1 sürümü / 30 Kasım depo birleştirme takvimi arasındaki çelişki, ayar deposunun hâlâ düzeltilmemiş olmasıyla doğan acil yinelenme riski, etkilenen kullanıcıların akıbetindeki kritik boşluklar ve olay sırasında görevde olmayan nöbetçi mühendislere bugünden itibaren yol gösterecek operasyonel bilgilerin eksikliği giderilmelidir.",
+  "strengths": [
+    "Bağlantı havuzu kavramı ve sayısal kapasite hesabı (sunucu başına 50, toplam 250, veritabanı sınırı 300) yazılımcı olmayan okurların da izleyebileceği yalın bir dille açıklanmış.",
+    "Kapsam dışı bırakılan kişisel sorumluluk ve sistemin yeniden yazılması konularına girilmeden nesnel, süreç odaklı bir anlatım korunmuş.",
+    "Kullanıcı etki oranı (4.120/5.150 = %80), aylık %99,9 erişilebilirlik hedefinin karşılığı (30 günde 43 dakika), sunucu kaynak ölçümleri ve takvim günleri (9 Kasım Pazartesi, 11 Kasım Çarşamba, 16 Kasım Pazartesi) doğru hesaplanmış.",
+    "Kurum içi Markdown bilgi sayfasına uygun biçimde kısa bölümler, zaman çizelgesi ve sorumlu/tarih içeren önlem tablosu kullanılarak metin kolay taranabilir hâle getirilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Alınacak önlemler (ve Neden oldu?, Şu anki durum)",
+      "quote": "4.7.1 sürümü 16 Kasım 2026 Pazartesi günü, önce tek sunucuda, bir saat izlendikten sonra ötekilerde yayımlanacak. Bu sürüm düzeltilmiş ayar dosyasını ve alt sınır denetimini içerir.",
+      "problem": "Rapor, ayar dosyasının nerede tutulduğu ve ne zaman sürümle birleşeceği konusunda kendi içinde çelişiyor; bu durum görev tanımındaki 'rapor kendi içinde çelişirse' başarısızlık ölçütünü doğrudan tetikliyor. 'Neden oldu?' bölümünde ayar dosyasının sürümden ayrı bir depoda durduğu, 'Şu anki durum'da ayar deposundaki dosyanın henüz düzeltilmediği ve 'Alınacak önlemler' tablosunda ayar dosyalarının sürümle aynı depoya taşınmasının 30 Kasım'da yapılacağı belirtiliyor. Buna karşın 16 Kasım'da çıkacak 4.7.1 sürümünün 'düzeltilmiş ayar dosyasını içerdiği' yazılmış. Benzer biçimde, 'Neden oldu?'nun ilk paragrafındaki '4.7 sürümüyle gelen ayar dosyasında' ve 'Kod incelemesinde ayar dosyasındaki değişiklik görülmedi' ifadeleri de ayar dosyasının ayrı depoda olmasıyla açıklama yapılmaksızın çelişiyor. Ayar dosyası 16 Kasım'da hâlâ ayrı depodaysa ve düzeltilmediyse, 4.7.1 bu dosyayı içeremez; hatta yeni alt sınır denetimi (<20) devredeyken ayrı depodan 5 okunursa uygulama hiç başlamayabilir.",
+      "suggestion": "Ayar dosyasının yayın ve geri alma süreçlerindeki işleyişini tüm belgede tek ve tutarlı bir modelle açıklayın (ör. yayın sürecinin ayrı ayar deposundan dosya çektiği, geri almanın ise çekmediği). 16 Kasım 4.7.1 planı ile 30 Kasım depo birleştirme tarihini uyumlu hâle getirin: ayar deposundaki değerin 4.7.1'den önce ayrı depoda güncelleneceğini açıkça belirtin ve 4.7.1'in bu dosyayı kendi içinde mi taşıyacağını yoksa ayrı depodan mı okuyacağını netleştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Şu anki durum",
+      "quote": "Ayar deposundaki dosya henüz düzeltilmedi: bir sunucu yeniden kurulursa ya da yeni sürüm yayımlanırsa havuz yine 5'e düşer.",
+      "problem": "Kesintiden iki gün sonra (11 Kasım) ayar deposundaki hatalı 5 değerinin hâlâ 50 yapılmamış olması ve 16 Kasım'daki 4.7.1 sürümüne kadar beş gün daha bozuk bırakılması, 'aynı kesinti yinelenirse' başarısızlık ölçütü açısından ciddi bir açık risk oluşturuyor. Tek bir yapılandırma değerinin ayrı depoda neden derhâl düzeltilmediği açıklanmamış. Yalnızca belge içinde 'yayın yapmayın, sunucu yeniden kurmayın' uyarısı vermek teknik bir güvence sağlamaz; bir sunucu donanım/altyapı arızası nedeniyle zorunlu olarak veya otomatik yeniden kurulursa ya da acil bir yama gerekirse kesinti yeniden tetiklenir.",
+      "suggestion": "Ayar deposundaki 5 değerinin neden hemen 50'ye çekilmediğini açıklayın; teknik bir engel yoksa bu değişikliği 4.7.1'i beklemeden acil önlem olarak uygulayıp raporu güncelleyin. 16 Kasım'a kadar gerçekten değiştirilemiyorsa gerekçesini, bu sürede yayın/yeniden kurulumu engelleyen teknik bir kilit bulunup bulunmadığını ve beklenmedik bir sunucu yenilenmesi hâlinde alınacak acil önlemi açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Etkisi",
+      "quote": "Kesinti sırasında sisteme girmeye çalışan 5.150 kullanıcıdan 4.120'si (%80) en az bir hata gördü. Destek hattına 212 çağrı geldi. Gönderilen 318 başvuru kaydedilemedi ve geri getirilemez; bu kullanıcılara 10 Kasım'da e-posta ve kısa mesajla yeniden başvurmaları söylendi, başvuru süresi onlar için 20 Kasım'a uzatıldı. Öteki hizmetler (ödeme, belge doğrulama) etkilenmedi.",
+      "problem": "Görev tanımı, 'etkilenen kullanıcılara ne olduğu sorulduğunda yönetim yanıt veremezse' durumunu başarısızlık ölçütü sayıyor; ancak bu bölüm yönetimin karşılaşacağı temel soruları yanıtsız bırakıyor: (1) Hata gören 4.120 kullanıcıdan, başvurusu kaybolan 318 kişi dışındaki yaklaşık 3.802 kişiye ne oldu; kaçı 12.15 sonrası yeniden deneyip başvurusunu tamamladı, kaçı vazgeçti ve normal başvuru son tarihi açısından hak kaybı yaşandı mı? (2) Kaydedilemeyen 318 başvuru kaç tekil kullanıcıya karşılık geliyor, 10 Kasım bildirimleri tümüne ulaştı mı ve 11 Kasım itibarıyla kaçı yeniden başvurdu? (3) Ödeme hizmeti etkilenmediğine göre, başvurusu kaydedilemeyen veya hata alan kullanıcılardan ücret ödeyip başvurusu oluşmayan oldu mu? (4) Destek hattına gelen 212 çağrının çözümlenme durumu nedir ve kaydedilemeyen 318 başvurunun sahipleri hangi kayıt üzerinden tespit edildi (bu kullanıcılar başvurunun başarılı olduğunu mu sandı)?",
+      "suggestion": "Etkisi bölümüne kullanıcıların akıbetini netleştiren kısa bir Markdown özet listesi veya tablo ekleyin: 4.120 kullanıcının kesinti sonrası tamamlanma durumu, normal başvuru son tarihi, 318 başvurunun tekil kullanıcı karşılığı ile 11 Kasım itibarıyla ulaşım/yeniden başvuru sayıları, ödeme adımının başvuru kaydıyla ilişkisi (mağduriyet olup olmadığı) ve 212 destek çağrısının güncel durumu. Henüz ölçülemeyen bir kalem varsa bunu açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Şu anki durum",
+      "quote": "4.7.1 çıkana kadar yayın yapmayın, sunucu yeniden kurmayın.",
+      "problem": "Görev tanımındaki amaçlardan biri, olay sırasında görevde olmayan nöbetçi mühendislerin 'bugünden itibaren neye dikkat edeceklerini' bilmesidir. Rapor bu okura yalnızca iki yasak bildiriyor; nöbet sırasında gereken operasyonel bilgileri vermiyor: (1) 13 Kasım'a kadar hata alarmının hâlâ 15 dakika gecikmeli çalışacağı ve 30 Kasım'a kadar yapılacak herhangi bir sürüm geri almasının ayar dosyalarını eski hâline döndürmeyeceği nöbet uyarısı olarak öne çıkarılmamış. (2) Sorunun yinelenmesi veya bir sunucunun zorunlu olarak yeniden kurulması hâlinde hangi belirti/göstergelere bakılacağı (düşük işlemci/bellek ve sağlıklı veritabanı eşliğinde bağlantı zaman aşımı), sunuculardaki etkin havuz değerinin nasıl doğrulanacağı, hangi dosyada hangi ayarın 50 yapılacağı ve sıralı yeniden başlatmanın nasıl yürütüleceği (ya da kurum içi müdahale rehberi bağlantısı) yok. (3) 16 Kasım'daki tek sunucuda 1 saatlik 4.7.1 izleme sürecinde hangi ölçütlere bakılacağı ve sorun çıkarsa nasıl geri alınacağı da belirtilmemiş.",
+      "suggestion": "Belgeye kurum içi Markdown sayfasına uygun, doğrudan nöbetçi mühendislere yönelik 'Nöbetçiler için bugünden itibaren dikkat edilecekler' alt bölümü (kontrol listesi) ekleyin: 13 Kasım ve 30 Kasım tarihlerine kadar geçerli aktif riskler, izlenecek metrik/belirti ve panel bağlantısı, zorunlu sunucu yenilenmesinde elle düzeltme ve sıralı yeniden başlatma adımları (veya runbook bağlantısı) ile 16 Kasım 4.7.1 izleme/geri alma ölçütleri.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Özet (ve Zaman çizelgesi)",
+      "quote": "9 Kasım 2026 Pazartesi sabahı çevrimiçi başvuru sistemi 2 saat 50 dakika boyunca çoğu kullanıcıya hata verdi. Kesinti, 4.7 sürümünün yayımlanmasıyla başladı ve bağlantı havuzunun boyu düzeltilince bitti.",
+      "problem": "Özetteki iki cümle zaman çizelgesiyle çelişiyor. Zaman çizelgesine göre 4.7 sürümü 09.10'da yayımlandı, ilk hatalar 09.25'te başladı, havuz 12.05'te 50'ye çıkarıldı ve hata oranı 12.15'te normale döndü. '2 saat 50 dakika' yalnızca ilk hatalar ile normale dönüş arasındaki süredir (09.25–12.15); buna karşın ikinci cümle kesintinin 4.7 yayınıyla (09.10) başlayıp havuz düzeltilince (12.05) bittiğini söylüyor ki bu aralık 2 saat 55 dakikadır (normale dönüşe kadar 3 saat 5 dakika). Ayrıca 4.7 sürümü 09.10'da tüm sunuculara yayımlandığı hâlde ilk hataların neden 15 dakika sonra (09.25'te) başladığı açıklanmadığından okur olayın başlangıcını baştan sona açıklayamıyor.",
+      "suggestion": "Özette saat aralığını ve nedensel anlatımı net biçimde ayırın (ör. 'Sistem 09.25–12.15 arasında 2 saat 50 dakika boyunca çoğu kullanıcıya hata verdi; kesinti 09.10'da yayımlanan 4.7 sürümündeki hatalı ayardan kaynaklandı ve 12.05'te havuz boyu düzeltilip sunucular yeniden başlatıldıktan sonra 12.15'te sona erdi'). 09.10–09.25 arasındaki 15 dakikalık gecikmenin nedenini (ör. trafik yoğunluğunun artması) zaman çizelgesinde veya 'Neden oldu?' bölümünde bir cümleyle açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Neden oldu? (ve Zaman çizelgesi)",
+      "quote": "Ekip bunu bilmediği için bir saat kırk beş dakika boyunca nedeni veritabanında aradı.",
+      "problem": "Bu cümle zaman çizelgesi ve bir önceki paragrafla hem süre hem mantık açısından çelişiyor ve kesintinin en uzun evresini açıklamasız bırakıyor. Zaman çizelgesine göre veritabanı ekibi 10.20'de çağrılmış ve havuzun 5 olduğu 11.50'de görülmüştür; bu aralık 1 saat 45 dakika değil 1 saat 30 dakikadır (1 saat 45 dakika 10.05'teki geri almadan 11.50'ye kadarki süredir, ancak 10.05–10.20 arasında ne yapıldığı belirtilmiyor). Daha önemlisi, 10.20 satırı zaten 'veritabanında sorun bulunmadı' derken ve önceki paragraf 'veritabanı da yavaşlamadı' bilgisini verirken, ekibin 11.50'ye kadar 1 saat 45 dakika boyunca nedeni neden hâlâ veritabanında aradığı çelişkili kalıyor. Ayrıca 10.20–11.50 arasında ne yapıldığı ve 11.50'de havuz boyunun nasıl fark edildiği anlatılmadığından okur olayın neden bu kadar uzadığını açıklayamıyor.",
+      "suggestion": "Zaman çizelgesinde veritabanı ekibinin çağrıldığı an (10.20) ile veritabanının aklandığı saati ayrı satırlarda gösterin ve metindeki 'bir saat kırk beş dakika' süresini çizelgedeki saatlerle birebir örtüştürün. Veritabanı yavaşlamadığı hâlde incelemenin neden 11.50'ye kadar sürdüğünü ve 11.50'de ayar değerinin hangi kontrolle fark edildiğini 1–2 cümleyle ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Alınacak önlemler",
+      "quote": "| Önlem | Sorumlu | Tarih |\n|---|---|---|\n| Havuz boyu için alt sınır denetimi (20'nin altındaysa uygulama başlamaz) | Uygulama ekibi | 13 Kasım |\n| Alarm penceresinin 5 dakikaya indirilmesi | İzleme ekibi | 13 Kasım |\n| Ayar dosyalarının sürümle aynı depoya taşınması ve birlikte geri alınması | Uygulama ekibi | 30 Kasım |\n| Kaydedilemeyen başvurular için kullanıcıya otomatik bildirim | Uygulama ekibi | 4 Aralık |\n| 4.7.1 sürümünün deneme ortamında yük altında sınanması | Test ekibi | 13 Kasım |",
+      "problem": "Kararlaştırılan önlemler, benzer bir kesintinin yinelenmesini önleme ve açıkta kalan riskleri görünür kılma çıtası açısından dört önemli boşluk bırakıyor: (1) Deneme ortamında yük testi ve tablonun altındaki tek sunucuda kademeli yayın yalnızca 4.7.1 sürümü için tanımlanmış; gelecek sürümler için kalıcı kural yapılmamış. (2) Alt sınır olarak neden 20 seçildiği (5×20 = 100 bağlantının yoğun yükte yeterli olup olmadığı) belirtilmemiş ve veritabanı sınırı 300 iken üst sınır denetimi eklenmemiş (ör. yanlışlıkla 70 veya 500 yazılırsa veritabanı kilitlenebilir); ayrıca kademeli yayın olmadan 'uygulama başlamaz' kuralı 5 sunucuda aynı anda kesinti doğurabilir. (3) Geliştirme ayarlarının üretim ayarlarına sızmasını ve incelemede gözden kaçmasını önleyecek ortam ayrımı/otomatik ayar doğrulaması ile 1,5 saati aşkın tanılama gecikmesine yol açan bağlantı havuzu doluluk izleme/alarmı listede yok. (4) 4 Aralık'taki otomatik bildirim önlemi başvuru kaybını engellemediği gibi, bağlantı hatası anında bu bildirimin nasıl güvenilir biçimde çalışacağı da açıklanmamış.",
+      "suggestion": "Yük altında sınama ve kademeli yayını tüm sürümler için kalıcı süreç olarak tabloya ekleyin. Havuz boyu denetimine üst sınır (veritabanı 300 sınırı gözetilerek) ekleyin ve alt sınırın (20) gerekçesini kısaca yazın. Geliştirme/üretim ayar ayrımı ile bağlantı havuzu kullanım metriği/alarmı için önlem tanımlayın; kapsam dışı veya sonraki döneme bırakılan maddeler varsa bunları 'Açıkta kalan riskler' altında açıkça listeleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Neden oldu?",
+      "quote": "4.7 sürümüyle gelen ayar dosyasında bu değer, geliştirme ortamından kalan 5 olarak yazılıydı. Kod incelemesinde ayar dosyasındaki değişiklik görülmedi.",
+      "problem": "Okur, olayın başlangıç zincirindeki iki kritik adımı metinden açıklayamıyor: geliştirme ortamındaki 5 değeri üretim ayar dosyasına hangi süreç boşluğundan dolayı girdi (ortam dosyaları ayrılmamış mıydı, elle kopyalama mı yapılıyordu?) ve 4.7 sürümü canlıya çıkmadan önce deneme/test ortamında neden yakalanmadı? 'Alınacak önlemler' tablosunda 4.7.1 için 'deneme ortamında yük altında sınanması' yer alması 4.7'de bunun yapılmadığını veya yetersiz kaldığını düşündürüyor; ancak 'Neden oldu?' bölümünde test aşamasından hiç söz edilmediği için olayın baştan sona akışı ile seçilen önlem arasındaki bağ kopuk kalıyor.",
+      "suggestion": "Kişisel sorumluluğa girmeden, yalnızca süreç ve ortam açısından geliştirme değerinin üretim ayar dosyasına nasıl karıştığını ve 4.7 sürümünün yayın öncesi test aşamasında neden fark edilmediğini (ör. deneme ortamında yük testi bulunmaması veya farklı ayar kullanılması) 2–3 cümleyle açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "Neden oldu?",
+      "quote": "Alarmın 15 dakika gecikmesinin nedeni, eşiğin son 15 dakikanın ortalamasına bakmasıdır.",
+      "problem": "Kullanıcıların %80'ine yakını 09.25'ten itibaren hata görüyorsa, son 15 dakikanın hareketli ortalaması olağan bir hata eşiğini (ör. %1–5) 15 dakika beklemeden çok daha erken aşar. Gecikmenin tam 15 dakika olması ancak eşik değerinin çok yüksek olması, hataların 15 dakika boyunca yavaşça artması ya da alarmın 15 dakikalık sabit pencerelerle / 15 dakika kesintisiz aşım kuralıyla değerlendirilmesi durumunda oluşur. Eşik değeri ve değerlendirme kuralı verilmediği için hem 15 dakikalık gecikme teknik olarak tam açıklanamıyor hem de pencereyi 5 dakikaya indirmenin tek başına yeterli olup olmadığı anlaşılamıyor.",
+      "suggestion": "Mevcut alarmın hata oranı eşiğini ve değerlendirme kuralını (ör. sabit 15 dakikalık pencere mi, 15 dakika kesintisiz eşik aşımı mı?) tek cümlede belirtin ve 5 dakikaya indirme önleminde eşik değerinin değişip değişmeyeceğini netleştirin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Neden oldu? (ve Özet)",
+      "quote": "Sürümün geri alınması sorunu çözmedi, çünkü ayar dosyası sürümden ayrı bir depoda durur ve geri alma onu eski hâline döndürmez.",
+      "problem": "Metin genel olarak yalın olsa da, yazılımcı olmayan genel müdür yardımcısı ve birim yöneticileri için birkaç teknik kavram açılmadan kullanılmış: 'ayrı bir depo' (yazılım kodundan bağımsız ayar saklama alanı), 'geliştirme ortamı' ve özellikle 'Özet' bölümünde henüz tanımlanmadan geçen 'bağlantı havuzunun boyu' ifadesi. Ayrıca 'Özet' yalnızca teknik nedeni ve süreyi verip yönetimin ilk bakışta aradığı kullanıcı etkisini (4.120 kişi, 318 kayıp başvuru) ve süren yayın dondurma riskini içermiyor.",
+      "suggestion": "'Özet' bölümüne kullanıcı etkisini ve 16 Kasım'a kadar süren açık riski özetleyen bir cümle ekleyin, 'bağlantı havuzu' terimini ilk geçtiği yerde birkaç sözcükle açıklayın (veya özette 'veritabanı bağlantı kapasitesi' gibi sade bir karşılık kullanın). 'Neden oldu?' bölümünde 'ayrı bir depo' ve 'geliştirme ortamı' ifadelerine kısa parantez içi açıklamalar ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Yapı",
+      "location": "İyi giden (ve Zaman çizelgesi)",
+      "quote": "Durum sayfası 09.55'te güncellendi ve kesinti boyunca her yarım saatte bir yenilendi.",
+      "problem": "Kullanıcı iletişimi açısından önemli olan durum sayfası duyurusu (09.55 — ilk hatalardan 30, alarmdan 15 dakika sonra) ve hizmetin normale döndüğünün ne zaman duyurulduğu 'Zaman çizelgesi' tablosunda yer almıyor. Olayın kronolojisini tek yerden izlemek isteyen yönetici ve nöbetçi mühendisler iletişim adımlarını zaman çizelgesinde göremiyor.",
+      "suggestion": "09.55'teki ilk durum sayfası duyurusunu ve kesinti sonrası kapanış duyurusunun saatini 'Zaman çizelgesi' tablosuna ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

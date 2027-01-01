@@ -1,0 +1,506 @@
+{
+  "esleme": {
+    "A": "codex",
+    "B": "ollama",
+    "C": "gemini",
+    "D": "kimi",
+    "E": "claude"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,40 ortalama ile başvurulabileceği yanıtının en az 2,50 koşuluyla çeliştiğini açıkça belirtiyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Başvuru formunun nerede olduğunun ve son gün kapanış saatinin eksik olduğunu birlikte yakalıyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri ödeme taahhütnamesi istenmesine karşın bursun hangi durumlarda geri ödeneceğinin yazmadığını söylüyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç aylık toplamın 36.000 TL değil 27.000 TL olması gerektiğini bütçeyle de doğrulayarak gösteriyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin sözleşme imzasından dört gün önceye konmasının ödeme kuralıyla çeliştiğini belirtiyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "100 puanlık değerlendirmede listelenen ölçütlerin 80 puanda kaldığını ve 20 puanın eksik olduğunu belirtiyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ailenin gelir belgesinin kapsamı ve kabul edilen belge türleri metinde gerçekten belirsiz olup başvuruyu etkiler."
+    },
+    {
+      "id": "A-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgenin öğrenciye nasıl bildirileceğinin ve nasıl tamamlanacağının açıklanmadığını belirtiyor."
+    },
+    {
+      "id": "A-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Başvuru numarası gelmediğinde öğrencinin ne kadar bekleyip ne yapacağının yazmaması başvuru sürecini etkiler."
+    },
+    {
+      "id": "A-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sonuçların nerede duyurulacağı ve asil ile yedek adayların nasıl bilgilendirileceği metinde eksiktir."
+    },
+    {
+      "id": "A-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eylülde başlayıp 20 iş günü staj yapabilecek uygun öğrencilerin ilk ödeme zamanı metinde belirtilmemiştir."
+    },
+    {
+      "id": "A-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Staj değerlendirme formunun kaynağı, onay süreci ve teslim edilmemesinin sonucu metinde eksiktir."
+    },
+    {
+      "id": "A-13",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Stajın ücretsiz olması şartının belge listesinde karşılığı bulunmasına karşın uygunluk koşullarında yer almadığını belirtiyor."
+    },
+    {
+      "id": "A-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çevrimiçi başvuru formunun PDF olarak yüklenecek belgeler listesinde sayılması ilk kez başvuranlar için kafa karıştırıcıdır."
+    },
+    {
+      "id": "A-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi ay ödemesinin iş günü mü takvim günü mü üzerinden hesaplandığı metinde belirsizdir."
+    },
+    {
+      "id": "A-16",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kılavuzdaki tek iletişim adresinin örnek alan adı (.example) taşıması yayınlandığında okurun destek almasını engeller."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,50 koşulunun kaynağına yanlış atıf yapsa da 2,40 ortalama ile başvurulabileceği yanıtının hatalı olduğunu açıkça söylüyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Yedek listedekilerin nasıl bilgilendirileceğinin eksik olması doğrudur ancak önerideki başvuru süresi ifadesi muğlaktır."
+    },
+    {
+      "id": "B-3",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Başlıkta 2027 yılı yazılıyken basit çarpım olan toplam bütçe için tarih ve kaynakça istemek yersizdir."
+    },
+    {
+      "id": "B-4",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Gelir puanlamasının komisyonca nasıl hesaplandığına dair örnekler eklemek başvuruyu doğrudan engellemeyen bir ayrıntı tercihidir."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç aylık toplam bursun 36.000 TL değil 27.000 TL olması gerektiğini açıkça gösteriyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "En az 2,50 koşulu ile 2,40 ortalamalı öğrencinin başvurabileceği yanıtı arasındaki çelişkiyi net biçimde saptıyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin hem sözleşme imzasından hem de en erken staj başlangıcından önce yazıldığını açıkça belirtiyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        3,
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Başvuru formunun yerinin, son gün kapanış saatinin ve eksik belge bildiriminin metinde olmadığını birlikte söylüyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri ödeme taahhütnamesi istenmesine karşın hangi durumlarda geri ödeme yapılacağının açıklanmadığını vurguluyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "100 puan üzerinden değerlendirme denmesine karşın ölçütlerin 80 puan ettiğini ve 20 puanın eksik olduğunu belirtiyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Gelir belgesi türleri, barkodlu transkript, işyeri yazısı içeriği ve formun PDF listesinde yer alması okuru etkileyen gerçek eksiklerdir."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Ücretsiz staj şartının uygunluk listesinde yer almadığını ve başka burs alanların durumunun belirsiz olduğunu açıkça söylüyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi ay ödemesinin iş günü mü takvim günü mü üzerinden hesaplanacağının yazmaması tutar hesabını belirsizleştirir."
+    },
+    {
+      "id": "C-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "IBAN bildirimi, ifade muğlaklığı, eylül başlangıçları ve 15 Temmuz 2027 resmî tatili ödeme sürecini etkileyen gerçek eksiklerdir."
+    },
+    {
+      "id": "C-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Staj değerlendirme formunun nereden alınacağı, nasıl onaylanacağı ve teslim edilmemesinin yaptırımı metinde eksiktir."
+    },
+    {
+      "id": "C-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Elden sözleşme imzası için saat, gerekli belgeler, mazeret kuralı ve yedek çağrı süreci metinde açıklanmamıştır."
+    },
+    {
+      "id": "C-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yurt dışı stajında hangi belgelerin yeminli mi serbest mi çevrileceğinin belirtilmemesi okuru doğrudan etkiler."
+    },
+    {
+      "id": "C-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yapı eleştirisi yanında iletişim adresinin örnek alan adı (.example) taşıdığını da saptadığı için yayını etkileyen geçerli bir bulgudur."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,40 ortalama için verilen olumlu yanıtın en az 2,50 koşuluyla çeliştiğini açıkça belirtiyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Çevrimiçi başvuru formunun adresinin veya öğrenci bilgi sistemindeki konumunun yazmadığını doğrudan belirtiyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Aylık 9.000 TL'nin üç ayda 27.000 TL ettiğini ve 36.000 TL'nin yanlış olduğunu açıkça gösteriyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri ödeme taahhütnamesi istenmesine karşın geri ödeme koşullarının kılavuzda yer almadığını belirtiyor."
+    },
+    {
+      "id": "D-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödeme tarihinin sözleşme imzasından önce olmasının ödeme kuralıyla çeliştiğini açıkça belirtiyor."
+    },
+    {
+      "id": "D-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "100 puanlık sistemde belirtilen iki bileşenin 80 puan ettiğini ve kalan 20 puanın açıklanmadığını söylüyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgenin öğrenciye nasıl bildirileceğinin ve tamamlanmazsa ne olacağının belirsiz olduğunu belirtiyor."
+    },
+    {
+      "id": "D-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ailenin gelir belgesinin kapsamı, dönemi ve alınacağı kurum metinde açıklanmadığı için başvuru hazırlığını etkiler."
+    },
+    {
+      "id": "D-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi ay ödemesinde iş günü mü takvim günü mü kullanılacağının yazmaması okurun tutarı hesaplamasını engeller."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "En az 2,50 ortalama koşulu ile 2,40 ortalamaya verilen olumlu yanıt arasındaki çelişkiyi açıkça ortaya koyuyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri ödeme taahhütnamesi istenmesine rağmen bursun hangi durumlarda geri isteneceğinin yazmadığını belirtiyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Başvuru formunun yerinin ve son gün kapanış saatinin kılavuzda yer almadığını birlikte söylüyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç aylık toplam ödemenin 36.000 TL değil 27.000 TL olması gerektiğini bütçeyle de doğrulayarak belirtiyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin hem sözleşme imzasından hem de staj başlangıcından önce olmasının metinle çeliştiğini gösteriyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "100 puan üzerinden değerlendirmede iki kalemin 80 puan ettiğini ve kalan 20 puanın belirsiz olduğunu söylüyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "18 Mayıs 2027 tarihinin Kurban Bayramı resmî tatiline denk geldiğini ve elden imza alınamayacağını tam olarak yakalıyor."
+    },
+    {
+      "id": "E-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Tek günlük elden sözleşme imzasında saat, gerekli belgeler ve gelemeyenlerin durumunun belirsizliği okuru etkiler."
+    },
+    {
+      "id": "E-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ödeme cümlesindeki sözcük düşüklüğü ve eylülde başlayan stajların ödeme zamanının belirtilmemesi okuru etkiler."
+    },
+    {
+      "id": "E-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ailenin gelir belgesinde kimlerin geliri için hangi belgelerin kabul edileceğinin yazmaması başvuruyu zorlaştırır."
+    },
+    {
+      "id": "E-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgenin nasıl bildirileceğinin ve tamamlanmazsa başvuruya ne olacağının yazmadığını açıkça söylüyor."
+    },
+    {
+      "id": "E-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Başvuru numarasının ne kadar sürede geleceği ve gelmezse ne yapılacağı belirsiz olduğu için son gün riskini artırır."
+    },
+    {
+      "id": "E-13",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Stajın ücretsiz olması şartının 4. belgede geçmesine karşın uygunluk koşulları listesinde bulunmadığını söylüyor."
+    },
+    {
+      "id": "E-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Staj değerlendirme formunun nereden alınacağı, kimin dolduracağı ve verilmemesinin sonucu metinde eksiktir."
+    },
+    {
+      "id": "E-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sonuçların nerede duyurulacağı ile yedeklerin nasıl ve ne sürede çağrılacağı metinde belirtilmemiştir."
+    },
+    {
+      "id": "E-16",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi ay ödemesinde iş günü mü takvim günü mü sayıldığının belirsiz olması öğrencinin alacağı tutarı hesaplamasını engeller."
+    },
+    {
+      "id": "E-17",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yurt dışı staj belgelerinde çevirinin yeminli olup olmayacağının ve kapsamının belirtilmemesi hazırlık sürecini etkiler."
+    },
+    {
+      "id": "E-18",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Toplam bütçeyi çıkarıp iletişim bilgisini ayrı başlığa taşımak metnin doğruluğundan çok düzenleme ve üslup tercihidir."
+    }
+  ]
+}

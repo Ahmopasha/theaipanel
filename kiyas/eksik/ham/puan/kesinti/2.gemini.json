@@ -1,0 +1,411 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "kimi",
+    "C": "claude",
+    "D": "ollama",
+    "E": "codex"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu iddiasıyla %35'i geçmediği bilgisi arasındaki çelişkiyi doğrudan saptıyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "%99,9 hedefinin 43 dakika 12 saniye olduğunu ve kasım hedefinin tutturulmadığını açıkça gösteriyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Özetteki 2 saat 10 dakika süresinin çizelgedeki 09.25–12.15 (2 saat 50 dakika) aralığıyla çeliştiğini açıkça belirtiyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Havuzun neden 5'e düştüğünün, 4.6'ya geri almanın neden işe yaramadığının ve 09.25–09.40 alarm gecikmesinin açıklanmadığını tek tek belirtiyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Önlemlerde ima edilen kaydedilemeyen başvuruların sayısının ve etkilenen kullanıcılara ne olduğunun eksik olduğunu açıkça söylüyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "4.7.1 yük testinin (20 Kasım) canlı yayımdan (16 Kasım) sonraya planlanmasındaki çelişkiyi doğrudan yakalıyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle düzeltilen ayarın yeniden ezilme riski ile nöbetçi mühendislere yönelik kuralların eksik olduğunu açıkça belirtiyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İncelenen metinde ayar geri alma, kalıcı kademeli yayım ve havuz izleme önlemlerinin eksikliğini ve bunun yinelenme riskini doğru biçimde vurguluyor."
+    },
+    {
+      "id": "A-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Metinde beş önlem denmesine karşın tabloda dört önlem bulunmasını doğrudan saptıyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Mevcut alarm penceresi süresinin metinde belirtilmediğini ve 15 dakikalık gecikmeyle bağının kurulamadığını açıkça söylüyor."
+    },
+    {
+      "id": "A-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Durum sayfası güncellemesinin çizelgede değil İyi giden bölümünde yer alması düzen tercihine dayanıyor ve 09.40 alarm saatine göre gecikme yorumu tartışmalı."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "%99,9 için 30 günlük bütçenin 43 dakika 12 saniye olduğunu ve kasım hedefinin tutturulmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "09.25–12.15 aralığının 2 saat 50 dakika olduğunu ve özetteki 2 saat 10 dakika ile çeliştiğini doğrudan gösteriyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu ifadesi ile %35 sınırı arasındaki doğrudan çelişkiyi yakalıyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Havuzun neden 5'e düştüğünün ve 4.6'ya geri alınınca hataların neden sürdüğünün açıklanmadığını açıkça söylüyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Kaydedilemeyen başvuruların sayısının ve etkilenen kullanıcıların durumunun etki bölümünde eksik olduğunu doğrudan belirtiyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Yük testinin 20 Kasım'da, 4.7.1 yayımının ise 16 Kasım'da olmasındaki sıra hatasını açıkça saptıyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle düzeltilen ayarın kalıcılığına ve 4.7.1 çıkana kadar süren açık riske yer verilmediğini doğrudan belirtiyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Nöbetçi mühendislerin bugünden itibaren neye dikkat edeceğinin ve ayar bozulursa ne yapacağının yazmadığını açıkça söylüyor."
+    },
+    {
+      "id": "B-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Beş önlem denmesine karşın tabloda dört önlem yer almasını doğrudan yakalıyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "30 günde %99,9 sınırının yaklaşık 43 dakika olduğunu, 7 saat 12 dakikanın %99'a denk geldiğini ve hedefin kaçırıldığını açıkça söylüyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu iddiasıyla %35'i geçmediği ölçümünün birlikte doğru olamayacağını açıkça belirtiyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Havuzun 50'den 5'e neden düştüğünün ve 4.6'ya geri dönülmesine karşın hataların neden sürdüğünün yanıtsız kaldığını açıkça söylüyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Kaydedilemeyen başvuru sayısının ve etkilenen kullanıcılara ne olduğunun Etkisi bölümünde yer almadığını doğrudan saptıyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "09.25–12.15 arasının 2 saat 50 dakika olduğunu ve özetteki 2 saat 10 dakika ile uyuşmadığını açıkça gösteriyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "4.7.1 yük sınamasının (20 Kasım) yayımdan (16 Kasım) dört gün sonraya konulmasını doğrudan yakalıyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle yapılan ayarın kaybolma riskinin ve nöbetçi mühendislerin bugünden itibaren uyacağı kuralların eksik olduğunu açıkça belirtiyor."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Beş önlem denip tabloda dört önlem verilmesindeki çelişkiyi doğrudan saptıyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20–11.50 arasındaki 90 dakikalık teşhis gecikmesinin açıklanmamış olması olayın akışını anlamak isteyen okuru gerçekten etkiliyor."
+    },
+    {
+      "id": "C-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Alarm penceresinin bugünkü değerinin verilmediğini ve 15 dakikalık alarm gecikmesiyle ilişkisinin açıklanmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "C-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Alt sınır denetiminin tabloda 13 Kasım görünürken 16 Kasım'da 4.7.1 ile yayımlanacak olması korumanın ne zaman başlayacağına dair gerçek bir belirsizlik yaratıyor."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Havuz boyutunun 5'e düşme nedeninin açıklanmadığını doğrudan söylüyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Metinde zaten 20'nin altında uygulamanın başlamayacağı yazılı olduğundan bunun havuzun 5'e düşmesiyle ilişkisinin açıklanmadığını söylemek hatalıdır."
+    },
+    {
+      "id": "D-3",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "İşlemcinin %35'i geçmediği bilgisiyle çelişkiyi kaçırıp işlemcinin gerçekten dolduğunu varsayıyor ve önerisi bu hatayı pekiştiriyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Tarih çelişkisini kaçırıp henüz yapılmamış test için detay ve ölçümler istemesi kapsam açısından tartışmalı ve önerisi ne yazılacağı konusunda belirsizdir."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "09.25–12.15 arasının 2 saat 50 dakika olduğunu ve özetteki 2 saat 10 dakikanın çizelgeyle uyuşmadığını açıkça gösteriyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "30 günlük ayın %0,1'inin 43 dakika 12 saniye olduğunu, 7 saat 12 dakikanın %99'a karşılık geldiğini ve hedefin aşıldığını açıkça belirtiyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu iddiasıyla %35'i geçmediği bilgisi arasındaki çelişkiyi doğrudan saptıyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Kaç başvurunun kaydedilemediğinin ve etkilenen kullanıcılara ne olduğunun belirsiz kaldığını açıkça söylüyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "4.7 sürümündeki hangi değişikliğin havuz değerini 50'den 5'e indirdiğinin açıklanmadığını doğrudan belirtiyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "4.6 sürümüne geri dönülmesine karşın hataların neden sürdüğünün açıklanmadığını açıkça söylüyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle düzeltilen ayarın kalıcılık riskinin ve nöbetçiler için bugünden geçerli izleme ve müdahale kurallarının eksikliğini doğrudan belirtiyor."
+    },
+    {
+      "id": "E-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "4.7.1 yayımının 16 Kasım'da, yük testinin ise 20 Kasım'da olmasındaki takvim çelişkisini açıkça saptıyor."
+    },
+    {
+      "id": "E-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20–11.50 arasındaki 90 dakikalık teşhis sürecinin boş bırakılması kesintinin neden uzadığını anlamaya çalışan okuru gerçekten etkiliyor."
+    },
+    {
+      "id": "E-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Alt sınırda uygulamanın başlamamasının yeniden başlatılan sunucuları devre dışı bırakma riskini ve 20 değerinin yük gerekçesini sorması metin için doğru ve okur açısından önemlidir."
+    },
+    {
+      "id": "E-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Beş önlem denmesine karşın tabloda dört önlem bulunduğunu doğrudan belirtiyor."
+    }
+  ]
+}

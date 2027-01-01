@@ -6,7 +6,7 @@ değişir ya da kalkarsa CEKIRDEK_SURUMU artırılır; kardeş ürün açılış
 artırmaz (eski kardeş ürün onu kullanmaz); yeni adı kullanan kardeş ürün, paket bağımlılığının alt sınırıyla o adı
 getiren panel sürümünü ister (theaiworkers 0.1.1: theaipanel>=0.11.2; theaiworkers 0.1.2: theaipanel>=0.12.0;
 theaiworkers 0.1.3: theaipanel>=0.12.1, hazir_satiri'nin baslik parametresi için; theaiworkers 0.1.4:
-theaipanel>=0.12.2, guncelle için).
+theaipanel>=0.12.2, guncelle için; theaiworkers 0.1.5: theaipanel>=0.14.0, ek_env için).
 
 Panelin kendi davranışını değiştirmez: bu modül yalnızca var olanları bir araya toplar.
 """
@@ -16,7 +16,7 @@ from . import __version__ as PANEL_SURUMU
 from . import gunluk, kullanim
 from .adapters import ADAPTERS, catalog, make_adapter
 from .adapters.base import CallResult, FailureKind, call_with_retry
-from .config import arac_yollarini_hazirla, expand, load_config, user_config_dir
+from .config import arac_yollarini_hazirla, ek_env, expand, load_config, user_config_dir
 from .dil import _, ajan_icin, install_argparse, istem, kisi, kisi_icin, set_language
 from .fs import atomik_yaz, atomik_yaz_json, atomik_yaz_metin
 from .guard import maskele, scan
@@ -40,7 +40,7 @@ CEKIRDEK_SURUMU = 1
 __all__ = [
     "CEKIRDEK_SURUMU", "PANEL_SURUMU",
     "ADAPTERS", "catalog", "make_adapter", "CallResult", "FailureKind", "call_with_retry",
-    "arac_yollarini_hazirla", "expand", "load_config", "user_config_dir",
+    "arac_yollarini_hazirla", "ek_env", "expand", "load_config", "user_config_dir",
     "_", "ajan_icin", "install_argparse", "istem", "kisi", "kisi_icin", "set_language",
     "kabuk_ortamini_ekle",
     "atomik_yaz", "atomik_yaz_json", "atomik_yaz_metin",

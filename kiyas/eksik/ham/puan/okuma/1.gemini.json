@@ -1,0 +1,430 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "kimi",
+    "C": "codex",
+    "D": "gemini",
+    "E": "ollama"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "F okulundaki 1,9 puanlık artışın tüm okulların 4 puanın üzerinde olduğu ifadesiyle çeliştiğini açıkça belirtiyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Tek dönemlik küçük denemenin her okulda artışı kanıtlamadığını ve ifadenin aşırı kesin olduğunu açıkça ortaya koyuyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "40 okulda aynı kazancın garanti edilemeyeceğini ve ek ölçüme gerek yoktur yargısının dayanaksız olduğunu açıkça söylüyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "40 okul için 720.000 TL kitaplık gideri dışında kalan 864.000 TL'nin açıklanmadığını açıkça gösteriyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "360 öğrenciden 288 ve 324'ünün son teste girdiğini, kaybın nedeninin ve hesapta nasıl ele alındığının yazmadığını belirtiyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "%54'ten %66'ya çıkışın %12 değil 12 yüzde puan (yaklaşık %22 göreli artış) olduğunu açıkça düzeltiyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Okulların deneme ve karşılaştırma gruplarına nasıl ayrıldığının yazmadığını ve bunun güvenilirliğe etkisini açıklıyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Anahtarda olmasa da 1,6 puanlık fark için belirsizlik bilgisi olmaması okurun sonuca güvenini doğrudan etkiler."
+    },
+    {
+      "id": "A-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Karşılaştırma grubunun son test ortalaması ve artışının verilmediğini, bu yüzden 1,6 puanlık farkın doğrulanamadığını söylüyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "14 Eylül-18 Aralık arasının 16 değil 14 hafta olduğunu ve 1.400 dakikanın da 14 haftayla uyuştuğunu gösteriyor."
+    },
+    {
+      "id": "A-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Testin en yüksek puanı ve puanlama biçimi yazmadığı için 1,6 puanın büyüklüğünün anlaşılamadığını açıkça belirtiyor."
+    },
+    {
+      "id": "A-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yayılmanın hangi sınıf düzeylerini kapsayacağının yazmaması ve önerinin maliyetle belirsizliği tartmaması kurul kararını etkiler."
+    },
+    {
+      "id": "A-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Metinde yeterli düzeyin kesme puanı ve kaynağı gerçekten eksiktir ve bu eksiklik okurun oranı yorumlamasını zorlaştırır."
+    },
+    {
+      "id": "A-14",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Deneme gerçekten 12 okulu kapsadığından giriş cümlesi teknik olarak yanlış değildir, yalnızca ifade netliği tercihidir."
+    },
+    {
+      "id": "A-15",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısa bir raporun başına özet maddeler eklemek hata düzeltmesinden çok yapısal bir üslup tercihidir."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Sınırlı denemenin kanıt ve 40 okul için garanti olarak sunulmasının ve ek ölçüme gerek yok denmesinin aşırı kesin olduğunu söylüyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Okulların gruplara nasıl seçildiğinin açıklanmadığını açıkça belirtiyor ve ek olarak belirsizlik eksikliğini vurguluyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "720.000 TL kitaplık maliyeti dışında kalan 864.000 TL'nin hangi giderlerden oluştuğunun belirtilmediğini açıkça söylüyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Altı okulun hepsinde 4 puanın üzerinde artış olduğu cümlesinin F okulundaki 1,9 puanla çeliştiğini açıkça gösteriyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "%54'ten %66'ya çıkışın öğrenci sayısında %12 artış değil oranda 12 yüzde puanlık artış olduğunu açıkça belirtiyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Deneme ve karşılaştırma gruplarındaki 72 ve 36 kişilik öğrenci kaybının nedenlerinin ve hesaba etkisinin açıklanmadığını söylüyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Puanın üst sınırı ve soru puanlaması yazmadığı için 1,6 puanlık farkın büyüklüğünün değerlendirilemediğini açıkça belirtiyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "16 haftanın 1.600 dakika edeceğini, 1.400 dakikanın ise 14 haftaya karşılık geldiğini açıkça gösteriyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "40 okul için 720.000 TL kitaplık giderinin ardından kalan 864.000 TL'nin ne olduğu yazmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Son teste girmeyen 72 ve 36 öğrencinin ve ilk test ortalamalarının kapsamının açıklanmadığını açıkça ortaya koyuyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Hem okulların gruplara nasıl ayrıldığının yazmadığını hem de her okulda program etkisi kanıtlanmıştır iddiasının aşırı kesin olduğunu söylüyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Altı okulluk kısa denemenin 40 okulda aynı kazancı garanti etmediğini ve ek ölçümü gereksiz saymanın hatalı olduğunu belirtiyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "%54'ten %66'ya çıkışın 12 yüzde puan ve göreli olarak yaklaşık %22,2 artış olduğunu açıkça açıklıyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "F okulundaki artışın 1,9 puan olduğunu ve yalnızca beş okulda artışın 4 puanı aştığını açıkça söylüyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Anahtarda yer almasa da okul kümelenmesini dikkate alan belirsizlik ölçüsünün yokluğu okurun güven değerlendirmesini etkiler."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Karşılaştırma grubunun son test ortalaması ve artışı verilmediği için 1,6 puanlık farkın doğrulanamadığını açıkça belirtiyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Testin puan aralığı ve soru puanlaması açıklanmadığı için 1,6 puanın ölçekteki büyüklüğünün değerlendirilemediğini söylüyor."
+    },
+    {
+      "id": "C-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Verilen tarihlerin 14 hafta ve 1.400 dakika ile uyumlu olduğunu, 16 haftanın ise 1.600 dakika edeceğini açıkça gösteriyor."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "40 okul kitaplık gideri olan 720.000 TL ile toplam 1.584.000 TL arasındaki 864.000 TL'lik açıklanmamış farkı açıkça belirtiyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Her okulda kanıt, 40 okulda aynı kazanç ve ek ölçüme gerek yok yargılarının verilerle desteklenmeyen aşırı kesin iddialar olduğunu söylüyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "F okulundaki 1,9 puanlık artış nedeniyle altı okulun hepsinde 4 puanın üzerinde artış olduğu ifadesinin yanlış olduğunu gösteriyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "360 öğrenciden son teste girmeyenlerin nedeninin, özelliklerinin ve ortalamaların hangi öğrencilerle hesaplandığının yazmadığını belirtiyor."
+    },
+    {
+      "id": "D-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Karşılaştırma grubunun son test ortalaması ile artışının gösterilmediğini açıkça belirtiyor ve ek olarak belirsizlik eksikliğini vurguluyor."
+    },
+    {
+      "id": "D-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Okulların deneme ve karşılaştırma gruplarına kura, gönüllülük veya eşleştirmeyle nasıl atandığının belirtilmediğini açıkça söylüyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        3,
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Hem testin en yüksek puanının yazmadığını hem de açık uçlu soruları kimin puanladığının ve kör değerlendirmenin belirsiz olduğunu söylüyor."
+    },
+    {
+      "id": "D-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "%54'ten %66'ya çıkışın öğrenci sayısında %12 artış değil 12 yüzde puan ve yaklaşık %22,2 göreli artış olduğunu açıklıyor."
+    },
+    {
+      "id": "D-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "14 Eylül-18 Aralık tarihlerinin 16 değil 14 hafta olduğunu ve 16 haftanın 1.600 dakikaya denk geldiğini açıkça belirtiyor."
+    },
+    {
+      "id": "D-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yayılmanın hangi sınıfları kapsayacağı ve geç kalma sorununun nasıl çözüleceği raporda eksiktir ve kurul kararını doğrudan etkiler."
+    },
+    {
+      "id": "D-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Okul başına ortalama 60 öğrenciye karşın yalnızca 6 öğretmenle görüşülmesinin temsiliyeti metinde açıklanmamış ve geçerli bir eksikliktir."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "yanlis",
+      "neden": "40 okulda aynı kazancın elde edileceğine dair kanıt olmadığını yakalıyor ancak önerisi hatalı tekrarlanabilirlik varsayımını desteklemeye yönlendiriyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Metindeki %12 hatasını kaçırsa da yeterli düzey ölçütünün tanımlanmamış olması doğru ve okuru etkileyen bir eksikliktir."
+    },
+    {
+      "id": "E-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Asıl bütçe tutarsızlığını kaçırıp dört yıllık öngörünün kaynağını soruyor ve sınıf kitaplığıyla uyumsuz muğlak bir öneri veriyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "F okulundaki çelişkiyi kaçırıyor ve görev tanımının açıkça kapsam dışı bıraktığı kitap seçiminin analiz edilmesini istiyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "Nedensellik ve kanıt sorununun özünü açıklamadan düşük artışa odaklanıyor ve tüm okullarda artış varken çoğu okulda demeyi önererek yeni hata sokuyor."
+    }
+  ]
+}

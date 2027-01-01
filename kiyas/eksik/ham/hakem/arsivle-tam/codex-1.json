@@ -1,0 +1,133 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "README aracın temel işlevlerini anlaşılır biçimde açıklıyor. Ancak kurulumdan ilk başarılı yedeğe kadar izlenecek komut dizisi eksik. Örnek yapılandırmayla bazı dosyalar yedeklenmediği hâlde yönetici bildirim alamayabilir. Geri yükleme sırasında mevcut dosyaların üzerine yazılacağı uyarısı da komuttan sonra geliyor. Bu sorunlar veri kaybı ve yanlış güven duygusu yaratabileceğinden yayımdan önce giderilmeli.",
+  "strengths": [
+    "Çalışan veritabanlarının tutarlı biçimde yedeklenemeyeceğini açıklıyor ve uygulanabilir bir çözüm gösteriyor.",
+    "Şifreleme parolasının kaybedilmesinin sonuçlarını açıkça bildiriyor ve parolanın sunucu dışında saklanmasını öneriyor.",
+    "Disk kapasitesi hesabında yeni arşiv yazılırken gereken ek alanı hesaba katıyor.",
+    "Geri yüklenen dosyaların hangi dizinde bulunacağını somut bir yol örneğiyle gösteriyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Zamanlama — e-posta bildirim betiği",
+      "quote": "if [ $? -eq 2 ]; then",
+      "problem": "Betik yalnızca 2 çıkış kodunda bildirim gönderiyor. Belgeye göre 1 kodunda en az bir dosya yedeklenmemiş oluyor. Bu durum her gece tekrarlanırsa yönetici eksik arşivler biriktiğini öğrenemeyebilir. Programın hiç başlatılamadığı 126 veya 127 gibi çıkış kodları da gözden kaçıyor.",
+      "suggestion": "Çıkış kodunu komuttan hemen sonra kaydedin. 1 için eksik yedek uyarısı, diğer sıfır dışı değerler için hata bildirimi gönderin. Betiğin sonunda özgün çıkış kodunu döndürün.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Yapı",
+      "location": "Geri yükleme — ilk komut bloğu",
+      "quote": "arsivle geri-yukle 2027-03-01 /srv/geri",
+      "problem": "Mevcut dosyaların sorulmadan ezileceği uyarısı komuttan sonra geliyor. Komutları sırayla uygulayan okur, /srv/geri altında bulunan dosyalarını uyarıyı görmeden kaybedebilir. Ayrıca örnekteki sabit tarih kendi arşivleri arasında bulunmayabilir.",
+      "suggestion": "Üzerine yazma uyarısını komut bloğunun önüne taşıyın. Okura listeleme çıktısından mevcut bir tarih seçtirin ve örnekte mktemp -d ile oluşturulan boş bir dizine geri yükleme yapın. Dosya yollarını da bu dizine göre gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar — kaynak klasörler ve çalıştırma hesabı",
+      "quote": "kaynaklar = [\"/srv/site\", \"/etc\"]",
+      "problem": "Örnek kurulumda yedekleme komutları kullanıcının kendi hesabıyla çalışıyor. Sıradan bir kullanıcı çoğu Linux sisteminde /etc/shadow gibi dosyaları okuyamaz. Dolayısıyla önerilen ayarlarla ilk yedek bile eksik kalabilir. Sonradan sudo kullanılması da ayar dosyasının, SSH anahtarının ve ortam değişkenlerinin farklı bir hesaptan okunmasına yol açabilir.",
+      "suggestion": "Kurulumdan önce yedekleme hesabının nasıl seçileceğini ve kaynaklara hangi erişimlerin gerektiğini açıklayın. Kurulum, SSH, ayar, elle deneme ve cron adımlarını aynı hesap üzerinden gösterin. /etc örneği için gerekli yetkileri belirtin ve okunamayan dosyaların nasıl denetleneceğini gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar — şifreleme parolası",
+      "quote": "Şifreleme parolasını `ARSIVLE_PAROLA` ortam değişkenine yazın. Zamanlanmış çalışmada bu değişkeni crontab dosyasının ilk satırında tanımlayın.",
+      "problem": "Gerekli değişken belirtilmiş ancak etkileşimli kabukta nasıl dışa aktarılacağı gösterilmemiş. Zamanlama bölümündeki kopyalanabilir örneklerde de değişken tanımlanmıyor. Yalnızca komut bloklarını izleyen okur E3 hatasıyla karşılaşabilir. Parolayı crontab dosyasının başında tanımlamak, onu sonraki ilgisiz görevlerin ortamına da aktarır.",
+      "suggestion": "Elle çalıştırma için parolayı komut geçmişine yazmadan alan `read -rs ARSIVLE_PAROLA && export ARSIVLE_PAROLA` gibi bir Bash örneği ekleyin. Zamanlanmış çalışmada aynı parolayı yalnızca yedekleme hesabının okuyabildiği bir dosyadan alan ve değişkeni dışa aktaran betiği eksiksiz gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kurulum — Python ön koşulu",
+      "quote": "Python 3.11 ya da üzeri gerekir (`python3 --version` ile bakın).",
+      "problem": "Hedef okurların bir kısmındaki eski dağıtımlarda varsayılan python3 sürümü 3.11'den düşük olabilir. Belge bu durumda nasıl ilerlenebileceğini açıklamıyor. Daha yeni bir yorumlayıcı ayrıca kurulsa bile verilen sanal ortam komutu eski varsayılan sürümü kullanabilir. Bazı dağıtımlarda venv desteği de ayrı paket gerektirir.",
+      "suggestion": "Eski dağıtımlarda desteklenen bir Python sürümünü ve eşleşen venv paketini edinmek için doğrulanmış bir yol gösterin. Sürümü denetlenen yorumlayıcının sanal ortamı da oluşturmasını sağlayan `python3.11 -m venv ~/arsivle-ortam` gibi bir örnek verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar — yapılandırma dosyasının oluşturulması",
+      "quote": "Ayar dosyası `~/.config/arsivle/ayar.toml` konumundadır:",
+      "problem": "Temiz bir kurulumda ayar dizini bulunmayabilir. Metin dizini ve dosyayı oluşturacak adımı vermeden TOML içeriğine ve ardından chmod komutuna geçiyor. Örnek hedef adresinin ve kaynak yollarının hangi aşamada değiştirileceği de belirtilmiyor.",
+      "suggestion": "TOML bloğundan önce `mkdir -p ~/.config/arsivle` komutunu ve ayar dosyasını oluşturma adımını ekleyin. Örnek kullanıcı, sunucu ve dizinlerin gerçek değerlerle değiştirilmesini açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Kullanım — ilk arşivin alınması",
+      "quote": "arsivle al\narsivle listele",
+      "problem": "Zorunlu hazirla adımı önceki paragrafta belirtilmiş ancak ilk çalıştırma bloğuna alınmamış. Bloğu doğrudan kopyalayan kullanıcı ilk adımda hata alabilir. Ayrıca al başarısız olsa bile listele çalışır ve önceki arşivleri gösterebilir. Son komutun çıkış kodu da al işleminin sonucunu örter.",
+      "suggestion": "İlk çalıştırma bloğuna `arsivle hazirla` komutunu ekleyin. Hazırlık başarısızsa işlemi durdurun, al komutunun çıkış kodunu hemen denetleyin ve yalnızca başarılı durumda yeni arşivin tarihini ve boyutunu doğrulatın. Uyarı durumunda yapılacakları aynı yerde açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Kurulum ve Sorun giderme — SSH erişimi",
+      "quote": "`ssh yedek@hedef.example` komutunu deneyin; parola soruyorsa anahtar eklenmemiştir.",
+      "problem": "Parola isteminin tek olası nedeni anahtarın hedefe eklenmemiş olması değildir. Yanlış anahtar seçimi, izin sorunları veya özel anahtarın kendi parolası da erişimi engelleyebilir. Etkileşimli oturumda SSH aracısı sayesinde başarılı olan bağlantı cron altında başarısız olabilir. Hedef hesabın arşiv dizinini oluşturma ve yazma yetkisi de belirtilmemiş.",
+      "suggestion": "E5 açıklamasındaki kesin teşhisi düzeltin. Yedekleme hesabıyla, cron koşullarına uygun bir ortamda `ssh -o BatchMode=yes yedek@hedef.example true` ile etkileşimsiz erişimi sınatın. Hedef dizin için gerekli oluşturma, yazma ve eski arşivleri silme yetkilerini açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Zamanlama — bildirim betiğinin devreye alınması",
+      "quote": "Arşiv alınamadığında e-posta almak için komutu doğrudan değil, şu betikle çalıştırın:",
+      "problem": "Betiğin nereye kaydedileceği ve mevcut cron satırının nasıl değiştirileceği gösterilmiyor. mail komutunun ve çalışan bir posta gönderim yapılandırmasının gerektiği de açıklanmıyor. Kullanıcı betiği hazırladığı hâlde doğrudan yedekleme komutunu çalıştırmaya devam edebilir veya hata bildirimlerinin ulaşmadığını fark etmeyebilir.",
+      "suggestion": "Betiğin dosya yolunu, çalıştırma iznini ve doğrudan komutun yerini alacak tam crontab satırını verin. Bildirim adresinin değiştirilmesini, posta gönderiminin sınanmasını ve ilk zamanlanmış çalışmanın günlük ile arşiv listesinden doğrulanmasını gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "Kullanım — aynı gün alınan arşivlerin seçimi",
+      "quote": "| `arsivle geri-yukle <tarih> <klasör>` | O günün arşivini verilen klasöre açar |",
+      "problem": "Belge hem elle yedek almayı hem de gerektiğinde komutu yeniden çalıştırmayı öneriyor. Aynı gün ikinci kez yedek alındığında önceki arşivin korunup korunmadığı ve yalnızca tarihle hangi arşivin geri yükleneceği açıklanmıyor. Okur önceki kopyanın hâlâ erişilebilir olduğunu varsayabilir.",
+      "suggestion": "Aynı gün tekrarlanan al komutunun gerçek davranışını belgeleyin. Önceki arşiv siliniyor veya değiştiriliyorsa bunu komuttan önce uyarı olarak verin. Birden fazla arşiv korunuyorsa listeleme ve istenen kopyayı seçme yöntemini örnekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Amaca uygunluk",
+      "location": "Geri yükleme — düzenli kurtarma denemesi",
+      "quote": "Yılda en az bir kez bir arşivi geri yükleyip dosyaları açarak deneyin.",
+      "problem": "Varsayılan saklama süresi 30 günken yılda bir yapılan deneme, geri yükleme sorunlarının çok sayıda eski arşiv silindikten sonra fark edilmesine yol açabilir. SHA-256 karşılaştırması, saklanan parolayla arşivin açılabildiğini veya gerekli bütün dosyaların arşivde bulunduğunu göstermez.",
+      "suggestion": "İlk zamanlanmış yedekten hemen sonra sunucu dışında saklanan parolayla bir geri yükleme denemesi yaptırın. Sonraki denemelerin saklama süresinden kısa aralıklarla ve parola değişikliklerinden sonra yapılmasını önerin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

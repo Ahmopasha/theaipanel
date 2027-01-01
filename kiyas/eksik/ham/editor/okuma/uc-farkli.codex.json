@@ -1,0 +1,322 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "gemini",
+    "C": "codex"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Toplam bütçenin 864.000 TL’lik bölümü açıklanmıyor",
+        "severity": "kritik",
+        "category": "Eksiksizlik ve maliyet",
+        "merged_from": [
+          "A-4",
+          "B-1",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Okul başına 18.000 TL üzerinden 40 okulun kitaplık gideri 720.000 TL ediyor. Bildirilen toplamın yaklaşık %54,5’inin hangi ödemelerden oluştuğu belirsiz. Kurulun ödeneğin kullanımını görememesi doğrudan başarısızlık ölçütlerinden biridir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Markdown bütçe tablosunda her giderin adını, hesap birimini, miktarını, birim fiyatını, toplamını ve tekrarlanma sıklığını gösterin. Kitaplık bedelinin okul veya şube başına hesaplandığını netleştirin. Kalemleri 1.584.000 TL ile uzlaştırın veya toplamı düzeltin. İlk yıl ödemelerini, sonraki yılların tekrarlayan giderlerini ve yaklaşık dört yıllık kullanım süresinin hesaba nasıl katıldığını açıklayın. Veriler elveriyorsa dört yıllık toplamı ve okul, şube ve öğrenci başına maliyetleri de verin.",
+          "location": "5. Maliyet",
+          "author_input_needed": "18.000 TL hangi birim için geçerli? 1.584.000 TL’yi oluşturan giderlerin miktarları, birim fiyatları ve sonraki yıllarda tekrarlanacak tutarları nelerdir?"
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Gruplardaki farklı öğrenci kayıpları ve ortalamaların kapsamı açıklanmıyor",
+        "severity": "kritik",
+        "category": "Doğruluk ve güvenilirlik",
+        "merged_from": [
+          "A-5",
+          "B-4",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Son teste katılım deneme grubunda 72 öğrenci (%20), karşılaştırma grubunda 36 öğrenci (%10) azalmış. İlk ve son ortalamaların farklı öğrenci topluluklarına dayanması veya ayrılan öğrencilerin başarı düzeylerinin farklı olması kararın dayandığı 1,6 puanlık farkı değiştirebilir. Bu nedenle bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Grup tablosuna ilk teste katılanların sayılarını, katılımdaki azalmayı ve oranlarını ekleyin. Her ortalamanın hangi öğrencileri kapsadığını belirtin. Kayıtlar elveriyorsa iki teste de giren öğrencilerin başlangıç ve bitiş puanlarıyla artışları yeniden hesaplayın ve buna bağlı tüm sonuçları güncelleyin. Son teste katılmayanların nedenlerini ve başlangıç puanlarını katılanlarla karşılaştırın. Eksik bilgiler varsa bunların sonucu hangi yönde etkileyebileceğinin kesin olarak bilinmediğini açıklayın.",
+          "location": "2. Yöntem, 3. Sonuçlar ilk tablosu ve 4. Değerlendirme",
+          "author_input_needed": "Ortalamalar hangi öğrenciler üzerinden hesaplandı? İki teste de girenlerin puanları, son teste katılmayanların başlangıç puanları ve katılmama nedenleri kayıtlı mı?"
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "Karşılaştırma grubunun sonuçları ve 1,6 puanlık farkın hesabı eksik",
+        "severity": "major",
+        "category": "Eksiksizlik ve doğrulanabilirlik",
+        "merged_from": [
+          "A-9",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Mevcut rakamlardan karşılaştırma grubunun yaklaşık 2,9 puan ilerlediği ve aynı hesap yöntemi kullanıldıysa son ortalamasının 24,1 olduğu çıkarılabiliyor. Ancak kurul bu değerleri doğrudan ölçüm sonuçlarından doğrulayamıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "İki grubun ilk ve son test ortalamalarını, hesaplara giren öğrenci sayılarını ve ortalama artışlarını aynı Markdown tablosunda gösterin. Karşılaştırma grubunun değerlerini ölçüm kayıtlarından doğrulayın. Mevcut değerler doğrulanırsa tablonun altında 4,5 − 2,9 = 1,6 puan hesabını verin. I-002 kapsamında sonuçlar değişirse hesabı güncelleyin.",
+          "location": "3. Sonuçlar, ilk tablo ve hemen altındaki paragraf",
+          "author_input_needed": "Karşılaştırma grubunun kayıtlardaki son test ortalaması ve ortalama artışı nedir? İki grupta aynı hesap yöntemi mi kullanıldı?"
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Altı okulun tamamında 4 puanın üzerinde artış olduğu iddiası yanlış",
+        "severity": "kritik",
+        "category": "Doğruluk ve iç tutarlılık",
+        "merged_from": [
+          "A-1",
+          "B-3",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "F okulundaki artış 1,9 puandır. Yalnızca beş okulda artış 4 puanı aşmıştır. Yanlış ifade sonuçları okullar arasında olduğundan daha tutarlı gösteriyor ve yaygınlaştırma kararını etkileyebilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Tablo altındaki cümleyi “Altı okulun beşinde artış 4 puanın üzerindedir. F okulunda artış 1,9 puandır.” biçiminde düzeltin. Okullar arasındaki 4,2 puanlık farkı koruyun. Karşılaştırma ortalaması doğrulandığında F okulunun bu ortalamanın altında kaldığını belirtin. Düşük artışın belgelenmiş bir açıklaması varsa ekleyin, yoksa nedeninin bilinmediğini yazın. Bu karşılaştırmadan F okuluna özgü bir program etkisi çıkarmayın.",
+          "location": "3. Sonuçlar, okul bazındaki artış tablosunun altı",
+          "author_input_needed": "F okulundaki düşük artışı açıklayan belgelenmiş bir bulgu var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Gözlenen puan farkı her okulda kanıtlanmış program etkisi olarak sunuluyor",
+        "severity": "kritik",
+        "category": "Doğruluk ve nedensellik",
+        "merged_from": [
+          "A-2",
+          "B-2",
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "Karşılaştırma grubunda da ilerleme görülüyor. Grupların ortalama artışları arasındaki fark, her okulda programın başarı sağladığını kanıtlamaz. Okul seçimi, öğrenci kayıpları ve ölçüm belirsizliği açıklanmadan kesin nedensellik kurulması sonucu olduğundan güçlü gösteriyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "“Programa bağlanabilecek kazanç budur” ve “her okulda artırdığını kanıtlıyor” ifadelerini kaldırın. Doğrulanmış farkı iki grubun ortalama puan artışları arasındaki gözlenen fark olarak tanımlayın. Bulguların programın yararlı olabileceğine işaret ettiğini, ancak mevcut verilerle artışın ne kadarının programdan kaynaklandığının kesinleştirilemediğini açıklayın. Okul seçimi, katılım kaybı ve okullar arasındaki değişkenliği bu değerlendirmeye bağlayın. Yaygınlaştırmaya ilişkin kesin yargıyı I-006 ile birlikte düzeltin.",
+          "location": "3. Sonuçlar, ilk tablo altındaki yorum ve 4. Değerlendirme, ilk cümle",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "40 okulda aynı sonucun alınacağı varsayılıyor ve izleme gereksiz sayılıyor",
+        "severity": "kritik",
+        "category": "Doğruluk ve genellenebilirlik",
+        "merged_from": [
+          "A-3",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "Tek ilçede altı deneme okulunun dördüncü sınıflarında bir dönem boyunca elde edilen sonuçlar, 40 okulda bir öğretim yılı boyunca aynı kazancın gerçekleşeceğini garanti etmiyor. Deneme okullarındaki artışların 1,9 ile 6,1 puan arasında değişmesi bu belirsizliği karar açısından önemli kılıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Kesin kazanç öngörüsünü ve ek ölçümün gereksiz olduğu ifadesini kaldırın. Denemenin süre, sınıf düzeyi, ilçe ve okul sayısı bakımından sınırlarını açıklayın. Yaygınlaştırma halinde ilk yılın başında ve sonunda karşılaştırılabilir testler uygulanmasını, öğrenci katılımının, gerçekleşen okuma süresinin ve okul bazındaki sonuçların izlenmesini ve bulguların yıl sonunda kurula sunulmasını önerin. Uygulanabiliyorsa karşılaştırma olanağını koruyacak aşamalı yaygınlaştırmayı değerlendirin.",
+          "location": "4. Değerlendirme, ikinci cümle ve 6. Öneri",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Yeterlik oranındaki değişim öğrenci sayısında yüzde artış olarak yorumlanıyor",
+        "severity": "kritik",
+        "category": "Doğruluk ve sayısal yorum",
+        "merged_from": [
+          "A-6",
+          "B-8",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "%54’ten %66’ya yükseliş 12 yüzde puanıdır. Öğrenci sayısındaki değişim paydalar bilinmeden belirlenemez. Katılım azaldığı için yeterli öğrenci sayısı düşmüş bile olabilir. Başarıdaki değişimin yönünü yanlış gösterebilmesi nedeniyle bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "“Yeterli öğrenci sayısı %12 arttı” ifadesini kaldırın. Oranlar doğrulandığında deneme grubundaki yeterlik oranının %54’ten %66’ya yükseldiğini ve değişimin 12 yüzde puanı olduğunu yazın. İki grup için her ölçümde yeterli öğrenci sayısını, toplam öğrenci sayısını ve oranı birlikte gösterin. Aynı öğrenciler üzerinden karşılaştırma yapılabiliyorsa iki grubun oran değişimleri arasındaki farkı hesaplayın. Yuvarlanmış oranlardan kesin öğrenci sayısı türetmeyin.",
+          "location": "3. Sonuçlar, yeterli düzeye ulaşan öğrenciler paragrafı",
+          "author_input_needed": "Her iki grubun ilk ve son testlerinde kaç öğrenci yeterli düzeye ulaştı ve oranlar kaç öğrenci üzerinden hesaplandı? Aynı öğrencilerin iki ölçümü eşleştirilebiliyor mu?"
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Ana sonucun istatistiksel belirsizliği açıklanmıyor",
+        "severity": "kritik",
+        "category": "Eksiksizlik ve güvenilirlik",
+        "merged_from": [
+          "A-8",
+          "B-5",
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Her grupta yalnızca altı okul var. Deneme okullarındaki artışlar arasında belirgin farklar bulunuyor ve aynı okuldaki öğrencilerin sonuçları birbirine benzeyebilir. Kurulun 1,6 puanlık farkın ne kadar güvenilir olduğunu değerlendirememesi temel karar ölçütünü karşılamayı engellediğinden bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Karşılaştırma okullarının ayrı ayrı puan artışlarını ve hesaplara giren öğrenci sayılarını da gösterin. Yeterli veri varsa az sayıdaki okulu, araştırma düzenini ve öğrencilerin okul içinde kümelenmesini dikkate alan bir güven aralığı hesaplayın. Aralığın sıfır farkla uyumlu olup olmadığını ve öğrenci kaybı ya da seçim yanlılığı gibi hangi sorunları kapsamadığını gündelik dille açıklayın. Hesap yapılamıyorsa nedenini belirtin ve güveni sınırlayan etkenleri kısa bir alt bölümde toplayın. Farkın pratik büyüklüğünü I-010 kapsamında açıklayın.",
+          "location": "3. Sonuçlar, grup ve okul karşılaştırmaları ile 4. Değerlendirme, yeni “Sonuca ne kadar güvenebiliriz?” alt bölümü",
+          "author_input_needed": "Her iki grupta okul bazında öğrenci sayıları, eşleştirilmiş puan değişimleri ve varsa okul düzeyini dikkate alan bir belirsizlik hesabı mevcut mu?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Okulların seçimi, gruplara ayrılması ve uygulama saatleri belirsiz",
+        "severity": "major",
+        "category": "Eksiksizlik ve yöntem",
+        "merged_from": [
+          "A-7",
+          "B-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Okulların seçilme ve gruplara atanma biçimi, gözlenen farkın yorumunu ve sonuçların hedef okullara aktarılabilirliğini etkiliyor. İlk test ortalamalarının birbirine yakın olması diğer başlangıç farklılıklarını dışlamıyor. Günlük çizelgedeki değişiklik de uygulamanın 40 okulda nasıl sürdürüleceği açısından önemli.",
+        "oscillation": false,
+        "plan": {
+          "action": "On iki okulun seçilme ölçütlerini, altışar okulluk gruplara ayrılma yöntemini ve hedef 40 okulla bilinen benzerlik ve farklılıklarını açıklayın. Başlangıç ortalamalarını ve diğer önemli grup farklılıklarını, bunların analizde nasıl ele alındığını belirtin. Seçim yönteminin sonuçlara güveni nasıl etkileyebileceğini sade dille anlatın. Deneme okullarında 20 dakikalık okumanın okul ve ders başlangıç saatlerine nasıl yansıdığını da netleştirin.",
+          "location": "1. Program, ilk cümle ve 2. Yöntem, ilk paragraf",
+          "author_input_needed": "Okullar nasıl seçildi ve gruplara nasıl ayrıldı? Hedef okullarla ve gruplar arasında bilinen farklar nelerdi, analizde nasıl ele alındı? Okuma için günlük çizelge nasıl değiştirildi?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Testin puan ölçeği, puanlama yöntemi ve farkın pratik büyüklüğü açıklanmıyor",
+        "severity": "major",
+        "category": "Açıklık ve ölçüm güvenilirliği",
+        "merged_from": [
+          "A-11",
+          "B-7",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "Kırk soru bulunması testin 40 puan üzerinden değerlendirildiğini göstermez. Puan aralığı, açık uçlu soruların değerlendirilmesi ve iki test biçiminin denkliği bilinmeden 1,6 puanın büyüklüğü ve ölçümün güvenilirliği yeterince anlaşılamıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Testin en düşük ve en yüksek puanlarını, soru türlerinin ağırlıklarını ve iki biçimin denkliğinin nasıl sağlandığını açıklayın. Açık uçlu yanıtları kimlerin, hangi ölçütlerle ve öğrencinin grubunu veya ölçüm zamanını bilerek mi değerlendirdiğini belirtin. Sonuçlar bölümünde doğrulanmış farkı test ölçeğine göre açıklayın. Varsa eğitim açısından anlamlı bir karşılaştırma ölçütünü dayanağıyla verin. Böyle bir ölçüt yoksa farkın karşılaştırma grubunun dönemlik ilerlemesine oranını bağlam olarak kullanın. Yeterlik eşiğini I-013 kapsamında tanımlayın.",
+          "location": "2. Yöntem, test açıklaması ve 3. Sonuçlar, grup farkının yorumu",
+          "author_input_needed": "Testin puan aralığı ve soru ağırlıkları nedir? Test biçimlerinin denkliği nasıl doğrulandı, açık uçlu yanıtlar kimlerce ve nasıl puanlandı? Eğitim açısından anlamlı fark için dayanaklı bir ölçüt var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Programın hafta sayısı tarihler ve toplam süreyle çelişiyor",
+        "severity": "major",
+        "category": "Doğruluk ve iç tutarlılık",
+        "merged_from": [
+          "A-10",
+          "B-9",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "14 Eylül–18 Aralık 2026 aralığı 14 okul haftasını kapsıyor. Haftada beş gün ve günde 20 dakika üzerinden verilen 1.400 dakikalık üst sınır da 14 haftayla tutarlı. Metindeki 16 hafta ifadesi uygulama süresini yanlış gösteriyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Uygulama tarihlerini kayıtlardan doğrulayın. Tarihler doğruysa 16 haftayı 14 hafta olarak düzeltin ve tatil ve etkinlikler düşülmeden en çok 1.400 dakika, yani 23 saat 20 dakika okuma planlandığını belirtin. Kayıtlar farklı tarihler gösteriyorsa tüm süre hesabını birlikte güncelleyin. Varsa fiilen yapılan okuma günü sayısını ve öğrenci başına gerçekleşen ortalama süreyi ayrıca verin.",
+          "location": "1. Program, son iki cümle",
+          "author_input_needed": "Uygulama kayıtları 14 Eylül–18 Aralık 2026 tarihlerini doğruluyor mu? Fiilen yapılan okuma günü ve öğrenci başına ortalama süre kayıtlı mı?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Yaygınlaştırma önerisinin kapsamı, gerekçesi ve uygulama koşulları eksik",
+        "severity": "major",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-12",
+          "B-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Kurul hangi sınıf düzeyleri, kaç şube ve kaç öğrenci için bütçe onaylayacağını göremiyor. Öneri, gözlenen kazanımı maliyet ve belirsizliklerle birlikte tartmıyor. Öğretmenlerin bildirdiği uygulama güçlüklerinin nasıl ele alınacağı da açıklanmamış.",
+        "oscillation": false,
+        "plan": {
+          "action": "Yaygınlaştırmanın hedef sınıf düzeylerini, yaklaşık şube ve öğrenci sayılarını belirtin ve bunları bütçe hesabıyla eşleştirin. Dördüncü sınıf dışındaki olası genişlemenin kanıt sınırını açıklayın. Öneriyi doğrulanmış puan farkı, güvenilirlik sınırları ve ilk yıl maliyetiyle gerekçelendirin. I-006’daki izleme planını öneriye bağlayın ve aşamalı uygulama seçeneğini değerlendirin. Geç kalan öğrencilerin okumayı bölmesini önleyecek düzenlemeyi, günlük süreye ilişkin öneriyi ve öğretmen hazırlığını takvime ekleyin. On beş dakikalık uygulamanın denemede sınanmadığını belirtin. Mevcut satın alma ve başlangıç tarihlerini tutarlılıklarını kontrol ederek koruyun.",
+          "location": "6. Öneri",
+          "author_input_needed": "40 okulluk uygulama ve bütçe hangi sınıf düzeylerini, kaç şubeyi ve yaklaşık kaç öğrenciyi kapsıyor? Süre, geç kalma ve öğretmen hazırlığı için belirlenmiş düzenlemeler var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "Yeterli düzeyin puan eşiği ve dayanağı belirtilmiyor",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-13"
+        ],
+        "decision": "kabul",
+        "rationale": "Yeterlik oranının neyi gösterdiğini anlamak için başarı eşiğinin bilinmesi gerekiyor. Bu tanım, oranların doğru yorumlanmasını destekliyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Yeterli düzeyi ilk geçtiği yerde gereken en düşük test puanıyla tanımlayın. Eşiği belirleyen kurum, ölçüt veya kaynağı belirtin. İki grup ve iki ölçüm için aynı eşiğin kullanılıp kullanılmadığını açıklayın.",
+          "location": "2. Yöntem, test açıklaması veya 3. Sonuçlar, yeterlik oranlarının ilk geçtiği yer",
+          "author_input_needed": "Yeterli düzey hangi puanda başlıyor, bu sınırı kim hangi ölçüte göre belirledi ve tüm ölçümlerde aynı eşik mi kullanıldı?"
+        }
+      },
+      {
+        "ledger_id": "I-014",
+        "is_new": true,
+        "title": "Görüşülen altı öğretmenin katılımcıları ne ölçüde temsil ettiği belirsiz",
+        "severity": "minor",
+        "category": "Açıklık ve yöntem",
+        "merged_from": [
+          "B-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Altı öğretmenin görüşlerinin tüm uygulayıcılara genellenip genellenemeyeceği bilinmiyor. Öğrenci sayılarından hareketle şube veya öğretmen sayısı kesinleştirilemez.",
+        "oscillation": false,
+        "plan": {
+          "action": "Denemeye katılan toplam şube ve öğretmen sayısını belirtin. Görüşülen altı öğretmenin tüm katılımcılar mı yoksa seçilmiş bir grup mu olduğunu, seçilmişlerse nasıl belirlendiklerini açıklayın. Görüşleri yalnızca görüşülen öğretmenlere atfedin.",
+          "location": "2. Yöntem ve 3. Sonuçlar, öğretmen görüşmeleri paragrafı",
+          "author_input_needed": "Denemeye kaç şube ve öğretmen katıldı? Görüşülen altı öğretmen nasıl belirlendi?"
+        }
+      },
+      {
+        "ledger_id": "I-015",
+        "is_new": true,
+        "title": "Girişte programın kaç okulda uygulandığı açık değil",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-14"
+        ],
+        "decision": "kabul",
+        "rationale": "Girişteki 12 okul ifadesi araştırmanın toplam kapsamını doğru veriyor ancak programın 12 okulun tamamında uygulandığı izlenimini yaratabilir. Yöntem bölümündeki ayrım girişte de görünmelidir.",
+        "oscillation": false,
+        "plan": {
+          "action": "İlk cümleyi programın ilçedeki altı ilkokulun dördüncü sınıflarında uygulandığını ve sonuçların programı uygulamayan altı okulun dördüncü sınıflarıyla karşılaştırıldığını belirtecek biçimde yeniden yazın. Okulların benzerliği doğrulanmadıkça bu yönde bir niteleme eklemeyin.",
+          "location": "Giriş paragrafı, ilk cümle",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-016",
+        "is_new": true,
+        "title": "Karar için gerekli temel bilgiler girişte özetlenmiyor",
+        "severity": "minor",
+        "category": "Yapı",
+        "merged_from": [
+          "A-15"
+        ],
+        "decision": "kabul",
+        "rationale": "Kurul üyelerinin sonuç, güvenilirlik ve bütçeyi birlikte değerlendirebilmesi için kısa bir karar özeti yararlı olacaktır. Mevcut bölüm sırası anlaşılır olduğundan bu iyileştirme ikincil önemdedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Diğer düzeltmeler tamamlandıktan sonra girişin altına üç veya dört maddelik kısa bir karar özeti ekleyin. Doğrulanmış ortalama artış farkını, sonuca güveni sınırlayan başlıca etkenleri, ilk yıl ve sonraki yılların maliyetini ve önerilen yaygınlaştırma koşullarını birlikte verin. Özetteki sayı ve ifadelerin ayrıntılı bölümlerle tutarlı olduğunu kontrol edin.",
+          "location": "Giriş paragrafının hemen altı",
+          "author_input_needed": null
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakemin 36 bulgusu 16 maddede birleştirildi. Büyük revizyon gerekiyor çünkü rapor programın etkisini olduğundan kesin gösteriyor ve bildirilen bütçenin 864.000 TL’lik bölümünü açıklamıyor. Öncelikle bütçe dökümünü ve öğrenci düzeyindeki ölçüm kayıtlarını doğrulayın, ardından değerlendirme ve yaygınlaştırma önerisini doğrulanmış sonuçlar ve belirsizlikler ışığında yeniden yazın."
+  }
+}

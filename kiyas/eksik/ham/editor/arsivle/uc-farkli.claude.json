@@ -1,0 +1,348 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "gemini",
+    "C": "codex"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Şifreleme parolasının nasıl tanımlanacağı hiçbir yerde anlatılmıyor",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-1",
+          "B-1",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem de aynı boşluğu saptadı. Araç arşivleri şifreliyor ve parola yoksa E3 veriyor, ama Ayar bölümü yalnızca parolanın ayar dosyasında yazmadığını söylüyor. E3 satırı da okuru o bölüme gönderiyor. Okur ilk `arsivle al` komutunda durur; bu, 'aracı çalıştıramazsa' ölçütünün doğrudan kendisidir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Ayar bölümüne 'Şifreleme parolası' alt başlığı ekleyin. Parolanın nerede ve nasıl tanımlandığını kopyalanabilir bir kod bloğuyla gösterin; dosyaysa izinlerini de yazın. Bunun SSH parolasından ayrı bir şey olduğunu bir cümleyle belirtin. Zamanlama bölümüne cron altında parolanın araca nasıl ulaştığını ekleyin (yöntem ortam değişkeniyse cron'un oturum değişkenlerini görmediğini ve çözümünü yazın). Geri yükleme bölümüne `geri-yukle` için aynı parolanın gerektiğini ekleyin. Sorun giderme tablosundaki E3 satırını bu alt başlığa bağlayın.",
+          "location": "Ayar (yeni alt başlık), Zamanlama, Geri yükleme, Sorun giderme tablosu E3 satırı",
+          "author_input_needed": "Sürüm 2.4.0'da şifreleme parolası tam olarak nasıl tanımlanıyor (ortam değişkeni, parola dosyası ya da komut; adı ve yolu nedir) ve cron altında araca nasıl veriliyor?"
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Parola kaybolursa arşivlerin açılamayacağı ve parolanın sunucu dışında saklanması gerektiği söylenmiyor",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-2",
+          "B-6",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Yedeğe en çok gerek duyulan durumda kaynak sunucu kaybolmuştur. Parola yalnızca o sunucudaysa hedefteki sağlam arşivler açılamaz. Bu, 'bir arşivi açamazsa' ölçütüne ve veri kaybı durumlarının önceden bildirilmesi çıtasına aykırı. B-6'nın yeni sunucuda geri yükleme adımlarıyla ilgili yarısı I-011'de ele alındı.",
+        "oscillation": false,
+        "plan": {
+          "action": "I-001'de eklenecek parola alt başlığının hemen altına, ilk arşivden önce okunacak belirgin bir uyarı koyun: 'Parolayı bu sunucunun dışında da saklayın (örneğin bir parola yöneticisinde). Parola olmadan arşivler açılamaz; sunucu kaybolursa parola da kaybolur.' Aynı uyarıyı Geri yükleme bölümünde bir cümleyle yineleyin. Parola değiştirilirse eski arşivlerin hangi parolayla açıldığını da yazın.",
+          "location": "Ayar, parola alt başlığı; Geri yükleme bölümü",
+          "author_input_needed": "Parola değiştirildiğinde eski arşivler ne olur: eski parolayla mı açılır, yeniden mi şifrelenir? Parolasız kurtarma yolu var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "Örnek ayar dosyasında `hedef_klasor`, tabloda `hedef`: zorunlu anahtarın adı çelişiyor",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-3",
+          "B-2",
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "İki addan biri yanlış. Örneği kopyalayan okur, tablo doğruysa zorunlu anahtarı eksik bir dosyayla kalır ve araç çalışmaz.",
+        "oscillation": false,
+        "plan": {
+          "action": "Aracın gerçekten okuduğu anahtar adını doğrulayın; TOML örneğinde ve anahtar tablosunda birebir aynı adı kullanın. Doğru ad `hedef` ise örnek satırı `hedef = 'yedek@hedef.example:/yedek/web1'` biçimine (TOML'de çift tırnakla) getirin; doğru ad `hedef_klasor` ise tablo satırını düzeltin.",
+          "location": "Ayar bölümü, TOML örneği ve anahtar tablosu",
+          "author_input_needed": "Sürüm 2.4.0 hangi anahtar adını okuyor: `hedef` mi, `hedef_klasor` mu?"
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Crontab satırında dakika ve saat yer değiştirmiş (`2 30 * * *`)",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-4",
+          "B-4",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "Cron'da ilk alan dakika, ikinci alan saattir. Saat alanında 30 geçersizdir ve crontab satırı reddeder. Belgenin temel vaadi olan gecelik çalışma bu satırla kurulamaz.",
+        "oscillation": false,
+        "plan": {
+          "action": "Satırı `30 2 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1` olarak düzeltin. Altına bir cümle ekleyin: ilk gecenin sabahında `tail ~/arsivle.log` ve `arsivle listele` ile zamanlanmış çalışmanın arşiv ürettiğini denetleyin.",
+          "location": "Zamanlama bölümü, crontab kod bloğu",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Bildirim betiği yanlış çıkış kodunu denetliyor: arşiv alınamadığında e-posta gitmiyor",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-5",
+          "B-5",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Kullanım bölümüne göre `1` uyarıdır (arşiv alınmıştır), `2` hatadır. Betik yalnızca `1`i denetliyor. Arşiv alınamadığında sessiz kalıyor, alındığında ise 'arşiv alınamadı' başlıklı yanlış e-posta gönderiyor. Bu, 'yedek alındığını sanıp almamış olursa' ölçütünün doğrudan kendisidir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Betiği şöyle yeniden yazın: `arsivle al` satırının hemen ardına `kod=$?` koyun. `if [ \"$kod\" -eq 1 ]` dalında 'arsivle: uyarı, bazı dosyalar okunamadı' konulu e-posta gönderin. `elif [ \"$kod\" -ne 0 ]` dalında 'arsivle: arşiv alınamadı' konulu e-posta gönderin; böylece `2` ve öbür sıfır dışı kodlar (komutun bulunamaması dahil) yakalanır. Betiği `exit \"$kod\"` ile bitirin.",
+          "location": "Zamanlama bölümü, e-posta betiği",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "İlk kullanım adımlarında `arsivle hazirla` yok",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-6",
+          "B-3",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "Tabloya göre hedefteki klasörü ve kayıt dosyasını `hazirla` oluşturuyor, ama ilk çalıştırma bloğu doğrudan `arsivle al` ile başlıyor. Komutları sırayla kopyalayan okur hazırlanmamış bir hedefe arşiv göndermeye çalışır. C hakemi major dedi; kalite çıtası 'sırayla kopyalanınca çalışır' olduğu için kritik tutuldu. `al` hazırlığı kendiliğinden yapıyorsa sorun açıklığa iner, ama metin şu hâliyle bunu söylemiyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "İlk çalıştırma kod bloğunu `arsivle hazirla`, `arsivle al`, `arsivle listele` sırasıyla yazın. Üstüne şu bilgileri ekleyin: `hazirla` yalnızca bir kez, ilk arşivden önce çalıştırılır; hedefteki üst klasör (`/yedek`) `yedek` kullanıcısı için yazılabilir olmalıdır. İçinde arşiv bulunan bir hedefte `hazirla` yeniden çalıştırılırsa ne olduğunu bir cümleyle belirtin.",
+          "location": "Kullanım bölümü, 'İlk arşivi elle alıp sonucu görün' bloğu",
+          "author_input_needed": "`hazirla` ilk arşivden önce zorunlu mu, yoksa `al` hazırlığı kendisi mi yapıyor? Dolu bir hedefte `hazirla` yeniden çalıştırılırsa ne olur (zararsız mı, kayıt dosyasını sıfırlar mı)?"
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Disk alanı örneği on kat düşük: 30 × 2 GB, 6 GB değil 60 GB eder",
+        "severity": "major",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-7",
+          "B-7",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Aynı paragraftaki kurala göre sonuç 60 GB'tır. Bu sayıya göre yer ayıran okurun hedef diski birkaç gecede dolar ve yeni arşivler alınamaz. C hakemi kritik dedi; major tutuldu, çünkü disk dolması araç tarafından hata koduyla bildirilir ve I-005 düzeltilince okura e-postayla ulaşır.",
+        "oscillation": false,
+        "plan": {
+          "action": "Cümleyi şöyle düzeltin: 'Sıkıştırılmış hâli 2 GB olan bir site için 30 arşiv 60 GB tutar; yeni arşiv eskisi silinmeden önce yazıldığı için bir arşivlik yer daha ekleyin: toplam 62 GB.' Sitenin büyümesi için pay bırakılmasını bir cümleyle ekleyin. 'Saklama süresinin çarpımı' ifadesini I-008'de netleşecek birimle tutarlı yazın.",
+          "location": "Hedefte ne kadar yer gerekir? bölümü",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "`saklama` değerinin birimi ve silme kuralı belirsiz",
+        "severity": "major",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-8",
+          "B-10",
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "`saklama = 30` gün mü, arşiv sayısı mı belli değil. Metin bir yerde 'süresi dolan', başka yerde '30 arşiv' diyor. Bu ayar arşivlerin kalıcı silinmesini yönetiyor. Birim günse yedekleme aksadığında eldeki son arşivler de silinebilir; arşiv sayısıysa aynı gün elle alınan arşivler eski günleri düşürür. Okur bunu önceden bilmeli.",
+        "oscillation": false,
+        "plan": {
+          "action": "Tablo satırında birimi açıkça yazın (örneğin 'Arşivin kaç gün tutulacağı' ya da 'Hedefte tutulacak en çok arşiv sayısı'). Silmenin ne zaman yapıldığını (sonraki `arsivle al` sırasında, kalıcı olarak) ekleyin. Yeni arşiv alınamadığında ya da doğrulanamadığında eski arşivlerin silinip silinmediğini bir cümleyle belirtin. Yer hesabı bölümündeki ifadeyi aynı birimle yazın.",
+          "location": "Ayar bölümü, anahtar tablosu `saklama` satırı; Kullanım tablosu `arsivle al` satırı; yer hesabı bölümü",
+          "author_input_needed": "`saklama` değerinin birimi nedir (gün mü, arşiv sayısı mı)? `arsivle al` başarısız olduğunda (çıkış kodu 2) süresi dolan eski arşivler yine de siliniyor mu?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Kurulum ön koşulları yok: en düşük Python sürümü, `python3-venv`, hedef sunucu gereksinimleri",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-9",
+          "B-8",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Görev tanımı okurların bir bölümünün birkaç yıllık dağıtımlar kullandığını söylüyor. Bu sistemlerde `python3` aracın desteklediğinden eski olabilir. Debian ve Ubuntu'da `venv` ayrı bir pakettir, yoksa ilk komut hata verir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Kurulum bölümünün başına kısa bir 'Gereksinimler' listesi ekleyin: en düşük Python sürümü ve `python3 --version` ile denetimi; Debian/Ubuntu için `sudo apt install python3-venv`; hedef sunucuda gereken araçlar. Sistem Python'u eskiyse ne yapılacağını bir cümleyle yazın. Kurulum bloğunda `pip install arsivle` satırından önce `~/arsivle-ortam/bin/pip install --upgrade pip` adımını ekleyin.",
+          "location": "Kurulum bölümünün başı ve ilk kod bloğu",
+          "author_input_needed": "Sürüm 2.4.0'ın desteklediği en düşük Python sürümü nedir? Hedef sunucuda SSH dışında kurulu olması gereken bir şey var mı (örneğin `sha256sum` ya da aracın kendisi)?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Örnek `/etc` klasörünü arşivliyor ama aracın hangi kullanıcıyla çalışacağı söylenmiyor",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-10",
+          "B-9",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Bütün adımlar sıradan kullanıcıyla anlatılıyor. Bu kullanıcı `/etc/shadow` gibi dosyaları okuyamaz ve her gece W1 uyarısıyla eksik arşiv alınır. Okur root'a geçerse `~` yolları `/root`'a kayar; ayar dosyası ve SSH anahtarı bulunamaz. W1 satırı da çözüm vermiyor. İki hakemin sunduğu seçeneklerden, kopyalanan örneği kendi başına çalışır kılan yol seçildi: `/etc` örnekten çıkarılır, root kullanımı ayrı notta anlatılır.",
+        "oscillation": false,
+        "plan": {
+          "action": "Örnekteki `kaynaklar` satırından `/etc`yi çıkarın (örneğin yalnızca `/srv/site` kalsın). Kurulum bölümünün başına bir not ekleyin: araç, kaynak klasörlerin tümünü okuyabilen kullanıcıyla kurulmalı ve çalıştırılmalı; elle deneme ile cron aynı kullanıcıyla yapılmalı. `/etc` gibi sistem klasörleri arşivlenecekse kurulum, ayar dosyası (`/root/.config/arsivle/ayar.toml`), SSH anahtarı, parola ve `crontab -e` adımlarının tümü root olarak yapılmalı; sanal ortam da root'a ait bir yola (örneğin `/opt/arsivle-ortam`) kurulmalı. W1 satırına çözümü ekleyin: okunamayan dosyanın izinlerini düzeltin ya da aracı o dosyayı okuyabilen kullanıcıyla çalıştırın.",
+          "location": "Kurulum bölümünün başı; Ayar bölümü TOML örneği; Sorun giderme tablosu W1 satırı",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Kaynak sunucu kaybolduğunda yeni bir sunucuda geri yükleme adımları yok",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Geri yükleme yalnızca özgün sunucu ayaktayken anlatılıyor; asıl felaket durumu eksik. B-6'nın ikinci yarısı da bu kayda girer. Major tutuldu, çünkü adımlar kurulum adımlarının yinelenmesidir ve deneyimli okur çıkarabilir; asıl engel olan parola I-002'de kritik olarak ele alındı. A-11'in var olan dosyaların üzerine yazılmasıyla ilgili yarısı I-012'de.",
+        "oscillation": false,
+        "plan": {
+          "action": "Geri yükleme bölümüne 'Yeni bir sunucuda geri yükleme' alt başlığı ekleyip numaralı adımlarla yazın: aracı kurun; `ayar.toml` dosyasını aynı hedef değeriyle oluşturun; yeni sunucunun SSH anahtarını hedefe ekleyin; sakladığınız parolayı tanımlayın; `arsivle listele` ve `arsivle geri-yukle` komutlarını çalıştırın. Bu durumda `hazirla` çalıştırılıp çalıştırılmayacağını açıkça belirtin.",
+          "location": "Geri yükleme bölümü, yeni alt başlık",
+          "author_input_needed": "Yeni bir sunucudan var olan hedefe bağlanırken `arsivle hazirla` yeniden çalıştırılmalı mı, yoksa çalıştırılmamalı mı (var olan kayıt dosyasına zarar verir mi)?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Geri yüklemede var olan dosyalara ne olduğu ve hedef klasör koşulları belirtilmemiş",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "B-12",
+          "C-14"
+        ],
+        "decision": "kabul",
+        "rationale": "Hedef klasörde aynı adlı dosyalar varsa üzerine yazılıp yazılmadığı belli değil. Arşiv tam yolla açıldığı için `/` üzerine açmak canlı dosyaları ezebilir; bu, önceden bildirilmesi gereken bir veri kaybı durumu. Örnekteki `/srv/geri` yolu da sıradan kullanıcı için yazılabilir olmayabilir. A-11'in üzerine yazma ve izinlerle ilgili yarısı bu kayda girer. B-12'nin aynı gün alınan arşivlerle ilgili bölümü I-013'te.",
+        "oscillation": false,
+        "plan": {
+          "action": "Komut bloğundan önce şunları ekleyin: hedef klasörde aynı adlı dosya varsa aracın ne yaptığı (üzerine yazar, atlar ya da durur); dosya sahipliği ve izinlerin korunup korunmadığı; hedef klasörün önceden var olması gerekip gerekmediği. Belirgin bir uyarıyla arşivin doğrudan `/` üzerine açılmamasını, önce boş ve ayrı bir klasöre açılıp dosyalar denetlendikten sonra yerine taşınmasını önerin. Örneği çalıştıran kullanıcının yazabildiği bir klasörle verin (örneğin `mkdir -p ~/geri` ve ardından `arsivle geri-yukle <tarih> ~/geri`); yol örneğini buna göre güncelleyin.",
+          "location": "Geri yükleme bölümü, kod bloğu ve çevresi",
+          "author_input_needed": "`geri-yukle` hedefte aynı adlı dosya bulursa ne yapar? Hedef klasör yoksa kendisi oluşturur mu? Dosya sahipliği ve izinler geri yüklenir mi (root gerekir mi)?"
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "`geri-yukle <tarih>`: aynı gün birden çok arşiv ve örnekteki sabit tarih",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-15",
+          "C-15"
+        ],
+        "decision": "kabul",
+        "rationale": "Belgenin kendi akışı aynı gün iki arşiv üretebiliyor (elle alınan ilk arşiv ve gecelik arşiv); hangisinin açılacağı ya da ikincisinin ilkini ezip ezmediği belli değil. Örnekteki `2027-03-01` tarihi okurun hedefinde bulunmayabilir. B-12'nin üçüncü maddesi de bu kayda girer. C hakemi major dedi; minor yapıldı, çünkü aracın çalışmasını engellemiyor ve tek cümleyle gideriliyor. Silme kuralıyla etkileşimi I-008'de ele alındı.",
+        "oscillation": false,
+        "plan": {
+          "action": "Geri yükleme bloğunun altına şu cümleyi ekleyin: 'Tarihi, `arsivle listele` çıktısındaki bir tarihle değiştirin.' Kısa bir örnek `listele` çıktısı ile ona karşılık gelen `geri-yukle` komutunu birlikte verin. Kullanım tablosundaki `geri-yukle` satırına, aynı gün birden çok arşiv alındığında nasıl saklandığını ve hangisinin açıldığını bir cümleyle ekleyin.",
+          "location": "Geri yükleme bölümü; Kullanım tablosu `geri-yukle` satırı",
+          "author_input_needed": "Aynı gün ikinci kez `arsivle al` çalıştırılırsa ne olur (öncekinin üzerine mi yazılır, ayrı mı saklanır) ve `geri-yukle <tarih>` hangisini açar? `arsivle listele` çıktısı gerçekte nasıl görünüyor?"
+        }
+      },
+      {
+        "ledger_id": "I-014",
+        "is_new": true,
+        "title": "SSH anahtarı cron altında etkileşimsiz çalışmayabilir: anahtar parolası ve `known_hosts`",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-12",
+          "B-11",
+          "C-12"
+        ],
+        "decision": "kabul",
+        "rationale": "`ssh-keygen` varsayılan olarak anahtar parolası sorar. Okur parola koyarsa elle deneme ssh-agent sayesinde çalışır, gece cron'da ise E5 ile başarısız olur. E5 satırındaki 'parola soruyorsa anahtar eklenmemiştir' tanısı da eksik. A hakemi minor dedi; major yapıldı, çünkü elle deneme başarılıyken gecelik yedeğin alınmaması 'yedek alındığını sanıp almamış olursa' ölçütüne götürür.",
+        "oscillation": false,
+        "plan": {
+          "action": "Kurulum bölümündeki SSH paragrafına şunları ekleyin: cron'un kullanacağı anahtarın parolası boş olmalıdır (ssh-agent cron altında yoktur). Bağlantıyı `ssh -o BatchMode=yes yedek@hedef.example true` ile sınayın; bu komut soru sormadan ve hatasız bitmiyorsa gecelik çalışma da başarısız olur. İlk bağlantıda sunucu parmak izini onaylamak için bir kez elle bağlanın. Sorun giderme tablosundaki E5 satırını aynı sınama komutuyla güncelleyin ve olası nedenleri ayırın: anahtar hedefe eklenmemiş, anahtar parolalı, sunucu parmak izi onaylanmamış.",
+          "location": "Kurulum bölümü, SSH paragrafı; Sorun giderme tablosu E5 satırı",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-015",
+        "is_new": true,
+        "title": "Bildirim betiğinin nasıl kurulacağı ve `mail` ön koşulu yazmıyor",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-13",
+          "B-13",
+          "C-13"
+        ],
+        "decision": "kabul",
+        "rationale": "Betiğin nereye kaydedileceği, çalıştırılabilir yapılması ve crontab satırının betiği çağıracak biçimde değişmesi gerektiği söylenmiyor. Daha önemlisi, `mail` komutu ve çalışan bir posta gönderimi birçok sunucuda yoktur; yoksa bildirim sessizce gitmez. İki hakem minor dedi; major yapıldı, çünkü sessiz kalan bildirim okuru yedeğin alındığına inandırır. Dosya kaydetme ve `chmod` bölümü tek başına minor olurdu.",
+        "oscillation": false,
+        "plan": {
+          "action": "Betikten önce dosya yolunu verin (örneğin `~/arsivle-gece.sh`) ve `chmod +x ~/arsivle-gece.sh` komutunu ekleyin. Önceki crontab satırının şununla değiştirileceğini açıkça yazın: `30 2 * * * \"$HOME/arsivle-gece.sh\"`. `sistem@ornek.example` adresinin okurun kendi adresiyle değiştirilmesi gerektiğini belirtin. `mail` komutunun ve çalışan bir posta gönderiminin gerektiğini yazın. Bir deneme komutu verin: `echo deneme | mail -s 'arsivle deneme' adresiniz`; e-posta gelmiyorsa bildirim de gelmez.",
+          "location": "Zamanlama bölümü, betiğin öncesi ve sonrası",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-016",
+        "is_new": true,
+        "title": "Ayar dosyasını ve klasörünü okurun oluşturması gerektiği söylenmiyor",
+        "severity": "minor",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-14",
+          "B-14",
+          "C-16"
+        ],
+        "decision": "kabul",
+        "rationale": "'Konumundadır' ifadesi dosyanın zaten var olduğu izlenimini veriyor. Yeni bir sunucuda `~/.config/arsivle` klasörü yoktur ve sonraki `chmod 600` adımı hata verir. Okur bunu kolayca çözer, ama kalite çıtası komutların sırayla çalışmasını istiyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Ayar bölümünün ilk cümlesini 'Ayar dosyasını siz oluşturursunuz' biçiminde değiştirin. TOML örneğinden önce `mkdir -p ~/.config/arsivle` komutunu verin. Örneğin `~/.config/arsivle/ayar.toml` dosyasına kaydedileceğini açıkça yazın.",
+          "location": "Ayar bölümü, ilk cümle ve TOML örneğinin öncesi",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-017",
+        "is_new": true,
+        "title": "İlk arşiv denemesinde sonucun nasıl doğrulanacağı gösterilmiyor",
+        "severity": "minor",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "`arsivle listele` çalışınca `al` komutunun çıkış kodu artık okunamaz; listede bir arşiv görmek de son çalışmanın eksiksiz olduğunu kanıtlamaz. Hakem major dedi; minor yapıldı, çünkü elle çalıştırmada E ve W iletileri uçbirimde görünür ve okur bunları fark eder. Yine de doğrulama adımı okurun 'yedek alındı' kanısını sağlamlaştırır.",
+        "oscillation": false,
+        "plan": {
+          "action": "İlk çalıştırma bloğunda `arsivle al` satırının ardına `echo \"çıkış kodu: $?\"` ekleyin. Çıkış kodları cümlesini bloğun hemen altında tutun ve her kod için ne yapılacağını yazın: `0` ise devam edin; `1` ise çıktıdaki W1 satırlarında adı geçen dosyaların izinlerini düzeltin; `2` ise Sorun giderme bölümüne bakın. `listele` çıktısında bugünün tarihli arşivin göründüğünü denetlemeyi ve ilk arşivi bir kez deneme amaçlı geri yüklemeyi (Geri yükleme bölümüne bağlantıyla) önerin.",
+          "location": "Kullanım bölümü, ilk çalıştırma bloğu ve çıkış kodları cümlesi",
+          "author_input_needed": null
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakem de büyük revizyon istedi ve bulguları büyük ölçüde örtüşüyor: 45 bulgu 17 kayıtta toplandı, hepsi kabul edildi. Altısı kritik: parolanın nasıl tanımlanacağı ve kaybı, `hedef`/`hedef_klasor` çelişkisi, geçersiz cron satırı, yanlış çıkış kodunu denetleyen bildirim betiği ve eksik `arsivle hazirla` adımı. Dokuz kayıt aracın gerçek davranışına dair sizden bilgi bekliyor (parola yöntemi ve parola değişikliği, anahtar adı, `hazirla` zorunluluğu ve yeni sunucudaki davranışı, `saklama` birimi, en düşük Python sürümü, geri yüklemede çakışma, aynı gün alınan arşivler); bunları yanıtlamadan ilgili bölümler doğru yazılamaz."
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor olayın genel akışını ve hata gören kullanıcı sayısını aktarıyor. Ancak kesinti süresinde, teknik nedenin açıklanmasında ve erişilebilirlik hesabında ciddi tutarsızlıklar var. Başvuruların akıbeti, sürümü geri almanın neden işe yaramadığı ve kalıcı düzeltmeye kadar nöbetçilerin nasıl hareket edeceği belirsiz. Yönetimin ve nöbetçi mühendislerin rapora güvenerek karar verebilmesi için bu sorunlar giderilmeli.",
+  "strengths": [
+    "Zaman çizelgesi, yayından hizmetin normale dönmesine kadar başlıca müdahaleleri saatleriyle gösteriyor.",
+    "Hata gören kullanıcı sayısı, toplam kullanıcı sayısı ve verilen %80 oranı birbiriyle tutarlı.",
+    "Bağlantı havuzunun işlevi yazılımcı olmayan okurlar için anlaşılır biçimde tanımlanmış.",
+    "Önlem tablosunda sorumlu ekiplerin ve hedef tarihlerin belirtilmesi işlerin izlenmesini kolaylaştırıyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Özet ve Zaman çizelgesi",
+      "quote": "9 Kasım 2026 Pazartesi sabahı çevrimiçi başvuru sistemi 2 saat 10 dakika boyunca çoğu kullanıcıya hata verdi. Kesinti, 4.7 sürümünün yayımlanmasıyla başladı ve bağlantı havuzunun boyu düzeltilince bitti.",
+      "problem": "İlk hataların görüldüğü 09.25 ile hata oranının normale döndüğü 12.15 arasında 2 saat 50 dakika var. Özette başlangıç ve bitiş olarak gösterilen yayın ile elle düzeltme arasında ise 2 saat 55 dakika var. Bildirilen 2 saat 10 dakika, alarm ile havuz sorununun saptanması arasındaki süreye karşılık geliyor.",
+      "suggestion": "Yayın, kullanıcı etkisinin başlaması, müdahale ve hizmetin düzelmesi zamanlarını ayırın. İlk hatadan normale dönüşe kadar geçen süre esas alınıyorsa özeti 2 saat 50 dakika olarak düzeltin. Başka bir ölçüm kullanılıyorsa başlangıç ve bitiş ölçütlerini açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Etkisi, erişilebilirlik hedefi",
+      "quote": "Hizmet hedefimiz aylık %99,9 erişilebilirliktir. Bu, 30 günlük bir ayda en çok 7 saat 12 dakika kesinti demektir; kasım hedefi tutturuldu.",
+      "problem": "30 günlük ayın %0,1'i 43 dakika 12 saniyedir. 7 saat 12 dakika, %99 erişilebilirlik hedefine karşılık gelir. Kesintinin tamamı hesaba katılıyorsa özetteki süre bile izin verilen süreyi aşıyor. Ayrıca 11 Kasım tarihli raporda ayın tamamına ilişkin başarı ilan ediliyor.",
+      "suggestion": "İzin verilen kesinti süresini düzeltin. Kullanıcıların bir bölümünü etkileyen kesintilerin erişilebilirlik hesabına nasıl katıldığını açıklayın. Sürenin tamamı sayılıyorsa kasım hedefinin şimdiden kaçırıldığını belirtin. Farklı bir ölçüm kullanılıyorsa rapor tarihine kadarki sonucu dayanaklarıyla verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Neden oldu?",
+      "quote": "Havuz küçülünce sunucuların işlemcisi doldu ve istekler 30 saniye sonra zaman aşımına uğradı. Kesinti boyunca sunucularda işlemci kullanımı %35'i, bellek kullanımı %48'i geçmedi; veritabanı da yavaşlamadı.",
+      "problem": "İşlemcinin dolduğu iddiası, kullanımın %35'i geçmediği bilgisiyle çelişiyor. İsteklerin 30 saniye boyunca hangi kaynağı beklediği açıklanmıyor. Bu anlatım nöbetçileri yanlış kaynağı incelemeye yöneltebilir.",
+      "suggestion": "İşlemci ölçümlerini ve zaman aşımı kayıtlarını doğrulayın. Havuz doluluğu ile bağlantı bekleyen isteklerin kayıtlarını inceleyerek gecikmenin hangi aşamada oluştuğunu açıklayın. Doğrulanamayan nedenleri varsayım olarak belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Etkisi ve Alınacak önlemler",
+      "quote": "Kesinti sırasında sisteme girmeye çalışan 5.150 kullanıcıdan 4.120'si (%80) en az bir hata gördü.",
+      "problem": "En az bir hata görmek, başvurunun kaydedilip kaydedilmediğini göstermiyor. Kaç kişinin sonradan işlemini tamamladığı, kaç başvurunun kaydedilemediği ve veri kaybı olup olmadığı belirsiz. Yönetim etkilenen kullanıcılara ne olduğunu açıklayamıyor. Aralık için planlanan otomatik bildirim de bu olaydan etkilenenlere nasıl ulaşılacağını açıklamıyor.",
+      "suggestion": "Başvuru ve işlem kayıtlarından doğrulanabilen sonuçları kullanıcı ve başvuru sayılarını ayırarak verin. Sonucu bilinmeyen işlemleri, bunların nasıl araştırılacağını ve bu olaydan etkilenen kullanıcılara yönelik bildirim veya telafi planını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Neden oldu? ve Zaman çizelgesi",
+      "quote": "| 11.50 | Bağlantı havuzunun 5'e düşmüş olduğu görüldü |",
+      "problem": "Havuzun küçüldüğü saptanmış ancak 4.7 sürümündeki hangi değişikliğin değeri 50'den 5'e indirdiği açıklanmamış. Yanlış ayarın nasıl ortaya çıktığı ve yayından önce neden fark edilmediği bilinmeden önlemlerin aynı olayı engelleyip engellemeyeceği değerlendirilemiyor.",
+      "suggestion": "Sürümler arasındaki ayar değişikliklerini ve sunucuların fiilen kullandığı değerleri inceleyin. Yanlış değerin nasıl oluştuğunu, mevcut kontrollerden nasıl geçtiğini ve hangi önlemin bu yolu kapatacağını açıklayın. Henüz belirlenemeyen noktaları açık risk olarak kaydedin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Zaman çizelgesi, 10.05 ve Şu anki durum",
+      "quote": "| 10.05 | Sürüm 4.6'ya geri alındı; hatalar sürdü |",
+      "problem": "Kesintiden önce çalışan 4.6 sürümüne dönülmesine rağmen hataların neden sürdüğü açıklanmıyor. Aynı sürümün elle düzeltmeden sonra çalışması, geri alma işleminin hangi ayarları geri getirdiği sorusunu önemli kılıyor.",
+      "suggestion": "Geri alma işleminin uygulama sürümünü ve havuz ayarını nasıl etkilediğini ayrı ayrı açıklayın. Geri alma sonrasında hangi değerin kullanıldığını ve elle müdahalenin neyi değiştirdiğini kayıtlarla doğrulayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Şu anki durum",
+      "quote": "Beş sunucu 4.6 sürümüyle ve elle düzeltilmiş ayarla çalışıyor.",
+      "problem": "Elle düzeltilen ayarın yeniden başlatma veya yeni yayın sonrasında korunup korunmayacağı belirtilmemiş. Kalıcı düzeltme devreye girene kadar nöbetçilerin hangi göstergeleri izleyeceği, hangi durumda müdahale edeceği ve düzelmeyi nasıl doğrulayacağı da eksik.",
+      "suggestion": "Bugünden geçerli bir nöbetçi kontrol listesi ekleyin. Sunucu başına beklenen havuz değerini, ayarın kalıcılığını, bağlantı bekleme ve zaman aşımı göstergelerini, müdahale koşullarını, güvenli düzeltme adımlarını ve gerektiğinde çağrılacak ekibi belirtin. Varsa doğrulanmış müdahale rehberine bağlantı verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Alınacak önlemler, yük testi ve yayın takvimi",
+      "quote": "| 4.7.1 sürümünün deneme ortamında yük altında sınanması | Test ekibi | 20 Kasım |",
+      "problem": "4.7.1 sürümünün 16 Kasım'da bütün sunuculara yayımlanması, yük testinin ise 20 Kasım'da yapılması planlanıyor. Bu sırayla test, yayından önce düzeltmenin yük altında çalıştığını doğrulayamaz. Tek sunucudaki bir saatlik izlemenin ardından yayına devam etme ölçütleri de belirtilmemiş.",
+      "suggestion": "Yük testini canlı yayından önce tamamlayacak şekilde takvimi düzeltin ve yayın kararını test sonucuna bağlayın. İlk sunucuda hangi değerlerin izleneceğini, hangi durumda yayının durdurulacağını ve nasıl geri dönüleceğini yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Zaman çizelgesi, 10.20–11.50",
+      "quote": "| 10.20 | Veritabanı ekibi çağrıldı; veritabanında sorun bulunmadı |\n| 11.50 | Bağlantı havuzunun 5'e düşmüş olduğu görüldü |",
+      "problem": "Bu iki kayıt arasındaki 90 dakikada hangi incelemelerin yapıldığı ve havuz değerinin nasıl fark edildiği anlatılmıyor. Kesintinin neden bu kadar uzadığı ve benzer bir olayda teşhisin nasıl hızlandırılacağı anlaşılamıyor. Alarm penceresini kısaltmak, alarm sonrasındaki bu gecikmeyi tek başına açıklamıyor.",
+      "suggestion": "Teşhisi geciktiren etkenleri ve havuz sorununa götüren bulguyu zaman çizelgesine ekleyin. Aynı bulgunun sonraki olaylarda daha erken kontrol edilmesini sağlayacak adımı belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Alınacak önlemler, havuz boyu denetimi",
+      "quote": "Havuz boyu için alt sınır denetimi (20'nin altındaysa uygulama başlamaz)",
+      "problem": "Normal değer 50 iken 20 bağlantının beklenen yükü karşılayabileceğine ilişkin gerekçe verilmemiş. Ayrıca hatalı ayarla yeniden başlatılan sunucuların hizmete dönememesi riski açıklanmıyor. Önlemin hangi koşullarda kesintiyi engelleyeceği belirsiz.",
+      "suggestion": "Alt sınırın dayanağını yük testi veya kapasite ölçümleriyle açıklayın. Geçersiz ayar saptandığında çalışan sunucuların hizmet vermeyi nasıl sürdüreceğini ve yayının nasıl durdurulacağını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "Alınacak önlemler, giriş cümlesi ve tablo",
+      "quote": "Aşağıdaki beş önlem kararlaştırıldı:",
+      "problem": "Tabloda dört önlem var. Sonraki paragraftaki aşamalı yayının beşinci önlem olarak sayılıp sayılmadığı belirsiz.",
+      "suggestion": "Aşamalı yayın beşinci önlemse sorumlu ekibi ve tarihiyle tabloya ekleyin. Aksi hâlde eksik önlemi ekleyin veya girişteki sayıyı düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

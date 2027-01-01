@@ -1,0 +1,55 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin genel olarak amacına ulaşmakta ancak bazı kritik ve önemli eksiklikler ve çelişkiler içermektedir. Özellikle GPA kriterindeki çelişki ve değerlendirme kriterlerindeki eksiklikler büyük revizyon gerektirmektedir.",
+  "strengths": [
+    "Net ve yapılandırılmış bölümler",
+    "Detaylı belge listesi ve uygulama süreci",
+    "Aylık ödeme planı ve maliyet bilgisi"
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "doğruluk",
+      "location": "2. Kimler başvurabilir? / 8. Sık sorulanlar",
+      "quote": "2. Kimler başvurabilir? - Genel not ortalaması en az 2,50 olanlar\n8. Sık sorulanlar - Ortalamam 2,40. Başvurabilir miyim? Evet.",
+      "problem": "Eligibility kriterinde belirtilen 2,50 not ortalaması ile Sık Sorulanlarda yer alan 2,40 not ortalamasıyla başvurabilme imkanı çelişmektedir.",
+      "suggestion": "Sık sorulanlarda yer alan 2,40 not ortalamasına yönelik yanıt silinip, 2,50 kriteri doğrultusunda revizyon yapılmalıdır.",
+      "confidence": "yuksek",
+      "quote_verified": false
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "5. Değerlendirme",
+      "quote": "5. Değerlendirme - Ailenin gelir durumu: en çok 50 puan\nGenel not ortalaması: en çok 30 puan",
+      "problem": "Değerlendirme kriterlerinde toplam puanın 80 olduğu ancak toplamın 100 olduğu belirtilmiştir. Bu tutarsızlık, değerlendirme sürecinin şeffaflığını etkilemektedir.",
+      "suggestion": "Değerlendirme kriterlerindeki puan dağılımının toplam 100'e ulaşması için ek kriterlerin (örneğin staj süresi, referanslar) eklenmesi önerilir.",
+      "confidence": "orta",
+      "quote_verified": false
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "7. Ödeme",
+      "quote": "7. Ödeme - İlk ödeme: 14 Mayıs Cuma",
+      "problem": "Başvuru tarihi 5-16 Nisan 2027 arasıdır ancak ilk ödeme 14 Mayıs'ta gerçekleşmektedir. Bu tarihlerin mantığı açıklanmamıştır.",
+      "suggestion": "İlk ödeme tarihinin neden 14 Mayıs'ta olduğu açıklanmalıdır.",
+      "confidence": "orta",
+      "quote_verified": false
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "3. Gerekli belgeler",
+      "quote": "3. Gerekli belgeler - Geri ödeme taahhütnamesi (form ekinde; imzalanıp taranır)",
+      "problem": "Geri ödeme taahhütnamesi formunun içeriği ve ne zaman imzalanması gerektiği açıklanmamıştır.",
+      "suggestion": "Geri ödeme taahhütnamesi formunun detayları ve imza süreci eklenmelidir.",
+      "confidence": "dusuk",
+      "quote_verified": false
+    }
+  ]
+}

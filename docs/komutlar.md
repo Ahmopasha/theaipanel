@@ -114,13 +114,13 @@ seçenekler:
 theaipanel setup — kurulu yapay zekâ araçlarına göre rolleri seçip ayar dosyasını yazar
 ====================================================================================================
 
-kullanım: theaipanel setup [-h] [--preset {economy,balanced,thorough}] [--yes] [--force]
+kullanım: theaipanel setup [-h] [--preset {single,economy,balanced,thorough}] [--yes] [--force]
 
 seçenekler:
   -h, --help            bu yardımı gösterir
-  --preset {economy,balanced,thorough}
-                        hazır ayar: economy (az kullanım), balanced (dengeli), thorough (titiz). Verilmezse:
-                        balanced
+  --preset {single,economy,balanced,thorough}
+                        hazır ayar: single (tek hakem; kısa ve basit metinler), economy (az kullanım),
+                        balanced (dengeli), thorough (titiz). Verilmezse: balanced
   --yes                 soru sormadan önerilen seçimleri kullanır
   --force               ayar dosyası varsa yedeğini alıp üzerine yazar
 

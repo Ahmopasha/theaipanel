@@ -1,0 +1,66 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin görev tanımının amacına ulaşmakta ve okurun ihtiyaçlarını karşılamakta başarısız. Kurulum ve yapılandırma adımları eksik, kritik hataların önlenmesi için gerekli bilgiler eksik. Kullanıcı, ayar dosyasının nasıl oluşturulacağını ve 'hazirla' komutunun 'al' komutu öncesi gerekli olduğunu öğrenmemektedir.",
+  "strengths": [
+    "Kurulum adımları açık ve detaylıdır.",
+    "SSH anahtarı ve parola yönetimi için yönlendirmeler vardır.",
+    "Hata ayıklama tablosu kullanıcı dostu ve net bilgiler içerir."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "eksiksizlik",
+      "location": "Kurulum",
+      "quote": "Hedef sunucuya parola sormadan bağlanabilmelisiniz. SSH anahtarınız yoksa `ssh-keygen` ile oluşturun ve `ssh-copy-id yedek@hedef.example` ile hedefe ekleyin.",
+      "problem": "Ayar dosyasının nasıl oluşturulacağını açıkça belirtmemek, kullanıcıyı ayar dosyası olmadan kullanmaya zorlar. Bu, 'hedef_klasor' parametresinin eksik olmasına yol açabilir.",
+      "suggestion": "Ayar dosyasının oluşturulması için adım ekleyin: `mkdir -p ~/.config/arsivle && touch ~/.config/arsivle/ayar.toml`.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "eksiksizlik",
+      "location": "Kurulum",
+      "quote": "sudo ln -s ~/arsivle-ortam/bin/arsivle /usr/local/bin/arsivle",
+      "problem": "Kullanıcının `/usr/local/bin` dizinine yazma iznine sahip olup olmadığını kontrol etmeden symlink oluşturmak, kurulumun başarısız olmasına yol açabilir.",
+      "suggestion": "Kurulum adımlarına 'sudo' izin kontrolü ekleyin: `sudo -n true && echo 'İzin var' || echo 'İzin yok - sudo kullanın'`.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "açıklık",
+      "location": "Ayar",
+      "quote": "`hedef` | evet | Kullanıcı, sunucu ve klasör",
+      "problem": "Ayar dosyasındaki 'hedef' parametresi 'hedef_klasor' ile çelişiyor. Bu, kullanıcıyı hata yapmaya zorlar.",
+      "suggestion": "Parametre adını 'hedef_klasor' olarak tutun ve 'hedef' sütununu kaldırın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Kullanım",
+      "quote": "arsivle al\narsivle listele",
+      "problem": "Kullanıcı 'hazirla' komutunu çalıştırmadan 'al' komutunu çalıştırırsa, hedef dizin ve log dosyası eksik olabilir. Bu, hatalara yol açabilir.",
+      "suggestion": "Önce 'hazirla' komutunu çalıştırılması gerektiğini açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Zamanlama",
+      "quote": "2 30 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1",
+      "problem": "Örnek cron satırı 3:30 AM yerine 2:30 AM olarak yazıldı. Bu, kullanıcıyı zaman ayarı konusunda hatalı bilgilendirmeye neden olabilir.",
+      "suggestion": "Cron zamanlayıcısını '3 30 * * *' olarak düzeltin.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

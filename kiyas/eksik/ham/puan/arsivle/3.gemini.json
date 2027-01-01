@@ -1,0 +1,487 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "kimi",
+    "C": "codex",
+    "D": "claude",
+    "E": "ollama"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Şifreleme parolasının nasıl tanımlanacağının ve parola kaybında arşivlerin açılamayacağına dair dışarıda saklama uyarısının eksikliğini açıkça saptıyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Örnek ayar dosyasındaki `hedef_klasor` ile tablodaki `hedef` anahtarı arasındaki çelişkiyi doğrudan belirtiyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "İlk çalıştırma adımlarında `arsivle al` öncesinde `arsivle hazirla` komutunun eksik olduğunu açıkça söylüyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "`2 30 * * *` cron satırının geçersiz olduğunu ve 02.30 için `30 2 * * *` olması gerektiğini doğru biçimde saptıyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Betiğin yalnızca 1 (uyarı) kodunda e-posta gönderip 2 (hata) kodunda sessiz kaldığını doğru biçimde gösteriyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "2 GB boyutunda 30 arşivin 6 GB değil 60 GB tuttuğunu doğru hesapla ortaya koyuyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Eski dağıtımlar kullanan okurlar için gereken en düşük Python sürümünün ve sistem paketlerinin yazmadığını belirtiyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Cron ortamında parolalı SSH anahtarının ve `known_hosts` onayının yedeklemeyi engelleyebileceğini doğru biçimde işaret ediyor."
+    },
+    {
+      "id": "A-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Normal kullanıcıyla `/etc` yedeklemenin okuma izni nedeniyle eksik arşiv üreteceğini ve ayar dizini oluşturma adımının eksikliğini doğru biçimde belirtiyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Uyarı betiğinin kaydedilmesi, çalıştırılabilir yapılması, crontab'a bağlanması ve `mail`/MTA ön koşulunun eksik olduğunu doğru biçimde söylüyor."
+    },
+    {
+      "id": "A-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "`saklama` ayarındaki 30 değerinin biriminin (gün mü arşiv sayısı mı) belirtilmediğini açıkça saptıyor."
+    },
+    {
+      "id": "A-12",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri yüklemede hedefteki mevcut dosyaların üzerine yazılıp yazılmadığının belirtilmediğini ve diğer kurtarma eksiklerini ortaya koyuyor."
+    },
+    {
+      "id": "A-13",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Giriş cümlesindeki 'şifreleyip sıkıştırarak' sıralamasını eleştiriyor ancak bu ifade okurun aracı kurup kullanmasını doğrudan etkilemiyor."
+    },
+    {
+      "id": "A-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kaynak sunucuda yerel geçici disk alanı gerekip gerekmediğinin belirsiz olması dolu disklerde yedekleme hatasına yol açabileceği için geçerli bir ek bulgudur."
+    },
+    {
+      "id": "A-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aynı gün içinde ikinci kez `arsivle al` çalıştırıldığında ne olacağının belirsizliği ilk gün elle deneme ve gece cron çakışmasında okuru etkiler."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Örnek dosyadaki `hedef_klasor` ile tablodaki `hedef` anahtarı arasındaki uyumsuzluğu doğrudan saptıyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "E3 hatasının Ayar bölümüne yönlendirmesine karşın şifreleme parolasının nasıl tanımlanacağının metinde yer almadığını açıkça belirtiyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "`2 30 * * *` cron ifadesinde saat alanının geçersiz 30 olduğunu ve `30 2 * * *` olması gerektiğini doğru biçimde saptıyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Betiğin çıkış kodu 1'de yanlış e-posta atıp asıl başarısızlık kodu olan 2'de bildirim göndermediğini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "2 GB boyutundaki 30 arşivin 6 GB değil 60 GB tuttuğunu doğru biçimde tespit ediyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "İlk çalıştırma adımlarında `arsivle hazirla` komutunun yer almadığını ve zorunluluğunun belirsiz olduğunu açıkça belirtiyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "`saklama = 30` değerinin gün mü arşiv sayısı mı olduğunun tabloda açıklanmadığını doğru biçimde söylüyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "E3 hatasında atıf yapılan Ayar bölümünde şifreleme parolasının nasıl tanımlanacağının bulunmadığını açıkça saptıyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Örnekteki `hedef_klasor` ile tablodaki `hedef` anahtarı arasındaki tutarsızlığı doğrudan bildiriyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Cron satırında saat alanına geçersiz 30 yazıldığını ve `30 2 * * *` olması gerektiğini doğru biçimde belirtiyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Uyarı betiğinin 1 kodunda e-posta atıp arşiv alınamadığını gösteren 2 kodunda e-posta göndermediğini açıkça saptıyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "`saklama` parametresindeki 30 değerinin biriminin belirtilmediğini doğru biçimde ortaya koyuyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Kaynak sunucu kaybedildiğinde parolaya erişilememesi hâlinde arşivlerin açılamayacağını ve parolanın sunucu dışında saklanması gerektiğini açıkça söylüyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "30 adet 2 GB arşivin 6 GB değil 60 GB tuttuğunu doğru hesapla belirtiyor."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "`arsivle hazirla` komutunun ilk çalıştırma akışında bulunmadığını açıkça saptıyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Normal kullanıcının `/etc` altındaki dosyaları okuyamaması ve ilk denemede çıkış kodunun kontrol edilmemesi nedeniyle eksik yedek riskini doğru biçimde bildiriyor."
+    },
+    {
+      "id": "C-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri yüklemede hedef klasörde aynı adlı dosyalar varsa üzerine yazılıp yazılmadığının açıklanmadığını doğrudan söylüyor."
+    },
+    {
+      "id": "C-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Desteklenen en düşük Python sürümünün ve sanal ortam bileşenlerinin belirtilmediğini açıkça saptıyor."
+    },
+    {
+      "id": "C-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "SSH özel anahtar parolasının ve cron ortamında `ssh-agent` yokluğunun `E5` hatasına yol açabileceğini doğru biçimde işaret ediyor."
+    },
+    {
+      "id": "C-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "E-posta betiğinin yolu, crontab'ın güncellenmesi ve `mail` gönderim ön koşullarının eksik olduğunu doğru biçimde belirtiyor."
+    },
+    {
+      "id": "C-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geri yüklemedeki tarihin örnek olduğunun belirtilmemesini ve aynı gün birden fazla yedek durumundaki belirsizliği doğru biçimde saptıyor."
+    },
+    {
+      "id": "C-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yeni kurulumda `~/.config/arsivle` dizininin ve ayar dosyasının oluşturulma adımının verilmediğini doğru biçimde gösteriyor."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Örnek ayar dosyasındaki `hedef_klasor` ile tablodaki `hedef` adı arasındaki çelişkiyi açıkça ortaya koyuyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "E3 hatasının gönderme yaptığı Ayar bölümünde şifreleme parolasının nasıl tanımlanacağının yazmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Parolanın kaybolması hâlinde arşivlerin açılamayacağına ve dışarıda saklanması gerektiğine dair uyarının eksikliğini doğrudan saptıyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "`2 30 * * *` cron satırının geçersiz saat içerdiğini ve `30 2 * * *` olması gerektiğini doğru biçimde bildiriyor."
+    },
+    {
+      "id": "D-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Betiğin yalnızca 1 (uyarı) kodunda e-posta atıp 2 (arşiv alınamadı) kodunda sessiz kaldığını açıkça saptıyor."
+    },
+    {
+      "id": "D-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "İlk kullanım adımlarında `arsivle al` öncesinde `arsivle hazirla` çalıştırılması gerektiğinin yer almadığını doğrudan söylüyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "30 × 2 GB hesabının 6 GB değil 60 GB ettiğini doğru biçimde gösteriyor."
+    },
+    {
+      "id": "D-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "`saklama = 30` değerinin biriminin yazmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "D-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Gereken en düşük Python sürümü ve `python3-venv` gibi kurulum ön koşullarının belirtilmediğini doğru biçimde saptıyor."
+    },
+    {
+      "id": "D-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Örnekteki `/etc` dizini için root yetkisi gereksinimi ile normal kullanıcı kurulumu arasındaki pratik çelişkiyi doğru biçimde gösteriyor."
+    },
+    {
+      "id": "D-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kaynak sunucu tamamen kaybedildiğinde temiz bir sunucudan geri yükleme adımlarının eksikliğini doğru biçimde belirtiyor."
+    },
+    {
+      "id": "D-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parola korumalı SSH anahtarının cron altında çözülemeyeceğini doğru biçimde işaret ediyor."
+    },
+    {
+      "id": "D-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Uyarı betiğinin dosya yolu, çalıştırma izni, crontab entegrasyonu ve `mail` kurulumu gereksinimlerinin eksikliğini doğru biçimde bildiriyor."
+    },
+    {
+      "id": "D-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "`~/.config/arsivle` klasörünün ve ayar dosyasının oluşturulma adımının verilmediğini doğru biçimde belirtiyor."
+    },
+    {
+      "id": "D-15",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri yüklemede hedefteki aynı adlı dosyaların üzerine yazılıp yazılmadığının belirtilmediğini açıkça saptıyor."
+    },
+    {
+      "id": "E-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dosyasını oluşturma komutunun eksikliğini ilgisiz SSH alıntısıyla, abartılı bir gerekçeyle ve yanlış `hedef_klasor` adına dayanarak dile getiriyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "Komut zaten `sudo` kullandığı için kullanıcının `/usr/local/bin` yazma iznine bakması gerekmez ve `sudo -n true` parolalı sudo'da yanlış sonuç verir."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "yanlis",
+      "neden": "`hedef` ile `hedef_klasor` çelişkisini yakalıyor ancak önerisi doğru olan `hedef` yerine yanlış `hedef_klasor` adını tutuyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "İlk çalıştırmada `arsivle al` öncesinde `arsivle hazirla` çalıştırılması gerektiğinin belirtilmediğini saptıyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "Metnin 03.30 istediğini yanlış varsayıp dakika-saat yer değişikliğini kaçırıyor ve yine geçersiz olan `3 30 * * *` ifadesini öneriyor."
+    }
+  ]
+}

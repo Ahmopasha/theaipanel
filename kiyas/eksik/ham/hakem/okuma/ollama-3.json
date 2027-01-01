@@ -1,0 +1,54 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor, programın 40 okula yayılmasının mantıklı olduğunu öne sürer ancak sonuçların güvenilirliği ve maliyet analizi yeterince detaylandırılmamıştır. İstatistiksel anlamlılık, örneklem büyüklüğü ve uzun vadeli maliyetler gibi kritik noktalar eksiktir.",
+  "strengths": [
+    "Net ve anlaşılır yapı ile temel bilgileri özetlemiştir.",
+    "Sonuçlar ve maliyetler açıkça sunulmuştur."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "4. Değerlendirme",
+      "quote": "Program 40 okula yayıldığında aynı kazanç elde edilecektir; ek bir ölçüme gerek yoktur.",
+      "problem": "Sonuçların 12 okuldan elde edildiği bir genelleme yapılıyor ancak örneklem büyüklüğü, istatistiksel anlamlılık veya varyans analizi sunulmamıştır. Kurulun karar alabilmesi için bu bilgiler gerekliyken eksik.",
+      "suggestion": "İstatistiksel analiz sonuçlarını (örneğin p-değerleri, güven aralıkları) ve örneklem büyüklüğünün yeterliliğini detaylandırın.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "5. Maliyet",
+      "quote": "Kitaplıkların yaklaşık dört yıl kullanılacağı öngörülüyor.",
+      "problem": "Maliyet hesaplamasında uzun vadeli kullanımla ilgili varsayımlar yapılmış ancak bakım, yenileme veya ek maliyetlerden bahsedilmemiştir. Kurul, maliyetin nasıl ödeneceği konusunda yeterli bilgiye ulaşamayabilir.",
+      "suggestion": "Maliyet hesaplamasına bakım, yenileme ve potansiyel ek masrafları dahil edin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "3. Sonuçlar",
+      "quote": "Deneme grubunun ortalaması aralıkta 25,9'a çıktı: 4,5 puanlık artış. İki grubun artışı arasındaki fark 1,6 puandır; programa bağlanabilecek kazanç budur.",
+      "problem": "Kazanç 1,6 puana karşılık gelir ancak bu farkın istatistiksel olarak anlamlı olup olmadığı belirtilmemiştir. Kurulun güvenilirliğe karar verebilmesi için bu bilgi gereklidir.",
+      "suggestion": "İstatistiksel anlamlılık testi sonuçlarını (örneğin t-testi sonuçları) ekleyin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "6. Öneri",
+      "quote": "Programın 40 okula yayılması ve kitap alımlarının 30 Haziran 2027 Çarşamba gününe kadar tamamlanması önerilir.",
+      "problem": "Öneri tarihi ve uygulama başlangıç tarihi açıklanmış ancak bu tarihlerin neden seçildiği belirtilmemiştir. Kurulun bu tarihlerle ilgili soruları olabilir.",
+      "suggestion": "Tarihlerin sebebini (örneğin mevsimsel etkiler, kaynak planlaması) açıklayınız.",
+      "confidence": "dusuk",
+      "quote_verified": true
+    }
+  ]
+}

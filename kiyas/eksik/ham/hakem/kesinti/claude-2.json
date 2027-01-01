@@ -1,0 +1,133 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor düzenli ve okunaklı, ancak görev tanımındaki başarısızlık ölçütlerinin üçüne de takılıyor. Kesinti süresi, işlemci kullanımı ve önlem sayısı metnin kendi verileriyle çelişiyor. Erişilebilirlik hesabı yanlış olduğu için yönetime kaçırılmış bir hedef tutturulmuş gibi bildiriliyor. Havuzun neden 5'e düştüğü ve geri almanın neden işe yaramadığı açıklanmıyor. Kaydedilemeyen başvuruların akıbeti belirtilmiyor. 4.7.1'in yük sınaması yayımdan sonraya konmuş ve nöbetçi mühendislere bugün neye dikkat edecekleri söylenmiyor.",
+  "strengths": [
+    "Zaman çizelgesi, başarısız geri alma denemesini de içererek olayın akışını saat saat izletiyor.",
+    "Bağlantı havuzu kavramı ve kapasite hesabı (5 × 50 = 250, sınır 300) yazılımcı olmayan okurun izleyebileceği biçimde verilmiş.",
+    "Etki somut sayılarla anlatılmış; 5.150 kullanıcıdan 4.120'si için verilen %80 oranı doğru ve etkilenmeyen hizmetler belirtilmiş.",
+    "Önlemler sorumlu ekip ve tarihle verilmiş; kişiler hedef alınmamış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "dogruluk",
+      "location": "Etkisi, 2. paragraf",
+      "quote": "Bu, 30 günlük bir ayda en çok 7 saat 12 dakika kesinti demektir; kasım hedefi tutturuldu.",
+      "problem": "Hesap yanlış. 30 gün 43.200 dakikadır; %99,9 erişilebilirlik en çok yaklaşık 43 dakika kesintiye izin verir. 7 saat 12 dakika %99 hedefinin karşılığıdır. Raporun verdiği en kısa süre olan 2 saat 10 dakika bile bu sınırın yaklaşık üç katıdır, yani kasım hedefi kaçırılmıştır. Yönetim tam tersi bir sonuca yönlendiriliyor.",
+      "suggestion": "Cümleyi şöyle düzeltin: \"Bu, 30 günlük bir ayda en çok yaklaşık 43 dakika kesinti demektir; bu kesintiyle kasım hedefi aşıldı.\" Hedefin kaçırılmasının kurum içinde ya da sözleşmelerde bir sonucu varsa ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "tutarlilik",
+      "location": "Neden oldu?",
+      "quote": "Havuz küçülünce sunucuların işlemcisi doldu ve istekler 30 saniye sonra zaman aşımına uğradı.",
+      "problem": "Hemen sonraki cümle, işlemci kullanımının kesinti boyunca %35'i geçmediğini söylüyor; iki ifade birlikte doğru olamaz. Verilen ölçümler, isteklerin işlemci yüzünden değil, boş bağlantı beklerken zaman aşımına uğradığını düşündürüyor. Nedeni anlatan cümle yanlış olunca yönetim olayı yanlış anlar, nöbetçi mühendis de benzer bir olayda yanlış göstergeye bakar.",
+      "suggestion": "Mekanizmayı ölçümlerle uyumlu yazın: \"Havuz 5 bağlantıya düşünce istekler boş bağlantı beklemeye başladı ve 30 saniye sonra zaman aşımına uğradı.\" Ardından işlemci, bellek ve veritabanı değerlerinin normal kaldığını, bu yüzden sorunun bu göstergelerden anlaşılamadığını ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "eksiksizlik",
+      "location": "Neden oldu? / Zaman çizelgesi, 11.50",
+      "quote": "Bağlantı havuzunun 5'e düşmüş olduğu görüldü",
+      "problem": "Kök neden eksik. Rapor havuzun küçüldüğünü söylüyor ama 50'den 5'e neden düştüğünü açıklamıyor; yalnızca sonda geçen \"düzeltilmiş ayar dosyası\" ifadesi bir ipucu veriyor. 10.05'te 4.6'ya dönülmesine karşın hataların neden sürdüğü de yanıtsız. Okur olayın neden böyle ilerlediğini açıklayamaz ve önlemlerin gerçek nedeni giderip gidermediğini değerlendiremez.",
+      "suggestion": "\"Neden oldu?\" bölümüne iki açıklama ekleyin: (1) havuz boyunu 5 yapan değişiklik neydi ve 4.7 ile nasıl geldi: [YAZAR: ayar değişikliğinin kaynağı]; (2) geri alma bu ayarı neden eski değerine döndürmedi: [YAZAR: ör. ayarın sürümden ayrı tutulup tutulmadığı]. Geri almanın ayarı kapsamaması bir açıksa bunun için de önlem tanımlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "eksiksizlik",
+      "location": "Etkisi / Alınacak önlemler, 3. satır",
+      "quote": "Kaydedilemeyen başvurular için kullanıcıya otomatik bildirim",
+      "problem": "Önlem, bazı başvuruların kaydedilemediğini ima ediyor, ancak Etkisi bölümü bundan hiç söz etmiyor. Kaç başvurunun kaybolduğu, kullanıcıların haberdar edilip edilmediği, yeniden başvurmaları gerekip gerekmediği ve kaçan bir son tarih olup olmadığı belirsiz. Görev tanımı, yönetimin etkilenen kullanıcılara ne olduğu sorusunu yanıtlayamamasını başarısızlık sayıyor. Otomatik bildirim de 4 Aralık'ta ve ileriye dönük; 9 Kasım'da etkilenenleri kapsayıp kapsamadığı söylenmiyor.",
+      "suggestion": "Etkisi bölümüne şu bilgileri ekleyin: kaydedilemeyen başvuru sayısı [YAZAR], bu kullanıcılara ne yapıldığı ya da yapılacağı [YAZAR], yeniden başvuru ya da süre uzatımı gerekip gerekmediği [YAZAR]. Sayı henüz bilinmiyorsa bunu açıkça yazın, kimin ne zaman belirleyeceğini önlemler tablosuna ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "tutarlilik",
+      "location": "Özet, 1. cümle",
+      "quote": "9 Kasım 2026 Pazartesi sabahı çevrimiçi başvuru sistemi 2 saat 10 dakika boyunca çoğu kullanıcıya hata verdi.",
+      "problem": "Süre zaman çizelgesiyle uyuşmuyor. İlk hatalar 09.25'te, normale dönüş 12.15'te; bu 2 saat 50 dakikadır. Özet kesintinin yayımla başladığını söylüyor; yayım saati 09.10 alınırsa süre 3 saat 5 dakika olur. 2 saat 10 dakika ancak geri almanın yapıldığı 10.05'ten sayılırsa çıkıyor. Yönetimin en çok alıntılayacağı sayı, kesintiyi olduğundan kısa gösteriyor.",
+      "suggestion": "Süreyi \"2 saat 50 dakika (09.25–12.15)\" olarak düzeltin. Başka bir başlangıç ölçütü kullanıldıysa bunu açıkça belirtin. Ardından gelen cümleyi de \"4.7 sürümünün yayımlanmasından 15 dakika sonra başladı\" biçiminde netleştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "amaca_uygunluk",
+      "location": "Alınacak önlemler, 4. satır ve tablo sonrası paragraf",
+      "quote": "4.7.1 sürümünün deneme ortamında yük altında sınanması",
+      "problem": "Yük sınamasının tarihi 20 Kasım, oysa 4.7.1 16 Kasım'da yayımlanıyor. Düzeltme, sınanmadan dört gün önce canlıya çıkacak. Bu sıra sınamayı önlem olmaktan çıkarır ve aynı kesintinin yinelenmesi riskini doğurur.",
+      "suggestion": "Sınamayı yayımdan önceye alın (ör. en geç 13 Kasım) ya da yayımı 20 Kasım sonrasına erteleyin. Yayım paragrafına \"yük sınaması başarıyla tamamlanmadan yayımlanmaz\" koşulunu ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Şu anki durum",
+      "quote": "Beş sunucu 4.6 sürümüyle ve elle düzeltilmiş ayarla çalışıyor.",
+      "problem": "Bölüm tek cümleden oluşuyor; açıkta kalan riski de nöbetçi mühendislerin bugünden itibaren neye dikkat edeceğini de söylemiyor. Elle yapılan ayarın yeniden başlatmada, yeni sunucu eklenmesinde ya da yeniden yayımlamada korunup korunmadığı belirsiz. Alt sınır denetimi 4.7.1 ile geleceği için 16 Kasım'a kadar havuzun yeniden küçülmesine karşı otomatik bir koruma da görünmüyor. Görev tanımının iki amacından biri karşılanmıyor.",
+      "suggestion": "Bölüme açık riski ve kısa bir nöbet listesi ekleyin: elle verilen ayarın hangi durumda kaybolacağı [YAZAR]; yeniden başlatma ya da yayım sonrasında havuz boyunun 50 olduğunun nasıl doğrulanacağı [YAZAR: komut ya da pano]; işlemci ve veritabanı normalken \"bağlantı zaman aşımı\" görülürse önce havuz boyuna bakılması; değer düşükse uygulanacak adımlar ve aranacak ekip.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "tutarlilik",
+      "location": "Alınacak önlemler, giriş cümlesi",
+      "quote": "Aşağıdaki beş önlem kararlaştırıldı:",
+      "problem": "Tabloda dört önlem var. Okur, bir önlemin unutulup unutulmadığını ya da sayının mı yanlış olduğunu anlayamaz. Eksik satır yinelenmeyi önleyen bir iş olabilir; ayrıca bu, raporun kendi içinde çelişmesi demektir.",
+      "suggestion": "Beşinci önlem varsa sorumlusu ve tarihiyle tabloya ekleyin; yoksa sayıyı \"dört\" yapın ya da cümleyi \"Aşağıdaki önlemler kararlaştırıldı:\" biçiminde yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "Zaman çizelgesi, 10.20–11.50 arası",
+      "quote": "Veritabanı ekibi çağrıldı; veritabanında sorun bulunmadı",
+      "problem": "Kesintinin en uzun dilimi olan 10.20–11.50 arası 90 dakika boş. Bu sürede neye bakıldığı ve havuz boyunun neden geç fark edildiği anlatılmıyor. Kalite çıtası okurun olayın neden böyle ilerlediğini açıklayabilmesi olduğundan, yönetimin soracağı ilk sorulardan biri yanıtsız kalıyor.",
+      "suggestion": "Bu aralıkta izlenen yolu bir iki satırla ekleyin [YAZAR] ve gecikmenin nedenini belirtin. Havuz boyu izlenmiyorsa bunu açık olarak yazın ve havuz doluluğu için gösterge ya da alarm eklemeyi önlemler arasında değerlendirin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "minor",
+      "category": "aciklik",
+      "location": "Alınacak önlemler, 2. satır",
+      "quote": "Alarm penceresinin 5 dakikaya indirilmesi",
+      "problem": "\"Alarm penceresi\" açıklanmıyor ve bugünkü değeri verilmiyor. Yönetici okur, bu önlemin ilk hata (09.25) ile alarm (09.40) arasındaki 15 dakikalık gecikmeyle ilişkisini kuramaz ve ne kazandıracağını göremez.",
+      "suggestion": "Önlemi sorunla bağlayın: \"Hata alarmının ölçüm süresinin [YAZAR: bugünkü değer] yerine 5 dakikaya indirilmesi (9 Kasım'da alarm ilk hatadan 15 dakika sonra çaldı)\".",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "aciklik",
+      "location": "Alınacak önlemler, 1. satır ve tablo sonrası paragraf",
+      "quote": "Bu sürüm düzeltilmiş ayar dosyasını ve alt sınır denetimini içerir.",
+      "problem": "Alt sınır denetiminin tarihi tabloda 13 Kasım, ama denetim 16 Kasım'da yayımlanacak 4.7.1'in içinde geliyor. 13 Kasım'ın geliştirmenin bitişi mi, canlıda devreye giriş mi olduğu belli değil. Okur korumanın üç gün önce başladığını sanabilir.",
+      "suggestion": "Tabloda tarihin anlamını belirtin: \"13 Kasım (geliştirme), 16 Kasım (4.7.1 ile canlıda)\". Yayım tarihi değişirse bu satırı da güncelleyin.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

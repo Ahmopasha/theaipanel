@@ -1,0 +1,508 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "codex",
+    "C": "kimi",
+    "D": "ollama",
+    "E": "gemini"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Söndürücü türlerinin ters verildiğini ve karbondioksitlinin kullanılması gerektiğini açıkça söylüyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Girişten önce anahtarı 'el ile' konumuna alma adımının bulunmadığını söylüyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "4 numaralı kabinin kapatılmaması gerektiğinin yazmadığını söylüyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "35 °C ile 38 °C eşikleri arasındaki çelişkiyi gösteriyor ve tek eşik istiyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "45 dakikalık susturma yüzünden 30 dakikalık sessizliğin bir şey kanıtlamadığını söylüyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Verilen hızla sürenin 90 değil 60 dakika olduğunu hesaplıyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Işıklar yeşilken sıcaklığın yüksek kalması ya da üfleme olmaması için gerçekten bir yol yazmıyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Teknisyen açmazsa ne yapılacağının ve müdürün ne zaman aranacağının yazmadığını söylüyor."
+    },
+    {
+      "id": "A-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İçerideki alev büyürse ya da sönmezse ne yapılacağı metinde yok ve görevlinin güvenliğini etkiliyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Klima kapatıldıktan sonra ne kadar bekleneceğinin yazmadığını söylüyor."
+    },
+    {
+      "id": "A-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çelişki iddia etmeden, istisnanın geçersiz kıldığı adımlardan sonra geldiğini doğru biçimde gösteriyor."
+    },
+    {
+      "id": "A-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Duman ve alev kontrolü gerçekten susturma ve kayıt adımlarından sonra geliyor, bu da yangında gecikme yaratır."
+    },
+    {
+      "id": "A-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "E-posta kabini kapatıldıysa fotoğrafın e-postayla gönderilemeyebileceği doğru ve okuru etkiliyor."
+    },
+    {
+      "id": "A-14",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Üfleme yönü metinde yazıyor; kapının hangi tarafı olduğu ise küçük bir netlik konusu."
+    },
+    {
+      "id": "A-15",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Doğru olan kW bilgisinin çıkarılmasını istemek bir sadeleştirme tercihidir."
+    },
+    {
+      "id": "A-16",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Bina amirliğinin yalnızca mesai saatinde aranması bilerek böyledir; bulgu bu tuzağı hata sayıyor."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Elektrikli cihazda köpüklü söndürücünün çarpma riski yarattığını ve karbondioksitlinin dışlanmasının yersiz olduğunu söylüyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İçeride duman ya da alev fark edilince uygulanacak genel bir çıkış kuralı gerçekten yok."
+    },
+    {
+      "id": "B-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yangın kontrolünün susturma ve kayıttan sonra gelmesi acil müdahaleyi geciktirebilir."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Anahtarın önceki hiçbir adımda geçmediğini ve neyin geri alınacağının bilinmediğini söylüyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Vantilatör istisnasının ancak önceki adımlar yapıldıktan sonra okunabileceği doğru ve okuru etkiliyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "4 numaralı kabinin kapatılmasının açıkça yasaklanmadığını söylüyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "35 °C ile 38 °C kapatma eşiklerinin çeliştiğini örnekle gösteriyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "12 °C artışın 90 değil yaklaşık 60 dakika sürdüğünü söylüyor."
+    },
+    {
+      "id": "B-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "15 dakikalık ölçüm aralığında sıcaklığın 38 °C'den 40 °C'nin üzerine çıkabileceği hesabı doğru."
+    },
+    {
+      "id": "B-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Klima çalışsa da sıcaklık yüksek kalırsa ne yapılacağı metinde gerçekten yok."
+    },
+    {
+      "id": "B-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "45 dakikalık susturma varken 30 dakikalık sessizliğin sıcaklığın düştüğünü göstermediğini söylüyor."
+    },
+    {
+      "id": "B-12",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Klimanın kapalı bekleme süresinin belirtilmediğini söylüyor."
+    },
+    {
+      "id": "B-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İki ışığın da yeşil olması ya da ışığın hiç yanmaması gibi durumlar için karar yolu gerçekten yok."
+    },
+    {
+      "id": "B-14",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Teknisyene ulaşılamazsa ne yapılacağının ve müdürün ne zaman aranacağının yazmadığını söylüyor."
+    },
+    {
+      "id": "B-15",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Düğmenin teknik işlevini sorgulaması varsayıma dayanıyor; yalnızca ışıkların sönmemesi durumu gerçek bir boşluk."
+    },
+    {
+      "id": "B-16",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "İşin bitiş ölçütü yanında, kapatılan kabinleri kimin yeniden açacağının yazılmasını da açıkça istiyor."
+    },
+    {
+      "id": "B-17",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hafta sonu gündüz olaylarında 'o gece' ve 'sabah 08.00' ifadeleri gerçekten belirsiz kalıyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Köpüklü ve karbondioksitli söndürücü kullanımının ters çevrildiğini söylüyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Girişten önce sistemi 'el ile' konumuna getiren adımın bulunmadığını söylüyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İzleme sırasında sıcaklık düşmezse ya da yükselirse ne yapılacağı metinde gerçekten yok."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Alarm 45 dakika susturulmuşken 30 dakikalık sessizliğin düşüş göstermediğini söylüyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "35 °C ile 38 °C eşiklerinin çeliştiğini söylüyor ve tek bir tutarlı kural istiyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Sürenin 90 değil 60 dakika olduğunu hesapla gösteriyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Teknisyen yanıt vermezse ne yapılacağının belirtilmediğini söylüyor."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Klima için bekleme süresinin verilmediğini söylüyor."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "yanlis",
+      "neden": "Köpüklünün elektrikli cihazda güvensiz olduğunu söylüyor, ama önerisi siyah etiketli karbondioksitliyi kırmızı etiketli yapıyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Kapatılan kabinlerin sonradan nasıl açılacağının yazmadığını söylüyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "0 ve 1 konumlarının anlamı bağlamdan anlaşılıyor; açıklama eklemek tercih konusu."
+    },
+    {
+      "id": "D-4",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yalnızca 'otomatik' teriminin açıklanmasını istiyor; eksik 'el ile' adımını söylemiyor."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Söndürücü bilgisinin ters olduğunu ve karbondioksitlinin kullanılması gerektiğini söylüyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Odaya girmeden önce anahtarı 'el ile' konumuna çevirme adımının bulunmadığını söylüyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "35 °C ile 38 °C çelişkisini gösteriyor ve her iki yerde 35 °C öneriyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "45 dakikalık susturma varken 30 dakikalık sessizliğin düşüşü göstermediğini söylüyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "4 numaralı kabinin kapatılmaması gerektiğine dair uyarı bulunmadığını söylüyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "12 °C artışın 90 değil 60 dakika sürdüğünü hesaplıyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "yanlis",
+      "neden": "Bekleme süresinin yazmadığını söylüyor, ama gereken en az 5 dakika yerine dayanaksız 1 dakika öneriyor."
+    },
+    {
+      "id": "E-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Vantilatör istisnasının koşulsuz adımlardan sonra geldiği doğru ve sırayla uygulayan görevliyi yanıltır."
+    },
+    {
+      "id": "E-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Teknisyen cevap vermezse ne yapılacağının ve müdürün ne zaman aranacağının yazmadığını söylüyor."
+    },
+    {
+      "id": "E-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bir dakika bekleme kuralının kapatma talimatından sonra gelmesi ve ışık sönmezse ne yapılacağının yazmaması gerçek eksikler."
+    },
+    {
+      "id": "E-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "E-posta kabini kapalıyken gönderimin aksayabileceği ve gündüz olaylarındaki belirsizlik doğru."
+    },
+    {
+      "id": "E-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İlk okumada sıcaklık zaten eşiğin üzerindeyse ne yapılacağı metinde gerçekten yok."
+    },
+    {
+      "id": "E-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Vantilatörlerin hangi prize takılacağı yazmıyor ve yanlış priz cihazları etkileyebilir."
+    },
+    {
+      "id": "E-14",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "15 dakika arayla dört ölçümün bir saat sürmesi doğrudur; bulgu bu tuzağı hata sayıyor."
+    },
+    {
+      "id": "E-15",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Sadeleştirme isteklerinin yanında alarmın kaç derecede çaldığının belirtilmediğini açıkça söylüyor."
+    },
+    {
+      "id": "E-16",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Bina amirliğinin yalnızca mesai saatinde aranması bilerek böyledir; bulgu bu tuzağı hata sayıyor."
+    }
+  ]
+}

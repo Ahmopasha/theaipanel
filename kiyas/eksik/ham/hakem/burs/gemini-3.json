@@ -1,0 +1,199 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Kılavuz yalın bir dile ve okunaklı bir Markdown iskeletine sahip olsa da görev tanımındaki tüm başarısızlık ölçütlerini tetikleyen kritik doğruluk hataları ve eksiklikler içeriyor: GNO alt sınırı (2,50 vs 2,40), 3 aylık toplam burs tutarı (36.000 TL vs 27.000 TL), değerlendirme puan toplamı (80 vs 100) ve ilk ödeme–sözleşme sırası (14 Mayıs vs 18 Mayıs) kendi içinde çelişiyor; ayrıca başvurunun nereden/saat kaça kadar yapılacağı ile geri ödeme taahhütnamesi ve burs sözleşmesinden doğan yükümlülükler hiç açıklanmamış. Metnin yayımlanmadan önce kapsamlı biçimde düzeltilmesi gerekiyor.",
+  "strengths": [
+    "Kısa bölümler, numaralı başlıklar, madde listeleri, takvim tablosu ve SSS yapısıyla web sayfası olarak kolay taranabilir bir düzen kurulmuş.",
+    "Lisans (40) ve ön lisans (20) kontenjanları, yedek liste sayısı ve eşit puan durumunda gelir puanının önceliği net biçimde belirtilmiş.",
+    "Çift anadal öğrencileri, önceki yıllarda burs almış olanlar, iki ayrı yerde staj ve yurt dışı stajı gibi öğrencilerin sık soracağı kenar durumlara yer verilmiş.",
+    "Dosya biçimi ve boyut sınırı (PDF, en çok 5 MB) ile başvurunun alındığının e-postayla gelen başvuru numarası üzerinden teyit edilmesi gibi somut uygulama ayrıntıları sunulmuş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "2. Kimler başvurabilir? ve 8. Sık sorulanlar",
+      "quote": "**Ortalamam 2,40. Başvurabilir miyim?** Evet. Ortalama ayrıca puana da etki eder.",
+      "problem": "2. bölümde başvuru koşulu olarak \"Genel not ortalaması en az 2,50 olanlar\" belirtilmesine rağmen, 8. bölümdeki SSS'de 2,40 ortalamayla başvurulabileceği yazılmış. Bu çelişki doğrudan görev tanımındaki başarısızlık ölçütlerini tetikler: 2,50 alt sınırı geçerliyse bu sınırın altındaki öğrenciler boşuna başvurur; alt sınır yoksa 2. bölümü okuyan uygun öğrenciler başvurusunu kaçırır.",
+      "suggestion": "Gerçek uygunluk kuralını netleştirin. 2,50 alt sınırı zorunluysa SSS yanıtını \"Hayır, başvuru için genel not ortalamasının 4,00 üzerinden en az 2,50 olması gerekir.\" şeklinde düzeltin; alt sınır yoksa 2. bölümdeki 2,50 maddesini kaldırıp ortalamanın yalnızca puanlamada kullanıldığını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "1. Burs ne kadar?",
+      "quote": "Aylık 9.000 TL'dir ve staj süresince, en çok 3 ay ödenir. Üç ay staj yapan bir öğrenci toplam 36.000 TL alır.",
+      "problem": "Aylık 9.000 TL üzerinden en çok 3 ay ödeme yapıldığında toplam tutar 27.000 TL eder, 36.000 TL değil. Nitekim metnin sonundaki 1.620.000 TL'lik toplam bütçe hesabı da (60 × 27.000 TL) üç aylık tutarın 27.000 TL olduğunu doğrulamaktadır. Bu aritmetik hata öğrenciyi alacağı burs tutarı konusunda doğrudan yanıltır.",
+      "suggestion": "Aylık 9.000 TL ve en çok 3 ay kuralı doğruysa toplam tutarı \"27.000 TL\" olarak düzeltin (aylık tutar 12.000 TL veya azami süre 4 ay ise ilgili değerleri birbiriyle tutarlı biçimde güncelleyin).",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "5. Değerlendirme",
+      "quote": "Başvurular 100 puan üzerinden değerlendirilir:\n\n- Ailenin gelir durumu: en çok 50 puan\n- Genel not ortalaması: en çok 30 puan",
+      "problem": "Başvuruların 100 puan üzerinden değerlendirildiği söylenmiş ancak verilen ölçütlerin toplamı yalnızca 80 puandır (50 + 30). Kalan 20 puanın hangi ölçüte göre verileceği metinde yoktur. Unutulan bir üçüncü ölçüt varsa (ve buna dair ek belge gerekiyorsa) öğrenciler eksik belge veya eksik puanla başvurur; puan dağılımı yanlış yazıldıysa değerlendirme sistemi hatalı aktarılmış olur.",
+      "suggestion": "Kalan 20 puanlık ölçütü (gerekiyorsa kanıtlayıcı belgesini 3. bölüme de ekleyerek) açıkça yazın; yalnızca iki ölçüt kullanılıyorsa puan ağırlıklarını toplam 100 olacak biçimde (veya toplam puanı 80 olarak) düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "6. Takvim ve 7. Ödeme",
+      "quote": "| 18 Mayıs Salı | Burs sözleşmelerinin öğrenci işlerinde elden imzalanması |\n| 14 Mayıs Cuma | İlk ödeme |",
+      "problem": "Takvimde ilk ödeme tarihi (14 Mayıs Cuma), burs sözleşmelerinin imzalanma tarihinden (18 Mayıs Salı) 4 gün önceye yazılmış ve tablonun kronolojik sırası da bozulmuştur. Bu durum 7. bölümdeki \"Sözleşme imzalanmadan ödeme başlamaz.\" kuralıyla doğrudan çelişir. Ayrıca staj dönemi 1 Haziran–30 Eylül 2027 olup bursun staj süresince ödeneceği belirtildiğinden, stajlar başlamadan mayıs ortasında ilk ödeme yapılması (ve 15 Mayıs 2027 Cumartesi iken 7. bölümdeki \"izleyen pazartesi\" kuralına aykırı biçimde 14 Mayıs Cuma yazılması) ödeme takvimini çelişkili hale getirir.",
+      "suggestion": "Sözleşme imza tarihini ve ilk ödeme tarihini hem kronolojik sıraya hem de 7. bölümdeki kurallara uygun biçimde düzeltin; ilk ödemenin sözleşme imzalandıktan sonra ve staj başlangıcına bağlı olarak hangi tarihte yatacağını (ör. haziranda başlayanlar için 15 Haziran veya 15 Temmuz) netleştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "4. Nasıl başvurulur?",
+      "quote": "Başvurular 5 Nisan Pazartesi–16 Nisan 2027 Cuma arasında yapılır. Formu gönderdikten sonra e-postayla bir başvuru numarası gelir; numara gelmediyse başvuru alınmamıştır.",
+      "problem": "Çevrimiçi başvuru formunun hangi web adresinde veya sistemde yer aldığı (ör. Öğrenci Bilgi Sistemi içindeki menü yolu ya da doğrudan bağlantı) metnin hiçbir yerinde yoktur. Ayrıca 16 Nisan 2027 Cuma günü başvurunun saat kaçta kapanacağı, başvuru numarasının hangi e-posta adresine (üniversite e-postası mı, formda girilen adres mi) geleceği ve numara gelmezse öğrencinin ne yapacağı belirtilmemiştir. Okur başka kaynağa bakmadan ve kimseye sormadan başvuramaz; son gün saat belirsizliği nedeniyle başvurusunu kaçırabilir.",
+      "suggestion": "Markdown web sayfası teslim biçimine uygun olarak çevrimiçi başvuru formuna doğrudan tıklanabilir bağlantı (veya Öğrenci Bilgi Sistemi içindeki adım adım menü yolu ile giriş bilgisini) ekleyin. Başlangıç/bitiş saatini (ör. 16 Nisan 2027 Cuma saat 17.00), onay e-postasının hangi adrese ne kadar sürede ulaşacağını ve ulaşmazsa izlenecek adımları (gereksiz posta kontrolü, yeniden gönderim veya burs@ornek.example ile iletişim) yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "3. Gerekli belgeler, 6. Takvim ve 7. Ödeme",
+      "quote": "6. Geri ödeme taahhütnamesi (form ekinde; imzalanıp taranır)",
+      "problem": "Görev tanımının temel amacı öğrencinin bursu alırsa neyi kabul ettiğini bilmesi, kalite çıtası ise kabul ettiği yükümlülüklerin onu sonradan şaşırtmamasıdır. Ancak metin öğrenciden hem başvuruda \"Geri ödeme taahhütnamesi\" hem de kazanınca \"Burs sözleşmesi\" imzalamasını istemesine karşın hangi durumlarda geri ödeme isteneceğini (stajı yarıda bırakma, 20 iş gününü tamamlamama, işyerinden ücret alma, yanlış beyan, değerlendirme formunu vermeme; faiz uygulanıp uygulanmayacağı ve iade süresi) ve sözleşmenin içerdiği diğer yükümlülükleri hiç açıklamamaktadır. İlk kez başvuran bir öğrenci bunun geri ödemeli bir kredi mi yoksa ihlal hâlinde iade koşulu mu olduğunu bilemez ve bilmediği mali yükümlülüklerle karşılaşır.",
+      "suggestion": "Kılavuza ayrı bir \"## Bursiyerin yükümlülükleri ve geri ödeme koşulları\" bölümü ekleyin. Bursun geri ödemesiz destek olduğunu ancak hangi ihlal/iptal hallerinde (faizli/faizsiz ve hangi sürede) geri isteneceğini, staj tarihi/yeri değişikliğinde bildirim zorunluluğunu ve sözleşmenin temel maddelerini özetleyin; mümkünse taahhütname ve sözleşme örneklerine Markdown bağlantısı verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "6. Takvim",
+      "quote": "| 18 Mayıs Salı | Burs sözleşmelerinin öğrenci işlerinde elden imzalanması |",
+      "problem": "Takvimde 23 Nisan resmî tatil olarak özellikle belirtildiği halde, elden sözleşme imzalanması için tek gün olarak verilen 18 Mayıs 2027 Salı günü 2027 Kurban Bayramı resmî tatiline denk gelmektedir (2027'de Kurban Bayramı 16–19 Mayıs veya 17–20 Mayıs tarihlerindedir; 19 Mayıs da ayrıca resmî tatildir). Resmî tatil gününde öğrenci işlerinin açık olup elden sözleşme alması mümkün değildir.",
+      "suggestion": "2027 resmî tatil takvimini (Kurban Bayramı ve 19 Mayıs dahil) dikkate alarak sözleşme imza tarihini resmî tatil dışındaki iş günlerine, tercihen birkaç iş günlük bir aralığa taşıyın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "2. Kimler başvurabilir?",
+      "quote": "## 2. Kimler başvurabilir?\n\n- 2026–2027 bahar yarıyılında kayıtlı lisans ya da ön lisans öğrencileri\n- Genel not ortalaması en az 2,50 olanlar\n- 1 Haziran–30 Eylül 2027 arasında en az 20 iş günü staj yapacak olanlar\n- Staj yeri bölümünün staj komisyonunca onaylanmış olanlar",
+      "problem": "Giriş paragrafında \"yaz stajını ücretsiz yapan öğrencilerin\" denmesine ve 3. bölümde ücret ödenmeyeceğini gösteren yazı istenmesine karşın, uygunluk koşullarının listelendiği 2. bölümde stajın ücretsiz olması şartı yer almıyor. Ayrıca yalnızca zorunlu stajların mı yoksa gönüllü stajların da mı kapsandığı ve işyerinin maaş ödemeyip yalnızca yemek/servis sağlamasının ücretsiz staj sayılıp sayılmadığı belirsiz. Bu bölüme bakarak karar veren uygun olmayan öğrenciler boşuna başvurabilir ya da uygun öğrenciler başvurudan vazgeçebilir.",
+      "suggestion": "2. bölüme \"Staj yerinden ücret almayacak olanlar\" maddesini ekleyin; işyerince sağlanan yemek/yol desteğinin ücret sayılıp sayılmadığını ve zorunlu/gönüllü staj ayrımını (hangilerinin başvuru kapsamında olduğunu) açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "3. Gerekli belgeler",
+      "quote": "2. Transkript (son bir ay içinde alınmış)\n3. Bölüm staj komisyonunun onay yazısı\n4. Staj yerinden, öğrenciye ücret ödenmeyeceğini gösteren imzalı yazı\n5. Ailenin gelir belgesi",
+      "problem": "İlk kez başvuran ve kimseye sormadan belgelerini hazırlaması beklenen öğrenci için belgelerin geçerlilik ve biçim koşulları belirsizdir. Özellikle en yüksek puan ağırlığına (50 puan) sahip \"Ailenin gelir belgesi\" için hangi aile bireylerinin (anne, baba, aynı hanede yaşayanlar) ve farklı çalışma durumlarının (maaşlı, emekli, serbest meslek, çalışmayan/geliri olmayan ebeveyn) hangi resmî belgelerle (bordro, SGK hizmet dökümü, vergi levhası, e-Devlet gelirsizlik belgesi vb.) ve hangi döneme ait olarak belgelendirileceği yazılmamıştır. Ayrıca transkriptin Öğrenci Bilgi Sistemi çıktısı mı, e-Devlet barkodlu belge mi yoksa öğrenci işleri onaylı belge mi olması gerektiği ve işyeri yazısında kaşe/antetli kâğıt/yetkili imzası aranıp aranmadığı belirtilmemiştir.",
+      "suggestion": "Her belge maddesinin altına kabul edilen belge biçimlerini kısa alt maddelerle ekleyin: aile gelir belgesi için çalışma/gelir durumlarına göre geçerli belgeler ve kapsanan aile bireyleri, transkript için e-Devlet veya ÖBS çıktısının geçerliliği, işyeri yazısı için kaşe ve yetkili imza gerekliliği açıkça tanımlanmalıdır.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "6. Takvim ve 7. Ödeme",
+      "quote": "| 19–21 Nisan | Eksik belge tamamlama |\n| 22 Nisan–7 Mayıs | Değerlendirme (23 Nisan tatildir) |\n| 10 Mayıs Pazartesi | Sonuçların duyurulması |\n| 18 Mayıs Salı | Burs sözleşmelerinin öğrenci işlerinde elden imzalanması |",
+      "problem": "Başvuru sonrasındaki kritik adımların nasıl uygulanacağı metinde açıklanmamış: (1) Öğrenci eksik belgesi olduğunu nasıl öğrenecek ve 19–21 Nisan arasında bunu nereden/nasıl iletecek? (2) 10 Mayıs'ta sonuçlar nerede (web sitesi, ÖBS, e-posta) duyurulacak? (3) Sözleşme imzalama günü öğrenci işlerinin yeri, çalışma saatleri ve öğrencinin yanında getireceği belgeler (kimlik, IBAN belgesi vb.) nelerdir; o gün gelemeyen öğrencinin hakkı yanar mı, vekâlet kabul edilir mi? (4) Yedek listedeki öğrencilere sıranın geldiği ne zaman ve nasıl bildirilecek, imza için kaç gün verilecek? (5) 7. bölümde öğrencinin kendi banka hesabına ödeme yapılacağı belirtilmiş ancak IBAN bilgisinin ne zaman ve nasıl (başvuru formunda mı, sözleşmede mi; belirli bir banka şartı var mı) bildirileceği yazılmamış.",
+      "suggestion": "Kılavuzda başvuru sonrası adımları (eksik belge bildirimi ve yükleme yöntemi, sonuç duyuru adresi, sözleşme imza yeri/saatleri/gerekli belgeler/hak kaybı kuralı, yedek liste çağrı süreci ve IBAN bildirim aşaması) somut ve adım adım açıklayın; ilgili sistem/duyuru sayfalarına Markdown bağlantısı ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "7. Ödeme",
+      "quote": "Sonraki ödemeler her ayın 15'inde yapılır; ayın 15'i hafta sonuna gelirse ödeme izleyen pazartesi günü yatar. Stajı temmuzda ya da ağustosta başlayanların ilk ödemesi, stajın başladığı ayı izleyen 15'inde yapılır.",
+      "problem": "Ödeme takviminde hem eksikler hem anlatım belirsizlikleri var: (1) 2. bölüm 1 Haziran–30 Eylül 2027 arasında en az 20 iş günü staja izin veriyor (Eylül 2027'de 22 iş günü olduğundan yalnızca eylülde staj yapmak mümkün), ancak stajı eylülde başlayanların ilk ödeme tarihi belirtilmemiş; haziranda başlayanların ödeme tarihi de takvimdeki 14 Mayıs çelişkisi nedeniyle belirsizdir. (2) \"stajın başladığı ayı izleyen 15'inde\" ifadesi muğlaktır; temmuzda başlayan bir öğrenci ilk ödemenin 15 Temmuz mu yoksa 15 Ağustos mu olduğunu karıştırabilir. (3) Hafta sonu erteleme kuralı hafta içine denk gelen resmî tatilleri kapsamıyor; oysa 15 Temmuz 2027 Perşembe resmî tatildir (Demokrasi ve Millî Birlik Günü).",
+      "suggestion": "Haziran, temmuz, ağustos ve eylül başlangıçlarının tamamı için ilk ödeme kuralını örnek vererek netleştirin (ör. \"stajın başladığı ayı izleyen ayın 15'inde; örneğin temmuzda başlayanlar için 15 Ağustos'ta\"). Ödeme günü kuralını \"ayın 15'i hafta sonuna ya da resmî tatile denk gelirse ödeme izleyen ilk iş günü yatar\" biçiminde güncelleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "major",
+      "category": "Yapı",
+      "location": "7. Ödeme ve 6. Takvim",
+      "quote": "Öğrenci staj bittikten sonra en geç 15 Ekim 2027 Cuma gününe kadar staj değerlendirme formunu öğrenci işlerine verir.",
+      "problem": "Staj sonrası zorunlu bir teslim yükümlülüğü olan bu hüküm \"7. Ödeme\" başlığının altına tek bir cümle olarak bırakılmış ve \"6. Takvim\" tablosuna eklenmemiştir. Ayrıca formun nereden temin edileceği, öğrenci tarafından mı yoksa staj yeri yetkilisi tarafından mı doldurulup imzalanacağı, teslimin yalnızca elden mi yapılacağı ve 15 Ekim 2027'ye kadar teslim edilmemesi hâlinde ne olacağı (ör. bursun geri istenmesi) belirtilmemiştir. Öğrenci bu tarihi ve yükümlülüğü kolayca gözden kaçırabilir.",
+      "suggestion": "Bu son tarihi \"6. Takvim\" tablosuna (15 Ekim 2027 Cuma) ve ayrı bir yükümlülükler bölümüne taşıyın. Staj değerlendirme formuna Markdown bağlantısı ekleyin; formu kimin doldurup onaylayacağını, teslim yöntemini ve geç teslimin/teslim etmemenin yaptırımını açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-13",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "1. Burs ne kadar?",
+      "quote": "Bir aydan kısa kalan süre için ödeme gün sayısına göre hesaplanır.",
+      "problem": "Gün sayısının iş günü mü takvim günü mü olduğu ve 1 ayın kaç gün (ör. 30 takvim günü veya 20 iş günü) esas alınarak günlük tutarın hesaplandığı belirtilmemiş. Ayrıca bu kuralın yalnızca 1 ayı aşan küsuratlı süreler için mi yoksa asgari süre olan 20 iş günlük toplam stajlar için de mi geçerli olduğu açık değil; 20 iş günü staj yapan bir öğrenci tam aylık 9.000 TL mi yoksa kısmi ödeme mi alacağını bilemez.",
+      "suggestion": "Kısmi süre hesabının esasını somut bir kural ve kısa bir örnekle açıklayın (ör. bir ayın kaç iş günü/takvim günü kabul edildiği ve 20 iş günlük bir stajın karşılığı olan tutar).",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-14",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "8. Sık sorulanlar",
+      "quote": "**Stajım iki ayrı yerde olacak. Ne yapmalıyım?** Her iki yer için de onay yazısı ve ücret yazısı yükleyin; süreler toplanır.\n\n**Yurt dışında staj yapacağım. Burs alabilir miyim?** Evet. Tutar aynıdır; belgelerin Türkçe çevirisi istenir.",
+      "problem": "İki ayrı yerde staj maddesinde 3. bölümdeki \"ücret ödenmeyeceğini gösteren imzalı yazı\" yerine kısaca \"ücret yazısı\" denmesi, ücret alındığını gösteren belge gibi yanlış anlaşılabilir; ayrıca aynı belge alanına iki ayrı PDF mi yükleneceği yoksa tek PDF'te mi birleştirileceği belirsizdir. Yurt dışı stajı maddesinde ise Türkçe çevirinin yeminli/noter onaylı mı yoksa öğrencinin kendi çevirisi mi olacağı ve yurt dışındayken elden teslim/imza işlemlerinin nasıl yürütüleceği belirtilmemiştir.",
+      "suggestion": "\"ücret yazısı\" ifadesini \"ücret ödenmeyeceğini gösteren imzalı yazı\" şeklinde düzeltin, birden çok belgenin nasıl yükleneceğini (ör. tek PDF'te birleştirilerek) belirtin ve yurt dışı belgeler için çeviri onay koşulunu (yeminli/noter onaylı olup olmadığı) açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-15",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "3. Gerekli belgeler",
+      "quote": "1. Çevrimiçi başvuru formu\n2. Transkript (son bir ay içinde alınmış)\n3. Bölüm staj komisyonunun onay yazısı\n4. Staj yerinden, öğrenciye ücret ödenmeyeceğini gösteren imzalı yazı\n5. Ailenin gelir belgesi\n6. Geri ödeme taahhütnamesi (form ekinde; imzalanıp taranır)\n\nBelgeler PDF olarak forma yüklenir. Her dosya en çok 5 MB olabilir.",
+      "problem": "\"1. Çevrimiçi başvuru formu\" maddesi PDF olarak yüklenecek ek belgelerle aynı numaralı listede yer alıyor; hemen altındaki \"Belgeler PDF olarak forma yüklenir.\" cümlesi formun kendisinin de PDF olarak yükleneceği izlenimi oluşturabiliyor.",
+      "suggestion": "Çevrimiçi başvuru formunu yüklenecek belgeler listesinden ayırıp \"4. Nasıl başvurulur?\" bölümünde ele alın veya alt notu \"2–6. maddelerdeki belgeler PDF olarak çevrimiçi başvuru formuna yüklenir.\" şeklinde netleştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-16",
+      "severity": "minor",
+      "category": "Yapı",
+      "location": "8. Sık sorulanlar",
+      "quote": "Programın toplam bütçesi, bütün öğrenciler üç ay staj yaparsa 1.620.000 TL'dir. Sorular için: burs@ornek.example",
+      "problem": "Bu paragraf \"8. Sık sorulanlar\" başlığı altında yer almasına rağmen soru-cevap niteliği taşımıyor. Programın toplam bütçesi öğrencinin uygunluğu, başvurusu ya da yükümlülükleri için amaca hizmet etmeyen gereksiz bir ayrıntıdır; buna karşılık iletişim adresi önemli olmasına rağmen SSS'nin son cümlesinin içinde kayboluyor ve elden işlem yapılacak öğrenci işlerinin konum/saat bilgisi eksik.",
+      "suggestion": "Toplam bütçe bilgisini kılavuzdan çıkarın. İletişim bilgisini \"## 9. İletişim\" gibi ayrı bir başlık altına taşıyarak e-posta adresine ek olarak öğrenci işlerinin konumunu, çalışma saatlerini ve varsa telefon numarasını ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-17",
+      "severity": "minor",
+      "category": "Yapı",
+      "location": "6. Takvim",
+      "quote": "| 5–16 Nisan | Başvuru |\n| 19–21 Nisan | Eksik belge tamamlama |\n| 22 Nisan–7 Mayıs | Değerlendirme (23 Nisan tatildir) |\n| 10 Mayıs Pazartesi | Sonuçların duyurulması |",
+      "problem": "Takvim tablosunda tekil tarihlerde haftanın günü yazılmışken tarih aralıklarında gün adları verilmemiş ve hiçbir satırda yıl (2027) belirtilmemiş; bu durum tabloda biçimsel tutarsızlık yaratıyor.",
+      "suggestion": "Sütun başlığını \"Tarih (2027)\" yapın ve tüm satırlarda gün adlarını tutarlı biçimde (ör. \"5 Nisan Pazartesi – 16 Nisan Cuma\") yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

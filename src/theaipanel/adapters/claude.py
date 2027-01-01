@@ -26,6 +26,12 @@ class ClaudeAdapter(Adapter):
         endpoint_env=("ANTHROPIC_BASE_URL",), default_hosts=("api.anthropic.com", "api.anthropic.com:443"),
         efforts=("low", "medium", "high", "xhigh", "max"), effort_key="effort", forbidden_efforts={},
         prompt_channel="stdin", can_edit=True,
+        env_izin=("CLAUDE_CONFIG_DIR", "ANTHROPIC_BASE_URL", "ANTHROPIC_CUSTOM_HEADERS", "ANTHROPIC_DEFAULT_*",
+                  "API_TIMEOUT_MS", "DISABLE_TELEMETRY", "DISABLE_ERROR_REPORTING", "DISABLE_AUTOUPDATER",
+                  "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"),
+        # `claude -p` bunlardan biri tanımlıysa aboneliği kullanmaz (code.claude.com/docs → authentication precedence;
+        # 2026-12-31'de 2.1.357 ile sahte sunucuda doğrulandı).
+        anahtar_env=("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"),
         isolation=("--safe-mode ile CLAUDE.md, skill, plugin, hook, MCP ve otomatik bellek kapalı.",
                    "Hakemde araçlar kapalı, düzelticide Read/Edit yalnızca verilen dosyalara izinli.",
                    "Oturum kaydedilmez."),

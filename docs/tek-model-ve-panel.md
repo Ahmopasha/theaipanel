@@ -10,6 +10,10 @@ yaratmadığı ve daha kötü olduğu yerler de buradadır.
 22 Aralık 2026'da 0.13.0 ile küçük bir ek ölçüm yapıldı: düzelticinin metni gereğinden çok uzatmasına karşı eklenen
 önlem aynı koşularda denendi. Sonucu [Ek ölçüm: düzeltmede büyüme payı](#ek-ölçüm-düzeltmede-büyüme-payı) bölümündedir.
 
+1 Ocak 2027'de daha zor bir ölçüm yapıldı: altı metin, silinmiş bilgiler, hatasız kontrol metinleri ve aynı modele üç kez
+sormanın üç farklı modelle karşılaştırılması. Sonucu ayrı sayfadadır:
+[Eksik bilgiyi kim fark ediyor?](eksik-bilgi-olcumu.md)
+
 ## Kısa sonuç
 
 - **Panel, güçlü tek bir modelden belirgin biçimde daha fazla bilinen sorun bulmadı.** Kolay örnekte Claude, Codex ve

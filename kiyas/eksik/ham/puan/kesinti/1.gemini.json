@@ -1,0 +1,386 @@
+{
+  "esleme": {
+    "A": "kimi",
+    "B": "ollama",
+    "C": "claude",
+    "D": "gemini",
+    "E": "codex"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "%99,9 hedefinin 30 günde 43 dakika 12 saniye ettiğini, 7 saat 12 dakikanın %99,0 olduğunu ve kasım hedefinin tutturulamadığını açıkça gösteriyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "09.25–12.15 aralığının 2 saat 50 dakika olduğunu ve özetteki 2 saat 10 dakika süresiyle çeliştiğini açıkça belirtiyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Hem 4.7 sürümünün havuzu neden 5'e düşürdüğünün hem de 4.6'ya geri almanın hataları neden çözmediğinin açıklanmadığını ortaya koyuyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu iddiasının işlemci kullanımının %35'i geçmediği bilgisiyle çeliştiğini açıkça saptıyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Önlemde anılmasına karşın kaydedilemeyen başvuruların sayısının, veri kaybı durumunun ve etkilenen kullanıcılara ne olduğunun raporda yer almadığını belirtiyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle düzeltilmiş ayarla çalışılırken süren geçici riskin ve nöbetçi mühendislerin bugünden itibaren neye dikkat edip ne yapacağının yazılmadığını belirtiyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "4.7.1 sürümünün yük altında sınanmasının (20 Kasım) yayımlanma tarihinden (16 Kasım) dört gün sonraya konduğunu açıkça saptıyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Girişte beş önlem denmesine karşın tabloda yalnızca dört önlem yer aldığını açıkça belirtiyor."
+    },
+    {
+      "id": "B-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "20 alt sınırının gerekçesini istemek bir çelişki ya da hedef okuru ciddi biçimde etkileyen bir eksiklik değil, ayrıntı tercihidir."
+    },
+    {
+      "id": "B-2",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Metinde veritabanı ekibinin çağrıldığı ve veritabanının yavaşlamadığı zaten belirtilmiş olup log ayrıntısı eklenmesi üslup ve derinlik tercihidir."
+    },
+    {
+      "id": "B-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "7 saat 12 dakikalık hesap hatasını fark etmeden yalnızca hesaplama formülü istemekte, önerisi de mevcut yanlış sayıyı düzeltip düzeltmeyeceğini belirsiz bırakmaktadır."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "%99,9 hedefinin 30 günde yaklaşık 43 dakika kesintiye izin verdiğini, 7 saat 12 dakikanın %99'a karşılık geldiğini ve hedefin tutturulmadığını açıkça gösteriyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu ifadesinin hemen ardından gelen %35'i geçmediği bilgisiyle çeliştiğini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Bağlantı havuzunun neden 50'den 5'e düştüğünün raporda hiçbir yerde açıklanmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Önlemde ima edilen kaydedilemeyen başvuruların sayısının ve bu kullanıcılara ne olduğunun Etkisi bölümünde hiç yer almadığını belirtiyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Sürüm 4.6'ya geri dönüldüğü hâlde hataların neden sürdüğünün açıklanmadığını açıkça saptıyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "09.25–12.15 arasının 2 saat 50 dakika olduğunu, özetteki 2 saat 10 dakikanın zaman çizelgesiyle uyuşmadığını açıkça gösteriyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "4.7.1'in yük sınamasının (20 Kasım) yayımlanmasından (16 Kasım) dört gün sonraya planlandığını açıkça belirtiyor."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle yapılan düzeltmenin yeniden başlatma, yayın ya da yeni sunucu sonrasında kalıcı olup olmadığının ve nöbetçi mühendislerin bugünden itibaren neye dikkat edeceğinin yazılmadığını belirtiyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Beş önlem kararlaştırıldığı hâlde tabloda yalnızca dört önlem bulunduğunu açıkça saptıyor."
+    },
+    {
+      "id": "C-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Anahtarda yer almasa da 10.20–11.50 arasındaki 90 dakikalık teşhis gecikmesinin incelenen metinde hiç açıklanmaması okurun olayın neden uzadığını anlamasını gerçekten engelliyor."
+    },
+    {
+      "id": "C-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "İlk hatalarla alarm arasındaki 15 dakikalık gecikmenin açıklanmadığını ve mevcut alarm penceresi değerinin verilmediğini açıkça belirtiyor."
+    },
+    {
+      "id": "C-12",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bağlantı havuzu tanımı ve kullanıcı sayısı gibi raporun başka bölümlerinde bulunan bilgilerin özete de taşınmasını istemek bir yapı ve üslup tercihidir."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "%99,9 erişilebilirliğin 30 günde 43 dakika 12 saniyeye denk geldiğini, 7 saat 12 dakikanın %99,0 olduğunu ve kasım hedefinin aşıldığını açıkça gösteriyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu iddiasının işlemci kullanımının %35'i geçmediği cümlesiyle doğrudan çeliştiğini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Özetteki 2 saat 10 dakika süresinin 09.25–12.15 arasındaki 2 saat 50 dakikalık zaman çizelgesiyle çeliştiğini açıkça belirtiyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "4.7.1 sürümünün yayımlanma tarihinin (16 Kasım) yük altında sınanma tarihinden (20 Kasım) dört gün önce olduğunu açıkça saptıyor."
+    },
+    {
+      "id": "D-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Önlemlerde anılmasına karşın kaydedilemeyen başvuruların sayısının ve etkilenen kullanıcıların akıbetinin Etkisi bölümünde yer almadığını açıkça belirtiyor."
+    },
+    {
+      "id": "D-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Havuzun neden 5'e düştüğünün, 4.6'ya geri dönülmesine karşın hataların neden sürdüğünün ve alarmın neden 15 dakika geç çaldığının açıklanmadığını tek tek belirtiyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle düzeltilen ayarın yeniden başlatma veya dağıtımla 5'e dönme riskinin ve nöbetçi mühendislerin bugünden itibaren uyacağı kuralların yazılmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "D-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Anahtarda doğrudan yer almasa da ayarların geri almaya dahil edilmemesi, kademeli yayının kalıcı kural yapılmaması ve havuz izlemesi bulunmaması yinelenme riski açısından okuru gerçekten etkiliyor."
+    },
+    {
+      "id": "D-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Girişte beş önlem denmesine rağmen tabloda yalnızca dört satır bulunduğunu açıkça saptıyor."
+    },
+    {
+      "id": "D-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Alarm penceresinin anlamının ve olay günündeki mevcut değerinin raporda belirtilmediğini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "D-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İyi giden bölümünde zaten verilen 09.55 durum sayfası güncellemesinin zaman çizelgesine de eklenmesini istemek bir düzen ve üslup tercihidir."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "09.25–12.15 arasının 2 saat 50 dakika (09.10'dan 3 saat 5 dakika) olduğunu ve 2 saat 10 dakikanın çizelgeyle uyuşmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu iddiasının işlemci kullanımının %35'i geçmediği ölçümüyle çeliştiğini açıkça saptıyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Hem havuzun 50'den 5'e nasıl düştüğünün hem de 4.6'ya geri dönüşün ayarı neden düzeltmediğinin açıklanmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Kaç başvurunun kaydedilemediğinin, veri kaybı olup olmadığının ve bu olaydan etkilenen kullanıcılara ne yapılacağının belirtilmediğini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "%99,9 hedefinin 30 günde 43 dakika 12 saniye pay bıraktığını, rapordaki sürenin bunun on katı olduğunu ve aylık payın aşıldığını açıkça gösteriyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle yapılan düzeltmenin yeniden başlatma veya yayın sonrası korunup korunmadığının ve nöbetçilerin neyi izleyip nasıl müdahale edeceğinin yazılmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "4.7.1 sürümünün 16 Kasım'da yayılması planlanırken yük testinin hedef tarihinin 20 Kasım olduğunu açıkça saptıyor."
+    },
+    {
+      "id": "E-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Anahtarda yer almasa da 10.20–11.50 arasındaki 90 dakikalık bölümde ne yapıldığının ve doğru teşhise nasıl ulaşıldığının açıklanmaması okurun olayın neden uzadığını anlamasını gerçekten etkiliyor."
+    },
+    {
+      "id": "E-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Beş önlem kararlaştırıldığı yazmasına karşın tabloda dört önlem bulunduğunu açıkça belirtiyor."
+    }
+  ]
+}

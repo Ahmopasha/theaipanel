@@ -213,6 +213,21 @@ class TestKararBekleyen(unittest.TestCase):
             {"round": 1, "plan": plan, "ask": [], "user_items": []}, allow_unicode=True, sort_keys=False),
             encoding="utf-8")
 
+    def test_bulan_hakem_sayisi_etiketlerden_sayilir(self):
+        from theaipanel.hizmet import durum as drm
+        from theaipanel.report import bulan_hakem_metni, bulan_hakem_sayisi
+        self.assertEqual(bulan_hakem_sayisi({"merged_from": ["A-1", "A-4", "C-2"]}), 2)
+        self.assertEqual(bulan_hakem_sayisi({}), 0)
+        self.assertEqual(bulan_hakem_metni(2, 3), "2/3 hakem buldu")
+        self.assertEqual((bulan_hakem_metni(1, 1), bulan_hakem_metni(None, 3)), ("", ""))
+        bos = {"toplam": 0, "maddeler": {}}
+        (self.rd / "editor.json").write_text("[]", encoding="utf-8")
+        self.assertEqual(drm._bulan_hakemler(self.rd), bos)
+        (self.rd / "editor.json").write_text(json.dumps({"items": [{"ledger_id": "I-001", "merged_from": ["A-1", "B-2"]},
+                                                                   {"ledger_id": "I-002", "merged_from": []}]}), encoding="utf-8")
+        (self.rd / "mapping.json").write_text(json.dumps({"A": {"ok": True}, "B": {"ok": True}, "C": {"ok": False}}), encoding="utf-8")
+        self.assertEqual(drm._bulan_hakemler(self.rd), {"toplam": 2, "maddeler": {"I-001": 2}})
+
     def test_yeni_bicim_yorum_ve_bosluk_karar_sayilmaz(self):
         self.yaz(None)
         rnd.kararlar_yazildi(self.rd)

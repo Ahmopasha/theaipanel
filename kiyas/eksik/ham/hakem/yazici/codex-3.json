@@ -1,0 +1,177 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Not, komisyonun satın alma ve ödenek kararını güvenle vermesi için yeterli değil. Önerilen üç yazıcı yıllık ihtiyacın yalnızca %60’ını karşılıyor. Son sipariş tarihi karar tarihinden önceye konmuş. Alım bedelindeki fark, üç yıllık giderler ve reçine kullanımının güvenlik gereklilikleri açıklanmamış. Garanti bilgileri çelişiyor ve puanlama tablosunda hem hesaplama hem de yöntem sorunları bulunuyor. Öneri, kapasite ve maliyet hesapları düzeltildikten sonra yeniden değerlendirilmelidir.",
+  "strengths": [
+    "İstenen karar, cihaz adedi, model, ödenek ve toplantı tarihi ilk paragrafta açıkça belirtilmiş.",
+    "Yıllık ihtiyaç, laboratuvarın açık olduğu gün sayısı ve günlük üretim kapasitesi verilmiş. Bu bilgiler önerinin sayısal olarak sınanabilmesini sağlıyor.",
+    "Seçeneklerin temel özellikleri karşılaştırmalı tabloda kolayca bulunabiliyor.",
+    "Ödeneğin karşılanacağı bütçe kalemi belirtilmiş ve 223.200 TL harcama varsayımıyla kalan tutar doğru hesaplanmış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk ve amaca uygunluk",
+      "location": "1. İhtiyaç, ikinci paragraf",
+      "quote": "B modeli bir cihaz günde 2 parça basar; üç cihaz yıllık ihtiyacı karşılar ve bir cihaz bakımdayken de işin çoğu yürür.",
+      "problem": "Üç cihazın yıllık kapasitesi 3 × 2 × 90 = 540 parçadır. Bu, yaklaşık 900 parçalık ihtiyacın %60’ıdır. Bakım kesintisi olmasa bile 360 parça açık kalır. Günlük ortalama ihtiyaç 10 parçayken bir cihaz bakımdayken kapasite 4 parçaya düşer. Önerilen cihaz sayısının yeterli olduğu iddiası metnin kendi verileriyle çelişiyor.",
+      "suggestion": "Güz döneminde fiilen kullanılabilecek günleri, baskı hızını ve bakım kesintilerini hesaba katan bir kapasite tablosu ekleyin. Verilen hız ve 90 günlük çalışma süresiyle kesintisiz en az beş cihaz gerektiğini dikkate alarak üç cihaz önerisini, açığın nasıl karşılanacağını ve ödenek talebini yeniden değerlendirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk ve takvim",
+      "location": "İstenen karar ve 5. Takvim",
+      "quote": "Siparişin en geç 19 Temmuz 2027 Pazartesi günü verilmesi gerekir.",
+      "problem": "Komisyonun karar tarihi 26 Temmuz 2027 olarak verilmiş. Son sipariş tarihi bundan yedi gün önce. Komisyon belirtilen toplantıda alımı onaylasa bile metindeki sipariş süresine yetişemiyor.",
+      "suggestion": "Karar ve sipariş tarihlerini doğrulayın. Son sipariş tarihi geçerliyse daha erken karar alınmasının mümkün olup olmadığını veya geç siparişin teslim tarihini nasıl etkileyeceğini açıklayın. Uygulanabilir takvime göre karar talebini güncelleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk ve maliyet",
+      "location": "2. Seçenekler ve 4. Maliyet, cihaz alım bedeli",
+      "quote": "| Üç adet B modeli | 223.200 TL |",
+      "problem": "B modelinin birim fiyatı 62.000 TL olduğuna göre üç cihaz 186.000 TL tutuyor. İstenen 223.200 TL ile arasındaki 37.200 TL fark açıklanmamış. Fark, birim fiyatlar toplamının %20’sine eşit ancak bunun vergi mi yoksa başka bir gider mi olduğu metinden anlaşılamıyor.",
+      "suggestion": "Birim fiyatların vergi dahil olup olmadığını belirtin. Üç cihazın ara toplamını, uygulanacak vergileri ve varsa teslimat, kurulum, eğitim veya ek donanım bedellerini ayrı satırlarda gösterin. Ödenek talebini ve kalan bütçeyi doğrulanmış toplam üzerinden hesaplayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Eksiksizlik ve maliyet",
+      "location": "4. Maliyet, üç yıllık toplam",
+      "quote": "| Üç yıllık toplam maliyet | 367.200 TL |",
+      "problem": "Üç yıllık toplam ile alım bedeli arasındaki 144.000 TL’nin hangi giderlerden oluştuğu, ne zaman harcanacağı ve hangi bütçeden karşılanacağı açıklanmıyor. Komisyon ilk ödeneğin kapsamını ve sonraki yıllarda doğacak mali yükümlülükleri belirleyemiyor.",
+      "suggestion": "Üç yıllık maliyeti yıllara ve gider kalemlerine ayırın. Reçine, diğer sarf malzemeleri, baskı sonrası işlemler, bakım, güvenlik ve atık yönetimi gibi ilgili giderlerin miktar ve birim fiyat varsayımlarını gösterin. Hesabın kaç parçalık üretime dayandığını, ilk ödeneğe dahil tutarları ve sonraki giderlerin finansmanını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Doğruluk ve garanti",
+      "location": "2. Seçenekler, garanti satırı ve 4. Maliyet, ikinci paragraf",
+      "quote": "Üç yılın tamamında garanti geçerlidir; bu sürede onarım için ayrıca para ayrılmasına gerek yoktur.",
+      "problem": "Seçenekler tablosunda B modelinin garantisi iki yıl olarak verilmiş. Üçüncü yıldaki onarımların ücretsiz olacağı sonucunu destekleyen bir bilgi yok. Ayrıca garanti kapsamı dışındaki onarım giderlerinin nasıl karşılanacağı belirsiz.",
+      "suggestion": "Garanti süresini ve kapsamını teklif koşullarından doğrulayarak iki bölümü tutarlı hale getirin. Varsa uzatılmış garantinin bedelini gösterin. Üçüncü yıl ve kapsam dışı onarımlar için beklenen gideri veya mali belirsizliği bütçe hesabına yansıtın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "kritik",
+      "category": "Eksiksizlik ve güvenlik",
+      "location": "2. Seçenekler, malzeme satırı ve 5. Takvim",
+      "quote": "| Malzeme | filament | reçine | filament |",
+      "problem": "Önerilen cihazın reçine kullandığı belirtilmiş ancak bunun laboratuvarın güvenliği, donanımı ve çalışma düzeni açısından sonuçları açıklanmamış. Komisyon, kimyasal maruziyeti önlemek için hangi hazırlıkların gerektiğini, mevcut ortamın uygunluğunu ve bunların maliyet veya gecikme yaratıp yaratmayacağını göremiyor.",
+      "suggestion": "Kullanılacak reçinenin güvenlik bilgi formuna ve cihazın üretici talimatlarına dayanan bir güvenlik bölümü ekleyin. Havalandırma, kişisel koruyucu donanım, yıkama ve sertleştirme işlemleri, depolama, atık yönetimi ve kullanıcı eğitimi açısından gerekenleri belirtin. Mevcut olanakları, eksikleri, sorumluları, hazırlık süresini ve ek giderleri gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "kritik",
+      "category": "Doğruluk ve puanlama",
+      "location": "3. Karşılaştırma, C modeli satırı",
+      "quote": "| C modeli | 6 | 5 | 6 | 6,85 |",
+      "problem": "C modelinin en yüksek ölçüt puanı 6 olduğu halde ağırlıklı puanı 6,85 verilmiş. Negatif olmayan ve toplamı bir olan ağırlıklarla hesaplanan bir ortalama 6’yı aşamaz. A ve B toplamlarıyla uyumlu olan %40 fiyat, %35 güvenilirlik ve %25 servis ağırlıkları kullanılırsa C’nin mevcut ölçüt puanlarından 5,65 çıkar.",
+      "suggestion": "Kullanılan gerçek ağırlıkları ve kaynak puanları doğrulayın. C satırındaki hatayı giderin, tüm modellerin toplamlarını aynı yöntemle yeniden hesaplayın ve sıralamayı kontrol edin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "kritik",
+      "category": "Eksiksizlik ve puanlama yöntemi",
+      "location": "3. Karşılaştırma, giriş ve puan tablosu",
+      "quote": "| | Fiyat | Güvenilirlik | Servis | Ağırlıklı puan |",
+      "problem": "Üç ölçütün ağırlıkları, ağırlıklı puan formülü ve ağırlıkların seçilme gerekçesi verilmemiş. Bir komisyon üyesi tablodaki toplamların nasıl elde edildiğini nottan öğrenemiyor. Bu durum görev tanımındaki açık başarısızlık ölçütlerinden birini karşılıyor.",
+      "suggestion": "Her ölçütün yüzde ağırlığını ve seçim gerekçesini yazın. Ağırlıklı toplam formülünü, uygulanan yuvarlama kuralını ve bir model için sayısal hesap örneğini tabloya ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Doğruluk ve fiyat puanlaması",
+      "location": "2. Seçenekler, birim fiyat satırı ve 3. Karşılaştırma",
+      "quote": "Fiyat puanı düşük fiyata, servis puanı servisin yakınlığına göre verildi.",
+      "problem": "41.000 TL ile en ucuz seçenek olan C, 6 puan almış. Daha pahalı A ve B sırasıyla 8 ve 7 puan almış. Fiyat puanları açıklanan tercih yönüyle çelişiyor ve fiyatların puana nasıl dönüştürüldüğü belirtilmiyor.",
+      "suggestion": "Karşılaştırmada kullanılan fiyatın kapsamını ve fiyatı 10 üzerinden puana dönüştüren kuralı açıklayın. Aynı kuralı üç modele uygulayarak fiyat puanlarını ve ağırlıklı toplamları güncelleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Eksiksizlik ve servis puanlaması",
+      "location": "2. Seçenekler, yetkili servis satırı ve 3. Karşılaştırma",
+      "quote": "| Yetkili servis | aynı şehirde | aynı şehirde | başka şehirde |",
+      "problem": "A ve B için verilen tek yakınlık bilgisi aynı şehirde olmaları. Buna rağmen A’nın servis puanı 9, B’nin 8. Puan farkını açıklayacak mesafe veya başka bir hizmet verisi bulunmuyor.",
+      "suggestion": "Servis yakınlığını hangi verilerle ölçtüğünüzü ve puan eşiklerini gösterin. Farkı başka bir hizmet özelliği açıklıyorsa bunu ölçüt tanımına ekleyin. Aynı koşullara aynı puanı uygulayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "major",
+      "category": "Eksiksizlik ve güvenilirlik puanlaması",
+      "location": "3. Karşılaştırma, okul görüşmeleri",
+      "quote": "Görüşülen okullar B modelinde ayda ortalama bir, A modelinde ayda üç arıza bildirdi.",
+      "problem": "C modeline verilen 5 güvenilirlik puanının dayanağı yok. Görüşülen dört okulun modellere dağılımı, gözlem süresi ve arıza sayılarının kaç cihazın ne kadar kullanımına karşılık geldiği de açıklanmıyor. A ve B için bildirilen arıza sayılarının 6 ve 9 puana nasıl dönüştüğü izlenemiyor.",
+      "suggestion": "Her model için veri kaynağını, cihaz sayısını, gözlem süresini ve karşılaştırılabilir kullanım başına arıza sıklığını verin. Puan dönüşüm kuralını gösterin. C için veri yoksa bunu belirtip belirsizliği değerlendirmeye yansıtın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "major",
+      "category": "Eksiksizlik ve seçeneklerin karşılaştırılması",
+      "location": "2. Seçenekler, giriş",
+      "quote": "Dört seçenek değerlendirildi. Üçü cihaz alımıdır:",
+      "problem": "Metinde yalnızca üç cihaz modeli sunuluyor. Dördüncü seçeneğin ne olduğu, maliyeti, ihtiyacı karşılayıp karşılamadığı ve neden elendiği açıklanmamış. Komisyon satın alma kararını, değerlendirildiği belirtilen alım dışı seçenekle karşılaştıramıyor.",
+      "suggestion": "Dördüncü seçeneği tanımlayın. Kapasite, maliyet, süre, teknik uygunluk ve ilgili güvenlik koşulları bakımından değerlendirin. Öneriye dahil edilmemesinin gerekçesini açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-13",
+      "severity": "major",
+      "category": "Amaca uygunluk ve karar yöntemi",
+      "location": "3. Karşılaştırma, son paragraf",
+      "quote": "Derslerde istenen ince parçaları (0,05 mm katman) yalnızca B modeli basabilir.",
+      "problem": "Yalnızca B’nin karşılayabildiği belirtilen teknik gereksinimin seçimdeki rolü belirsiz. Zorunlu bir koşulsa A ve C’nin neden uygun adaylar gibi puanlandığı açıklanmıyor. Bir tercihse üç ölçütlü değerlendirmedeki etkisi gösterilmiyor. Ayrıca 900 parçanın ne kadarının bu özelliği gerektirdiği bilinmiyor.",
+      "suggestion": "0,05 mm katman gereksiniminin zorunlu olup olmadığını ve hangi üretim miktarı için geçerli olduğunu belirtin. Zorunluysa puanlamadan önce teknik uygunluk değerlendirmesi yapın. Tercihse karar üzerindeki etkisini açıklayın. Kapasite hesabında bu ayrıntı düzeyindeki baskı hızını kullanın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-14",
+      "severity": "major",
+      "category": "Eksiksizlik ve takvim gerekçesi",
+      "location": "5. Takvim ve 6. Öneri",
+      "quote": "Karar ertelenirse güz dönemindeki iki dersin uygulama bölümü yapılamaz.",
+      "problem": "Siparişten teslimata kadar geçecek süre, laboratuvar hazırlıkları, kurulum ve eğitimin süresi verilmemiş. Bu nedenle son sipariş tarihinin dayanağı ve ertelemenin uygulamaları kesin olarak engelleyeceği iddiası doğrulanamıyor. Alım dışı seçeneğin bu riski azaltıp azaltmayacağı da bilinmiyor.",
+      "suggestion": "4 Ekim’den geriye doğru teslimat, güvenlik hazırlıkları, kurulum, deneme, eğitim ve olası gecikme payını gösteren bir takvim ekleyin. Teslim süresinin dayanağını belirtin. Ertelemenin sonuçlarını doğrulanmış süreler ve mevcut alternatifler üzerinden açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-15",
+      "severity": "minor",
+      "category": "Açıklık ve okura uygunluk",
+      "location": "2. Seçenekler, teknik özellikler",
+      "quote": "| Ayrıntı (en ince katman) | 0,10 mm | 0,05 mm | 0,20 mm |",
+      "problem": "3B yazıcıları tanımayan üyeler için katman kalınlığının neyi ifade ettiği ve filament ile reçine arasındaki kullanım farkı açıklanmıyor. Okur, teknik değerlerin satın alma kararındaki önemini kavramakta zorlanabilir.",
+      "suggestion": "Tablonun altına katman kalınlığını, daha küçük değerin baskı ayrıntısı açısından anlamını ve filament ile reçinenin temel kullanım farklarını açıklayan kısa bir not ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

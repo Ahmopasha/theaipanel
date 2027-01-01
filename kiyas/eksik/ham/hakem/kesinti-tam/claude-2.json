@@ -1,0 +1,101 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Rapor açık, suçlayıcı olmayan bir dille yazılmış. Teknik neden iyi anlatılmış; süre, yüzde, bağlantı sayısı ve erişilebilirlik hesapları tutuyor. Yine de kalite çıtasının gerisinde kaldığı dört yer var. Teşhisin neden bu kadar uzadığı açıklanmıyor ve bu konudaki cümle zaman çizelgesiyle uyuşmuyor. Ayar deposundaki hatalı dosyayı kimin, ne zaman düzelteceği belli değil; 4.7.1'in ayarı nasıl taşıyacağı da anlaşılmıyor. Hata gören kullanıcıların çoğunun durumu yanıtsız. Nöbetçi mühendise iki yasak veriliyor ama zorunlu durumda ne yapacağı söylenmiyor. Düzeltmeler birkaç cümle ve bir tablo satırıyla yapılabilir; metnin yeniden yazılması gerekmiyor.",
+  "strengths": [
+    "Bağlantı havuzu, yazılımcı olmayan yöneticinin izleyebileceği kısalıkta ve sayılarla açıklanmış (50 × 5 = 250, sınır 300).",
+    "Sürümü geri almanın neden işe yaramadığı açıkça anlatılmış; olayın en kafa karıştırıcı noktası böylece anlaşılıyor.",
+    "Sayılar kendi içinde tutarlı: 09.25-12.15 arası 2 saat 50 dakika, 4.120/5.150 = %80, %99,9 hedefi için 43 dakika.",
+    "Açıkta kalan risk saklanmamış; havuzun hangi durumlarda yine 5'e düşeceği somut olarak yazılmış.",
+    "Önlemlerin her birinin sorumlu ekibi ve tarihi var; kişisel suçlama yok."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "Doğruluk / iç tutarlılık",
+      "location": "Neden oldu?, ikinci paragraf; Zaman çizelgesi, 10.05-11.50",
+      "quote": "Ekip bunu bilmediği için bir saat kırk beş dakika boyunca nedeni veritabanında aradı.",
+      "problem": "Bu cümle zaman çizelgesiyle uyuşmuyor. Bir saat kırk beş dakika, geri alma (10.05) ile havuzun fark edilmesi (11.50) arasındaki süredir; oysa veritabanı ekibi 10.20'de çağrılmış ve aynı satırda sorun bulunmadığı yazılmış. Okur, veritabanında sorun bulunmadıysa aramanın neden 11.50'ye kadar orada sürdüğünü anlayamaz. Çizelgede 10.20 ile 11.50 arası boş; havuzun sonunda nasıl fark edildiği de yazmıyor. Kesintinin yarısından fazlası bu aralıkta geçtiği için okur olayın neden böyle ilerlediğini açıklayamaz. Rapor, başarısızlık ölçütlerindeki iç çelişkiye de yaklaşıyor.",
+      "suggestion": "Çizelgeye veritabanının ne zaman elendiğini, 10.20-11.50 arasında nelere bakıldığını ve havuz değerini ortaya çıkaran ipucunu ekleyin. Cümledeki süreyi buna göre düzeltin; örneğin geri almadan sonra nedenin bulunmasının 1 saat 45 dakika sürdüğünü, bunun ne kadarının veritabanı incelemesiyle geçtiğini ayrı yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Eksiksizlik / yinelenme riski",
+      "location": "Alınacak önlemler, tablo ve tablodan sonraki paragraf; Şu anki durum",
+      "quote": "Bu sürüm düzeltilmiş ayar dosyasını ve alt sınır denetimini içerir.",
+      "problem": "Rapora göre ayar dosyası sürümden ayrı bir depoda duruyor ve aynı depoya ancak 30 Kasım'da taşınacak. Buna karşın 16 Kasım'daki 4.7.1'in düzeltilmiş ayar dosyasını içerdiği söyleniyor; bunun nasıl olacağı açıklanmıyor. Ayar deposundaki dosyanın henüz düzeltilmediği de yazıyor, ama önlem tablosunda bu düzeltme için satır, sorumlu ya da tarih yok. Dosya düzeltilmeden yayın yapılırsa raporun kendi ifadesiyle havuz yine 5'e düşer; alt sınır denetimi varsa bu kez uygulama başlamaz. Yinelenmeyi önleyecek en temel adım sahipsiz görünüyor.",
+      "suggestion": "Tabloya ayar deposundaki havuz değerinin 50 yapılması için sorumlusu ve 16 Kasım'dan önceki tarihi belli bir satır ekleyin. Dosya hemen düzeltilemiyorsa nedenini yazın. 4.7.1 cümlesini, ayarın taşınmadan önce sunuculara nasıl ulaşacağını gösterecek biçimde netleştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Amaca uygunluk / etkilenen kullanıcılar",
+      "location": "Etkisi, birinci paragraf",
+      "quote": "Gönderilen 318 başvuru kaydedilemedi ve geri getirilemez; bu kullanıcılara 10 Kasım'da e-posta ve kısa mesajla yeniden başvurmaları söylendi, başvuru süresi onlar için 20 Kasım'a uzatıldı.",
+      "problem": "Rapor yalnızca 318 kayıp başvuruyu izliyor. 4.120 kullanıcı hata görmüş; başvurusunu hiç gönderemeyen kullanıcıların sonradan başvurup başvuramadığı ve onlara bilgi verilip verilmediği yazmıyor. Olağan son başvuru tarihi verilmediği için süre uzatmasının neden yalnızca 318 başvuruyla sınırlı tutulduğu da değerlendirilemiyor. Ayrıca 318 başvurunun sahiplerinin gönderim anında hata mı yoksa başarılı iletisi mi gördüğü belirsiz. Etkilenen kullanıcılara ne olduğu sorulduğunda yönetim bu noktalarda yanıt veremez; bu, görev tanımındaki başarısızlık ölçütlerinden biridir.",
+      "suggestion": "Olağan son başvuru tarihini, hata gören öteki kullanıcıların durumunu (süreleri yetiyor mu, bilgilendirildiler mi) ve 318 başvurunun sahiplerinin gönderim anında ne gördüğünü ekleyin. Biliniyorsa kaçının yeniden başvurduğunu, bilinmiyorsa bunun izlenip izlenmeyeceğini yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Eksiksizlik / nöbetçi mühendis yönergesi",
+      "location": "Şu anki durum",
+      "quote": "4.7.1 çıkana kadar yayın yapmayın, sunucu yeniden kurmayın.",
+      "problem": "Nöbetçi mühendis için tek yönerge bu iki yasak. Bir sunucu arızalanır da yeniden kurulması gerekirse ne yapılacağı, havuz değerinin nereden denetlenip düzeltileceği ve kime haber verileceği yazmıyor. Yalnızca yeniden başlatmanın güvenli olup olmadığı da belirsiz. Geri almanın ayarı eski hâline döndürmediği başka bir bölümde geçiyor, ama bunun 30 Kasım'daki taşımaya kadar, yani 4.7.1'den sonra da süreceği belirtilmiyor. Olay sırasında görevde olmayan mühendis aynı belirtiyle karşılaşırsa aynı zaman kaybını yaşayabilir.",
+      "suggestion": "Bu bölüme nöbetçiler için kısa bir madde listesi ekleyin: bağlantı zaman aşımı görülürse önce havuz değerine bakın; yeniden kurma zorunluysa sunucuyu hizmete almadan havuzu 50 yapın (ayarın yeri ya da yönergenin bağlantısıyla); yeniden başlatmanın ayarı etkileyip etkilemediği; 30 Kasım'a kadar her geri almada ayar dosyasını ayrıca denetleyin; başvurulacak ekip.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "minor",
+      "category": "Eksiksizlik / kök neden",
+      "location": "Neden oldu?, birinci paragraf; Alınacak önlemler tablosu",
+      "quote": "Kod incelemesinde ayar dosyasındaki değişiklik görülmedi.",
+      "problem": "Değişikliğin neden görülmediği açıklanmıyor ve inceleme sürecine yönelik bir önlem yok. Alt sınır denetimi yalnızca havuz boyunu korur; geliştirme ortamından kalan başka bir yanlış değer aynı yoldan yine yayına çıkabilir. Yük altında sınama ve önce tek sunucuda yayın da yalnızca 4.7.1 için yazılmış, kalıcı bir uygulama olup olmadıkları belli değil.",
+      "suggestion": "Gözden kaçmanın nedenini bir cümleyle ekleyin (ör. ayar deposundaki değişiklikler incelemeye düşmüyorsa bunu yazın). Yük sınamasının ve kademeli yayının sonraki sürümlerde de uygulanıp uygulanmayacağını belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "minor",
+      "category": "Açıklık / zaman bilgisi",
+      "location": "Özet; Zaman çizelgesi, 09.10-09.25",
+      "quote": "Kesinti, 4.7 sürümünün yayımlanmasıyla başladı",
+      "problem": "Sürüm 09.10'da yayımlanmış, ilk hatalar 09.25'te görülmüş. 2 saat 50 dakika 09.25'ten sayılıyor; kesintiyi yayımla başlatan okur ise 3 saat 5 dakika bulur. Hataların neden yayından 15 dakika sonra başladığı da açıklanmıyor.",
+      "suggestion": "Özette kesintinin 09.25-12.15 arasında sürdüğünü ve nedeninin 09.10'da yayımlanan 4.7 sürümü olduğunu yazın. Aradaki 15 dakikanın nedeni biliniyorsa tek cümleyle ekleyin, bilinmiyorsa bunu belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "minor",
+      "category": "Yapı / özet",
+      "location": "Özet",
+      "quote": "9 Kasım 2026 Pazartesi sabahı çevrimiçi başvuru sistemi 2 saat 50 dakika boyunca çoğu kullanıcıya hata verdi.",
+      "problem": "Özet, yönetimin en çok gereksineceği iki bilgiyi içermiyor: 318 başvurunun kalıcı olarak kaybolduğu ve aynı kesintinin 4.7.1'e kadar yinelenebileceği. Yalnızca özeti okuyan yönetici olayın bütünüyle kapandığını sanabilir.",
+      "suggestion": "Özete iki cümle ekleyin: biri 318 kayıp başvuru ve süre uzatması, öteki açık risk ile 16 Kasım'a kadar geçerli yayın ve yeniden kurma yasağı için.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Neden oldu?, birinci paragrafın sonu",
+      "quote": "Kesinti boyunca sunucularda işlemci kullanımı %35'i, bellek kullanımı %48'i geçmedi; veritabanı da yavaşlamadı.",
+      "problem": "Cümle bir sonuca bağlanmıyor. Yazılımcı olmayan okur bu oranların neyi gösterdiğini çıkaramaz; nöbetçi mühendis için de bunun ayırt edici bir belirti olduğu söylenmiyor.",
+      "suggestion": "Sonucu ekleyin: sunucular ve veritabanı zorlanmıyordu, yani sorun kapasite yetersizliği değildi; kaynak kullanımı düşükken zaman aşımı görülmesi havuzun dolduğuna işaret edebilir.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

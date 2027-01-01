@@ -1,0 +1,299 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "codex",
+    "C": "claude"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "10.05–11.50 arasındaki teşhis süreci açıklanmıyor; süre ifadesi ile çizelge çelişiyor",
+        "severity": "kritik",
+        "category": "Doğruluk / iç tutarlılık",
+        "merged_from": [
+          "A-1",
+          "B-4",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem de aynı sorunu buldu. Çizelgenin 10.20 satırı 'veritabanında sorun bulunmadı' diyor, anlatım ise nedenin 1 saat 45 dakika boyunca veritabanında arandığını söylüyor. 1 saat 45 dakika 10.05–11.50 aralığına uyuyor, ama veritabanı ekibi 10.20'de çağrılmış. Kesintinin en uzun dilimi ve 11.50'deki bulgunun nasıl elde edildiği açıklanmadığı için okur 'neden bu kadar sürdü?' sorusunu yanıtlayamıyor. Bu hem iç çelişki ölçütüne hem kalite çıtasına dokunuyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "10.20 satırını ikiye bölün: veritabanı ekibinin çağrıldığı saat ve veritabanında sorun olmadığının kesinleştiği saat. 10.05–11.50 arasına, sınanan varsayımları gösteren ara satırlar ekleyin. 11.50 satırında havuz değerine hangi ipucuyla bakıldığını yazın. 'Neden oldu?' bölümündeki 'bir saat kırk beş dakika boyunca nedeni veritabanında aradı' cümlesini bu satırlarla birebir örtüşecek biçimde yeniden yazın: hangi aralıkta ne arandığını ve aramanın neden uzadığını belirtin.",
+          "location": "Zaman çizelgesi (10.05–11.50 satırları) ve Neden oldu?, 2. paragraf",
+          "author_input_needed": "Veritabanında sorun olmadığı saat kaçta kesinleşti, 10.05–11.50 arasında sırasıyla neler incelendi ve 11.50'de havuz değerinin 5 olduğu nasıl fark edildi?"
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Etkilenen kullanıcıların akıbeti yönetimin yanıt verebileceği düzeyde yazılmamış",
+        "severity": "kritik",
+        "category": "Amaca uygunluk / kullanıcı etkisi",
+        "merged_from": [
+          "A-2",
+          "B-2",
+          "C-5",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Görev tanımı, yönetimin etkilenen kullanıcılara ne olduğunu yanıtlayamamasını açıkça başarısızlık sayıyor. Metin yalnızca 318 kayıp başvuruyu anlatıyor. Hata gören öteki yaklaşık 3.800 kullanıcının durumu, 318 başvurunun kaç kişiye ait olduğu, özgün son başvuru tarihi, kullanıcının ekranda ne gördüğü, yeniden başvuran sayısı ve ödeme yapıp başvurusu kaybolan olup olmadığı yok. C-6 aynı konunun alt parçası olduğu için bu kayıtta birleştirildi ve derecesi kritik kayda uyduruldu.",
+        "oscillation": false,
+        "plan": {
+          "action": "Etkisi bölümünün ilk paragrafını genişletin; gerekirse kısa bir Markdown tablosu ya da madde listesi kullanın. Şunları yazın: (1) 318 kayıp başvurunun kaç tekil kullanıcıya ait olduğu ve bu listenin nasıl çıkarıldığı; (2) bu kullanıcıların gönderim anında ekranda ne gördüğü (hata mı, başarı iletisi mi); (3) rapor tarihi itibarıyla yeniden başvuran ve ulaşılamayan sayıları, 20 Kasım'dan önce hatırlatma yapılıp yapılmayacağı; (4) özgün son başvuru tarihi; (5) hata gören öteki kullanıcıların sonradan başvurup başvuramadığı, bilgilendirilip bilgilendirilmediği ve ek süreden yararlanıp yararlanmadığı; (6) kayıp başvurularla ilişkili ödeme ya da mali mağduriyet olup olmadığı; (7) 212 destek çağrısının kapanış durumu. Ölçülemeyen ya da henüz karara bağlanmamış kalemleri 'bilinmiyor / açık konu' diye, sorumlusuyla birlikte yazın.",
+          "location": "Etkisi, 1. paragraf",
+          "author_input_needed": "318 başvuru kaç kişiye ait ve nasıl saptandı, bu kişiler ekranda ne gördü, 11 Kasım itibarıyla kaçı yeniden başvurdu ve kaçına ulaşılamadı, özgün son başvuru tarihi nedir, hata gören öteki kullanıcılar için süre uzatımı ya da bilgilendirme var mı, kayıp başvurularda ödeme yapılmış olan var mı, 212 çağrının durumu nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "Ayar dosyasının sürümle ilişkisi çelişkili; ayar deposundaki düzeltme sahipsiz ve tarihsiz",
+        "severity": "kritik",
+        "category": "Doğruluk / iç tutarlılık",
+        "merged_from": [
+          "A-4",
+          "B-3",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Metin ayar dosyasının sürümden ayrı bir depoda durduğunu ve ancak 30 Kasım'da taşınacağını söylüyor. Aynı metin dosyanın '4.7 sürümüyle geldiğini' ve 16 Kasım'daki 4.7.1'in 'düzeltilmiş ayar dosyasını içerdiğini' de yazıyor. Depodaki değerin 50'ye çekilmesi ise önlem tablosunda yok. Raporun kendi anlatımına göre dosya düzeltilmeden 4.7.1 yayımlanırsa havuz yine 5'e düşer. Bu, iç çelişki ve yinelenme ölçütlerinin ikisini de tetikliyor. B ve C 'major' demişti; bu nedenle derece kritik tutuldu.",
+        "oscillation": false,
+        "plan": {
+          "action": "(1) 'Neden oldu?' bölümünde yayın ile geri alma arasındaki farkı tek cümleyle açıklayın: yayının ayar deposundaki güncel dosyayı da sunuculara aktardığını, geri almanın ise yalnızca uygulamayı eski sürüme döndürdüğünü yazın ve '4.7 sürümüyle gelen ayar dosyası' ifadesini buna göre düzeltin. (2) Önlem tablosuna 'Ayar deposundaki havuz değerinin 50 yapılması' satırını sorumlusu ve tarihiyle ekleyin, 4.7.1 yayınının ön koşulu olduğunu belirtin; 'beş önlem' sayısını güncelleyin. (3) Dosya bugüne kadar neden düzeltilmediyse nedenini 'Şu anki durum' bölümünde bir cümleyle yazın. (4) Son paragraftaki 'Bu sürüm düzeltilmiş ayar dosyasını ... içerir' cümlesini gerçek mekanizmaya göre yeniden yazın. (5) Yayın ve yeniden kurulum yasağının hangi doğrulamayla kalkacağını belirtin (ör. yeni kurulan bir sunucunun havuz değerini 50 olarak aldığının görülmesi).",
+          "location": "Neden oldu? (1.–2. paragraf), Şu anki durum, Alınacak önlemler (tablo ve son paragraf)",
+          "author_input_needed": "Yayın sırasında ayar dosyası sunuculara tam olarak nasıl ulaşıyor, ayar deposundaki değeri kim hangi tarihte düzeltecek ve bugüne kadar neden düzeltilmedi?"
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Nöbetçi mühendislere yalnızca yasak bildirilmiş; zorunlu durumda ne yapacakları yok",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-3",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Görev tanımının amacı nöbetçilerin bugünden itibaren neye dikkat edeceğini bilmesi. Metin yalnızca 'yayın yapmayın, sunucu yeniden kurmayın' diyor. Plan dışı bir arıza ya da acil yama havuzu yeniden 5'e düşürebilir ve aynı kesinti yinelenir; olayda görevde olmayan mühendis belirtiyi, denetim yerini ve düzeltme adımını başka yerden bilemez. A-3'ün 'depo neden hemen düzeltilmedi' parçası I-003'te, geri alma parçası I-006'da izleniyor. B-5'in 'belirti yeniden görülürse ilk neye bakılır' parçası da bu planın kapsamında.",
+        "oscillation": false,
+        "plan": {
+          "action": "'Şu anki durum' bölümünün altına 'Nöbetçi mühendisler için' başlıklı kısa bir madde listesi ekleyin: (1) yasağın tam olarak ne zaman kalktığı (4.7.1 beş sunucuya da yayımlanıp doğrulanınca); (2) sıradan yeniden başlatmanın elle yapılan ayarı koruyup korumadığı; (3) yeniden kurma zorunlu olursa havuz değerinin nerede denetleneceği ve nasıl 50 yapılacağı, ya da bu adımları anlatan kurum içi sayfanın Markdown bağlantısı; (4) tanınacak belirti: işlemci, bellek ve veritabanı normalken 'bağlantı zaman aşımı' hataları, ve ilk bakılacak yer; (5) alarmın 13 Kasım'a kadar 15 dakika gecikmeli olduğu; (6) haber verilecek ekip.",
+          "location": "Şu anki durum (yeni alt başlık)",
+          "author_input_needed": "Sunucu yeniden başlatılınca elle yapılan ayar korunuyor mu, havuz değeri hangi adımlarla denetlenip 50 yapılıyor (ya da hangi sayfada anlatılıyor) ve nöbetçi hangi ekibi arayacak?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Özetteki kesinti sınırları çizelgeyle örtüşmüyor; 09.10–09.25 arasındaki 15 dakika açıklanmıyor",
+        "severity": "major",
+        "category": "Doğruluk / iç tutarlılık",
+        "merged_from": [
+          "A-5",
+          "B-1",
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "2 saat 50 dakika, 09.25–12.15 aralığıyla tutarlı; sayı yanlış değil. Ancak özet kesintiyi 'yayımlanmasıyla başladı, havuz düzeltilince bitti' diye tanımlıyor; bu 09.10–12.05 demek ve okur farklı bir süre hesaplar. B 'kritik', C 'minor' demişti. Sorun olgu hatası değil ifade kaynaklı olduğu için 'major' verildi; yine de çelişki görüntüsü yarattığından düzeltilmeli.",
+        "oscillation": false,
+        "plan": {
+          "action": "Özeti şöyle yeniden kurun: 09.10'daki 4.7 yayını tetikleyici olay; kullanıcıların etkilendiği aralık 09.25–12.15 (2 saat 50 dakika); müdahale 12.05'te, normale dönüş 12.15'te. Sürenin ilk hatadan hata oranının normale dönmesine kadar ölçüldüğünü belirtin. Yayın ile ilk hatalar arasındaki 15 dakikanın nedenini 'Neden oldu?' bölümüne ya da çizelgeye bir cümleyle ekleyin; neden bilinmiyorsa bilinmediğini yazın.",
+          "location": "Özet; Zaman çizelgesi 09.10–09.25 satırları; Neden oldu?, 1. paragraf",
+          "author_input_needed": "Hatalar yayından neden 15 dakika sonra başladı (ör. trafiğin o saatte artması, ayarın sunuculara yayılma süresi)?"
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "30 Kasım'a kadar geri almanın ayarı döndürmeyeceği açık risk olarak belirtilmemiş",
+        "severity": "major",
+        "category": "Eksiksizlik / açık risk",
+        "merged_from": [
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "Kalite çıtası 'açıkta kalan bir risk varsa okur bilir' diyor. Depolar 30 Kasım'da birleşene kadar her geri alma ayar dosyasını olduğu gibi bırakır; 4.7.1 geri alınırsa alt sınır denetimi de devreden çıkar. 'Şu anki durum' bölümü riski 4.7.1 çıkınca bitmiş gibi gösteriyor. A-4 ve A-3 de aynı açığa değinmişti; onlar I-003 ve I-004'te izleniyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "'Şu anki durum' bölümüne şu içerikte bir cümle ekleyin: 30 Kasım'a kadar bir sürümü geri almak ayar dosyasını geri almaz ve 4.7.1'le gelen alt sınır denetimini devreden çıkarır; geri almadan sonra havuz değeri ayrıca denetlenmelidir. 4.7.1 yayın paragrafına, geri alma gerekirse ayarın nasıl ele alınacağını yazın. Bu riski I-009'daki 'Açıkta kalan riskler' listesine de alın.",
+          "location": "Şu anki durum; Alınacak önlemler, son paragraf",
+          "author_input_needed": "4.7.1 geri alınmak zorunda kalınırsa ayar için uygulanacak adım nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Alarmın 15 dakika gecikmesinin açıklaması yetersiz; 5 dakikalık önlemin etkisi doğrulanamıyor",
+        "severity": "major",
+        "category": "Doğruluk / gerekçe",
+        "merged_from": [
+          "A-7",
+          "B-6"
+        ],
+        "decision": "kabul",
+        "rationale": "İki hakem de haklı. Son 15 dakikanın ortalamasına bakmak, alarmın ilk hatadan tam 15 dakika sonra çalmasını tek başına açıklamaz; ortalama hata yoğunluğuna ve eşiğe göre daha erken de daha geç de aşılabilir. Gösterge, eşik ve değerlendirme kuralı yazılmadığı için okur hem gecikmeyi hem 'pencereyi 5 dakikaya indirme' önleminin yeterliliğini değerlendiremiyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "'Neden oldu?' bölümünün son paragrafında alarmın izlediği göstergeyi, eşik değerini ve zaman koşulunu yalın bir dille yazın; alarm kayıtlarına dayanarak koşulun neden 09.40'ta gerçekleştiğini açıklayın. Neden doğrulanamadıysa gözlenen gecikmeyi olası açıklamadan ayırın. Önlem tablosundaki alarm satırına, yeni kuralın bu tür bir kesintiyi yaklaşık kaç dakikada yakalayacağını ekleyin.",
+          "location": "Neden oldu?, 3. paragraf; Alınacak önlemler tablosu, alarm satırı",
+          "author_input_needed": "Alarm hangi göstergeyi, hangi eşikle ve hangi zaman kuralıyla değerlendiriyor; yeni 5 dakikalık kural bu kesintiyi kaç dakikada yakalardı?"
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "4.7.1 yayın planı eksik: izleme ölçütleri, durdurma koşulu, sorumlu, tarih bağımlılığı ve geri alma yok",
+        "severity": "major",
+        "category": "Eksiksizlik / operasyon",
+        "merged_from": [
+          "B-5",
+          "A-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Önceki olayda işlemci, bellek ve veritabanı göstergeleri olağan göründü; 'bir saat izlenecek' demek neye bakılacağını söylemiyor. Alt sınır denetiminin geliştirilmesi ile onu içeren sürümün yük sınaması aynı güne (13 Kasım) yazılmış, yayının sorumlusu da yok. Yinelenme ölçütüne doğrudan dokunduğu için birleşik kayıt 'major' tutuldu; A-10 'minor' demişti.",
+        "oscillation": false,
+        "plan": {
+          "action": "4.7.1 paragrafını kısa bir madde listesine çevirin: (1) yayının sorumlu ekibi; (2) tek sunucudaki bir saatlik izlemede bakılacak somut göstergeler (sunucu başına etkin havuz değeri, bağlantı bekleme süresi, zaman aşımı oranı) ve nereden izlenecekleri; (3) hangi sonuçta yayının durdurulacağı; (4) durdurma ya da geri alma gerekirse izlenecek adım (I-006 ile uyumlu). Tabloda alt sınır denetimi ile yük sınamasının tarihlerini sıralı duruma getirin ya da bağımlılığı not edin; 13 Kasım işleri gecikirse 16 Kasım yayınının ertelenip ertelenmeyeceğini yazın.",
+          "location": "Alınacak önlemler, tablo ve son paragraf",
+          "author_input_needed": "4.7.1 yayınını hangi ekip yürütecek, izlemede hangi göstergelere hangi eşiklerle bakılacak ve 13 Kasım işleri gecikirse yayın ertelenecek mi?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Alt sınırın (20) dayanağı ve üst sınır denetimi yok; önlemler devreye girene kadar kalan riskler ayrı gösterilmiyor",
+        "severity": "major",
+        "category": "Eksiksizlik / önlemler",
+        "merged_from": [
+          "A-6",
+          "C-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Normal değer 50 iken 20'nin neden seçildiği yazılmamış; 20–49 arası yanlış bir değer denetimden geçer. Veritabanı sınırı 300 olduğundan sunucu başına 60'ın üstündeki bir değer de yeni bir kesinti yaratabilir. Otomatik bildirim 4 Aralık'a, depo birleştirme 30 Kasım'a kadar yok; aradaki riskler okurun göreceği biçimde toplanmamış. A-6'nın ayar değişikliklerinin incelenmesi parçası I-010'da, aşamalı yayın parçası I-011'de izleniyor. Rapor kararlaştırılmış önlemleri bildirdiği için yazar yeni önlem uydurmamalı; karar alınmamış konular açık risk olarak yazılmalı.",
+        "oscillation": false,
+        "plan": {
+          "action": "(1) Tablodaki alt sınır satırına 20'nin dayanağını bir cümleyle ekleyin (ör. en yoğun saatte gereken bağlantı sayısı) ya da 4.7.1 yük sınamasında 20 bağlantının da deneneceğini yazın. (2) Uygulama bu denetim yüzünden başlamazsa nöbetçinin göreceği hata iletisini belirtin. (3) Üst sınır denetimi kararlaştırıldıysa tabloya ekleyin; kararlaştırılmadıysa açık konu olarak yazın. (4) Tablonun altına 'Açıkta kalan riskler' alt başlığıyla kısa bir madde listesi ekleyin: 30 Kasım'a kadar ayrı ayar deposu (I-006), 4 Aralık'a kadar kaydedilemeyen başvuruların kullanıcıya bildirilmemesi ve bu sürede nasıl yönetileceği, karara bağlanmamış öteki konular.",
+          "location": "Alınacak önlemler (tablo ve altına yeni alt başlık)",
+          "author_input_needed": "20 alt sınırı neye dayanıyor, üst sınır denetimi kararlaştırıldı mı ve 4 Aralık'a kadar kaydedilemeyen başvurular için geçici bir önlem var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Hatalı ayarın incelemeden ve deneme ortamından neden geçtiği açıklanmıyor; bu adımı hedefleyen önlem yok",
+        "severity": "major",
+        "category": "Eksiksizlik / önlemler",
+        "merged_from": [
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "C 'minor' demişti; 'major' yapıldı. Geliştirme ayarının üretime çıkması olay zincirinin ilk halkası ve A-6 da aynı açığı 'major' bir bulgunun parçası olarak gösterdi. Alt sınır denetimi yalnızca havuz boyunu korur; başka bir ayar aynı yoldan üretime çıkabilir. Açıklama kişilere değil sürece bağlanmalı; kişisel sorumluluk kapsam dışı.",
+        "oscillation": false,
+        "plan": {
+          "action": "'Neden oldu?' bölümünün 1. paragrafında 'Kod incelemesinde ayar dosyasındaki değişiklik görülmedi' cümlesini süreç nedeniyle tamamlayın (ör. ayar deposundaki değişiklikler incelemede gösterilmiyorsa bunu söyleyin) ve deneme ortamında neden yakalanmadığını bir cümleyle ekleyin. Önlemler bölümünde depo birleştirmenin bu açığı kapatıp kapatmadığını belirtin; ayrı bir önlem kararlaştırıldıysa tabloya sorumlusu ve tarihiyle ekleyin, kararlaştırılmadıysa 'Açıkta kalan riskler' listesine yazın.",
+          "location": "Neden oldu?, 1. paragraf; Alınacak önlemler",
+          "author_input_needed": "Ayar değişikliği incelemede ve deneme ortamında süreç açısından neden görülmedi; depo birleştirme bunu çözüyor mu, yoksa ayrı bir önlem kararlaştırıldı mı?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Aşamalı yayının kalıcı kural mı yoksa yalnızca 4.7.1'e özgü mü olduğu belirsiz",
+        "severity": "minor",
+        "category": "Eksiksizlik / önlemler",
+        "merged_from": [
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "4.7'nin beş sunucuya birden yayımlanması etkiyi büyüttü. Metin aşamalı yayını yalnızca 4.7.1 için anlatıyor; okur sonraki sürümlerde aynı riskin sürüp sürmediğini bilemiyor. İki durumda da tek cümlelik bir netleştirme yeterli.",
+        "oscillation": false,
+        "plan": {
+          "action": "Aşamalı yayın bundan sonra her sürüm için geçerliyse önlem tablosuna sorumlusu ve başlangıç tarihiyle satır olarak ekleyin. Geçerli değilse son paragrafta yalnızca 4.7.1'e özgü olduğunu açıkça yazın ve konuyu 'Açıkta kalan riskler' listesine alın.",
+          "location": "Alınacak önlemler, tablo ve son paragraf",
+          "author_input_needed": "Önce tek sunucuda yayın kuralı bundan sonraki tüm sürümler için kararlaştırıldı mı; kararlaştırıldıysa sorumlusu ve tarihi nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Özet ve durum satırı etkiyi, açık riski ve yayın yasağını göstermiyor",
+        "severity": "major",
+        "category": "Yapı / amaca uygunluk",
+        "merged_from": [
+          "A-9",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "İki hakem de 'minor' demişti; 'major' yapıldı. Yönetici okur çoğu zaman yalnızca üst bilgiyi ve özeti okur. Bu hâliyle olayın kapandığını sanar; oysa kalite çıtası açık riskin bilinmesini istiyor. Gereken bilgilerin çoğu metinde zaten var; özetin son hâli I-002, I-003 ve I-005'in sonuçlarıyla uyumlu olmalı.",
+        "oscillation": false,
+        "plan": {
+          "action": "Durum satırını etkin kısıtı gösterecek biçimde yeniden yazın (hizmetin elle yapılmış geçici düzeltmeyle çalıştığı, 4.7.1'e kadar yayın ve sunucu kurulumunun durdurulduğu). Özete iki üç cümle ekleyin: 4.120 kullanıcının (%80) hata gördüğü, 318 başvurunun kaydedilemediği ve bu kullanıcılar için ne yapıldığı, aylık hedefin tutturulamadığı, aynı sorunun şu an hangi koşulda yinelenebileceği ve kalıcı düzeltmenin tarihi. 'Bağlantı havuzunun boyu' yerine özette yalın bir ifade kullanın (ör. uygulamanın veritabanına açabildiği bağlantı sayısı yanlış bir ayarla 50'den 5'e düştü).",
+          "location": "Başlık altı durum satırı; Özet",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "İşlemci ve bellek sayılarının ne anlama geldiği söylenmiyor; bazı terimler açıklanmadan kullanılıyor; havuz için gösterge yok",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-8",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "A 'major' demişti; 'minor' yapıldı. Bağlantı havuzu 'Neden oldu?' bölümünde yeterince açıklanıyor ve eksik, okurun olayı izlemesini engellemiyor; birkaç cümleyle giderilir. Özetteki terim sorunu I-012'de ele alınıyor. C-9'un havuz doluluğu göstergesi önerisi yerinde: alarm penceresini kısaltmak teşhisi hızlandırmaz. Ancak bu yeni bir önlem olduğu için kararlaştırılıp kararlaştırılmadığını yazar bilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "İşlemci/bellek cümlesinin ardına sonucunu ekleyin: sunucularda ve veritabanında kapasite sorunu yoktu, bu yüzden izleme ekranları sorunun yerini göstermedi. 'Depo' ve 'kod incelemesi' terimlerini ilk geçtikleri yerde birkaç sözcükle açıklayın. Havuz doluluğu ya da bağlantı bekleme süresi için gösterge ve alarm kararlaştırıldıysa önlem tablosuna ekleyin; kararlaştırılmadıysa 'Açıkta kalan riskler' listesine yazın.",
+          "location": "Neden oldu?, 1.–2. paragraf; Alınacak önlemler",
+          "author_input_needed": "Havuz doluluğu ya da bağlantı bekleme süresi için gösterge ve alarm eklenmesi kararlaştırıldı mı; kararlaştırıldıysa sorumlusu ve tarihi nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-014",
+        "is_new": true,
+        "title": "Kullanıcı iletişimi (durum sayfası) zaman çizelgesinde yer almıyor",
+        "severity": "minor",
+        "category": "Yapı",
+        "merged_from": [
+          "A-11"
+        ],
+        "decision": "kabul",
+        "rationale": "09.55'teki ilk duyuru yalnızca 'İyi giden' bölümünde geçiyor. Çizelgeye bakan okur, kullanıcıların ilk hatadan 30 dakika sonra bilgilendirildiğini göremiyor. Küçük ama kolay bir düzeltme.",
+        "oscillation": false,
+        "plan": {
+          "action": "Zaman çizelgesine 09.55 için 'Durum sayfası ilk kez güncellendi' satırını ve kesinti bitimindeki kapanış duyurusunun satırını ekleyin.",
+          "location": "Zaman çizelgesi",
+          "author_input_needed": "Durum sayfasında kesintinin bittiği saat kaçta duyuruldu?"
+        }
+      },
+      {
+        "ledger_id": "I-015",
+        "is_new": true,
+        "title": "Erişilebilirlik hedefinin kaçırıldığı sonucu rapordaki verilerle doğrulanamıyor",
+        "severity": "minor",
+        "category": "Doğruluk / ölçüm yöntemi",
+        "merged_from": [
+          "B-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Kesinti kısmiydi (kullanıcıların %80'i en az bir hata gördü). Kısmi kesintinin aylık hesaba nasıl katıldığı yazılmadığı için okur 'hedef tutturulamadı' sonucunu kendisi doğrulayamıyor. Ayrıca %99,9'un 30 gündeki karşılığı tam 43 dakika değil, 43 dakika 12 saniye.",
+        "oscillation": false,
+        "plan": {
+          "action": "Etkisi bölümünün 2. paragrafına erişilebilirliğin nasıl ölçüldüğünü ve bu olayın kasım hesabına kaç dakika olarak yansıdığını bir cümleyle ekleyin. '43 dakika' ifadesini 'yaklaşık 43 dakika' yapın.",
+          "location": "Etkisi, 2. paragraf",
+          "author_input_needed": "Erişilebilirlik nasıl ölçülüyor ve bu olay kasım hesabına kaç dakika kesinti olarak yazıldı?"
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakemin 30 bulgusu 15 kayıtta toplandı; hepsi kabul edildi, reddedilen ya da tercihinize bırakılan kayıt yok. Dört kritik konu var: 10.05–11.50 arasındaki teşhis sürecinin açıklanmaması, etkilenen kullanıcıların akıbeti, ayar dosyası ile 4.7.1 arasındaki çelişki (depodaki düzeltme sahipsiz) ve nöbetçi mühendisler için eyleme dönük yönlendirmenin eksikliği. I-012 dışındaki tüm kayıtlar yalnızca sizin bilebileceğiniz bir bilgi gerektiriyor (saatler, sayılar, kararlaştırılan önlemler); bu soruları yanıtlamadan revizyon tamamlanamaz."
+  }
+}

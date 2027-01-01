@@ -1,0 +1,368 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "claude",
+    "C": "codex"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Elektrikli cihazda köpüklü söndürücü öneriliyor; alev görülünce çıkış, 112 ve tahliye dalı yok",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-1",
+          "B-1",
+          "C-1",
+          "B-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem de aynı hatayı saptıyor: köpüklü söndürücü gerilim altındaki cihazda elektrik çarpması riski yaratır, metin uygun olan karbondioksitliyi yasaklıyor. Bu, 'görevli tehlikeye girerse' ölçütünü doğrudan gerçekleştirir. B-10 aynı adımın eksik dalını (alev sönmezse, duman artarsa, 112) anlattığı için bu kayıtta birleştirildi. Görevlinin aleve müdahale edip etmeyeceği kurum prosedürüne bağlıdır; yanıt gelene kadar güvenli varsayılan müdahale etmemektir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Köpüklü söndürücüyü kullandıran cümleyi kaldırın. Adımı numaralı akıştan çıkarıp Bölüm 3'ün başına kalın bir uyarı paragrafı olarak koyun: 'İçeride alev, kıvılcım ya da duman görürseniz söndürmeye çalışmayın; odadan çıkın, kapıyı kapatın, 112'yi arayın ve binayı boşaltın.' Yazar küçük aleve müdahalenin prosedür gereği olduğunu doğrularsa şu kuralları ekleyin: yalnızca karbondioksitli söndürücü kullanılır, köpüklü (krem etiketli) olan elektrikli cihazda kesinlikle kullanılmaz. Çıkış yolu arkada tutulur. Alev hemen sönmezse ya da duman artarsa bırakılıp çıkılır. Alev sönse bile 112 aranır ve klima yeniden çalıştırılmaz.",
+          "location": "Bölüm 3, adım 4 (Bölüm 3'ün başına taşınacak)",
+          "author_input_needed": "Görevliler söndürücü eğitimi aldı mı ve kurumun yangın prosedürü küçük aleve müdahaleyi istiyor mu? İstiyorsa karbondioksitli tüp görevliye nasıl tarif edilmeli (etiket rengi, yeri)?"
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Odaya girmeden önce gazlı söndürme anahtarını 'el ile' konumuna alma adımı yok",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-2",
+          "B-2",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Bölüm 6 anahtarın 'yeniden otomatik' konumuna alınmasını istiyor, ama önceki hiçbir bölüm anahtardan söz etmiyor. Talimatı sırayla uygulayan görevli, sistem otomatikteyken odaya girer. Bu can güvenliği riskidir ve başarısızlık ölçütüne girer.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 1'e anahtarın yerini tek cümleyle ekleyin. Bölüm 2'nin son adımı olarak şunu yazın: 'Gazlı söndürme sisteminin anahtarını \"el ile\" konumuna çevirin. Anahtar \"otomatik\" konumundayken odaya kesinlikle girmeyin.' Ardından gaz boşalma uyarısı duyulursa ya da görülürse hemen çıkılacağını belirtin.",
+          "location": "Bölüm 1 (anahtarın yeri) ve Bölüm 2 (yeni son adım)",
+          "author_input_needed": "Gazlı söndürme anahtarı tam olarak nerede, görevlinin bu anahtarı çevirmesi kurum prosedürüne göre yetkisi dâhilinde mi ve gaz boşalmadan önce nasıl bir uyarı (siren, ışık) veriliyor?"
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "4 numaralı kabinin kapatılmayacağı açıkça yazılmamış",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-3",
+          "B-6",
+          "C-13"
+        ],
+        "decision": "kabul",
+        "rationale": "Telefon santrali ve yangın alarm hattı 4 numaralı kabinde; her kabinde aynı kırmızı düğme var ve bölüm 'her kabin' diye başlıyor. Sıcaklık düşmeyince görevlinin 4'ü de kapatması olasıdır. Bu, 'kapanmaması gereken bir şey kapanırsa' ölçütünün kendisi olduğu için B ve C'nin 'major' derecesi 'kritik'e yükseltildi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 5'in en başına, kapatma sırasından önce kalın bir uyarı koyun: '4 numaralı kabini hiçbir durumda kapatmayın. Telefonlar ve yangın alarmı ona bağlıdır.' Bölüm 1'deki tablonun 4. satırına 'KAPATMAYIN' notu ekleyin. Kapatma sırasının sonuna şunu yazın: '1 numaralı kabinden sonra başka kabin kapatmayın; sıcaklık yine artıyorsa teknisyeni yeniden arayın.'",
+          "location": "Bölüm 5 başı; Bölüm 1 kabin tablosu, 4. satır",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Kabin kapatma eşiği iki bölümde farklı (35 °C ve 38 °C)",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-4",
+          "B-4",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "35–38 °C arasında Bölüm 4 görevliyi kapatmaya gönderiyor, Bölüm 5 kapatmayı yasaklıyor. Görevli ya gereksiz yere kapatır ya da ne yapacağını bilemeyip bekler; ikisi de başarısızlık ölçütüdür. Doğru eşiği yalnızca yazar bilebilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Tek bir kapatma eşiği belirleyip Bölüm 4 adım 4'te ve Bölüm 5'in ilk cümlesinde aynı sayıyı yazın. Eşiği 'X °C ve üzeri' biçiminde verin ki tam eşit ölçümde de karar belli olsun. İki eşik de kalacaksa 35 °C için ayrı bir iş tanımlayın (teknisyeni yeniden arayın, sıcaklığa daha sık bakın) ve Bölüm 5'e yalnızca üst eşikte gönderin.",
+          "location": "Bölüm 4, adım 4 ve Bölüm 5, ilk cümle",
+          "author_input_needed": "Kabinler hangi sıcaklıkta kapatılmalı: 35 °C mi, 38 °C mi? İki eşik de geçerliyse 35 °C'de görevli ne yapmalı?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Alarmın 30 dakika sessiz kalması sıcaklığın düştüğü sayılıyor; oysa düğme alarmı 45 dakika susturuyor",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-5",
+          "B-3",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Alarm susturulmuşken ilk 30 dakikada sıcaklık ne olursa olsun çalmaz. Cümle görevliye sahte güvence verir ve oda ısınırken müdahaleyi geciktirir. Üç hakem de aynı çelişkiyi saptıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Cümleyi kaldırın ve yerine şunu yazın: 'Alarmın susması sıcaklığın düştüğünü göstermez; düğme onu 45 dakika susturur. Sıcaklığın düştüğünü yalnızca paneldeki üst göstergeden anlayın.'",
+          "location": "Bölüm 3, son paragraf",
+          "author_input_needed": "Sarı düğmenin susturma süresi gerçekten 45 dakika mı?"
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "Bir saatlik izlemede karar kuralı yok: sıcaklık düşmezse ya da ilk ölçüm zaten eşiğin üzerindeyse ne yapılacağı yazmıyor",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-9",
+          "B-8",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Bölüm 5'e yönlendirme yalnızca Bölüm 4'te var. Işık yeşilken oda ısınmaya devam ederse görevli bir saat boyunca yalnızca not tutar. Bu, 'ne yapacağını bilemeyip beklerse' ölçütünü ve cihaz hasarını doğrudan doğurduğu için A ve B'nin 'major' derecesi C'ninki gibi 'kritik' yapıldı. A-11'in 'kapıya gelindiğinde sıcaklık zaten eşiğin üzerindeyse' kısmı da bu kayıtta çözülür.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 2'de sıcaklığı yazma adımının hemen altına, her ölçümde geçerli tek bir kural koyun: 'Sıcaklık [kapatma eşiği] ve üzerindeyse klimaların ışığı ne renk olursa olsun teknisyeni arayın ve Bölüm 5'e geçin.' Bölüm 3 adım 3'ü şöyle yeniden yazın: odadan çıkın, kapıyı kapatın, kapının yanındaki panelden 15., 30., 45. ve 60. dakikada sıcaklığı yazın. Sıcaklık bir önceki ölçümden düşük değilse beklemeyin, Bölüm 4'e geçin. 60. dakikada sıcaklık normal aralığa indiyse Bölüm 6'ya geçin, inmediyse Bölüm 4'e geçin.",
+          "location": "Bölüm 2 (sıcaklığı yazma adımı) ve Bölüm 3, adım 3",
+          "author_input_needed": "İzleme hangi sıcaklıkta başarılı sayılmalı; metindeki normal aralığın üst sınırı olan 24 °C ölçüt olarak alınabilir mi?"
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Isınma süresi hesabı tutarsız: 10 dakikada 2 °C ile 28'den 40 °C'ye 90 değil 60 dakika",
+        "severity": "major",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-6",
+          "B-5",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "Hesap hatası açık ve görevliye 30 dakika fazla zamanı varmış izlenimi veriyor. Yine de adımlardaki kararlar bu sayıya değil eşiklere bağlı ve metin zaten 'beklemeden uygulayın' diyor. Bu yüzden B ve C'nin 'kritik' derecesi 'major'a indirildi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Hız ile süreyi birbirine uydurun ve cümleyi görevlinin işine yarayan biçimde yazın: 'İki klima da durursa cihazların bozulmasına yaklaşık [süre] vardır.' Bunun güvenli bir bekleme süresi olmadığını aynı cümlede belirtin.",
+          "location": "Bölüm 1, son paragraf",
+          "author_input_needed": "Hangisi ölçülmüş değer: 10 dakikada yaklaşık 2 °C artış mı (o zaman süre 60 dakika), yoksa 28'den 40 °C'ye 90 dakika mı (o zaman hız 15 dakikada yaklaşık 2 °C)?"
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Klima çalışmıyorken 15 dakikalık ölçüm aralığı hasar sınırını kaçırabilir",
+        "severity": "major",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Metindeki hızla sıcaklık 15 dakikada yaklaşık 3 °C artar; eşiğin hemen altındaki bir ölçümden sonraki ölçümde 40 °C aşılmış olabilir. Sorun gerçek, ama yalnızca iki klimanın da durduğu durumda doğuyor ve büyüklüğü I-004 ile I-007'de netleşecek sayılara bağlı. Bu yüzden 'kritik' yerine 'major' verildi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 4 adım 3'te ölçüm aralığını kısaltın: 'Sıcaklığa 5 dakikada bir bakın ve deftere yazın.' I-004'te eşik ve I-007'de hız belli olunca şunu sağlayın: son ölçümden sonra üç kabinin kapatılması (aralardaki beklemelerle birkaç dakika) 40 °C'ye varmadan bitebilmeli.",
+          "location": "Bölüm 4, adım 3",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Klima ışıkları için eksik durumlar: ikisi de yeşil, ışık yanmıyor, ikisi de kırmızı, yalnızca biri çalışıyor, yeşil ama üflemiyor",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-7",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Bölüm 3 yalnızca 'kırmızı yeşile döndü' ve 'kırmızı kaldı' durumlarını kapsıyor. Diğer olası durumlarda klima bilgisi olmayan görevli ne yapacağını bilemez. Bölüm 1'e göre tek klima yetmediği için 'biri çalışıyor' durumu da arıza sayılmalı.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 3 adım 1'den sonra kısa bir durum listesi ekleyin (iki sütunlu küçük tablo da olur). İkisi de yeşil ama oda sıcak: Bölüm 4. Işık hiç yanmıyor: sigortaya ya da panoya dokunmayın, Bölüm 4. İkisi de kırmızı: önce K1'i, sonra K2'yi yeniden başlatın. Yeniden başlatmadan sonra biri kırmızı kalıyor ya da ışık yeşil olduğu hâlde üflemiyor: Bölüm 4.",
+          "location": "Bölüm 3, adım 1–2 arası",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Klimayı yeniden başlatırken bekleme süresi ve düğmenin yeri belirsiz",
+        "severity": "major",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-8",
+          "B-9",
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "'Bekleyin' süre vermiyor. Tek deneme hakkı olduğu için yanlış süre, çalışabilecek bir klimanın arızalı sayılmasına yol açabilir. Işığın yeşile dönmesi için ne kadar bekleneceği de yazmıyor. Süreler cihaza özgüdür, uydurulamaz.",
+        "oscillation": false,
+        "plan": {
+          "action": "Adımı somut yazın: düğmenin klimanın neresinde olduğu, '0' konumunda saate bakılarak kaç dakika bekleneceği ve '1' konumuna alındıktan sonra yeşil ışık ile üfleme için en çok kaç dakika bekleneceği. Sonuna şunu ekleyin: 'Bu sürede yeşile dönmezse Bölüm 4'e geçin.'",
+          "location": "Bölüm 3, adım 2",
+          "author_input_needed": "Klimaların '0/1' düğmesi nerede, '0' konumunda kaç dakika beklenmeli ve yeniden açıldıktan sonra yeşil ışık ile üfleme en geç kaç dakikada başlamalı?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Duman ve alev kontrolü alarmı susturma ve deftere yazmadan sonra geliyor",
+        "severity": "major",
+        "category": "Yapı",
+        "merged_from": [
+          "A-11",
+          "B-13",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "En acil güvenlik denetimi üçüncü sırada; yangın varsa 112 ve tahliye gecikir. Üç hakem de aynı sıralamayı öneriyor. A-11'in 'sıcaklık zaten eşiğin üzerindeyse' kısmı I-006'da ele alındı.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 2'yi şu sıraya getirin: 1) Camdan bakın; duman ya da alev varsa başka hiçbir şey yapmadan 112'yi arayın ve binayı boşaltın. 2) Alarmı susturun. 3) Sıcaklığı ve saati deftere yazın (I-006'daki eşik kuralı burada). 4) Gazlı söndürme anahtarını 'el ile' konumuna alın (I-002).",
+          "location": "Bölüm 2, adım 1–3",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Teknisyene ulaşılamazsa ne yapılacağı ve müdürün ne zaman aranacağı yazmıyor",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-10",
+          "B-7",
+          "C-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Gece tek başına olan görevli, telefon açılmayınca bekleyerek zaman kaybedebilir; bu 'ne yapacağını bilemeyip beklerse' ölçütüne girer. Bilgi işlem müdürü tabloda var ama metinde hiçbir adımda geçmiyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Adımı şöyle genişletin: 'Nöbetçi teknisyeni arayın (4120); hangi klimanın (K1/K2) durduğunu, saati ve sıcaklığı söyleyin. Açmazsa bilgi işlem müdürünü arayın (4101). O da açmazsa beklemeyin, 2. adıma geçin ve 10 dakikada bir yeniden arayın.' Dahili telefon çalışmıyorsa kullanılacak numarayı da ekleyin.",
+          "location": "Bölüm 4, adım 1",
+          "author_input_needed": "Dahili telefon çalışmazsa ya da iki numara da açmazsa görevlinin arayabileceği bir cep ya da dış hat numarası var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "Bölüm 5 düz paragraf; bekleme kuralı sonda, ışık sönmezse ve kapatma sonrası ne yapılacağı yok",
+        "severity": "major",
+        "category": "Yapı",
+        "merged_from": [
+          "A-12",
+          "B-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Geri alınamaz tek işlem, adım adım izlenemeyen bir paragrafta anlatılıyor; 'bir dakika bekleyin' kuralı kapatma sırasından sonra okunuyor. Kapatmadan sonra kime haber verileceği ve kabinleri kimin açacağı da belirsiz; görevli kabinleri kendisi açmaya kalkabilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 5'i numaralı adımlara bölün: düğmenin tarifi; 3'ü kapatın ve deftere yazın; 1 dakika bekleyin; 2'yi kapatın ve yazın; 1 dakika bekleyin; 1'i kapatın ve yazın. Ardından şunu ekleyin: 'Teknisyeni (4120) ve bilgi işlem müdürünü (4101) arayıp hangi kabinleri kapattığınızı söyleyin. Kabinleri yeniden açmayın; bunu teknisyen yapar. Sıcaklığı yazmayı sürdürün.' Işıkları sönmeyen kabin için bir cümle ekleyin. Bölümün başındaki 4 numaralı kabin uyarısı I-003'ten gelir.",
+          "location": "Bölüm 5'in tamamı",
+          "author_input_needed": "Düğmeye 5 saniye basıldığı hâlde kabinin ışıkları sönmezse görevli ne yapmalı (yeniden denemek, bırakıp teknisyene bildirmek)?"
+        }
+      },
+      {
+        "ledger_id": "I-014",
+        "is_new": true,
+        "title": "Bölüm 6'da vantilatör istisnası, geçersiz kıldığı iki adımdan sonra geliyor",
+        "severity": "major",
+        "category": "Yapı",
+        "merged_from": [
+          "A-13",
+          "B-11",
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "Adımları sırayla uygulayan görevli, 3. adımı okuduğunda kapıyı kapatmış ve anahtarı otomatiğe almış olur; klima çalışmıyorken oda yeniden hızla ısınır. Sıra hatası gerçek, ama görevli 3. adımı okuyunca düzeltebilir ve odaya giriş riski I-002'de ele alınıyor. Bu yüzden C'nin 'kritik' derecesi 'major' yapıldı. C'nin, otomatik korumanın belirsiz süre devre dışı kalması konusundaki uyarısı doğrulama sorusu olarak yazara iletildi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 6'yı adımlardan önce iki duruma ayırın. 'Klimalar çalışıyor ve sıcaklık normale döndüyse: odadan çıkın, ışığı ve kapıyı kapatın, gazlı söndürme anahtarını \"otomatik\" konumuna çevirin.' 'Vantilatörler çalışıyorsa: vantilatörleri, açık kapıyı ve \"el ile\" konumundaki anahtarı teknisyen gelene kadar olduğu gibi bırakın; teknisyene teslim edin.'",
+          "location": "Bölüm 6, adım 1–3",
+          "author_input_needed": "Vantilatörler çalışırken kapının açık ve gazlı söndürmenin 'el ile' konumunda kalması kurumun yangın güvenliği sorumlusunca onaylı mı; teknisyen gecikirse bu durum en çok ne kadar sürebilir?"
+        }
+      },
+      {
+        "ledger_id": "I-015",
+        "is_new": true,
+        "title": "'İş bitti' koşulu tanımlı değil: arıza sürerken ya da kabinler kapatıldıktan sonra görevli ne zamana kadar kalacak",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "C-14"
+        ],
+        "decision": "kabul",
+        "rationale": "Bölüm 6 hangi koşulda başlayacağını söylemiyor. İzleme sonunda sıcaklık yüksekse ya da kabinler kapatıldığı hâlde oda ısınıyorsa görevli ayrılıp ayrılamayacağını bilemez. I-014 ile aynı yeniden yazımda çözülür, ama sorun ayrıdır.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bölüm 6'nın başına bitiş koşullarını yazın. Normal dönüş: bir saatlik izleme sonunda sıcaklık normal aralıktaysa iş biter. Arıza sürüyorsa ya da kabinler kapatıldıysa: teknisyen gelip devralana kadar iş bitmez, sıcaklık yazılmaya devam eder. Görevlinin bu sürede nerede duracağını ve ne sıklıkla kontrol edeceğini belirtin.",
+          "location": "Bölüm 6, başlangıç",
+          "author_input_needed": "Teknisyen gelene kadar görevli oda kapısında mı kalmalı, yoksa nöbet yerine dönüp belirli aralıklarla mı kontrol etmeli?"
+        }
+      },
+      {
+        "ledger_id": "I-016",
+        "is_new": true,
+        "title": "Defter fotoğrafı talimatı: yer tutucu adres, yalnızca gece nöbetini varsayan süre, gönderme yolu belirsiz",
+        "severity": "minor",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-14",
+          "C-16"
+        ],
+        "decision": "kabul",
+        "rationale": "Adres (.example) çalışmaz; 'o geceye ait' ve 'sabah 08.00'den önce' hafta sonu gündüz nöbetini kapsamıyor; 2 numaralı kabin kapatıldıysa e-posta zaten çalışmayabilir. Sorunlar gerçek, ama olay sonrası bildirimle ilgili ve görevlinin ya da cihazların güvenliğini etkilemiyor. Bu yüzden A'nın 'major' derecesi 'minor' yapıldı.",
+        "oscillation": false,
+        "plan": {
+          "action": "Cümleyi şöyle yeniden yazın: 'Nöbeti devretmeden önce, olayı yazdığınız defter sayfalarının fotoğrafını [gerçek adres]'e [hangi cihazla] gönderin. Gönderemezseniz (ör. 2 numaralı kabin kapalıysa) defteri nöbeti devralan görevliye gösterin ve teknisyene haber verin.'",
+          "location": "Bölüm 6, son paragraf",
+          "author_input_needed": "Fotoğrafın gönderileceği gerçek adres nedir ve görevli bunu hangi cihazla gönderecek (nöbet telefonu, kendi telefonu)?"
+        }
+      },
+      {
+        "ledger_id": "I-017",
+        "is_new": true,
+        "title": "Telefon tablosu: 112 'Dahili' sütununda, dış hat araması belirsiz; bina amirliği mesai dışında ulaşılamıyor",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-15",
+          "B-15",
+          "B-16",
+          "C-15"
+        ],
+        "decision": "kabul",
+        "rationale": "Düzeltme basit ve yerinde. Görevliler binayı ve nöbet düzenini bildiği, 112 de herkesçe tanındığı için C'nin 'major' derecesi 'minor' yapıldı. Bina amirliği satırı mesai dışı bir talimatta işe yaramıyor ve metinde hiçbir adımda geçmiyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Sütun başlığını 'Numara' yapın. 112 satırına dahili telefondan nasıl aranacağını yazın. Bina amirliği satırını kaldırın; mesai dışı bir numarası varsa onunla değiştirin. I-012'de istenen yedek numara varsa bu tabloya ekleyin.",
+          "location": "Telefonlar tablosu",
+          "author_input_needed": "Dahili telefondan 112 doğrudan mı aranıyor, yoksa dış hat için ön numara mı gerekiyor? Bina amirliğinin mesai dışında aranabilecek bir numarası var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-018",
+        "is_new": true,
+        "title": "kW değerleri okurun hiçbir kararını etkilemiyor",
+        "severity": "minor",
+        "category": "Yapı",
+        "merged_from": [
+          "A-16",
+          "B-14"
+        ],
+        "decision": "kabul",
+        "rationale": "Teknik bilgisi olmayan ve talimatı alarm çalarken okuyan görevli için 7 kW ve 11 kW bilgisi karar değiştirmiyor. Diğer kayıtların ekleyeceği adımlar düşünüldüğünde iki sayfa sınırı için de yer açar. A'nın sayfa başına özet kutusu önerisi plana alınmadı: kritik uyarılar ilgili adımlarda kalın verilecek (I-001, I-002, I-003), kutu bunları tekrarlar ve iki sayfayı zorlar.",
+        "oscillation": false,
+        "plan": {
+          "action": "kW cümlesini çıkarıp yalnızca sonucu bırakın: 'İki klima birlikte çalışmalıdır; biri durursa diğeri tek başına yetmez ve oda ısınmaya başlar.'",
+          "location": "Bölüm 1, ikinci paragraf",
+          "author_input_needed": null
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakemin 48 bulgusu 18 kayıtta toplandı; hepsi kabul edildi, altısı kritik: ters söndürücü talimatı, eksik gazlı söndürme adımı, 4 numaralı kabin uyarısı, 35/38 °C çelişkisi, 30/45 dakika çelişkisi ve izlemede karar kuralının olmaması. Metin bu hâliyle kapıya asılmamalı. On dört kaydın planı yalnızca sizin bilebileceğiniz bilgileri bekliyor (gerçek eşik, süreler, anahtarın yeri, numaralar, adres); eklemeler metni uzatacağı için iki sayfa sınırını gözetin."
+  }
+}

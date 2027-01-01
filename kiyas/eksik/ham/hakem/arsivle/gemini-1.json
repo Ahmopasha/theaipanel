@@ -1,0 +1,167 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "README sade, kapsamına sadık ve taranabilir bir yapıya sahip; ancak görev tanımındaki kalite çıtasını ve üç başarısızlık ölçütünü doğrudan tetikleyen çok sayıda kritik hata ve eksiklik içeriyor. Şifreleme parolasının nasıl tanımlanacağının hiç anlatılmaması, ayar anahtarı çelişkisi, ilk kurulumda `arsivle hazirla` adımının atlanması, geçersiz cron ifadesi (`2 30 * * *`) ve bildirim betiğinde hata kodu `2` yerine uyarı kodu `1`'in denetlenmesi nedeniyle okur aracı çalıştıramaz, yedek alınmadığını fark edemez ya da felaket anında arşivlerini açamaz. Bu sorunlar ile disk alanı hesabındaki 10 katlık çarpım hatası, eski dağıtım ön koşulları ve `/etc` izin çelişkisi giderilmeden belge yayımlanmamalıdır.",
+  "strengths": [
+    "Belge gereksiz araç karşılaştırmalarına ve iç yapı ayrıntılarına girmeden kısa, odaklı ve görev tanımının kapsam sınırlarına sadık kalmış.",
+    "Ne yapar, ne yapmaz bölümünde çalışan veritabanlarının doğrudan dosya kopyalamayla tutarlı yedeklenemeyeceği ve döküm aracı kullanılması gerektiği uyarısı yerinde verilmiş.",
+    "Ayar anahtarları, alt komutlar, çıkış kodları ve hata iletileri Markdown tablolarıyla hızlı taranabilir biçimde sunulmuş.",
+    "Yeni arşivin eskisi silinmeden önce yazıldığına bağlı ek bir arşivlik yer gereksinimi ve yılda en az bir kez geri yükleme denemesi yapılması gibi faydalı işletim pratiklerine değinilmiş.",
+    "Ayar dosyası için `chmod 600` izin uyarısı ve geri yüklemede tam dosya yolunun nasıl korunduğu somut bir dosya yolu örneğiyle açıkça gösterilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Ayar ve Sorun giderme bölümleri",
+      "quote": "| `E3: şifreleme parolası bulunamadı` | Parola tanımlı değil. Ayar bölümüne bakın. |",
+      "problem": "Araç arşivleri şifrelediği hâlde şifreleme parolasının nereye ve nasıl tanımlanacağı (ortam değişkeni, parola dosyası vb.) belgede hiç açıklanmamış. `Ayar` bölümü yalnızca 'Bu dosyada parola yazmaz' diyor; `Sorun giderme` tablosundaki `E3` satırı ise var olmayan bir açıklamaya (`Ayar` bölümüne) yönlendiriyor. Parolanın etkileşimsiz cron ortamına ve `geri-yukle` komutuna nasıl verileceği de eksik. Okur komutları sırayla çalıştırdığında doğrudan `E3` hatasıyla durur ve aracı çalıştıramaz.",
+      "suggestion": "`Ayar` bölümüne şifreleme parolasının nasıl tanımlanacağını (ör. parola dosyasının yolu ve `chmod 600` izinleri ya da ortam değişkeni adı), `Zamanlama` bölümüne cron ortamının bu parolaya nasıl erişeceğini ve `Geri yükleme` bölümüne parolanın nasıl sağlanacağını kopyalanabilir Markdown kod bloklarıyla ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Ayar bölümü",
+      "quote": "hedef_klasor = \"yedek@hedef.example:/yedek/web1\"\nsaklama = 30\nsikistirma = 6\n```\n\n| Anahtar | Zorunlu | Anlamı |\n|---|---|---|\n| `kaynaklar` | evet | Arşivlenecek klasörler |\n| `hedef` | evet | Kullanıcı, sunucu ve klasör |",
+      "problem": "Örnek `ayar.toml` dosyasında zorunlu hedef anahtarı `hedef_klasor` olarak yazılmışken, hemen altındaki tabloda aynı anahtarın adı `hedef` olarak verilmiş. Araç bu iki addan yalnızca birini kabul edeceği için yanlış adı kullanan okur yapılandırma hatası alır ve aracı çalıştıramaz.",
+      "suggestion": "Aracın gerçekte beklediği anahtar adını (`hedef` veya `hedef_klasor`) doğrulayın ve hem TOML örneğinde hem de anahtar tablosunda birebir aynı adı kullanın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Kullanım bölümü",
+      "quote": "İlk arşivi elle alıp sonucu görün:\n\n```bash\narsivle al\narsivle listele\n```",
+      "problem": "Komut tablosu `arsivle hazirla` komutunu 'Hedefte klasörü ve kayıt dosyasını oluşturur' şeklinde tanımladığı hâlde, hemen altındaki ilk çalıştırma kod bloğu `arsivle hazirla` adımını atlayıp doğrudan `arsivle al` komutunu veriyor. Komutları sırayla kopyalayıp çalıştıran okur, hedefte klasör ve kayıt dosyası henüz oluşturulmadığı için ilk yedeklemede hata alır.",
+      "suggestion": "İlk çalıştırma bloğunu `arsivle hazirla` ile başlatın (`arsivle hazirla`, ardından `arsivle al` ve `arsivle listele`), `hazirla` komutunun yalnızca ilk kurulumda bir kez çalıştırıldığını ve hedefteki üst klasörün (`yedek` kullanıcısı için) yazılabilir olması gerektiğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Zamanlama bölümü",
+      "quote": "Her gece 02.30'da çalıştırmak için `crontab -e` ile şu satırı ekleyin:\n\n```\n2 30 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1\n```",
+      "problem": "Cron söz diziminde ilk alan dakika (0-59), ikinci alan saattir (0-23). `2 30 * * *` ifadesi saat alanına geçersiz `30` değerini yazdığından `crontab -e` bu satırı sözdizimi hatasıyla reddeder. Komutu kopyalayan okur gece yedeklemesini zamanlayamaz.",
+      "suggestion": "Cron satırını `30 2 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1` biçiminde düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Zamanlama bölümü",
+      "quote": "```bash\n#!/bin/bash\n/usr/local/bin/arsivle al >> ~/arsivle.log 2>&1\nif [ $? -eq 1 ]; then\n  tail -n 20 ~/arsivle.log | mail -s \"arsivle: arşiv alınamadı\" sistem@ornek.example\nfi\n```",
+      "problem": "`Kullanım` bölümüne göre çıkış kodu `1` uyarı (arşiv alındı ama bir dosya okunamadı), çıkış kodu `2` ise hatadır (arşiv alınmadı ya da doğrulanamadı). Buna rağmen bildirim betiği yalnızca `[ $? -eq 1 ]` durumunu denetliyor. Dolayısıyla arşiv hiç alınamadığında ya da doğrulanamadığında (çıkış kodu `2` veya komutun çalışmaması gibi diğer `0` dışı kodlar) hiçbir e-posta gönderilmez; yönetici yedek alındığını sanıp almamış olur.",
+      "suggestion": "Çıkış kodunu bir değişkende saklayıp (`kod=$?`) `0` dışındaki tüm durumlarda e-posta gönderin; örneğin `kod -eq 1` için kısmi yedek uyarısı (`arsivle: bazı dosyalar okunamadı`), `kod -ne 0` (özellikle `2` ve diğer hata kodları) için başarısızlık uyarısı (`arsivle: arşiv alınamadı`) üreten ayrı dallar ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Geri yükleme bölümü",
+      "quote": "Arşiv, dosyaların tam yoluyla açılır: `/srv/site/index.html` dosyası `/srv/geri/srv/site/index.html` olur. Yılda en az bir kez bir arşivi geri yükleyip dosyaları açarak deneyin.",
+      "problem": "Arşivler şifrelendiği hâlde şifreleme parolasının yedeklenen sunucunun dışında güvenli bir yerde saklanmaması durumunda arşivlerin kalıcı olarak açılamayacağı uyarısı belgede hiç yer almıyor. Ayrıca asıl felaket senaryosunda —mevcut sunucu tamamen kaybedildiğinde— temiz bir yeni sunucudan geri yükleme yapmak için gereken adımlar (`arsivle` kurulumu, hedefe SSH erişimi, `ayar.toml` ayarı ve saklanan parolanın verilmesi) eksik. Bu durum hem 'veri kaybına yol açabilecek her durumu önceden öğrenir' kalite çıtasını hem de 'bir arşivi açamazsa' başarısızlık ölçütünü ihlal ediyor.",
+      "suggestion": "`Ayar` ve `Geri yükleme` bölümlerine belirgin bir Markdown uyarısı ekleyerek şifreleme parolası kaybolursa arşivlerin kurtarılamayacağını ve parolanın sunucu dışında ayrı bir yerde saklanması gerektiğini vurgulayın. `Geri yükleme` bölümüne yeni bir sunucuda sıfırdan geri yükleme için kısa bir adım listesi ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Hedefte ne kadar yer gerekir? bölümü",
+      "quote": "Sıkıştırılmış hâli 2 GB olan bir site için 30 arşiv 6 GB tutar; yeni arşiv eskisi silinmeden önce yazıldığı için buna bir arşivlik yer daha ekleyin.",
+      "problem": "Çarpım hesabı 10 kat yanlış: 2 GB × 30 arşiv `6 GB` değil `60 GB` tutar; yeni arşiv eskisi silinmeden önce yazıldığı için eklenecek bir arşivlik payla birlikte toplam gereksinim `62 GB` olur. Bu örneğe güvenerek hedef sunucuda eksik disk alanı ayıran bir yönetici birkaç gün içinde diski doldurur ve yedeklemeler durur.",
+      "suggestion": "Örnekteki `6 GB` değerini `60 GB` olarak düzeltin ve bir arşivlik ek payla birlikte toplamın `62 GB` olduğunu açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kurulum bölümü",
+      "quote": "```bash\npython3 -m venv ~/arsivle-ortam\n~/arsivle-ortam/bin/pip install arsivle\nsudo ln -s ~/arsivle-ortam/bin/arsivle /usr/local/bin/arsivle\n```",
+      "problem": "Okur kitlesinin bir bölümü birkaç yıllık sunucu dağıtımları kullandığı hâlde kurulum ön koşulları hiç belirtilmemiş: gereken en düşük Python sürümü yazmıyor, Debian/Ubuntu tabanlı sunucularda `python3 -m venv` komutunun `python3-venv` paketi olmadan hata vereceğinden söz edilmiyor ve eski dağıtımlardaki eski `pip` sürümlerinin modern paket/wheel (özellikle şifreleme bağımlılıkları) kurulumlarında başarısız olabilmesine karşı `pip` güncelleme adımı bulunmuyor. Hedef sunucuda gereken asgari araçlar (ör. SHA-256 doğrulaması için `sha256sum`) ve dizin yazma izinleri de belirtilmemiş.",
+      "suggestion": "`Kurulum` bölümünün başına kısa bir 'Ön koşullar' listesi ekleyin: en düşük Python sürümü, Debian/Ubuntu için `python3-venv` paketi, hedef sunucudaki gerekli komut/dizin izinleri ve kurulum kod bloğuna `~/arsivle-ortam/bin/pip install --upgrade pip` adımı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Ayar ve Sorun giderme bölümleri",
+      "quote": "kaynaklar = [\"/srv/site\", \"/etc\"]",
+      "problem": "Kurulum, ayar (`~/.config/arsivle/ayar.toml`) ve cron (`crontab -e`) adımlarının tamamı sıradan bir kullanıcı hesabıyla anlatılırken örnek `kaynaklar` listesine `/etc` eklenmiş. Linux sistemlerde `/etc` içinde yalnızca `root` tarafından okunabilen dosyalar (`/etc/shadow`, `/etc/sudoers`, SSH sunucu özel anahtarları, TLS özel anahtarları vb.) bulunur. Bu yüzden örneği aynen kullanan okur her çalıştırmada `W1: dosya okunamadı` uyarısı (çıkış kodu `1`) alır ve `/etc` klasörünün eksik yedeklendiğini fark etmeyebilir. Öte yandan okur bunu çözmek için `/usr/local/bin/arsivle` komutunu `root` olarak çalıştırırsa hem `~` yolları `/root`'a kaydığı için ayar ve SSH anahtarları bulunamaz hem de `root`, yetkisiz bir kullanıcının yazabildiği `~/arsivle-ortam` altındaki bir betiği çalıştırmış olur. `Sorun giderme` tablosundaki `W1` satırı da çözüm önermiyor.",
+      "suggestion": "Sistem klasörleri (`/etc` gibi) yedeklenecekse kurulumun `root` için nasıl yapılacağını (ör. `/opt/arsivle-ortam`, `/root/.config/arsivle/ayar.toml`, root'un SSH anahtarı ve crontab'ı) açıkça anlatın; sıradan kullanıcıyla çalışılacaksa örnekten `/etc` klasörünü çıkarıp yalnızca o kullanıcının okuyabildiği klasörlerin tam yedekleneceğini ve `W1` uyarısının çözümünü belgeleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "Ayar bölümü",
+      "quote": "| `saklama` | hayır (30) | Bir arşivin silinmeden önce ne kadar tutulacağı |",
+      "problem": "`saklama` anahtarının birimi (gün mü, arşiv sayısı mı?) belirtilmemiş. `Kullanım` bölümünde 'süresi dolan arşivleri siler', alan hesabında ise 'saklama süresinin çarpımıdır... 30 arşiv' ifadeleri geçiyor. Birim gün ise yedekleme birkaç hafta aksadığında eski yedekler öngörülenden erken silinebilir; birim arşiv sayısı ise aynı gün birden fazla el ile yedek almak eski günlük arşivlerin silinmesine (veri kaybına) yol açabilir.",
+      "suggestion": "Tabloda `saklama` değerinin birimini açıkça yazın (ör. 'Arşivlerin silinmeden önce saklanacağı gün sayısı' ya da 'Hedefte tutulacak en fazla arşiv adedi') ve alan hesabı bölümündeki ifadeyi buna göre tutarlı hâle getirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kurulum bölümü",
+      "quote": "Hedef sunucuya parola sormadan bağlanabilmelisiniz. SSH anahtarınız yoksa `ssh-keygen` ile oluşturun ve `ssh-copy-id yedek@hedef.example` ile hedefe ekleyin.",
+      "problem": "`ssh-keygen` varsayılan olarak anahtar parolası (passphrase) ister. Yönetici güvenlik alışkanlığıyla anahtara parola koyarsa, etkileşimli oturumda `ssh-agent` açıkken testler çalışabilir ama gece cron işinde ajan olmayacağından bağlantı `E5: hedefe bağlanılamıyor` hatasıyla başarısız olur. Ayrıca mevcut bir anahtarı olup `ssh-copy-id` adımını atlayan yöneticiler için ilk bağlantıda sunucu parmak izinin (`known_hosts`) onaylanmamış olması da cron'da bağlantıyı keser.",
+      "suggestion": "Otomatik cron çalışması için anahtarın parolasız (`ssh-keygen -N \"\"` gibi, tercihen yalnızca yedeklemeye ayrılmış bir anahtar) olması gerektiğini belirtin ve kurulumu doğrulamak için etkileşimsiz bir test komutu (ör. `ssh -o BatchMode=yes yedek@hedef.example true`) ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Geri yükleme bölümü",
+      "quote": "```bash\narsivle listele\narsivle geri-yukle 2027-03-01 /srv/geri\n```",
+      "problem": "Geri yükleme örneğinde üç önemli işletim ve veri kaybı ayrıntısı eksik: (1) Linux sunucularda `/srv` dizini genellikle `root:root` sahipliğindedir; önceki adımları sıradan kullanıcıyla izleyen okur `/srv/geri` yolunu kopyalayıp çalıştırdığında yazma izni hatası alabilir. (2) Hedef `<klasör>` önceden var olmalı mı ve içinde dosya varsa üzerine mi yazılır belirtilmemiş; özellikle arşivler tam yol koruduğu için doğrudan `/` üzerine açmanın canlı sistem dosyalarının üzerine yazma riski doğurabileceği uyarısı yok. (3) `<tarih>` yalnızca gün düzeyinde (`2027-03-01`) gösterilmiş; aynı gün içinde ikinci kez `arsivle al` çalıştırıldığında önceki arşivin üzerine mi yazıldığı yoksa ayrı bir adla mı saklandığı belirsiz.",
+      "suggestion": "Örnekte çalıştıran kullanıcının yazabileceği bir geçici klasör (ör. `~/geri-yukleme`) kullanın ya da `mkdir -p` / izin gereksinimini belirtin; mevcut dosyaların üzerine yazılma davranışını açıklayıp arşivi doğrudan `/` üzerine açmama uyarısı ekleyin; aynı gün birden fazla arşiv alındığında ne olduğunu da kısaca belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-13",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Zamanlama bölümü",
+      "quote": "Arşiv alınamadığında e-posta almak için komutu doğrudan değil, şu betikle çalıştırın:",
+      "problem": "Bildirim betiğinin nereye kaydedileceği, çalıştırılabilir yapılacağı (`chmod +x`), crontab satırının doğrudan komut yerine bu betiği çağıracak şekilde nasıl değiştirileceği, `sistem@ornek.example` adresinin güncellenmesi gerektiği ve minimal Linux sunucularında `mail` komutunun (ve yerel e-posta gönderici/MTA yapılandırmasının) varsayılan olarak kurulu olmayabileceği belirtilmemiş. `mail` kurulu değilse hata bildirimi sessizce başarısız olur.",
+      "suggestion": "Betik için bir dosya yolu (ör. `~/arsivle-calistir.sh`), `chmod +x ~/arsivle-calistir.sh` komutu, güncellenmiş `crontab` satırı ve `mail` komutunun (`mailutils`/`s-nail` ve çalışan bir MTA) kurulu olması gerektiğine dair kısa bir not ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-14",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Ayar bölümü",
+      "quote": "Ayar dosyası `~/.config/arsivle/ayar.toml` konumundadır:",
+      "problem": "Yeni kurulum yapılan bir sunucuda `~/.config/arsivle` klasörü henüz var olmayabilir; dosya oluşturma ve `chmod 600` adımları öncesinde klasörün oluşturulması (`mkdir -p ~/.config/arsivle`) gösterilmemiş.",
+      "suggestion": "`Ayar` bölümüne `mkdir -p ~/.config/arsivle` komutunu ekleyerek komutların sırayla kopyalanıp hatasız çalıştırılmasını sağlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "README'nin genel yapısı kurulum, zamanlama, kapasite, geri yükleme ve sorun giderme adımlarını kapsıyor; ancak ayar anahtarı uyuşmazlığı ve tanımlanmayan şifreleme parolası aracın çalıştırılmasını engelleyebilir. Ayrıca cron satırı geçersiz olduğundan gecelik yedekleme çalışmaz, hata bildirim betiği asıl başarısızlık kodunu atlar ve depolama hesabı ciddi biçimde yanlıştır. Bunlar doğrudan kalite çıtasındaki çalıştırılabilirlik ve veri kaybını önleme hedeflerini ihlal ediyor.",
+  "strengths": [
+    "Aracın veritabanı dosyalarını tutarlı biçimde yedekleyemeyeceğini açıkça belirtmesi, okurun tehlikeli bir kullanım varsayımını önlüyor.",
+    "Çıkış kodlarının, özellikle arşiv alınmış olsa bile dosya okunamadığını bildiren uyarı durumunun açıklanması yararlı.",
+    "Geri yüklenecek dosyaların hedef klasördeki tam yol düzeni örneklenmiş ve geri yükleme denemesinin düzenli yapılması öğütlenmiş.",
+    "Bütünlük denetimi, SSH anahtarıyla bağlantı ve yaygın hata iletileri için somut sorun giderme bilgileri sunulmuş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk ve amaca uygunluk",
+      "location": "Ayar bölümündeki TOML örneği ve anahtar tablosu",
+      "quote": "hedef_klasor = \"yedek@hedef.example:/yedek/web1\"",
+      "problem": "Örnek yapılandırma `hedef_klasor` anahtarını kullanırken hemen altındaki tablo zorunlu anahtarı `hedef` olarak tanımlıyor. README'yi izleyen okur hangisinin geçerli olduğunu bilemez; araç örneği okumazsa zorunlu hedef ayarı eksik kalır ve yedek alınamaz.",
+      "suggestion": "Aracın gerçekten kabul ettiği anahtar adını belirleyip TOML örneğinde ve tabloda aynı adı kullanın; örnek yapılandırmayla `arsivle hazirla` ve `arsivle al` komutlarını doğrulayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Ayar ve Sorun giderme bölümleri",
+      "quote": "| `E3: şifreleme parolası bulunamadı` | Parola tanımlı değil. Ayar bölümüne bakın. |",
+      "problem": "Sorun giderme tablosu okuru Ayar bölümüne yönlendiriyor, fakat o bölümde parolanın veya başka bir şifreleme gizlisinin nasıl tanımlanacağı hiç anlatılmıyor. Şifreleme aracın temel işlevi olduğundan okur E3 hatasını gideremeyebilir; ayrıca cron ortamına gizlinin nasıl sağlanacağı ve ileride geri yükleme için nasıl korunacağı belirsizdir.",
+      "suggestion": "Aracın desteklediği parola veya gizli anahtar sağlama yöntemini, gerekli dosya izinlerini ve cron ortamında kullanımını Ayar bölümünde belgeleyin. Gizliyi yapılandırma dosyasına açık metin yazdırmak yerine güvenli yöntemi gösterin ve geri yükleme için güvenli biçimde saklanması gerektiğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Zamanlama bölümündeki crontab satırı",
+      "quote": "2 30 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1",
+      "problem": "Cron alanlarının sırası dakika ve saattir. Bu satırda saat alanındaki `30` geçerli bir saat değildir; dolayısıyla satır 02.30'da çalışmak yerine cron tarafından reddedilebilir ve hiçbir gece yedek alınmaz. Bu, okurun yedek alındığını sanması riskini doğurur.",
+      "suggestion": "Satırı `30 2 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1` olarak düzeltin ve zamanlamayı ekledikten sonra günlük dosyası ile `arsivle listele` üzerinden ilk zamanlanmış çalışmanın doğrulanmasını isteyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kullanım bölümündeki ilk arşiv örneği",
+      "quote": "arsivle al\narsivle listele",
+      "problem": "Komut tablosu `arsivle hazirla` komutunun hedef klasörü ve kayıt dosyasını oluşturduğunu söylüyor, ancak ilk arşiv sırasında bu komut çalıştırılmıyor. Hazırlık otomatik yapılmıyorsa ilk `arsivle al` hedef hazır olmadığı için başarısız olur; otomatik yapılıyorsa bile iki komutun ilişkisi belirsizdir.",
+      "suggestion": "İlk arşivden önce zorunlu bir adım olarak `arsivle hazirla` komutunu gösterin. `arsivle al` hazırlığı kendisi yapıyorsa bunu açıkça yazın ve hazırlık komutunun ne zaman gerekli olduğunu belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk ve amaca uygunluk",
+      "location": "Zamanlama bölümündeki e-posta bildirim betiği",
+      "quote": "if [ $? -eq 1 ]; then",
+      "problem": "Betik yalnızca çıkış kodu 1 olduğunda e-posta gönderiyor. Oysa belgeye göre 1, arşivin alındığı ama bir dosyanın okunamadığı uyarıdır; arşiv alınmadığını veya doğrulanamadığını belirten asıl hata kodu 2'dir. Böylece gerçek yedekleme başarısızlığında e-posta gönderilmezken uyarı durumu `arşiv alınamadı` konu başlığıyla yanlış bildirilir.",
+      "suggestion": "Sıfır olmayan tüm çıkış kodlarını yakalayın veya kod 2 için hata, kod 1 için ayrı bir eksik dosya uyarısı gönderin. İleti konusunu ve içeriğini gerçek çıkış koduna göre düzenleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Hedefte ne kadar yer gerekir? bölümü",
+      "quote": "Sıkıştırılmış hâli 2 GB olan bir site için 30 arşiv 6 GB tutar; yeni arşiv eskisi silinmeden önce yazıldığı için buna bir arşivlik yer daha ekleyin.",
+      "problem": "2 GB boyutundaki 30 arşiv 6 GB değil 60 GB tutar. Okur bu hesaba göre disk ayırırsa kapasiteyi yaklaşık on kat eksik planlar; yeni arşiv yazılırken disk dolabilir ve yedekleme başarısız olabilir.",
+      "suggestion": "Örneği 30 arşiv için 60 GB ve eski arşiv silinmeden önce gereken ek 2 GB ile toplam yaklaşık 62 GB olacak şekilde düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Ayar bölümündeki saklama anahtarı açıklaması",
+      "quote": "| `saklama` | hayır (30) | Bir arşivin silinmeden önce ne kadar tutulacağı |",
+      "problem": "Değerin birimi belirtilmiyor. Okur 30 değerinin gün, arşiv sayısı veya başka bir süre olup olmadığını tablodan çıkaramaz; bu belirsizlik saklama süresini ve disk gereksinimini etkiler.",
+      "suggestion": "Açıklamada birimi açıkça belirtin, örneğin değer gün ise `Arşivin gün cinsinden saklanma süresi` yazın ve her gece bir arşiv oluşturulduğu varsayımıyla 30 değerinin yaklaşık 30 arşive karşılık geldiğini açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

@@ -18,6 +18,7 @@ editor explains why it kept a command suggested by two reviewers out of the plan
 
 [![Ahmopasha/theaipanel MCP server](https://glama.ai/mcp/servers/Ahmopasha/theaipanel/badges/score.svg)](https://glama.ai/mcp/servers/Ahmopasha/theaipanel)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/ahmopasha/theaipanel)
+[![Listed in agentic-awesome-skills](https://img.shields.io/badge/Listed%20in-agentic--awesome--skills-blue)](https://github.com/sickn33/agentic-awesome-skills/tree/main/skills/the-ai-panel)
 
 > **Language:** the interface, messages, prompts and reports are Turkish only for now; command and option names are
 > English. The rest of the documentation is in Turkish. If an English version would be useful to you, say so in the
@@ -63,6 +64,13 @@ weak model it is large. What merging the findings into one plan and leaving the 
 author was not measured: there was no human deciding in the experiment. The measurement is small (two texts, three
 runs each, one grader). Tables, limits and raw records (in Turkish):
 [Tek model mi, panel mi?](https://github.com/Ahmopasha/theaipanel/blob/main/docs/tek-model-ve-panel.md)
+
+**A harder measurement (1 January 2027):** we deleted information from six texts, so the models had to notice what was
+missing, not only what was wrong. A strong single model found 92 to 97 percent of the 60 problems; two different models
+together found 96 percent on average, three found 98. Asking the same model three times stayed at 94 percent on average,
+but the best model found everything in three readings. For a short, simple text one reviewer can be enough, and there is
+a preset for that. Numbers and limits (in Turkish):
+[Eksik bilgiyi kim fark ediyor?](https://github.com/Ahmopasha/theaipanel/blob/main/docs/eksik-bilgi-olcumu.md)
 
 ## Tell us your first impression
 

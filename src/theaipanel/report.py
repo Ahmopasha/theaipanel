@@ -74,6 +74,16 @@ def _by_severity(items):
     return sorted(items, key=lambda it: (SEVERITY_ORDER[it["severity"]], it["ledger_id"]))
 
 
+def bulan_hakem_sayisi(it: dict) -> int:
+    """Maddeyi kaç hakem bildirdi? Bulgu kimliği "<hakem etiketi>-<sıra>" biçimindedir (A-1, B-3 …)."""
+    return len({str(fid).rsplit("-", 1)[0] for fid in it.get("merged_from") or []})
+
+
+def bulan_hakem_metni(sayi: int | None, toplam: int) -> str:
+    """Kartta ve raporda görünen kısa bilgi; tek raporlu turda ya da sayı bilinmiyorsa boş (bir şey söylemez)."""
+    return _(f"{sayi}/{toplam} hakem buldu", f"found by {sayi} of {toplam} reviewers") if sayi and toplam > 1 else ""
+
+
 _LEGACY = object()  # author_input_needed alanı eklenmeden önceki editör çıktıları
 
 
@@ -185,7 +195,7 @@ def _sources(it: dict, findings: dict) -> list[str]:
     return lines
 
 
-def _item_block(it: dict, findings: dict, plan_id: str | None = None) -> list[str]:
+def _item_block(it: dict, findings: dict, plan_id: str | None = None, hakem_toplam: int = 0) -> list[str]:
     head = f"### {plan_id + ' · ' if plan_id else ''}{it['ledger_id']} — {it['title']}"
     lines = [head]
     if it.get("prior_user_decision") and it["decision"] == "kullaniciya_sor":
@@ -204,6 +214,8 @@ def _item_block(it: dict, findings: dict, plan_id: str | None = None) -> list[st
                        f"(editor decision: {decision}). Choose the final severity in decisions.yaml → severity."))
     labels = [schema_value(it["severity"]), it["category"],
               _("yeni", "new") if it["is_new"] else _("madde listesinde var", "in the ledger")]
+    if bulan := bulan_hakem_metni(bulan_hakem_sayisi(it), hakem_toplam):
+        labels.append(bulan)
     if it["oscillation"]:
         labels.append(_("SALINIM", "OSCILLATION"))
     if it.get("reopened"):
@@ -294,12 +306,13 @@ def write_editor_md(path: pathlib.Path, n: int, editor: dict, plan_ids: dict, re
 
     empty = _("Yok.", "None.")
     L += [_('## 1. Size sorulanlar', '## 1. Items for your decision'), ""]
-    L += [ln for it in asked for ln in _item_block(it, findings)] or [empty, ""]
+    gelen = len(reviews)
+    L += [ln for it in asked for ln in _item_block(it, findings, hakem_toplam=gelen)] or [empty, ""]
     if asked:
         L += [_('> decisions.yaml → `ask` altında her kayda `decision: kabul` ya da `ret` yazın.',
                 '> In decisions.yaml → `ask`, set each item to `decision: kabul` or `decision: ret`.'), ""]
     L += [_('## 2. Kabuller (düzeltme planı)', '## 2. Accepted items (revision plan)'), ""]
-    L += [ln for it in accepted for ln in _item_block(it, findings, plan_ids[it["ledger_id"]])]
+    L += [ln for it in accepted for ln in _item_block(it, findings, plan_ids[it["ledger_id"]], gelen)]
     for o in orch_items or []:
         L += [f"### {o['plan_id']} · {o['ledger_id']} — {o['title']}",
               f"*{schema_value(o['severity'])} · {_('uzunluk · orkestratör', 'length · orchestrator')}*", "",
@@ -310,7 +323,7 @@ def write_editor_md(path: pathlib.Path, n: int, editor: dict, plan_ids: dict, re
     if not accepted and not orch_items:
         L += [empty, ""]
     L += [_('## 3. Retler', '## 3. Rejected items'), ""]
-    L += [ln for it in rejected for ln in _item_block(it, findings)] or [empty, ""]
+    L += [ln for it in rejected for ln in _item_block(it, findings, hakem_toplam=gelen)] or [empty, ""]
 
     if preserved:
         L += [_('## Bilgi: yeniden gelen kayıtlar — kararınız korundu',

@@ -1,0 +1,254 @@
+{
+  "esleme": {
+    "A": "gemini-2",
+    "B": "gemini-1",
+    "C": "gemini-3"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Crontab örneğinde ARSIVLE_PAROLA yok; hatalar loga gömülüp sessiz kalıyor",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-1",
+          "B-1",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem de aynı sorunu buldu ve metin bunu doğruluyor. Ayar bölümü parolanın crontab'da tanımlanmasını söylüyor, ama Zamanlama'daki kopyalanabilir satırda tanım yok. Satırı kopyalayan okur her gece E3 alır. Çıktı loga yönlendirildiği için cron da e-posta göndermez. Bu doğrudan 'yedek alındığını sanıp almamış olma' ölçütüdür. Crontab'da değişken sözdizimi (export yok, tırnak ve özel karakterler farklı yorumlanır) arşivin beklenenden farklı bir parolayla şifrelenmesine de yol açabilir. Bu yüzden tek ve taşınabilir bir yöntem seçilmeli.",
+        "oscillation": false,
+        "plan": {
+          "action": "Parola için tek yöntem belirleyin ve bildirim betiğini (bkz. I-002, I-007) varsayılan zamanlama yolu yapın. (1) Parola `~/.config/arsivle/parola.env` dosyasında, tek tırnak içinde `export ARSIVLE_PAROLA='...'` satırıyla tutulsun. Dosya `chmod 600` ile korunsun ve betiğin başında `. ~/.config/arsivle/parola.env` ile yüklensin. (2) Ayar bölümündeki 'crontab dosyasının ilk satırında tanımlayın' cümlesini bu yönteme göre değiştirin. (3) Çıplak `arsivle al >> ~/arsivle.log 2>&1` crontab satırını kaldırın. Tutacaksanız tüm hataların yalnızca loga yazıldığını ve bildirim gitmediğini açıkça yazın. (4) Zamanlama'nın sonuna doğrulama adımı ekleyin: ilk zamanlanmış çalışmanın ertesi sabahı `tail ~/arsivle.log` ve `arsivle listele` ile yeni arşivin oluştuğuna bakılsın.",
+          "location": "Ayar (parola paragrafı) ve Zamanlama (crontab bloğu, bölüm sonu)",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Uyarı betiği yalnızca çıkış kodu 2'yi yakalıyor; eksik yedek ve çökme bildirimsiz kalıyor",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-2",
+          "B-2",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem hemfikir ve bulgu haklı. Kod 1'de dosyalar arşive girmiyor ama e-posta gitmiyor. Araç hiç çalışamazsa (126, 127, 137, yakalanmamış hata) da e-posta gitmiyor. Okur sessizliği 'yedek sağlam' diye yorumlar.",
+        "oscillation": false,
+        "plan": {
+          "action": "Betiği çıkış kodunu saklayacak biçimde yeniden yazın: `arsivle al` satırından hemen sonra `kod=$?`. Ardından `if [ \"$kod\" -eq 1 ]` dalında 'arsivle: uyarı, bazı dosyalar arşive girmedi' konulu e-posta gönderin. `elif [ \"$kod\" -ne 0 ]` dalında konu satırına çıkış kodunu da koyan 'arsivle: arşiv alınamadı (kod $kod)' e-postası gönderin. Betiğin altına tek cümle ekleyin: sıfır dışındaki her kod bildirilir, e-posta gelmemesi yalnızca kod 0 anlamına gelir.",
+          "location": "Zamanlama, bildirim betiği",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "İlk çalıştırma akışı kopyalanınca çalışmıyor: mkdir, export ve `arsivle hazirla` eksik",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-4",
+          "B-3",
+          "C-3",
+          "C-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Kalite çıtası komutların sırayla kopyalanıp çalışmasını istiyor. Metinde `~/.config/arsivle` klasörünü oluşturan komut yok. Parolayı etkileşimli kabukta dışa aktaran komut yok. İlk çalıştırma bloğu `arsivle hazirla` olmadan başlıyor. Okur E3 ya da 'hazirla çalıştırılmadı' durmasıyla karşılaşır. C-12 (mkdir) aynı akışın parçası olduğu için buraya bağlandı.",
+        "oscillation": false,
+        "plan": {
+          "action": "(1) Ayar bölümünde ayar dosyası örneğinden önce `mkdir -p ~/.config/arsivle` komutunu verin. (2) Kullanım'daki ilk çalıştırma bloğunu şu sırayla tam çalışır hâle getirin: parolayı kabuk geçmişine yazmadan dışa aktaran `read -rs -p \"Parola: \" ARSIVLE_PAROLA && echo && export ARSIVLE_PAROLA`, sonra `arsivle hazirla`, `arsivle al`, `arsivle listele`. I-001'deki parola dosyası yöntemi benimsenirse aynı blokta bunun yerine `. ~/.config/arsivle/parola.env` kullanın; böylece elle ve zamanlanmış çalışmada aynı parola kullanılır. (3) Sorun giderme'deki E3 satırını bu komuta yönlendirin.",
+          "location": "Ayar (dosya örneğinin önü), Kullanım (ilk çalıştırma bloğu), Sorun giderme (E3 satırı)",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Normal kullanıcı kurulumu ile /etc ve /srv/geri örnekleri çelişiyor; W1 satırında çözüm yok",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-3",
+          "B-5",
+          "C-4",
+          "B-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Belgedeki örnek ayar olduğu gibi uygulanırsa her gece W1 ve kod 1 üretir: normal kullanıcı /etc/shadow ve özel anahtarlar gibi dosyaları okuyamaz. Kritik sistem dosyaları sessizce yedek dışında kalır. Okur bunu `sudo arsivle al` ile aşmaya çalışırsa ayar dosyası, SSH anahtarı ve parola bulunamaz. B bunu major saymış; örneğin kendisi eksik yedek ürettiği için kritik tutuldu. B-10 (W1 satırında çözüm yok) aynı konunun Sorun giderme'deki yüzü olduğundan buraya bağlandı. /srv/geri yolunun düzeltilmesi I-005'te.",
+        "oscillation": false,
+        "plan": {
+          "action": "Tek bir kullanıcı modeli seçip tüm bölümlerde tutarlı uygulayın. Önerim en az değişiklik gerektiren yol. (1) Kurulum'un başına 'bütün adımları yedeği alacak kullanıcıyla yapın; bu kullanıcı `kaynaklar` içindeki her dosyayı okuyabilmelidir' cümlesini ekleyin. (2) Örnek `kaynaklar` listesinden `/etc` yolunu çıkarın ya da kullanıcının okuyabildiği bir yolla değiştirin. (3) Kısa bir not ekleyin: `/etc` gibi yalnızca root'un okuyabildiği dizinler arşivlenecekse kurulum, ayar dosyası, SSH anahtarı ve crontab'ın tamamı root oturumunda yapılmalı (sanal ortam için ör. `/opt/arsivle-ortam`, zamanlama için `sudo crontab -e`). Tek tek komutların başına `sudo` koymak çalışmaz, çünkü ayar ve anahtar `/root` altında aranır ve ortam değişkeni aktarılmaz. (4) Sorun giderme'deki W1 satırına iki şey ekleyin: okunamayan dosyanın arşive girmediği, ve çözüm olarak dosyaya okuma izni verilmesi ya da aracın root altında kurulup çalıştırılması.",
+          "location": "Kurulum (başı), Ayar (örnek `kaynaklar` ve altına not), Sorun giderme (W1 satırı)",
+          "author_input_needed": "Aracın önerilen çalıştırma kullanıcısı hangisi: root mu, ayrı bir yedek kullanıcısı mı, yoksa herhangi bir normal kullanıcı mı?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Geri yükleme tek başına yetmiyor: parola, hedef klasör, yeni sunucuda kurtarma ve ilk deneme eksik",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-5",
+          "B-8",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Görev tanımının amacı okurun yalnızca README ile dosyalarını geri yükleyebilmesi. Metindeki blok yeni bir oturumda E3 ile durabilir. `/srv/geri` normal kullanıcıya yazılamaz. Asıl felaket senaryosu olan kaynak sunucunun kaybı hiç anlatılmıyor. 'Yılda bir' deneme önerisi, parola uyumsuzluğunun aylarca fark edilmemesine izin veriyor. B major demiş; 'arşivi açamama' ölçütünü doğrudan tetiklediği için kritik. B-8'in parola değişikliği kısmı I-009'da ele alınıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "(1) Geri yükleme bloğunu tam çalışır hâle getirin: önce parolanın tanımlanması (I-003'teki komut), sonra `mkdir -p ~/geri`, `arsivle listele`, `arsivle geri-yukle <listeden tarih> ~/geri`. `2027-03-01` değerinin örnek olduğunu, listedeki tarihin yazılacağını belirtin. Tam yol örneğini `~/geri/srv/site/index.html` olarak güncelleyin. (2) Yerine taşırken dosya sahipliği ve izinlerinin denetlenmesi gerektiğini, aracın gerçek davranışıyla birlikte tek cümleyle yazın. (3) 'Yeni bir sunucuda geri yükleme' alt bölümü ekleyin: kurulum, hedefe SSH erişimi (yeni anahtarın hedefe eklenmesi), en az içerikli `ayar.toml`, parolanın tanımlanması, ve mevcut arşivler varken `arsivle hazirla` ile `arsivle al` için ne yapılacağı. (4) Ayar'daki 'sunucunun dışında saklayın' uyarısını genişletin: parola ile birlikte `hedef` satırı ve hedef sunucuya erişim yolu da dışarıda tutulsun. (5) 'Yılda en az bir kez' cümlesini değiştirin: ilk deneme, zamanlanmış ilk arşivden hemen sonra ve sunucu dışında saklanan parolayla yapılsın; ardından yılda en az bir kez yinelensin.",
+          "location": "Geri yükleme (komut bloğu, açıklama paragrafı, yeni alt bölüm) ve Ayar (parola uyarısı)",
+          "author_input_needed": "`listele` ve `geri-yukle` parolayı ARSIVLE_PAROLA'dan mı okuyor? `geri-yukle` hedef klasörü kendisi oluşturuyor mu, sahiplik ve izinleri koruyor mu? Yalnızca geri yükleme için `ayar.toml` içinde `kaynaklar` zorunlu mu?"
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "Eski dağıtımlarda Python 3.11+ ve venv paketi için yönlendirme yok",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-6",
+          "B-4",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Görev tanımı okurların bir bölümünün birkaç yıllık dağıtım kullandığını özellikle söylüyor. Ubuntu 22.04 (3.10), Debian 11 ve RHEL 9 türevlerinde (3.9) varsayılan `python3` yetersiz. Debian/Ubuntu'da venv paketi de ayrıca kurulmalı. B kritik demiş; major tutuldu, çünkü hata ilk komutta ve gürültülü biçimde ortaya çıkıyor, sessiz veri kaybı doğurmuyor ve okur paket kurmayı bilen bir sistem yöneticisi. Yine de düzeltilmeden okur README ile kurulumu tamamlayamaz.",
+        "oscillation": false,
+        "plan": {
+          "action": "Sürüm cümlesinin altına kısa bir 'sürüm 3.11'den küçükse' notu ekleyin. (1) RHEL/Rocky/AlmaLinux 9: `sudo dnf install python3.11`. (2) Debian/Ubuntu: `python3-venv` (ya da kurulu sürüme göre `python3.11-venv`) paketinin gerektiği; varsayılan sürümü eski olanlarda 3.11+ edinmenin bir yolu. (3) Bu durumda ilk komutun `python3.11 -m venv ~/arsivle-ortam` biçiminde sürüm adıyla çalıştırılacağı. Not üç dört satırı geçmesin.",
+          "location": "Kurulum, sürüm cümlesi ile komut bloğu arası",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Bildirim betiğinin kaydı, çalıştırma izni, crontab satırı ve `mail` ön koşulu eksik",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-7",
+          "B-7",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem hemfikir. Betik verilmiş ama nereye kaydedileceği, nasıl çalıştırılabilir yapılacağı ve crontab'dan nasıl çağrılacağı yok. `mail` ve çalışan bir posta aktarımı olmayan sunucuda bildirim sessizce düşer. Bu da okuru yedeğin sağlam olduğuna inandırır.",
+        "oscillation": false,
+        "plan": {
+          "action": "Betiğin önüne ve arkasına şu adımları ekleyin. (1) Betiği `~/arsivle-calistir.sh` olarak kaydedin ve `chmod 700 ~/arsivle-calistir.sh` çalıştırın. (2) Crontab satırı: `30 2 * * * $HOME/arsivle-calistir.sh`. (3) Ön koşul cümlesi: betik `mail` komutuna (`mailutils` ya da `s-nail`) ve dışarıya ileti gönderebilen bir posta yapılandırmasına dayanır; `sistem@ornek.example` kendi adresinizle değiştirilmelidir. (4) Deneme: `echo deneme | mail -s \"arsivle deneme\" adresiniz` komutuyla iletinin ulaştığını doğrulayın. (5) Betiği bir kez elle çalıştırıp logu denetleme adımı.",
+          "location": "Zamanlama, bildirim betiğinin çevresi",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Katılımsız SSH için ön koşullar eksik: parolalı anahtar, known_hosts, hedefte yazma ve komut yetkisi",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-8",
+          "B-6",
+          "C-7",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Parolalı (passphrase'li) bir anahtar etkileşimli oturumda `ssh-agent` sayesinde çalışır, cron'da E5 ile başarısız olur. Sorun giderme'deki `ssh yedek@hedef.example` denemesi bu durumu gizler. Hedef tarafında `/yedek` üst klasörünün yazılabilir olması ve sağlama toplamı için komut çalıştırma yetkisi de hiç anılmıyor. C-10 aynı ön koşul kümesinin hedef tarafı olduğu için buraya bağlandı.",
+        "oscillation": false,
+        "plan": {
+          "action": "(1) Kurulum'daki SSH paragrafını değiştirin: zamanlanmış çalışma için anahtar parolası boş olan, yedeğe özel bir anahtar oluşturulsun (`ssh-keygen -t ed25519 -N \"\" -f ~/.ssh/arsivle`). `ssh-copy-id -i ~/.ssh/arsivle.pub yedek@hedef.example` ile eklensin ve `~/.ssh/config` içinde hedef için `IdentityFile` tanımlansın. Mevcut parolalı anahtarın cron'da çalışmayacağını bir cümleyle yazın. (2) Cron koşullarını taklit eden denemeyi ekleyin: `SSH_AUTH_SOCK= ssh -o BatchMode=yes yedek@hedef.example true`. Bu komutun ilk bağlantıda sunucu parmak izini onaylatmak için bir kez etkileşimli çalıştırılması gerektiğini belirtin. (3) Hedef sunucu ön koşullarını iki maddeyle yazın: `hedef` yolunun üst klasörü `yedek` kullanıcısına yazılabilir olmalı; hesap salt SFTP değil, komut çalıştırabilen bir SSH hesabı olmalı. (4) Sorun giderme'deki E5 satırını BatchMode denemesiyle değiştirin; nedenlere parolalı anahtar ve eksik known_hosts kaydını ekleyin.",
+          "location": "Kurulum (SSH paragrafı), Sorun giderme (E5 satırı)",
+          "author_input_needed": "Araç hedefte hangi komutları çalıştırıyor (ör. `sha256sum`, `mkdir`)? Hedefte bunların dışında kurulu olması gereken bir şey var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Parola değiştirildiğinde eski arşivlerin durumu anlatılmıyor",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-9",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "Kalite çıtası veri kaybına yol açabilecek her durumun önceden bildirilmesini istiyor. Parolayı değiştirip eskisini silen yönetici saklama süresindeki tüm önceki arşivleri açamaz hâle getirebilir. B-8'in dördüncü maddesi de aynı noktayı dile getiriyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "'Parolayı bu sunucunun dışında da saklayın' uyarısının hemen altına bir iki cümle ekleyin: parola değiştirilirse önceki arşivler eski parolayla şifreli kalır; eski parola, geçerli olduğu tarih aralığıyla birlikte, o arşivlerin saklama süresi dolana dek saklanmalıdır. Aracın gerçek davranışı farklıysa cümleyi ona göre yazın.",
+          "location": "Ayar, parola uyarısının altı",
+          "author_input_needed": "Parola değiştirildiğinde araç eski arşivlere dokunuyor mu (yeniden şifreleme gibi), yoksa eski arşivler yalnızca eski parolayla mı açılıyor?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Veri kaybı doğurabilecek dört durumda aracın davranışı belirsiz",
+        "severity": "major",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-10",
+          "B-9",
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Hakemler haklı: metin dört durumda ne olacağını söylemiyor ve her biri arşiv kaybına yol açabilir. Durumlar: `hazirla` komutunun dolu bir hedefte yeniden çalıştırılması, aynı gün ikinci `al`, kod 1 ile biten çalışmada eski arşivlerin silinmesi, iki sunucunun aynı hedef klasörü paylaşması. B ve C minor demiş; olası sonuç sağlam bir arşivin sessizce silinmesi ya da ezilmesi olduğu için major. Doğru cümleler aracın gerçek davranışına bağlı, bu yüzden yazardan bilgi gerekiyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Her durum için tek cümle ekleyin; veri kaybı doğuranları kalın yazın. (1) Kullanım tablosunun altına: arşiv bulunan bir hedefte `arsivle hazirla` yeniden çalıştırılırsa ne olur. (2) Aynı yere: aynı gün ikinci kez `arsivle al` çalıştırılırsa o günün önceki arşivine ne olur. (3) Çıkış kodları cümlesinin yanına: kod 1 ve kod 2 ile biten çalışmalarda süresi dolan arşivler silinir mi. (4) Ayar tablosunun altına: her sunucu hedefte kendi klasörünü kullanmalıdır (örnekteki `/yedek/web1` gibi); iki sunucu aynı klasörü paylaşırsa ne olur.",
+          "location": "Kullanım (tablo altı, çıkış kodları cümlesi) ve Ayar (tablo altı)",
+          "author_input_needed": "Şu dört durumda araç tam olarak ne yapıyor: dolu hedefte yeniden `hazirla`; aynı gün ikinci `al`; kod 1 ya da 2 ile biten çalışmada eski arşivlerin silinmesi; iki sunucunun aynı hedef klasörü kullanması?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Giriş cümlesinde işlem sırası ters ve 'her gece' aracın kendi özelliği gibi duruyor",
+        "severity": "minor",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-11",
+          "B-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Şifrelenmiş veri anlamlı biçimde sıkıştırılamaz; `sikistirma` ayarının varlığı da sıranın önce sıkıştırma olduğunu gösteriyor. Zamanlamayı araç değil cron yapıyor. Okuru yanlış yönlendirme riski düşük, bu yüzden minor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Giriş cümlesini şu biçimde düzeltin: 'bir sunucudaki klasörleri sıkıştırıp şifreleyerek başka bir sunucuya kopyalayan; cron ile her gece çalıştırılabilen küçük bir komut satırı aracıdır'. 'Ne yapar, ne yapmaz' bölümünün ilk maddesini de aynı sırayla yazın: 'toplar, sıkıştırır, şifreler ve ... gönderir'.",
+          "location": "Giriş cümlesi ve 'Ne yapar, ne yapmaz' bölümünün ilk maddesi",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Kaynak sunucuda geçici disk alanı gereksinimi ve logun büyümesi belirtilmemiş",
+        "severity": "minor",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-12",
+          "B-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Belge yalnızca hedefteki yeri hesaplıyor. Araç arşivi önce yerelde oluşturuyorsa küçük bir `/tmp` ya da kök bölümü dolabilir; bu hem yedeği hem çalışan servisleri aksatır. İki hakem de orta güvenle bildirmiş ve sonuç aracın davranışına bağlı; minor. Logun süresiz büyümesi aynı bölümde tek cümleyle giderilebilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "(1) 'Hedefte ne kadar yer gerekir?' bölümüne tek cümle ekleyin. Araç yerelde geçici dosya kullanıyorsa: hangi dizinde, yaklaşık bir arşivlik boş yer gerektiği ve dizinin nasıl değiştirileceği. Kullanmıyorsa: kaynak sunucuda ek yer gerekmediği. Başlığı gerekirse 'Ne kadar yer gerekir?' olarak genelleyin. (2) Zamanlama bölümüne tek cümle ekleyin: `~/arsivle.log` her çalışmada büyür; `logrotate` ile döndürülmesi ya da ara sıra temizlenmesi önerilir.",
+          "location": "'Hedefte ne kadar yer gerekir?' bölümü ve Zamanlama (bölüm sonu)",
+          "author_input_needed": "Araç arşivi göndermeden önce kaynak sunucuda geçici dosya olarak mı oluşturuyor? Öyleyse hangi dizinde, ve `TMPDIR` ile değiştirilebiliyor mu?"
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakem de büyük revizyon istedi ve bulguları büyük ölçüde örtüşüyor: 37 bulgu 12 maddede toplandı, hepsi kabul edildi (5 kritik, 5 major, 2 minor). Kritik olanlar zamanlama zincirinde (crontab'da parola yok, betik yalnızca kod 2'yi bildiriyor), ilk çalıştırma bloğunda, kullanıcı/root çelişkisinde ve geri yükleme akışında; bunlar üç başarısızlık ölçütünü de tetikliyor. Altı maddede (I-004, I-005, I-008, I-009, I-010, I-012) doğru cümleyi yazmak için aracın gerçek davranışını sizden öğrenmem gerekiyor; sorular ilgili maddelerde."
+  }
+}

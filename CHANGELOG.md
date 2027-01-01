@@ -4,6 +4,57 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [0.14.0] - 2027-01-01
+
+Yalıtım: Codex çağrılarına kişisel bağlam girmiyor, her araç yalnızca kendi ortam değişkenlerini görüyor ve API anahtarı
+siz istemeden kullanılmıyor. Yeni ve daha zor bir ölçümün sonucuna göre varsayılan panel de değişti. TheAIWorkers 0.1.5 aynı düzeltmeleri kullanır ve theaipanel 0.14.0 ister.
+
+### Düzeltildi
+- **Codex'e giden istekte kişisel bağlam vardı.** Genel talimat dosyanız (`~/.codex/AGENTS.md`), kurulu becerilerinizin
+  adları, çağrı klasörünün yolu, izin açıklaması ve hedef araçları her hakem ve düzeltici çağrısına ekleniyordu. Artık
+  hiçbiri gitmez: her çağrı, içinde yalnızca giriş dosyanıza bir bağlantı olan geçici bir Codex klasörüyle yapılır.
+  Giriş bir dosyada durmuyorsa ya da bağlantı kurulamıyorsa (ör. Windows'ta izin yoksa) `AGENTS.md` ayrılamaz; dosya
+  doluysa `doctor` uyarır.
+- **Ortamdaki API anahtarı, abonelik yerine sessizce kullanılabiliyordu.** Kabuğunuzda `ANTHROPIC_API_KEY` ya da
+  `CODEX_API_KEY` tanımlıysa çağrılar o anahtardan ücretlendiriliyordu ve panel bunu söylemiyordu. Artık anahtarlar
+  verilmez, abonelik kullanılır.
+- **Her araç bütün ortamı görüyordu** (öteki sağlayıcıların anahtarları, `GITHUB_TOKEN`, `AWS_*` …). Artık yalnızca ortak
+  değişkenleri ve kendi ayar değişkenlerini görür.
+- **Codex için yanlış adres yazılıyordu.** `OPENAI_BASE_URL` tanımlıysa panel "metin o adrese gider" diyordu; Codex bu
+  değişkeni kullanmaz ve metin OpenAI'a gider. Panel artık bunu söyler; `docs/veri-uyarisi.md` düzeltildi.
+- `theaipanel verify`, düzelticinin kısaltma denemesinde testin kendi hatası yüzünden (0.13.0'dan beri) düşüyordu.
+
+### Eklendi
+- **`pass_env` ayarı:** bir araca ek ortam değişkeni ya da API anahtarı vermek için, ör.
+  `pass_env: {claude: [ANTHROPIC_API_KEY]}`. Anahtar kullanılacaksa bu, metin gönderilmeden önceki onayda, her turun
+  başında, Ayarlar'da ve `doctor` çıktısında yazar; yalnızca değişkenin adı gösterilir. Kurulum sihirbazı bu ayarı korur.
+- `doctor`: tanımlı ama kullanılmayan anahtarları bildirir; `--json` çıktısında araç başına `api_keys` alanı.
+- **Tek hakem hazır ayarı** (kısa ve basit metinler, en çok 2 tur): Ayarlar'daki düğme ya da
+  `theaipanel setup --preset single`. Tur başına 5 yerine 3 çağrı yapar.
+- **Karar kartında, editör raporunda ve ajanın sorduğu listede maddeyi kaç hakemin bulduğu yazar** (ör. "2/3 hakem
+  buldu"). Tek hakemin bulduğu madde de elenmez.
+- Karar sayfasında küçük maddeler başlamadan önce bir ayraç: önemlilere karar verdikten sonra kalanları toplu düğmeyle
+  geçebilirsiniz.
+- **Yeni ölçüm: [Eksik bilgiyi kim fark ediyor?](docs/eksik-bilgi-olcumu.md)** Altı metin, 36'sı silinmiş bilgi olan 60
+  sorun, iki hatasız metin, beş model, üçer okuma. Güçlü tek model sorunların %92–97'sini, iki farklı model %96'sını, üç
+  farklı model %98'ini, aynı model üç okumada %94'ünü buldu (ortalamalar). Ham kayıtlar ve betikler `kiyas/eksik/`.
+- README'de agentic-awesome-skills rozeti.
+
+### Değişti
+- **Yerel model varsayılan panele ve hazır ayarlara girmez** (abonelikli bir hakem varsa): yeni ölçümde 60 sorunun
+  %13'ünü buldu ve en çok yanlış alarmı o verdi. Siz seçerseniz çalışır; kayıtlı
+  ayarlarınız değişmez.
+- **Anahtarla çalışıyorsanız** (abonelik yerine) `pass_env` yazmanız gerekir; yazmazsanız çağrılar CLI girişinizle
+  yapılır, giriş yoksa başarısız olur. Claude Code'u kendi ağ geçidinize yönlendirdiyseniz (`ANTHROPIC_BASE_URL`) bir şey
+  yapmanız gerekmez.
+- Doğrulanmış sürümler: Claude Code 2.1.357, Codex 0.180.0, Antigravity 1.6.7, Kimi Code 2.11.0.
+
+### Denendi
+- Gerçek Codex 0.180.0, bu bilgisayardaki sahte bir sunucuya bağlanıp giden istek okundu (`tests/test_codex_sizinti.py`):
+  kişisel bağlam yok, araç tanımı yok; süresi dolan giriş çağrı sırasında yenilenince kendi dosyanıza yazılıyor.
+- Claude Code 2.1.357'nin anahtarı aboneliğin önüne koyduğu aynı yolla görüldü.
+- Dört CLI ve Ollama ile gerçek yalıtım testleri geçti. **Denenmedi:** Windows ve Linux'ta gerçek CLI'lar.
+
 ## [0.13.6] - 2026-12-24
 
 Tasarım denetimi: web arayüzü, bağımsız bir modelle `DESIGN.md` kurallarına göre ölçüldü ve uyumsuzluklar düzeltildi.

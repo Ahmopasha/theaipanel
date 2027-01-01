@@ -1,0 +1,100 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin temel olay sırasını, kayıt tutmayı ve kabin kapatma önceliğini anlaşılır biçimde veriyor; ancak elektrikli cihaz yangınında tehlikeli söndürücü yönlendirmesi ve ısınma süresi hesabındaki hata kabulü engelliyor. Ayrıca alarm susturma süresiyle çelişen çıkarım, 35/38 °C eşik belirsizliği, klima durumlarının bazılarını karşılamayan karar akışı ve gazlı söndürme sistemine ilişkin eksik adımlar nöbetçiyi yanlış işlem yapmaya ya da beklemeye bırakabilir.",
+  "strengths": [
+    "Odaya girmeden önce duman ve alev kontrolü istemesi, böyle bir durumda içeri girmemeyi, 112'yi aramayı ve binayı boşaltmayı açıkça söylemesi güçlü bir güvenlik başlangıcıdır.",
+    "Sıcaklık ve saatin düzenli olarak nöbet defterine yazılması, olayın izlenmesini ve sonraki teknik incelemeyi destekler.",
+    "Kapatma sırasında yangın alarm hattını ve telefon santralini içeren 4 numaralı kabinin kapatılmaması, kritik bir korunma kararıdır.",
+    "Vantilatörlerin yönü, sıcaklık izleme aralığı ve telefon numaraları gibi birçok uygulama ayrıntısı doğrudan ve anlaşılır verilmiştir."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk ve güvenlik",
+      "location": "Bölüm 3, madde 4",
+      "quote": "Kapının yanında iki söndürücü vardır; elektrikli cihazda köpüklü (krem etiketli) olanı kullanın, karbondioksitli olanı kullanmayın.",
+      "problem": "Bu yönlendirme enerjisi kesilmemiş elektrikli cihaz yangınında tehlikelidir. Köpüklü söndürücüler elektrik iletimi nedeniyle çarpılma riski oluşturabilir; karbondioksitli söndürücüler ise enerjili elektrik ekipmanlarında yaygın olarak uygun türlerdendir. Metin ayrıca küçük alevin söndürülememesi veya büyümesi durumunda çıkma ve 112'yi arama adımını vermiyor. Görevlinin bu talimatı uygulaması doğrudan yaralanmasına yol açabilir.",
+      "suggestion": "Köpüklü söndürücüyü elektrikli cihazda kullanma talimatını kaldırın. Sahadaki cihazların enerjili kullanım için uygunluğunu yangın güvenliği sorumlusuna doğrulatıp doğru türü ve etiketi yazın. Müdahaleyi yalnızca eğitimli görevli, başlangıç aşamasındaki yangın ve açık çıkış yolu koşullarıyla sınırlayın; şüphe, başarısızlık veya büyüme durumunda derhal çıkıp 112'yi arama ve tahliye adımlarını ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Bölüm 1, son paragraf",
+      "quote": "Klimaların ikisi de durursa sıcaklık her 10 dakikada yaklaşık 2 °C artar: 28 °C'den 40 °C'ye 90 dakikada çıkar.",
+      "problem": "Verilen hızla 12 °C'lik artış 60 dakika sürer, 90 dakika değil. Hatalı süre görevlinin cihazların kalıcı olarak bozulabileceği noktaya kalan süreyi olduğundan uzun sanmasına ve müdahaleyi geciktirmesine neden olabilir.",
+      "suggestion": "Isınma hızını ve toplam süreyi saha ölçümü veya güvenilir teknik veriyle doğrulayın. 10 dakikada yaklaşık 2 °C hız korunacaksa 28–40 °C aralığı için süreyi yaklaşık 60 dakika olarak düzeltin; gerçek süre 90 dakikaysa ısınma hızını buna uygun biçimde verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Bölüm 3, son paragraf",
+      "quote": "Alarm susturulduktan sonraki 30 dakika içinde yeniden çalmazsa sıcaklık düşmüş demektir; yine de bir saatlik izlemeyi tamamlayın.",
+      "problem": "Bölüm 2'de sarı düğmenin alarmı 45 dakika susturduğu belirtiliyor. Dolayısıyla alarmın ilk 30 dakikada çalmaması sıcaklık düşse de düşmese de beklenen durumdur ve sıcaklığın düştüğünün kanıtı olamaz. Bu cümle görevliye yanlış güven verir.",
+      "suggestion": "Alarmın çalmamasından sıcaklık sonucu çıkaran cümleyi kaldırın. İyileşmeyi yalnızca paneldeki sıcaklık ölçümlerinin düşüş eğilimiyle değerlendirtin; 45 dakikalık susturma süresinin sonunu ve sıcaklık hâlâ yüksekse yapılacak işlemi izleme adımlarına bağlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "Bölüm 4, madde 4 ve Bölüm 5'in başlangıcı",
+      "quote": "Sıcaklık 35 °C'yi geçerse Bölüm 5'i uygulayın.",
+      "problem": "Bölüm 5 ise kabinlerin yalnızca 38 °C aşıldığında kapatılacağını söylüyor. Bu iki yönlendirme 35–38 °C aralığında yapılacak işi açıkça tanımlamıyor: görevli 35 °C üzerinde kapatmaya başlayabileceği gibi, Bölüm 5'e geçip hangi koşulu beklediğini anlayamadan durabilir. Sonuç gereksiz hizmet kesintisi veya gecikme olabilir.",
+      "suggestion": "Eşiklerin rollerini açıkça ayırın. Örneğin 35 °C üzerini teknisyene yeniden haber verme ve kapatmaya hazırlanma aşaması, 38 °C üzerini kapatma aşaması olarak yazın; 35–38 °C arasında yalnızca izlemeye devam edileceğini ve kabin kapatılmayacağını açıkça belirtin. Eşiklerden biri yanlışsa ikisini tek doğru değerde birleştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Bölüm 3, klima yeniden başlatma karar akışı",
+      "quote": "2. Kırmızı yanan klimanın düğmesini \"0\" konumuna getirin, bekleyin, sonra \"1\" konumuna getirin.\n3. Işık yeşile dönerse ve üfleme başlarsa 15 dakika arayla dört kez sıcaklığı deftere yazın. Bu bir saat sürer.",
+      "problem": "Karar akışı her iki klimanın da zaten yeşil olduğu sıcaklık alarmında ne yapılacağını söylemiyor. İki klima kırmızıysa işlemin ikinci klima için tekrarlanması açık değil; ilk klima yeşile dönünce görevli doğrudan bir saatlik izlemeye geçebilir. Yeşil ışık ve üflemeye rağmen sıcaklığın düşmemesi veya yükselmeye devam etmesi durumunda da teknisyen çağırma ya da eşik bölümlerine geçme yönlendirmesi yok.",
+      "suggestion": "K1 ve K2 için ayrı ayrı ilerleyen eksiksiz bir karar akışı yazın: kırmızı olan her klimada yeniden başlatmayı tekrarlatın; her iki klimanın da yeşil olduğunu doğrulatın. İkisi baştan yeşilse, herhangi biri kırmızı kalırsa veya sıcaklık belirlenen sürede düşmez/yükselirse yapılacakları ayrı dallarda belirtin. Sıcaklık eşiklerinin klima ışığı yeşil olsa da uygulanacağını açıkça ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Bölüm 6, maddeler 2–3",
+      "quote": "Gazlı söndürme sisteminin anahtarını yeniden \"otomatik\" konumuna çevirin.",
+      "problem": "Metnin önceki bölümlerinde bu anahtarın ne zaman ve nasıl \"el ile\" konumuna getirileceği anlatılmıyor; anahtarın yeri de verilmiyor. Buna karşın son bölümde otomatik konumuna geri çevrilmesi, vantilatör kullanıldıysa el ile konumunda bırakılması isteniyor. Görevli önceki işlemi bilmeden bu adımı uygulayamaz; sistemin yanlış konumda bırakılması yangın güvenliğini etkileyebilir.",
+      "suggestion": "Anahtarın normal başlangıç konumunu, yerini, yetkili görevlinin hangi aşamada ve hangi güvenlik koşuluyla konum değiştireceğini ilgili bölüme ekleyin. İşlem sonunda otomatik konumuna dönme koşullarını, vantilatör kullanılan durumdaki istisnayı ve teknisyen geldikten sonra sistemi otomatik konumuna getirme veya nöbeti bu bilgiyle devretme sorumluluğunu açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Bölüm 4, madde 1",
+      "quote": "Nöbetçi teknisyeni arayın (dahili 4120). Durumu, saati ve sıcaklığı söyleyin.",
+      "problem": "Temel müdahale zinciri teknisyene ulaşılmasına bağlı, ancak telefon açılmazsa veya teknisyen gecikirse yapılacak başka bir işlem belirtilmiyor. Bilgi işlem müdürünün her saat açık olduğu belirtilen numarası listede bulunmasına rağmen metinde ne zaman aranacağı yazılmamış. Sıcaklık yükselirken görevli yanıt beklemek zorunda kalabilir.",
+      "suggestion": "Teknisyen yanıt vermezse beklenecek azami süreyi ve ardından 4101'in aranacağını belirtin. İkinci kişiye de ulaşılamazsa izlenecek yolu ve bu sırada vantilatör, sıcaklık kaydı ve eşik kontrollerinin sürdürüleceğini ekleyin. Teknisyenin gelişi gecikse bile görevlinin hangi izleme ve kapatma kararlarını kendi başına uygulayacağını netleştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Bölüm 3, madde 2",
+      "quote": "Kırmızı yanan klimanın düğmesini \"0\" konumuna getirin, bekleyin, sonra \"1\" konumuna getirin.",
+      "problem": "Bekleme süresi verilmediği için teknik bilgisi olmayan görevli bu adımı ne kadar bekledikten sonra tamamlayacağını bilemez. Farklı yorumlar yeniden başlatmanın başarısız olmasına veya gereksiz tekrar denemesine yol açabilir.",
+      "suggestion": "Klima üreticisinin veya tesis teknik sorumlusunun doğruladığı bekleme süresini saniye ya da dakika olarak yazın ve ardından hangi göstergenin kontrol edileceğini aynı adımda belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "claude",
+    "C": "codex"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Üç yazıcının üretim kapasitesi ihtiyacı karşılamıyor",
+        "severity": "kritik",
+        "category": "Doğruluk ve amaca uygunluk",
+        "merged_from": [
+          "A-2",
+          "B-1",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Mevcut verilerle üç cihaz yılda en fazla 3 × 2 × 90 = 540 parça üretir. Bu miktar ihtiyacın %60’ıdır ve 360 parça açık bırakır. Bir cihaz bakımdayken günlük kapasite dört parçaya düşer. Kayıpsız çalışmada bile gereken beş cihazın toplam birim fiyatı 310.000 TL ile mevcut bütçeyi aşar. Bu hata satın alma kararının temel gerekçesini geçersiz kılıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Yıllık talebi, güz döneminde kullanılabilecek gün sayısını ve cihaz başına günlük üretimi doğrulayın. Bakım, arıza ve başarısız baskı kayıplarını içeren kapasite hesabını gösterin. Üç cihaz önerisi korunacaksa üretim açığının hangi yöntemle, ne zaman ve hangi maliyetle karşılanacağını açıklayın. Sonuca göre cihaz sayısını, ödenek talebini ve öneriyi güncelleyin.",
+          "location": "1. İhtiyaç, girişteki İstenen karar, 4. Maliyet ve 6. Öneri",
+          "author_input_needed": "900 parça talebi, güz dönemindeki kullanılabilir gün sayısı ve cihaz başına günlük üretim doğrulanmış mı? Beklenen üretim kayıpları ve açığı kapatmak için uygulanabilir seçenekler nelerdir?"
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Son sipariş tarihi komisyon kararından önce",
+        "severity": "kritik",
+        "category": "Doğruluk ve uygulanabilirlik",
+        "merged_from": [
+          "A-1",
+          "B-2",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "19 Temmuz 2027 tarihli sipariş sınırı, 26 Temmuz 2027 tarihli karar toplantısından yedi gün öncedir. Satın alma ve teslim süreleri de açıklanmadığından 4 Ekim hedefinin gerçekleşebilirliği değerlendirilemiyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "4 Ekim hedefinden geriye doğru hesap yaparak karar, satın alma işlemleri, sipariş, teslim, laboratuvar hazırlığı, kurulum, eğitim ve deneme aşamalarını süreleriyle gösterin. Son sipariş tarihi gerçekten 19 Temmuz ise kararın öne alınması talebini girişe ekleyin. Toplantı tarihi değişemiyorsa ulaşılabilir hazırlık tarihini ve beklenen gecikmeyi belirtin.",
+          "location": "Girişteki İstenen karar ve 5. Takvim",
+          "author_input_needed": "Satın alma işlemleri ve tedarikçi teslimatı kaç gün sürüyor? 19 Temmuz sınırı hangi hesaba dayanıyor ve toplantı öne alınabilir mi?"
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "Reçineyle güvenli çalışma ve laboratuvar hazırlığı açıklanmamış",
+        "severity": "kritik",
+        "category": "Eksiksizlik ve güvenlik",
+        "merged_from": [
+          "A-3",
+          "B-4",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Önerilen modelin reçine kullanması, kullanıcı güvenliği ve laboratuvar altyapısı açısından satın alma kararını etkileyen gereksinimler doğurur. Bunların mevcut durumda karşılanıp karşılanmadığı, ek maliyeti ve hazırlık süresi bilinmiyor. Bu eksiklik görev tanımındaki üç başarısızlık ölçütünü doğrudan ilgilendiriyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Seçenekler bölümünden sonra kısa bir güvenlik ve laboratuvar gereksinimleri bölümü ekleyin. Cihazın kullanım koşulları ve kullanılacak reçinenin güvenlik bilgi formuna dayanarak temas ve buhar risklerini, havalandırmayı, kişisel koruyucu donanımı, gerekli yıkama ve kürleme işlemlerini, kimyasal depolamayı ve atık yönetimini açıklayın. Öğrencilerin erişim koşullarını ve sorumlu kişiyi belirtin. Mevcut altyapıyı ve eksikleri ayırarak ek giderleri maliyete, hazırlık sürelerini takvime işleyin.",
+          "location": "2. Seçenekler sonrasında yeni bölüm, 4. Maliyet ve 5. Takvim",
+          "author_input_needed": "Kullanılacak reçinenin ve cihazın güvenlik gereksinimleri nelerdir? Laboratuvarda hangileri hazır, eksiklerin maliyeti ve tamamlanma süresi nedir, güvenlikten kim sorumlu?"
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "223.200 TL tutarındaki ödeneğin kapsamı belirsiz",
+        "severity": "kritik",
+        "category": "Doğruluk ve mali kapsam",
+        "merged_from": [
+          "B-7",
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç cihazın belirtilen birim fiyatlarla toplamı 186.000 TL’dir. İstenen ödenekle arasındaki 37.200 TL fark %20’ye karşılık gelse de bunun KDV olduğu doğrulanmamıştır. Komisyonun hangi harcamaları onaylayacağı belli olmadığından bulgu kritik düzeyde değerlendirilmiştir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Seçenekler tablosunda birim fiyatların vergi durumunu belirtin. Maliyet tablosunda cihaz bedelini, doğrulanmış vergileri, nakliyeyi, kurulumu, yan ekipmanı, eğitimi ve başlangıç sarfını gerektiği ölçüde ayrı satırlarda gösterin. Hangi giderlerin istenen ödeneğe dahil olduğunu açıklayın. Doğrulanan cihaz sayısı ve toplam üzerinden girişteki ödeneği ve kalan bütçeyi yeniden hesaplayın.",
+          "location": "Girişteki İstenen karar, 2. Seçenekler ve 4. Maliyet",
+          "author_input_needed": "62.000 TL birim fiyatın vergi durumu nedir? 37.200 TL fark hangi kalemlerden oluşuyor ve satıcı teklifine hangi ürün ve hizmetler dahil?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Üç yıllık maliyetin dökümü ve finansmanı eksik",
+        "severity": "kritik",
+        "category": "Eksiksizlik ve mali kapsam",
+        "merged_from": [
+          "A-7",
+          "B-8",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "367.200 TL toplam ile 223.200 TL alım tutarı arasındaki 144.000 TL açıklanmıyor. Yıllık ortalama 48.000 TL, alımdan sonra kalacağı belirtilen 36.800 TL’yi aşıyor. Giderlerin yıllara dağılımı ve finansman kaynağı bilinmediğinden komisyon alımın doğuracağı mali yükü değerlendiremiyor. Açıklanmayan gider riski nedeniyle bulgu kritiktir.",
+        "oscillation": false,
+        "plan": {
+          "action": "I-004 kapsamında doğrulanan ilk alım tutarını esas alarak üç yıllık maliyeti yıl ve gider kalemi bazında yeniden oluşturun. Reçine, temizlik malzemesi, koruyucu donanım, yedek parça, bakım, enerji, atık yönetimi ve gerekli ek ekipmanın hesaba nasıl girdiğini gösterin. Tüketim tahminlerini üretim miktarı ve birim maliyetlerle ilişkilendirin. Ödenek dışında kalan giderlerin bütçe kaynaklarını belirtin. A, B ve C için karşılaştırılabilir üç yıllık maliyetleri mevcut veriler ölçüsünde sunun ve veri eksiklerini açıkça işaretleyin.",
+          "location": "2. Seçenekler ve 4. Maliyet",
+          "author_input_needed": "144.000 TL ek maliyetin yıllara ve kalemlere göre hesabı, tüketim varsayımları ve finansman kaynakları nelerdir? A ve C için hangi işletme maliyeti verileri mevcut?"
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "Garanti süresi çelişkili ve onarım giderleri hesaba katılmamış",
+        "severity": "kritik",
+        "category": "Doğruluk ve garanti kapsamı",
+        "merged_from": [
+          "A-6",
+          "B-3",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Seçenekler tablosunda B modelinin garantisi iki yıl olarak belirtilirken maliyet hesabı üç yıl boyunca ücretsiz onarım varsayıyor. Üçüncü yılın ve garanti kapsamı dışındaki arızaların maliyeti bu nedenle görünmüyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Garanti süresini ve istisnalarını satıcı teklifinden doğrulayarak iki bölümde tutarlı biçimde yazın. Garanti iki yıl ise üçüncü yıl için tahmini onarım giderini veya varsa garanti uzatma bedelini gösterin. Kullanıcı hataları ve aşınan parçalar gibi kapsam dışı durumları doğrulanmış koşullara göre açıklayın. İlgili giderleri üç yıllık maliyete ve finansman planına ekleyin.",
+          "location": "2. Seçenekler tablosunun Garanti satırı ve 4. Maliyet",
+          "author_input_needed": "B modelinin sözleşmedeki garanti süresi ve istisnaları nelerdir? Garanti uzatma bedeli veya kapsam dışı onarımlar için hangi maliyet tahmini mevcut?"
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Ağırlıklı puanlama yöntemi eksik ve C modelinin toplamı hatalı",
+        "severity": "kritik",
+        "category": "Doğruluk ve hesaplanabilirlik",
+        "merged_from": [
+          "A-4",
+          "B-5",
+          "B-6",
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Ağırlıklar ve hesaplama yöntemi verilmediğinden puanlar denetlenemiyor. C modelinin 6, 5 ve 6 ham puanlarından 6,85 ağırlıklı ortalama çıkamaz. A ve B toplamlarıyla uyumlu %40 fiyat, %35 güvenilirlik ve %25 servis ağırlıkları mevcut C satırına uygulanırsa sonuç 5,65 olur. C’nin fiyat puanının 9 olduğu varsayımı da doğrulanmamıştır. Puan hesabının açıklanamaması doğrudan başarısızlık ölçütüdür.",
+        "oscillation": false,
+        "plan": {
+          "action": "Karşılaştırma tablosunun önünde kullanılan ölçütleri, ağırlıklarını, seçim gerekçelerini ve hesap formülünü açıklayın. Bir modelin hesabını adım adım gösterin. I-008 ve I-009 kapsamında ham puanları doğruladıktan sonra tüm toplamları ve sıralamayı yeniden hesaplayın. Teknik eleme koşullarının sonuçlarını da dikkate alarak en yüksek puan ve model tercihi ifadelerini güncelleyin.",
+          "location": "3. Karşılaştırma ve 6. Öneri",
+          "author_input_needed": "Gerçekte kullanılan ölçüt ağırlıkları ve bunların gerekçeleri nelerdir? C modelinin özgün fiyat puanı ve toplam puanı hangi kayıtlara dayanıyor?"
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Fiyat ve servis puanları açıklanan kurallarla uyuşmuyor",
+        "severity": "kritik",
+        "category": "Doğruluk ve puanlama yöntemi",
+        "merged_from": [
+          "A-5",
+          "B-14",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "En ucuz model C’nin en düşük fiyat puanını alması açıklanan fiyat kuralıyla çelişiyor. Yetkili servisleri aynı şehirde bulunan A ve B arasındaki puan farkının da dayanağı yok. Ham puanların gerekçelendirilememesi seçim sonucunu etkileyebileceği ve puan hesabını doğrulanamaz kıldığı için bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Fiyat puanının hangi maliyet türüne dayandığını belirtin ve fiyatları 10 üzerinden puana dönüştüren formülü veya eşikleri yazın. C dahil tüm modelleri aynı kuralla puanlayın. Servis puanlarının dayandığı mesafe, erişim veya müdahale süresi verilerini açıklayın. Aynı koşullara sahip modellere eşit puan verin. Düzeltilen puanları I-007 kapsamındaki hesaba aktarın.",
+          "location": "2. Seçenekler ve 3. Karşılaştırma",
+          "author_input_needed": "Fiyat ve servis puanları hangi eşiklerle hesaplandı? A ile B arasındaki servis puanı farkını destekleyen ölçülebilir bir veri var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Güvenilirlik puanlarının ve üretim hızlarının dayanağı eksik",
+        "severity": "major",
+        "category": "Eksiksizlik ve kanıt",
+        "merged_from": [
+          "A-12",
+          "B-10",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "B modelinin tercihinde belirleyici olan arıza verilerinin hangi cihaz sayısına, gözlem süresine ve kullanım yoğunluğuna dayandığı bilinmiyor. C modelinin güvenilirlik puanı desteklenmiyor. Onarım süreleri ve diğer modellerin üretim hızları da kapasite karşılaştırmasını etkilediği için bulgu major düzeyindedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Her model için görüşülen okul ve cihaz sayısını, gözlem süresini, kullanım yoğunluğunu, karşılaştırılabilir arıza oranını ve ortalama devre dışı kalma süresini belirtin. Arıza verilerinin puana dönüşümünü açıklayın. C için veri yoksa eksikliği ve sıralamaya etkisini gösterin, dayanaksız puanı kaldırın. Seçenekler tablosuna karşılaştırılabilir günlük üretim hızlarını ekleyin ve kapasite hesabını bu verilerle ilişkilendirin.",
+          "location": "1. İhtiyaç, 2. Seçenekler ve 3. Karşılaştırma",
+          "author_input_needed": "Model bazında okul ve cihaz sayıları, gözlem süreleri, kullanım yoğunlukları, arıza ve onarım verileri ile günlük üretim hızları nelerdir? Güvenilirlik puanları nasıl türetildi?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "0,05 mm katman gereksiniminin seçimdeki rolü belirsiz",
+        "severity": "major",
+        "category": "Amaca uygunluk ve seçim yöntemi",
+        "merged_from": [
+          "A-9",
+          "B-13",
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Yalnızca B’nin karşılayabildiği belirtilen teknik koşul, ihtiyaç tanımında ve puanlama yönteminde yer almıyor. Koşulun zorunluluğu ve kapsadığı parça sayısı hem model seçimini hem kapasite hesabını değiştirebileceğinden bulgu major düzeyindedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "0,05 mm katman gereksinimini ve ilgili parça sayısını İhtiyaç bölümünde tanımlayın. Zorunluysa puanlamadan önce teknik uygunluğu değerlendirin ve A ile C’nin hangi ihtiyaçları karşılayabildiğini gösterin. Tercih niteliğindeyse ayrıntının değerlendirme yöntemindeki yerini ve ağırlığını açıklayın. Sonucu üretim planı ve model önerisiyle ilişkilendirin.",
+          "location": "1. İhtiyaç, 3. Karşılaştırma ve 6. Öneri",
+          "author_input_needed": "900 parçanın kaçı 0,05 mm katman gerektiriyor? Bu özellik ilgili parçalar için zorunlu bir teknik koşul mu, tercih ölçütü mü?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Dördüncü seçenek ve elenme gerekçesi belirtilmemiş",
+        "severity": "major",
+        "category": "Eksiksizlik ve karar seçenekleri",
+        "merged_from": [
+          "A-8",
+          "B-9",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Dört seçenek değerlendirildiği söylendiği hâlde yalnızca üç cihaz alımı açıklanıyor. Komisyonun satın alma dışındaki seçeneği değerlendirmesi ve ertelemenin sonuçlarını sınaması mümkün değil.",
+        "oscillation": false,
+        "plan": {
+          "action": "Gerçekte değerlendirilen dördüncü seçeneği tanımlayın. Maliyetini, karşılayabileceği üretim miktarını, uygulama süresini, teknik uygunluğunu ve elenme gerekçesini yazın. Puanlama dışında bırakıldıysa nedenini açıklayın. Geçici çözüm olarak kullanılabilirliğini öneri bölümüne yansıtın. Dört seçenek ifadesi maddi hataysa sayıyı düzeltin.",
+          "location": "2. Seçenekler, 3. Karşılaştırma ve 6. Öneri",
+          "author_input_needed": "Dördüncü seçenek neydi? Maliyeti, kapasitesi, uygulanma süresi ve elenme gerekçesi nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Kurulum, eğitim ve deneme süreci yeterince planlanmamış",
+        "severity": "major",
+        "category": "Eksiksizlik ve uygulanabilirlik",
+        "merged_from": [
+          "A-11",
+          "B-15"
+        ],
+        "decision": "kabul",
+        "rationale": "Kurulumu ve eğitimi kimin gerçekleştireceği, hizmetlerin bedeli ve güvenlik eğitiminin kapsamı belli değil. Denemelerin son haftaya bırakılması olası teslimat, kalibrasyon veya ekipman sorunlarının giderilmesi için süre bırakmayabilir. Bu riskler derslerin başlangıcını ve güvenli kullanımı etkilediğinden bulgu major düzeyindedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Kurulum, kalibrasyon, deneme baskıları ve eğitim için sorumluları ve tarihleri belirleyin. Laboratuvar sorumlusu ile araştırma görevlilerinin cihaz ve kimyasal güvenlik eğitimini, öğrenciler için kullanım öncesi güvenlik bilgilendirmesini açıklayın. Hizmetlerin teklif kapsamını ve olası ücretlerini maliyete ekleyin. Doğrulanan teslim süresine göre sorunların giderilebileceği bir zaman payı bırakın.",
+          "location": "4. Maliyet ve 5. Takvim",
+          "author_input_needed": "Kurulum ve eğitim kim tarafından, hangi tarihlerde ve hangi ücretle yapılacak? Laboratuvar sorumlusunun mevcut yetkinliği ve öğrencilere verilecek güvenlik eğitimi nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "Ertelemenin derslere etkisi kesin bir sonuç olarak sunulmuş",
+        "severity": "major",
+        "category": "Amaca uygunluk ve risk değerlendirmesi",
+        "merged_from": [
+          "B-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Uygulama bölümünün yapılamayacağı iddiası doğrulanmış bir takvime veya geçici seçeneklerin değerlendirmesine dayanmıyor. Mevcut tarihlerle toplantıda onay verilmesi durumunda da gecikme riski bulunuyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "I-002 kapsamında düzeltilen takvime dayanarak toplantıda onay verilmesi ve kararın ertelenmesi durumlarını ayrı değerlendirin. Her durumda cihazların hazır olacağı tarihi, uygulamalara beklenen etkisini ve varsa geçici çözümün kapasite, süre ve maliyetini yazın. Geçici çözüm bulunmuyorsa bunun somut gerekçesini belirtin. Kesin sonuç bildiren cümleyi eldeki kanıtla uyumlu hâle getirin.",
+          "location": "5. Takvim ve 6. Öneri",
+          "author_input_needed": "Karar ertelenirse bir sonraki olası karar tarihi nedir? Cihazlar yetişmezse uygulanabilecek geçici çözümler ve bunların maliyetleri nelerdir?"
+        }
+      },
+      {
+        "ledger_id": "I-014",
+        "is_new": true,
+        "title": "Teknik terimlerin karar açısından anlamı açıklanmamış",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-10",
+          "B-12",
+          "C-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Komisyon üyelerinin 3B yazıcıları tanımadığı belirtiliyor. Teknik terimlerin kısa açıklamaları seçeneklerin anlaşılmasını kolaylaştırır. Güvenlik ve teknik uygunluk sorunları ayrı kayıtlarda ele alındığından burada kalan açıklık eksikliği minor düzeyindedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Tablonun altına kısa bir açıklama ekleyin. Yazıcının parçayı üst üste katmanlarla oluşturduğunu, daha ince katmanların yüzey ayrıntısına katkı sağlayabildiğini, filamentin eritilen plastik tel ve reçinenin ışıkla sertleşen sıvı olduğunu anlatın. Reçinenin gerektirebildiği ek işlemleri kısaca belirtip güvenlik bölümüne yönlendirin.",
+          "location": "2. Seçenekler tablosunun hemen altı",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-015",
+        "is_new": true,
+        "title": "Bütçe ve fiyat bilgilerinin geçerlilik tarihleri eksik",
+        "severity": "minor",
+        "category": "Eksiksizlik ve izlenebilirlik",
+        "merged_from": [
+          "A-13"
+        ],
+        "decision": "kabul",
+        "rationale": "Belge tarihi bulunmadığından 260.000 TL bakiyenin hangi gün kontrol edildiği anlaşılamıyor. Tekliflerin geçerlilik süresi ve mevcut bütçe taahhütleri de belirtilmemiş. Bu bilgiler komisyonun toplantı günündeki mali durumu doğrulamasına yardımcı olur.",
+        "oscillation": false,
+        "plan": {
+          "action": "Belge tarihini, hazırlayan kişi veya birimi ve toplantı öncesi iletişim bilgisini üst bilgiye ekleyin. Bütçe bakiyesinin kontrol tarihini ve kullanılabilir tutarı etkileyen taahhütleri belirtin. Birim fiyatların kaynağını, teklif tarihlerini, geçerlilik sürelerini ve varsa fiyat değişikliği riskini açıklayın.",
+          "location": "Belge üst bilgisi, 2. Seçenekler ve 4. Maliyet",
+          "author_input_needed": "Belge tarihi, hazırlayan birim ve iletişim bilgisi nedir? Bütçe hangi tarihte kontrol edildi, mevcut taahhütler ve satıcı tekliflerinin geçerlilik koşulları nelerdir?"
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakemin 40 bulgusu 15 kayıtta birleştirildi ve tamamı kabul edildi. Büyük revizyon gerekiyor çünkü üç yazıcının hesaplanan kapasitesi ihtiyacın yalnızca %60’ını karşılıyor ve son sipariş tarihi karar toplantısından önceye düşüyor. Öncelikle kapasiteyi, takvimi, güvenlik koşullarını ve gerçek maliyetleri doğrulayın, ardından puanlamayı yeniden hesaplayarak alım ve ödenek önerisini bu sonuçlara göre güncelleyin."
+  }
+}

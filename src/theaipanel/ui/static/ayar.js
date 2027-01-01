@@ -49,7 +49,7 @@ export const BOS_AYAR_ROLU = {adapter: "", model: null, effort: null};
 
 // Hazır ayarlar: kurulum sihirbazındaki (theaipanel setup --preset) ile aynı kural. hakem: etkin hakem sayısı
 // (null: hepsi), tur: tur sınırı.
-export const HAZIR_AYARLAR = {hizli: {hakem: 2, tur: 3}, dengeli: {hakem: 3, tur: 5}, titiz: {hakem: null, tur: 6}};
+export const HAZIR_AYARLAR = {tek: {hakem: 1, tur: 2}, hizli: {hakem: 2, tur: 3}, dengeli: {hakem: 3, tur: 5}, titiz: {hakem: null, tur: 6}};
 
 // Bir aracın seçilebilir eforlarından (düşükten yükseğe sıralı) hazır ayara uyanı; uyan yoksa "" (CLI varsayılanı).
 export function hazirEfor(eforlar, hazir, onerilen) {
@@ -126,9 +126,11 @@ export function ayarRolu(rol, katalog, secenekler) {
       ayrinti.append(oge("p", bilgi.model_listesi_notu, "uyari tam-genislik"));
     }
     if (bilgi?.veri_notu) {
-      // Ortamda sağlayıcı adresi değiştirilmişse (ör. ANTHROPIC_BASE_URL) not uyarı olarak gösterilir.
-      ayrinti.append(oge(bilgi.uc_nokta ? "p" : "small", bilgi.veri_notu,
-        bilgi.uc_nokta ? "uyari tam-genislik" : "ikincil-metin tam-genislik"));
+      // Sağlayıcı adresi değiştirilmişse (ör. ANTHROPIC_BASE_URL) ya da çağrılar bir API anahtarından
+      // ücretlendirilecekse not uyarı olarak gösterilir.
+      const dikkat = Boolean(bilgi.uc_nokta || bilgi.anahtar?.length);
+      ayrinti.append(oge(dikkat ? "p" : "small", bilgi.veri_notu,
+        dikkat ? "uyari tam-genislik" : "ikincil-metin tam-genislik"));
     }
   }
 
@@ -248,8 +250,11 @@ export function ayarFormu({ayarlar, adaptorler, hakem_gorevleri: hakemGorevleri 
   function hazirUygula(ad) {
     const {hakem, tur} = HAZIR_AYARLAR[ad];
     let acik = 0;
+    // Yerel küçük model, abonelikli bir hakem varken hazır ayara girmez (kurulum sihirbazıyla aynı kural).
+    const yerel = (kayit) => Boolean(katalog.get(kayit.rol.oku()?.adapter)?.yerel);
+    const yalnizYerel = hakemler.every((kayit) => !kayit.rol.oku() || yerel(kayit));
     for (const kayit of hakemler) {
-      const secili = Boolean(kayit.rol.oku()) && (hakem == null || acik < hakem);
+      const secili = Boolean(kayit.rol.oku()) && (yalnizYerel || !yerel(kayit)) && (hakem == null || acik < hakem);
       kayit.etkin.checked = secili;
       if (!secili) continue;
       acik += 1;
@@ -257,8 +262,10 @@ export function ayarFormu({ayarlar, adaptorler, hakem_gorevleri: hakemGorevleri 
     }
     for (const anahtar of ["editor", "reviser", "holdout"]) roller[anahtar].eforSec(ad);
     genelDegerler.max_rounds.value = String(tur);
-    if (Number(genelDegerler.min_reviewers.value) > acik && acik > 0) genelDegerler.min_reviewers.value = String(acik);
-    if (ad === "hizli") sonSinavDurumu.value = "off";
+    const enAz = Number(genelDegerler.min_reviewers.value);
+    if (enAz > acik && acik > 0) genelDegerler.min_reviewers.value = String(acik);
+    else if (enAz === 1 && acik > 1) genelDegerler.min_reviewers.value = "2";   // tek hakemli ayardan dönüş
+    if (ad === "tek" || ad === "hizli") sonSinavDurumu.value = "off";
     else if (ad === "titiz" && roller.holdout.oku()) sonSinavDurumu.value = "on";
     degisti();
     hazirBildirim.textContent = metinDoldur("hazir_uygulandi", {ad: yazi("hazir_" + ad), hakem: acik, tur});

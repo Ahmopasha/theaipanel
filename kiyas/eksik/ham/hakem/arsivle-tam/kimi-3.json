@@ -1,0 +1,67 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "README temel iş akışını ve önemli veri kaybı risklerini iyi anlatıyor; ancak sıfırdan kurulum ile zamanlanmış çalıştırma örnekleri eksik. Özellikle okunamayan dosyalar içeren kısmi yedeklerin e-posta uyarısı üretmeden sessizce devam edebilmesi, okurun eksik yedeği tam sanmasına yol açabilir. Bunlar düzeltilmeden metin, komutların sırayla kopyalanıp çalıştırılması ve her gecik güvenilir yedek alınması çıtasını karşılamıyor.",
+  "strengths": [
+    "Veritabanı dökümü gerekliliği, parolanın kaybolması hâlinde arşivlerin açılamayacağı ve geri yüklemede üzerine yazma riski gibi kritik durumlar açıkça belirtilmiş.",
+    "Çıkış kodlarının ayrıştırılması ve hata iletileri için neden-çözüm tablosu verilmesi sorun gidermeyi kolaylaştırıyor.",
+    "Geri yüklemede tam yol eşlemesinin gösterilmesi, boş klasöre açma önerisi ve gerçek geri yükleme denemesi istenmesi yararlı.",
+    "Tam kopyaların kapladığı alanın saklama süresiyle ilişkisi ve geçiş sırasında gereken ek arşivlik alan açıklanmış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar",
+      "quote": "Ayar dosyası `~/.config/arsivle/ayar.toml` konumundadır:",
+      "problem": "Yeni kurulumda `~/.config/arsivle` dizinini oluşturma adımı yok. Paket kurulumunun bu dizini oluşturduğu belirtilmediği için okur, dosyayı verilen konumda açmaya çalıştığında üst dizin bulunamadığından ayar adımında takılabilir.",
+      "suggestion": "TOML örneğinden önce `mkdir -p ~/.config/arsivle` komutunu ve dosyayı oluşturmak için kullanılacak açık bir adımı ekleyin; ardından mevcut `chmod 600` komutunu verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Zamanlama",
+      "quote": "30 2 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1",
+      "problem": "Bu satır, zorunlu `ARSIVLE_PAROLA` değişkenini içermiyor. Ayar bölümünde değişkenin crontab'ın ilk satırında tanımlanması istenmiş olsa da Zamanlama bölümü yalnızca bu satırın eklenmesini söylüyor; örneği tek başına kopyalayan okurun gece görevi `E3` ile durur ve yedek alınmaz.",
+      "suggestion": "Zamanlama örneğini, zaman satırından önce gerçek parola yerine açıkça işaretlenmiş bir yer tutucu içeren `ARSIVLE_PAROLA=...` satırıyla birlikte verin. E-posta betiğinin kullanılacağı crontab örneğinde de aynı ön koşulu gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar ve Kullanım",
+      "quote": "kaynaklar = [\"/srv/site\", \"/etc\"]",
+      "problem": "Örnek, normal bir kullanıcının tamamını okuyamayacağı dosyalar içerebilen `/etc` dizinini kullanıyor; buna karşılık aracı hangi kullanıcıyla çalıştırmanın gerekli olduğu ve tüm kaynakların okunabilir olması ön koşulu belirtilmiyor. Okur aynı kullanıcıyla cron kurduğunda araç sürekli çıkış kodu 1 ile eksik arşiv üretebilir.",
+      "suggestion": "Komutları çalıştıran kullanıcının bütün kaynakları okuyabildiğini ve SSH hedefinde yazma yetkisi olduğunu açık ön koşul olarak ekleyin. Ayrıcalıklı bir yedekleme kullanıcısı gerekiyorsa kurulum, ayar dosyası, SSH anahtarı ve cron adımlarının aynı kullanıcı için uygulanacağını anlatın; aksi hâlde örneği güvenle okunabilir kaynaklarla değiştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Zamanlama / e-posta betiği",
+      "quote": "if [ $? -eq 2 ]; then",
+      "problem": "Betik yalnızca çıkış kodu 2 için e-posta gönderiyor. Çıkış kodu 1'de arşiv alınmış olsa bile en az bir dosya okunamamıştır; bu durum log dışında bildirilmediği için okur geceler boyunca eksik yedeği başarılı sanabilir. Bu, veri kaybının önceden öğrenilmesi ve güvenilir gece yedeği hedefini doğrudan zayıflatıyor.",
+      "suggestion": "Komutun dönüş kodunu hemen bir değişkene kaydedin ve sıfırdan farklı her kodda bildirim gönderin. Kod 1 için açıkça 'arşiv eksik; okunamayan dosyalar var', kod 2 için 'arşiv alınamadı veya doğrulanamadı' diyen ayrı konular kullanın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Zamanlama / e-posta betiği",
+      "quote": "tail -n 20 ~/arsivle.log | mail -s \"arsivle: arşiv alınamadı\" sistem@ornek.example",
+      "problem": "E-posta özelliği `mail` komutunun ve sunucuda giden posta yapılandırmasının hazır olduğunu varsayıyor. Temel sunucu kurulumlarında bunlar bulunmayabilir; böylece yedek hatası olduğunda beklenen bildirim de sessizce gönderilemeyebilir.",
+      "suggestion": "Bu isteğe bağlı bölümün başına çalışan bir `mail` istemcisi ve giden posta yapılandırması ön koşulunu ekleyin; zamanlanmış göreve güvenmeden önce adrese bir deneme iletisi gönderilmesini isteyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

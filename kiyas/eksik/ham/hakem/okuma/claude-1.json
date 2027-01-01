@@ -1,0 +1,178 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor kısa, düzenli ve karşılaştırma grubunu kullanarak 1,6 puanlık net farkı veriyor. Ancak bu hâliyle görev tanımındaki iki başarısızlık ölçütü de gerçekleşiyor. Birincisi, kurul sonucu olduğundan güçlü sanır: metin 'her okulda' artışın 'kanıtlandığını' ve 40 okulda 'aynı kazancın' elde edileceğini söylüyor. Oysa F okulunun artışı 1,9 puandır; bu, hem metindeki 4 puan iddiasıyla çelişir hem de karşılaştırma grubunun rakamlardan çıkan yaklaşık 2,9 puanlık artışının altındadır. Gruplar arasındaki farklı öğrenci kaybı, okulların nasıl seçildiği ve sonucun belirsizliği hiç tartışılmıyor. İkincisi, ödenecek paranın ne için olduğu görülmüyor: 1.584.000 TL'nin yalnızca 720.000 TL'si açıklanıyor. Ayrıca program süresi yanlış (16 değil 14 hafta) ve yüzde puan ile yüzde karıştırılmış. Değerlendirme, maliyet ve öneri bölümleri yeniden yazılmadan metin karar için kullanılmamalıdır.",
+  "strengths": [
+    "Deneme grubunun ham artışı (4,5 puan) ile karşılaştırma grubuna göre fark (1,6 puan) ayrılmış; programın etkisi olarak küçük olan sayının gösterilmesi doğru.",
+    "Okul bazında artışlar tabloda verilmiş; okur okullar arasındaki değişkenliği kendisi görebiliyor ve altı okulun ortalaması 4,5 puanla tutarlı.",
+    "Her iki grupta ilk teste ve son teste giren öğrenci sayıları saklanmadan verilmiş.",
+    "Programın ne olduğu (süre, kitap seçimi, öğretmenin rolü, ödev istenmemesi) kısa ve anlaşılır biçimde anlatılmış.",
+    "Öneri, uygulama ve satın alma için açık tarihler içeriyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "3. Sonuçlar, okul tablosunun altındaki paragraf",
+      "quote": "Artış altı okulun hepsinde 4 puanın üzerindedir.",
+      "problem": "Cümle hemen üstündeki tabloyla çelişiyor: F okulunun artışı 1,9 puandır. Artış altı okulun beşinde 4 puanın üzerindedir. Üstelik deneme grubunun 4,5 puanlık artışı ile 1,6 puanlık farktan, karşılaştırma grubunun yaklaşık 2,9 puan arttığı çıkıyor; yani F okulu, programı uygulamayan okulların ortalamasından daha az ilerlemiş. Kurul bu cümleyle sonucu olduğundan tutarlı ve güçlü sanır.",
+      "suggestion": "Cümleyi şöyle düzeltin: 'Artış altı okulun beşinde 4 puanın üzerindedir; F okulunda 1,9 puanda kalmıştır ve bu, karşılaştırma grubunun ortalama artışının altındadır.' F okulunda ne olduğu biliniyorsa (ör. uygulama aksaması) yazın, bilinmiyorsa bilinmediğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk / aşırı iddia",
+      "location": "4. Değerlendirme, ilk cümle",
+      "quote": "Bulgular, okuma saatinin okuduğunu anlama puanını her okulda artırdığını kanıtlıyor.",
+      "problem": "Veriler bu iddiayı taşımıyor. Bütün okullarda puan artmış olsa da karşılaştırma okullarında da artmış; artışın tamamı programa bağlanamaz ve F okulunda karşılaştırma ortalamasını aşan bir kazanç yok. Her grupta yalnızca altı okul bulunan, tek dönemlik bir deneme için 'kanıtlıyor' sözü de fazla güçlü. İstatistik bilmeyen kurul üyesi bunu kesin sonuç olarak okur.",
+      "suggestion": "İddiayı bulguya indirin: 'Deneme okullarında ortalama artış, karşılaştırma okullarından 1,6 puan fazladır. Bu, programın işe yaradığına işaret eder, ancak okul sayısının azlığı, okullar arasındaki büyük fark ve son teste girmeyen öğrenciler nedeniyle kesin kanıt değildir.'",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk / aşırı iddia",
+      "location": "4. Değerlendirme, ikinci cümle",
+      "quote": "Program 40 okula yayıldığında aynı kazanç elde edilecektir; ek bir ölçüme gerek yoktur.",
+      "problem": "Kurulun vereceği karar tam olarak bu cümleye dayanıyor, ama cümlenin dayanağı yok. Deneme tek ilçede, altı okulda, yalnızca dördüncü sınıflarla ve bir dönem yapılmış; okul artışları 1,9 ile 6,1 arasında değişiyor. Başka okullarda ve tam bir öğretim yılında aynı sonucun çıkacağı bilinemez. Bu belirsizlik varken ölçümün gereksiz olduğunu söylemek, kurulu programın işe yarayıp yaramadığını izleme olanağından da yoksun bırakır.",
+      "suggestion": "Kesin öngörüyü kaldırın; sonucun hangi koşullarda elde edildiğini ve neden değişebileceğini yazın. Yayılma sırasında ölçüm yapılmasını önerin, ör. 'Yayılma kararı verilirse ilk yıl eylül ve haziranda aynı test uygulanmalı, sonuçlar kurula sunulmalıdır.'",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Eksiksizlik / maliyet",
+      "location": "5. Maliyet",
+      "quote": "Programın 40 okulda bir öğretim yılı için toplam maliyeti 1.584.000 TL'dir.",
+      "problem": "Açıklanan tek kalem okul başına 18.000 TL'lik kitaplıktır; 40 okul için 720.000 TL eder. Geriye kalan 864.000 TL'nin (okul başına 21.600 TL) ne için olduğu hiç yazılmamış. Bu, görev tanımındaki 'ödenecek paranın ne için olduğunu göremezse' başarısızlık ölçütünün ta kendisi. Ayrıca bir kezlik kitaplık gideri ile her yıl yinelenen giderler ayrılmadığı için kurul, ikinci ve sonraki yılların maliyetini de göremiyor.",
+      "suggestion": "Markdown tablosuyla dökümü verin: kalem, okul başına tutar, 40 okul toplamı, bir kezlik mi yıllık mı. 864.000 TL'lik kısmın kalemlerini yazar doldurmalı: '[YAZAR: kalan 864.000 TL hangi giderler?]'. Altına ilk yıl toplamını, sonraki yılların yıllık maliyetini ve dört yıllık toplamı ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk / güvenilirlik",
+      "location": "2. Yöntem ve 3. Sonuçlar, ilk tablo",
+      "quote": "| Son teste giren öğrenci | 288 | 324 |",
+      "problem": "Her iki grupta 360 öğrenci başlamış; deneme grubunda 72 öğrenci (%20), karşılaştırma grubunda 36 öğrenci (%10) son teste girmemiş. Deneme grubundaki kayıp iki kat fazla ve metin bundan hiç söz etmiyor. Son teste girmeyenler daha çok zayıf okuyan ya da devamsız öğrencilerse, 1,6 puanlık farkın bir bölümü programdan değil bu kayıptan kaynaklanabilir. Ayrıca ilk test ortalamalarının 360 öğrenciye mi, yoksa iki teste de giren öğrencilere mi ait olduğu belirsiz; artış hesabı buna bağlı.",
+      "suggestion": "Tabloya ilk teste giren öğrenci sayısını ve kayıp oranını ekleyin. Kaybın nedenini, ayrılan öğrencilerin ilk test ortalamasını ve ortalamaların hangi öğrencilerle hesaplandığını yazın. Veri yoksa bunu sonucun güvenilirliğini sınırlayan bir etken olarak açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "3. Sonuçlar, yeterli düzey paragrafı",
+      "quote": "yani yeterli öğrenci sayısı %12 arttı.",
+      "problem": "%54'ten %66'ya çıkış 12 yüzde puanlık artıştır, %12'lik artış değildir; oransal artış yaklaşık %22'dir. 'Öğrenci sayısı' ifadesi de sorunlu: ilk oran 360, son oran 288 öğrenci üzerinden hesaplandıysa yeterli öğrenci sayısı yaklaşık 194'ten 190'a inmiş olur. Karşılaştırma grubunun aynı oranı da verilmediği için okur 12 puanın tamamını programın etkisi sanabilir.",
+      "suggestion": "Şöyle yazın: 'Yeterli düzeye ulaşanların oranı deneme grubunda 12 yüzde puan arttı (%54'ten %66'ya).' Aynı oranları karşılaştırma grubu için de verin ve oranların hangi öğrenciler üzerinden hesaplandığını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "2. Yöntem, ilk paragraf",
+      "quote": "On iki okulun altısı deneme, altısı karşılaştırma grubundadır.",
+      "problem": "Okulların gruplara nasıl ayrıldığı (kura, gönüllülük, yönetici seçimi) yazılmamış. Deneme okulları gönüllü ya da daha istekli okullarsa fark programdan değil okulların kendisinden kaynaklanabilir. Kurul, sonucun ne kadar güvenilir olduğunu soracak ve denemeyi yapanlara danışamayacağı için bu bilgiyi ancak rapordan alabilir.",
+      "suggestion": "Seçim yöntemini bir iki cümleyle yazın ve okur için anlamını açıklayın, ör. 'Okullar kurayla ayrıldı; bu, grupların baştan benzer olma olasılığını artırır' ya da 'Deneme okulları gönüllüydü; bu nedenle farkın bir bölümü okulların isteğinden kaynaklanabilir.' Grupların ilk test ortalamalarının yakınlığını (21,4 ve 21,2) da burada belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik / güvenilirlik",
+      "location": "3. Sonuçlar, ilk tablonun altındaki paragraf",
+      "quote": "İki grubun artışı arasındaki fark 1,6 puandır; programa bağlanabilecek kazanç budur.",
+      "problem": "Kararın dayandığı ana sayı belirsizliği olmadan veriliyor. Farkın rastlantıyla ortaya çıkıp çıkamayacağı konusunda hiçbir bilgi yok; oysa deneme okullarının kendi aralarındaki fark (4,2 puan) bu kazancın iki katından fazla. Kalite çıtası, okurun sonuca ne kadar güvenebileceğini anlamasını istiyor; metin bu soruyu yanıtlamıyor.",
+      "suggestion": "Okul düzeyindeki değişkenliği hesaba katan bir aralık verip günlük dille açıklayın, ör. 'Gerçek kazanç büyük olasılıkla [YAZAR: alt sınır] ile [YAZAR: üst sınır] puan arasındadır.' Hesap yapılamıyorsa bunu söyleyin ve güveni sınırlayan etkenleri (az okul, öğrenci kaybı, F okulu, tek dönem) kısa bir 'Sonuca ne kadar güvenebiliriz?' alt bölümünde toplayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "3. Sonuçlar, ilk tablo",
+      "quote": "| İlk test ortalaması | 21,4 | 21,2 |",
+      "problem": "Karşılaştırma grubunun son test ortalaması ve artışı ne tabloda ne metinde var. 1,6 puanlık fark bu sayıya dayanıyor; okur farkı doğrulayamıyor ve karşılaştırma okullarının da programsız yaklaşık 2,9 puan ilerlediğini göremiyor. Bu görünmeyince 4,5 puanlık artış programın başarısı gibi okunuyor.",
+      "suggestion": "Tabloya iki satır ekleyin: 'Son test ortalaması' (deneme 25,9; karşılaştırma, rakamlardan çıkan değerle 24,1) ve 'Artış' (4,5; 2,9). Yazar karşılaştırma değerlerini kendi verisinden doğrulamalı. Ardından 1,6 puanın bu iki artışın farkı olduğunu yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "1. Program",
+      "quote": "Program 14 Eylül–18 Aralık 2026 arasında, haftada 5 gün, 16 hafta sürdü.",
+      "problem": "Verilen tarihler arasında 16 değil 14 hafta var. Sonraki cümledeki 1.400 dakika da 14 haftaya göre hesaplanmış (14 × 5 × 20); 16 hafta olsaydı 1.600 dakika çıkardı. Programın temel uygulama bilgisindeki bu tutarsızlık, raporun öbür sayılarına güveni de azaltır.",
+      "suggestion": "'16 hafta' ifadesini '14 hafta' yapın. Biliniyorsa tatil ve etkinlik günleri düşüldükten sonra gerçekten yapılan okuma günü sayısını da ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "2. Yöntem, ikinci paragraf",
+      "quote": "Testte 30 çoktan seçmeli, 10 açık uçlu soru vardır.",
+      "problem": "Testten alınabilecek en yüksek puan ve puanlama biçimi yazılmamış. Okur 1,6 puanın 40 üzerinden mi, başka bir ölçek üzerinden mi olduğunu bilemediği için kazancın büyük mü küçük mü olduğunu anlayamaz. Kalite çıtasının ilk maddesi olan 'sonucun büyüklüğü' bu yüzden karşılanmıyor.",
+      "suggestion": "En yüksek puanı ekleyin ve 1,6 puanın uygulamada ne demek olduğunu anlatın, ör. '[YAZAR: en yüksek puan] üzerinden 1,6 puan' ya da 'karşılaştırma okullarının bir dönemlik artışının yaklaşık yarısı kadar ek kazanç' (1,6 / 2,9).",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "6. Öneri",
+      "quote": "Programın 40 okula yayılması ve kitap alımlarının 30 Haziran 2027 Çarşamba gününe kadar tamamlanması önerilir.",
+      "problem": "Öneri, 4. bölümdeki aşırı kesin yargılara dayanıyor; kazancın büyüklüğünü, belirsizliği ve maliyeti birlikte tartmıyor. Yayılmanın hangi sınıfları kapsayacağı da yazılmamış: deneme yalnızca dördüncü sınıflarla yapıldı, oysa öneri 'okul' düzeyinde. Kurul neye, hangi kapsamda onay verdiğini göremiyor.",
+      "suggestion": "Öneriyi gerekçesiyle yeniden yazın: beklenen kazanç, güven düzeyi, ilk yıl maliyeti ve kapsanan sınıf düzeyi aynı paragrafta yer alsın. Yayılmayı ilk yıl ölçüm yapılması koşuluna bağlayın ya da aşamalı yayılmayı seçenek olarak sunun.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-13",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "3. Sonuçlar, yeterli düzey paragrafı",
+      "quote": "Yeterli düzeye ulaşan öğrencilerin oranı deneme grubunda %54'ten %66'ya çıktı",
+      "problem": "'Yeterli düzey' tanımlanmamış; hangi puanın yeterli sayıldığı ve bu sınırı kimin belirlediği belli değil. Okur oranın ne anlattığını tam kavrayamaz.",
+      "suggestion": "İlk geçtiği yerde kısa bir tanım ekleyin: 'Yeterli düzey, testten en az [YAZAR: puan] almak demektir; sınır [YAZAR: kaynak] tarafından belirlenmiştir.'",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-14",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Giriş paragrafı",
+      "quote": "ilçedeki 12 ilkokulda dördüncü sınıflarla yapılan sabah okuma saati denemesinin sonuçlarını özetler.",
+      "problem": "Cümle programın 12 okulda uygulandığı izlenimini veriyor; oysa yalnızca altı okulda uygulanmış, öbür altısı karşılaştırma grubu. Yalnızca girişi okuyan bir kurul üyesi kanıtın tabanını iki kat geniş sanabilir.",
+      "suggestion": "Şöyle yazın: 'Bu rapor, altı ilkokulda uygulanan ve altı benzer okulla karşılaştırılan sabah okuma saati denemesinin sonuçlarını özetler.' ('Benzer' sözcüğünü yalnızca okul seçimi bunu destekliyorsa kullanın.)",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-15",
+      "severity": "minor",
+      "category": "Yapı",
+      "location": "Giriş paragrafı",
+      "quote": "İl kurulu, programın 2027–2028 öğretim yılında 40 okula yayılıp yayılmayacağına bu rapora bakarak karar verecektir.",
+      "problem": "Karar verecek okur, temel sonucu, güven düzeyini ve maliyeti öğrenmek için bütün raporu okumak zorunda; girişte bunların hiçbiri yok.",
+      "suggestion": "Girişin altına üç dört maddelik bir Markdown özeti ekleyin: net kazanç (1,6 puan), sonuca ne kadar güvenilebileceği, ilk yıl ve sonraki yıl maliyeti, öneri.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

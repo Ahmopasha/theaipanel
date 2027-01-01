@@ -1,23 +1,23 @@
 {
   "_aciklama": "Gercek yalitim testlerinin (PANEL_REAL=1, theaipanel verify) gectigi CLI surumleri. Proje bakimcilari tarafindan guncellenir; kullanicinin kendi dogruladiklari ~/.config/theaipanel/dogrulanmis-surumler.json dosyasina yazilir.",
   "agy": {
-    "version": "1.5.26",
-    "verified": "2026-12-09",
+    "version": "1.6.7",
+    "verified": "2026-12-31",
     "by": "PANEL_REAL=1 gercek CLI testleri (theaipanel verify)"
   },
   "claude": {
-    "version": "2.1.339",
-    "verified": "2026-12-09",
+    "version": "2.1.357",
+    "verified": "2026-12-31",
     "by": "PANEL_REAL=1 gercek CLI testleri (theaipanel verify)"
   },
   "codex": {
-    "version": "0.174.0",
-    "verified": "2026-12-09",
+    "version": "0.180.0",
+    "verified": "2026-12-31",
     "by": "PANEL_REAL=1 gercek CLI testleri (theaipanel verify)"
   },
   "kimi": {
-    "version": "2.9.0",
-    "verified": "2026-12-09",
+    "version": "2.11.0",
+    "verified": "2026-12-31",
     "by": "PANEL_REAL=1 gercek CLI testleri (theaipanel verify)"
   }
 }

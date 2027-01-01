@@ -133,7 +133,7 @@ class TestRealReviewers(unittest.TestCase):
 
         def revise(items, draft, tag):
             prompt = render("reviser", {"draft_filename": "taslak.md", "brief": "Kısa bir iç not.",
-                                        "plan": plan_text(items)})
+                                        "plan": plan_text(items), "length_budget": ""})
             r = adapter.run(prompt, self.timeout, raw_dir=self.raw, label="kisaltma" + tag,
                             files={"taslak.md": draft}, keep_workdir=True)
             self.assertTrue(r.ok, r.error)

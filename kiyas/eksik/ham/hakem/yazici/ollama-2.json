@@ -1,0 +1,44 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin amaca uygun, ancak maliyet hesaplamalarında kritik hatalar ve açıklama eksiklikleri mevcut. Bu sorunlar karar verme sürecini etkileyebilir.",
+  "strengths": [
+    "İhtiyaç, seçenekler ve karşılaştırma bölümleri net ve detaylı şekilde açıklanmıştır.",
+    "Rekomandasyon, derslerin uygulama bölümünü etkileyebilecek riski açıkça belirtmiştir.",
+    "Takvim planı net ve pratik uygulanabilirlik açısından iyi hazırlanmıştır."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "doğruluk",
+      "location": "4. Maliyet",
+      "quote": "Üç adet B modeli | 223.200 TL",
+      "problem": "B modeli birim fiyatı 62.000 TL olarak belirtilmiş ancak üç adet için toplam 223.200 TL (62.000 × 3 = 186.000 TL) hesaplaması yapılmamıştır. Bu hata ödenek tahsisi kararını doğrudan etkiler.",
+      "suggestion": "Üç adet B modeli maliyetini 62.000 × 3 = 186.000 TL olarak düzeltin ve bu tutarın ödenek içinde yer aldığını açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "4. Maliyet",
+      "quote": "Üç yıllık toplam maliyet | 367.200 TL",
+      "problem": "Üç yıllık toplam maliyetin nasıl hesaplandığı açıklanmamıştır. 223.200 TL'lik başlangıç maliyeti ile 367.200 TL'lik toplam maliyet arasındaki farkın nedeni netlik kazanmamıştır.",
+      "suggestion": "Üç yıllık toplam maliyetin hesaplamasını (örneğin, servis ücretleri, garanti süresi sonrası maliyetler) açıklayarak detaylandırın.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "açıklık",
+      "location": "4. Maliyet",
+      "quote": "Garanti kapsamındaki onarımlar ücretsizdir. Üç yılın tamamında garanti geçerlidir; bu sürede onarım için ayrıca para ayrılmasına gerek yoktur.",
+      "problem": "Garanti süresi ve maliyetlerin nasıl hesaplandığı açıklanmamıştır. Üç yıllık toplam maliyetin 367.200 TL olmasının nedeni netlik kazanmamıştır.",
+      "suggestion": "Garanti süresi sonrası maliyetlerin nasıl tahmin edildiğini ve 367.200 TL'nin hesaplamasını açıklayın.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

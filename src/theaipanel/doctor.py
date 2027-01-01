@@ -6,7 +6,8 @@ import shutil
 
 from . import conditions
 from .adapters import ADAPTERS, AdapterInfo, catalog
-from .adapters.base import AUTH_TIMEOUT, _auth_timeout_override
+from .adapters.base import AUTH_TIMEOUT, _auth_timeout_override, _ek_env_baglami
+from .config import ek_env
 from .dil import _
 
 
@@ -30,7 +31,9 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
         version_status = translate("aynı", "matches") if version == verified_version else translate("farklı", "differs")
 
     has_auth = info.auth_args is not None
-    logged_in = ADAPTERS[cli].login_status(path) if path and has_auth else None
+    kullanilan, kullanilmayan = info.anahtarlar(ek_env(cfg, cli))
+    # Anahtarla çalışacak araçta kayıtlı girişe bakılmaz: çağrılar onu kullanmaz.
+    logged_in = True if path and kullanilan else ADAPTERS[cli].login_status(path) if path and has_auth else None
     durum = ADAPTERS[cli].config_status(cfg or {})
     if info.yerlesik and path is None and durum and durum.get("ready"):
         path = "yerlesik"                    # program bu bilgisayarda bulunamadı ama servisi yanıt veriyor
@@ -43,6 +46,8 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
             login_status = translate(f"hazır ({durum['api_key_env']} tanımlı)", f"ready ({durum['api_key_env']} is set)")
         else:
             login_status = translate("hazır", "ready")
+    elif path and kullanilan:
+        login_status = translate(f"anahtarla ({', '.join(kullanilan)})", f"with a key ({', '.join(kullanilan)})")
     elif logged_in is None:
         login_status = translate("bilinmiyor", "unknown")
         if not has_auth:
@@ -61,6 +66,7 @@ def _inspect_cli(info: AdapterInfo, bins: dict, roles: list[str], verified_versi
         "roles": roles,
         "install_url": info.install_url if not path and roles else None,
         "endpoint": ADAPTERS[cli].configured_endpoint(cfg or {}),
+        "api_keys": {"used": kullanilan, "unused": kullanilmayan},
         "problems": problems,
     }
 
@@ -151,6 +157,7 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
     bins = cfg.get("bins") or {}
     # Doctor'ın zaman aşımı ayarını bu koşudaki giriş sorgularına uygula.
     timeout_token = _auth_timeout_override.set(AUTH_TIMEOUT)
+    env_token = _ek_env_baglami.set({info.name: ek_env(cfg, info.name) for info in infos})
     try:
         clis = {
             info.name: _inspect_cli(
@@ -160,6 +167,7 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
         }
     finally:
         _auth_timeout_override.reset(timeout_token)
+        _ek_env_baglami.reset(env_token)
     unknown = roles.keys() - ADAPTERS.keys()
     # Engeller: inceleme başlayamaz (rolün aracı yok, kurulu değil, giriş yok).
     # Uyarılar: inceleme başlar; kullanıcı bilmeli (adres, sürüm, genel talimat dosyası, eski ayar).
@@ -185,25 +193,39 @@ def run_doctor(cfg: dict, *, as_json: bool = False) -> int:
                 f"| roller {', '.join(row['roles'])}",
                 f"{cli}: {ep['env']} is set; text goes to {ep['host']}, not the default provider "
                 f"| roles {', '.join(row['roles'])}"))
-    codex_satiri = clis.get("codex") or {}
-    if codex_satiri.get("roles"):
-        # Codex, CODEX_HOME'daki genel AGENTS.md'yi (kullanıcının kendi talimatları) her çağrıya ekleyebilir.
+        anahtarlar = row["api_keys"]
+        if anahtarlar["used"]:
+            adlar = ", ".join(anahtarlar["used"])
+            warnings.append(translate(
+                f"{cli}: çağrılar aboneliğinizle değil {adlar} anahtarıyla yapılır ve o anahtardan ücretlendirilir "
+                f"(yapılandırmada pass_env){rol_eki}",
+                f"{cli}: calls use the {adlar} key, not your subscription, and are billed to that key "
+                f"(pass_env in the configuration){rol_eki}"))
+        if anahtarlar["unused"]:
+            adlar = ", ".join(anahtarlar["unused"])
+            warnings.append(translate(
+                f"{cli}: {adlar} tanımlı ama kullanılmaz; çağrılar CLI girişinizle (aboneliğinizle) yapılır. Anahtarla "
+                f"çalışmak isterseniz yapılandırmaya yazın: pass_env: {{{cli}: [{adlar}]}}{rol_eki}",
+                f"{cli}: {adlar} is set but not used; calls use your CLI sign-in (your subscription). To use the key, "
+                f"add to the configuration: pass_env: {{{cli}: [{adlar}]}}{rol_eki}"))
+    if (clis.get("codex") or {}).get("roles"):
         import os
-        import pathlib
-        ev = pathlib.Path(os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
-        for ad in ("AGENTS.override.md", "AGENTS.md"):
-            yol = ev / ad
-            try:
-                dolu = yol.is_file() and bool(yol.read_bytes().strip())
-            except OSError:
-                dolu = False
-            if dolu:
-                warnings.append(translate(
-                    f"codex: {yol} var; Codex bu genel talimatları hakem ve düzeltici çağrılarına da ekleyebilir "
-                    f"(içerik sağlayıcıya gider, yalıtımı zayıflatır). Panelle kullanırken kaldırın ya da boşaltın.",
-                    f"codex: {yol} exists; Codex may add these global instructions to reviewer and reviser calls "
-                    f"(the content goes to the provider and weakens isolation). Remove or empty it while using the "
-                    f"panel."))
+
+        from .adapters.codex import ev_ayrilabilir, genel_talimat
+        yol = genel_talimat()
+        # Çağrılar boş bir Codex klasörüyle yapılınca bu dosya gitmez; yapılamıyorsa her çağrıya eklenir.
+        if yol is not None and not ev_ayrilabilir():
+            warnings.append(translate(
+                f"codex: {yol} her hakem ve düzeltici çağrısına eklenir ve OpenAI'a gider. Codex girişi bir dosyada "
+                f"durmadığı ya da bağlantı kurulamadığı için panel onu ayıramıyor. Panelle kullanırken kaldırın ya da "
+                f"boşaltın.",
+                f"codex: {yol} is added to every reviewer and reviser call and goes to OpenAI. The panel cannot keep it "
+                f"out because the Codex sign-in is not stored in a file or a link could not be made. Remove or empty it "
+                f"while using the panel."))
+        if os.environ.get("OPENAI_BASE_URL", "").strip():
+            warnings.append(translate(
+                "codex: OPENAI_BASE_URL tanımlı ama Codex onu kullanmaz; metin o adrese değil OpenAI'a gider.",
+                "codex: OPENAI_BASE_URL is set but Codex does not use it; text goes to OpenAI, not to that address."))
     raw_minimum = cfg.get("min_reviewers")
     try:
         minimum = 1 if raw_minimum is None else int(raw_minimum)

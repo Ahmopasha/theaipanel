@@ -18,8 +18,12 @@ Tell the user this before the first review, in their language, together with wha
 
 - **If every role uses a local Ollama model, the text never leaves the computer.** The panel only allows an Ollama
   address on this computer.
-- **Redirected endpoints:** if `ANTHROPIC_BASE_URL` (Claude Code) or `OPENAI_BASE_URL` (Codex) is set in the shell,
-  the text goes to that address instead (for example a company gateway). `doctor` shows the host.
+- **Redirected endpoint:** if `ANTHROPIC_BASE_URL` is set in the shell, text for Claude Code goes to that address
+  instead (for example a company gateway). `doctor` shows the host. Codex ignores `OPENAI_BASE_URL`: its text still
+  goes to OpenAI.
+- **Subscription, not API keys:** API keys found in the shell are not given to the tools, so calls use the user's
+  sign-in. A user who wants a key to be used lists its name under `pass_env` in the configuration; the panel then says
+  before sending that the calls are billed to that key.
 - **Data guard:** the user can list patterns that must never be sent (`data_guard.patterns` in the configuration).
   Text that matches, or that looks like a table of identifiers, is not sent without the user's confirmation. It is a
   helper, not a personal-data detector.

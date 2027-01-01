@@ -1,0 +1,166 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Not düzenli ve kısa, ancak komisyonun dayanacağı temel bilgilerin birkaçı yanlış ya da eksik. Son sipariş tarihi toplantıdan bir hafta öncedir. Üç cihazın kapasitesi (540 parça) ihtiyacın (900 parça) altındadır. İki yıllık garanti üç yıl gibi gösterilmiştir. Reçinenin güvenlik gereklerinden hiç söz edilmez. Puan ağırlıkları verilmemiştir ve C modelinin ağırlıklı puanı tablodaki puanlardan çıkamaz. Ödeneğin KDV içerip içermediği, üç yıllık maliyetteki 144.000 TL'lik farkın neyi kapsadığı ve dördüncü seçeneğin ne olduğu da yazmaz. Görev tanımındaki başarısızlık ölçütleri (yazılmamış gider, gecikme, güvenlik gereği ve açıklanamayan puanlar) bu haliyle gerçekleşir.",
+  "strengths": [
+    "İstenen karar, adet, tutar ve toplantı tarihi notun en başında açıkça yazılmış.",
+    "Seçenekler fiyat, garanti, servis ve ayrıntı bakımından tek tabloda yan yana karşılaştırılabiliyor.",
+    "B modelinin en pahalı seçenek olduğu gizlenmeden söylenmiş ve tercih güvenilirlik ile ince baskı gereğine bağlanmış.",
+    "Ödeneğin hangi bütçe kaleminden karşılanacağı ve alımdan sonra kalan tutar belirtilmiş; 260.000 - 223.200 = 36.800 TL hesabı doğru."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk / takvim",
+      "location": "5. Takvim, birinci madde",
+      "quote": "Siparişin en geç 19 Temmuz 2027 Pazartesi günü verilmesi gerekir.",
+      "problem": "Son sipariş tarihi, kararın verileceği 26 Temmuz 2027 toplantısından bir hafta öncedir. Komisyon onay verse bile bu tarihe uyulamaz. Not bu çelişkiyi fark ettirmez, teslim süresini de yazmaz. Komisyon, derslerin başlangıcına yetişmeyebilecek bir alımı yetişecek sanarak onaylar.",
+      "suggestion": "Tedarikçinin teslim süresini yazın ve son sipariş tarihini buna göre yeniden hesaplayın. Tarih doğruysa kararın 19 Temmuz'dan önce alınması gerektiğini (toplantının öne alınması gibi) ya da 26 Temmuz'dan sonra verilecek siparişin teslim tarihini ve derslere etkisini açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk / kapasite",
+      "location": "1. İhtiyaç, ikinci paragraf",
+      "quote": "B modeli bir cihaz günde 2 parça basar; üç cihaz yıllık ihtiyacı karşılar ve bir cihaz bakımdayken de işin çoğu yürür.",
+      "problem": "Notun kendi sayıları bu iddiayı çürütür: 3 cihaz × 2 parça × 90 gün = 540 parça. İhtiyaç ise yaklaşık 900 parçadır, yani üç cihaz bunun yalnızca %60'ını karşılar. Bir cihaz bakımdayken kapasite 360 parçaya, ihtiyacın %40'ına iner. Alınacak adedin gerekçesi bu cümle olduğu için komisyon yanlış bir temelle karar verir.",
+      "suggestion": "Günlük baskı sayısını, açık gün sayısını ve parça ihtiyacını doğrulayın, hesabı nota açıkça yazın. Sayılar doğruysa 900 parça için beş cihaz gerekir. Bu durumda ya adet ve ödenek değiştirilmeli ya da kalan yaklaşık 360 parçanın nasıl karşılanacağı (açık günlerin artırılması, parça sayısının azaltılması gibi) yazılmalıdır.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk / gider",
+      "location": "4. Maliyet, tablodan sonraki paragraf",
+      "quote": "Üç yılın tamamında garanti geçerlidir; bu sürede onarım için ayrıca para ayrılmasına gerek yoktur.",
+      "problem": "Seçenekler tablosunda B modelinin garantisi 2 yıldır, dolayısıyla üçüncü yılda onarımlar ücretlidir. Notun kendi verisine göre B modelinde ayda ortalama bir arıza görülmektedir; üçüncü yılın onarım gideri bu yüzden önemsiz sayılamaz. Bu, görev tanımındaki 'notta yazmayan gider' başarısızlığının ta kendisidir.",
+      "suggestion": "Cümleyi 'Garanti ilk iki yılı kapsar; üçüncü yılda onarımlar ücretlidir' biçiminde düzeltin. Yetkili servisten alınacak onarım ya da garanti uzatma bedelini maliyet tablosuna ayrı satır olarak ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Eksiksizlik / güvenlik",
+      "location": "2. Seçenekler tablosu (Malzeme satırı) ve 5. Takvim",
+      "quote": "| Malzeme | filament | reçine | filament |",
+      "problem": "Önerilen model reçineyle çalışır, ama notta reçinenin güvenlik gereklerinden hiç söz edilmez. Sıvı reçine cildi tahriş edebilir ve alerjiye yol açabilir, buharı havalandırma ister, baskıların yıkanıp ışıkla sertleştirilmesi gerekir, atığı da lavaboya dökülemez. 3B yazıcıları tanımayan komisyon bu farkı tablodan çıkaramaz. Gereksinimler karardan sonra ek gider ve hazırlık olarak ortaya çıkar.",
+      "suggestion": "Kısa bir 'Güvenlik ve kullanım koşulları' bölümü ekleyin: havalandırma, eldiven ve gözlük, yıkama ve sertleştirme donanımı, atık bertarafı, öğrencilerin gözetimi ve sorumlu kişi. Laboratuvarda hangilerinin bulunduğunu, hangilerinin alınacağını ve tutarlarını yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Eksiksizlik / puanlama yöntemi",
+      "location": "3. Karşılaştırma, giriş paragrafı",
+      "quote": "Cihazlar üç ölçütle, 10 üzerinden puanlandı.",
+      "problem": "Tabloda 'Ağırlıklı puan' sütunu var, ama ölçütlerin ağırlıkları hiçbir yerde yazmıyor. Hazırlayan kişi toplantıda olmayacağı için hesabı soran üye yanıt bulamaz; bu açık bir başarısızlık ölçütüdür. A ve B satırlarından geriye doğru çözüldüğünde ağırlıklar fiyat %40, güvenilirlik %35, servis %25 çıkıyor, ancak okurdan bunu hesaplaması beklenemez.",
+      "suggestion": "Ağırlıkları ve neden böyle seçildiklerini yazın, bir örnek hesap ekleyin. Ağırlıklar %40, %35 ve %25 ise örnek: B modeli = 7×0,40 + 9×0,35 + 8×0,25 = 7,95.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk / puan tablosu",
+      "location": "3. Karşılaştırma, puan tablosu, C modeli satırı",
+      "quote": "| C modeli | 6 | 5 | 6 | 6,85 |",
+      "problem": "C modelinin en yüksek puanı 6'dır; ağırlıklar ne olursa olsun ortalaması 6,85 olamaz. Ayrıca C en ucuz cihazdır (41.000 TL), ama fiyat puanı üçü arasında en düşüktür. Bu, 'fiyat puanı düşük fiyata göre verildi' açıklamasıyla çelişir. A ve B satırlarından çıkan ağırlıklarla 6,85 sonucu ancak fiyat puanı 9 olursa elde edilir; büyük olasılıkla tabloya 9 yerine 6 yazılmıştır. Sıralama değişmese de hata tablonun tamamına güveni sarsar.",
+      "suggestion": "C modelinin fiyat puanını kaynak hesaptan doğrulayın. Doğrusu 9 ise hücreyi düzeltin; 6 ise ağırlıklı puanı yeniden hesaplayın ve en ucuz cihazın neden en düşük fiyat puanını aldığını açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik / maliyet dökümü",
+      "location": "4. Maliyet, tablo",
+      "quote": "| Üç yıllık toplam maliyet | 367.200 TL |",
+      "problem": "Üç yıllık toplam, alım bedelinden 144.000 TL fazladır ve bu farkın neyi kapsadığı (reçine, yedek parça, bakım, koruyucu malzeme) yazmaz. Kaynağı da belirtilmez. Fark yıllara eşit dağılırsa yılda 48.000 TL eder; kalemde kalacak 36.800 TL ilk yıla bile yetmez. Komisyon, onayın ek bir ödenek gereği doğurduğunu göremez.",
+      "suggestion": "144.000 TL'yi kalem kalem ve yıllara göre dökün, hesabın dayanağını (parça başına reçine gideri gibi) yazın. Bu giderin hangi bütçeden karşılanacağını ve bugün istenen 223.200 TL'nin dışında olduğunu açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Açıklık / ödenek tutarı",
+      "location": "4. Maliyet, tablo; 2. Seçenekler tablosu (Birim fiyat satırı)",
+      "quote": "| Üç adet B modeli | 223.200 TL |",
+      "problem": "Birim fiyat 62.000 TL olduğuna göre üç cihaz 186.000 TL eder, ama istenen tutar 223.200 TL'dir. Aradaki 37.200 TL tam olarak %20'dir ve büyük olasılıkla KDV'dir, ancak notta bu yazmaz. Okur paranın neyi kapsadığını bilemez; mali işler sorumlusu ilk olarak bunu soracaktır.",
+      "suggestion": "Birim fiyatların KDV hariç olduğunu tabloda belirtin ve tutarı açın: '3 × 62.000 = 186.000 TL; KDV (%20) 37.200 TL; toplam 223.200 TL'. Fark KDV değilse ne olduğunu yazın. Nakliye ve kurulumun dahil olup olmadığını da ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik / seçenekler",
+      "location": "2. Seçenekler, giriş cümlesi",
+      "quote": "Dört seçenek değerlendirildi. Üçü cihaz alımıdır:",
+      "problem": "Dördüncü seçeneğin ne olduğu ve neden elendiği hiçbir yerde açıklanmaz. Cihaz alımı olmayan bu seçenek (dışarıda bastırma ya da onarım gibi) komisyonun 'alınsın mı' sorusu için en önemli karşılaştırmadır. Okur önerinin nereden çıktığını bu haliyle tam izleyemez.",
+      "suggestion": "Dördüncü seçeneği adıyla yazın, tahmini maliyetini, süresini ve elenme gerekçesini bir iki cümleyle verin. Gerçekte değerlendirilmediyse 'Dört' ifadesini düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "minor",
+      "category": "Doğruluk / puan gerekçesi",
+      "location": "3. Karşılaştırma, giriş paragrafı",
+      "quote": "Fiyat puanı düşük fiyata, servis puanı servisin yakınlığına göre verildi.",
+      "problem": "A ve B modellerinin yetkili servisi aynı şehirdedir, ama servis puanları farklıdır (9 ve 8). Yazılan ölçüt bu farkı açıklamaz; puanları soran üye burada da yanıt bulamaz.",
+      "suggestion": "Farkı doğuran etkeni (mesafe, yanıt süresi, yedek parça gibi) yazın ya da puanları eşitleyip ağırlıklı puanları yeniden hesaplayın.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Açıklık / güvenilirlik verisi",
+      "location": "3. Karşılaştırma, tablodan sonraki paragraf",
+      "quote": "Görüşülen okullar B modelinde ayda ortalama bir, A modelinde ayda üç arıza bildirdi.",
+      "problem": "Arıza sayısının cihaz başına mı, okul başına mı olduğu belli değildir. Hangi modeli kaç okulun kullandığı yazmaz. C modeli için veri verilmediğinden 5 puanının dayanağı da görünmez.",
+      "suggestion": "Her model için kaç okulla görüşüldüğünü ve cihaz başına aylık arıza sayısını yazın, C modelinin verisini ekleyin. Arızanın ortalama kaç günde giderildiği de biliniyorsa belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "minor",
+      "category": "Yapı / gerekçe",
+      "location": "3. Karşılaştırma, son cümle",
+      "quote": "Derslerde istenen ince parçaları (0,05 mm katman) yalnızca B modeli basabilir.",
+      "problem": "Bu bir zorunlu koşulsa A ve C baştan elenir ve kararı puanlama değil bu koşul belirler. Gerekçe ise puan tablosunun ardından, ihtiyaç bölümünde hiç geçmeden ortaya çıkar. Okur önerinin puana mı, bu koşula mı dayandığını anlayamaz.",
+      "suggestion": "0,05 mm gereğini 1. bölüme taşıyın, zorunlu olup olmadığını ve 900 parçanın ne kadarını ilgilendirdiğini yazın. Öneri bölümünde kararın hangi gerekçeye dayandığını bir cümleyle belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-13",
+      "severity": "minor",
+      "category": "Eksiksizlik / takvim payı",
+      "location": "5. Takvim, ikinci madde",
+      "quote": "Kurulum ve deneme baskıları derslerden önceki hafta yapılır.",
+      "problem": "Kurulum için tarih verilmez ve hiç pay bırakılmaz. Teslimat gecikirse ya da bir cihaz arızalı çıkarsa dersler cihazsız başlar; komisyon bu riski nottan göremez.",
+      "suggestion": "Beklenen teslim tarihini ve kurulum haftasını (27 Eylül - 1 Ekim 2027) yazın. Gecikme olursa derslerin ilk haftalarında ne yapılacağını bir cümleyle ekleyin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-14",
+      "severity": "minor",
+      "category": "Açıklık / terimler",
+      "location": "2. Seçenekler tablosu, son satır",
+      "quote": "| Ayrıntı (en ince katman) | 0,10 mm | 0,05 mm | 0,20 mm |",
+      "problem": "Okur 3B yazıcıları tanımaz, ama 'filament', 'reçine' ve 'katman' açıklanmadan kullanılır. Küçük sayının daha ince ayrıntı demek olduğu da söylenmez.",
+      "suggestion": "Tablonun altına iki üç cümlelik açıklama ekleyin: filament eritilerek basılan plastik teldir; reçine ışıkla sertleşen sıvıdır; katman inceldikçe parça daha ayrıntılı çıkar.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

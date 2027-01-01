@@ -55,6 +55,8 @@ export function kararKarti(madde, kaldir, digerleri) {
   const rozet = oge("span", null, "rozet");
   if (kimlik) bas.append(oge("span", kimlik, "madde-kimligi"));
   bas.append(baslik, rozet);
+  // Kaç hakemin bulduğu bir güven ipucudur, eleme ölçütü değil: tek hakemin bulduğu madde de aynı kartta gösterilir.
+  if (madde.bulan) bas.append(oge("span", metinDoldur("bulan_hakem", madde.bulan), "bulan-hakem"));
   kart.append(bas);
   for (const [anahtar, metin] of [["gerekce", madde.rationale], ["soru", madde.author_question]]) {
     if (metin) {
@@ -356,18 +358,20 @@ export function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, ta
     topluGuncelle = () => {};
     // Editörün önerisi kendiliğinden uygulanmaz: kullanıcının henüz seçmediği plan maddeleri seçimsiz gelir.
     const bekleyen = new Set(veri.onay_bekleyen ?? []);
+    const {toplam = 0, maddeler: bulanlar = {}} = veri.bulan_hakemler ?? {};
+    const bulan = (madde) => (toplam > 1 && bulanlar[madde.ledger_id] ? {bulan: {n: bulanlar[madde.ledger_id], toplam}} : {});
     belge = {
       round: veri.round,
       sha256: veri.sha256,          // sayfanın gördüğü sürüm: eski sekme yenisinin kaydını ezemez
       plan: (veri.plan ?? []).map((madde) => {
-        const yeni = {...madde, rationale: madde.rationale ?? gerekceler.get(madde.id)};
+        const yeni = {...madde, ...bulan(madde), rationale: madde.rationale ?? gerekceler.get(madde.id)};
         if (bekleyen.has(String(madde.id)) && !madde.duplicate_of) {
           yeni.oneri = madde.decision === "ret" ? "ret" : "kabul";
           yeni.decision = null;
         }
         return yeni;
       }),
-      ask: (veri.ask ?? []).map((madde) => ({...madde})),
+      ask: (veri.ask ?? []).map((madde) => ({...madde, ...bulan(madde)})),
       user_items: (veri.user_items ?? []).map((madde) => ({...madde})),
     };
     if (taslak && taslak.round === belge.round) {
@@ -422,7 +426,12 @@ export function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, ta
         topluGuncelle();
         bolum.append(toplu);
       }
-      bolum.append(...kartListesi);
+      // Maddeler önem sırasındadır. Küçükler sonda toplanıyorsa araya ayraç girer: önemliler bitince toplu karar yeter.
+      const ilkKucuk = belge[grup].findIndex((madde) => madde.severity === "minor");
+      if (grup === "plan" && ilkKucuk > 0 && belge[grup].slice(ilkKucuk).every((madde) => madde.severity === "minor")) {
+        const ayrac = oge("p", metinDoldur("kucuk_maddeler", {n: belge[grup].length - ilkKucuk}), "kucuk-maddeler");
+        bolum.append(...kartListesi.slice(0, ilkKucuk), ayrac, ...kartListesi.slice(ilkKucuk));
+      } else bolum.append(...kartListesi);
       kartlar.append(bolum);
     }
     for (const madde of belge.user_items) kartEkle(madde);

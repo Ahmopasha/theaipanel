@@ -1,0 +1,44 @@
+{
+  "verdict": "kabul",
+  "summary": "Rapor, kesintinin nedenini, etkisini ve yinelenmemesi için alınan önlemleri açıkça anlatıyor. Okurun ihtiyaç duyacağı bilgiler sunuldu. Yapısal ve içeriksel eksiklikler gözle görülür ancak kritik değildir.",
+  "strengths": [
+    "Kesintinin teknik nedeni (bağlantı havuzu ayarı) detaylı ve anlaşılır şekilde açıklanmış.",
+    "Kesinti süresi, etkilenen kullanıcı sayısı ve alınan düzeltmeler net bir şekilde belirtilmiş.",
+    "Önlemler tablosu ile sorumluluklar ve tarihler açıkça verilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Neden oldu? bölümünde",
+      "quote": "Ayar dosyası sürümden ayrı bir depoda durur ve geri alma onu eski hâline döndürmez.",
+      "problem": "Ayar dosyasının neden ayrı bir depoda bulunduğu açıklanmamış; bu, okurun neden bu yapı tercih edildiğini anlamasını zorlaştırabilir.",
+      "suggestion": "Ayar dosyasının ayrı bir depoda tutulmasının nedeni (örneğin, sürüm bağımsızlığı, hız) kısaca açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": false
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "Alınacak önlemler bölümünde",
+      "quote": "Ayar dosyalarının sürümle aynı depoya taşınması ve birlikte geri alınması",
+      "problem": "Bu önlemle ilgili detaylı bir plan (örneğin, nasıl birlikte geri alınacağı) sunulmamış.",
+      "suggestion": "Bu önlem için teknik detaylar (örneğin, sürüm deposu ile ayar deposunun entegrasyonu) eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "yapı",
+      "location": "İyi giden bölümünde",
+      "quote": "Nöbetçi mühendis alarm çalar çalmaz incelemeye başladı.",
+      "problem": "Bu bilgi, raporun sonunda tekrar ediliyor ve okurun odaklanmasını zorluyor.",
+      "suggestion": "Bu bilgi, 'Alınacak önlemler' veya 'Şu anki durum' bölümlerine entegre edilmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

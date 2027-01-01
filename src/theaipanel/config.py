@@ -162,6 +162,15 @@ def _merge(base: dict, over: dict) -> dict:
     return out
 
 
+def ek_env(cfg: dict | None, arac: str | None) -> tuple[str, ...]:
+    """`pass_env`'de bu araç için adı yazılmış ortam değişkenleri (tek ad da yazılabilir); biçimi bozuksa yok sayılır."""
+    bolum = (cfg or {}).get("pass_env")
+    adlar = bolum.get(arac) if isinstance(bolum, dict) else None
+    if isinstance(adlar, str):
+        adlar = [adlar]
+    return tuple(a.strip() for a in adlar if isinstance(a, str) and a.strip()) if isinstance(adlar, list) else ()
+
+
 def _used_adapters(cfg: dict) -> set[str]:
     entries = [r for r in cfg.get("reviewers") or []]
     entries += [cfg[k] for k in ("editor", "reviser", "holdout") if isinstance(cfg.get(k), dict)]

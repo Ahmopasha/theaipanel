@@ -1,0 +1,55 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Metin görev tanımına genel olarak uygun ancak bazı eksiklikler ve açıklık sorunları vardır. Yedekleme sürecinde potansiyel hata kaynakları ve güvenlik önerileri daha net ifade edilmelidir.",
+  "strengths": [
+    "Kurulum ve yapılandırma adımları net ve adım adım sunulmuştur.",
+    "Kullanım komutları ve hata kodları açıkça belirtilmiştir.",
+    "Zamanlama ve hata bildirimleri için pratik çözümler önerilmiştir."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Ayar bölümü",
+      "quote": "Bu dosyada parola yazmaz, ama hedef sunucunun adı vardır; `chmod 600 ~/.config/arsivle/ayar.toml` ile yalnızca kendinize açın.",
+      "problem": "Kullanıcının `~/.config/arsivle` klasörünü önceden oluşturması gerektiği belirtilmemiştir. Klasör yoksa ayar dosyası oluşturulamaz.",
+      "suggestion": "Kurulum adımlarına 'config klasörünü oluşturun' talimatı eklenebilir: `mkdir -p ~/.config/arsivle`",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "açıklık",
+      "location": "Parola yönetimi bölümü",
+      "quote": "Parolayı bu sunucunun dışında da saklayın. Parola kaybolursa arşivler hiçbir yolla açılamaz.",
+      "problem": "Parolanın nasıl güvenli şekilde saklanacağına dair pratik öneriler verilmemiştir (örneğin: kriptolama, parola yöneticileri).",
+      "suggestion": "Örnek: 'Parolayı GPG ile şifreleyip güvenli bir sunucuya kaydedin. Anahtarınızı güvenli bir yerde saklayın.'",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Ayar bölümü",
+      "quote": "sikistirma = 6",
+      "problem": "Sıkıştırma seviyesi (1-9) arasındaki etkiler hakkında bilgi verilmemiştir.",
+      "suggestion": "Not: '1 (hızlı) ile 9 (küçük) arasında değer alır. 6, genel amaçlı bir kompresyon seviyesidir.'",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Geri yükleme bölümü",
+      "quote": "Verilen klasörde aynı adlı dosyalar varsa sorulmadan üzerine yazılır",
+      "problem": "Geri yükleme sırasında potansiyel veri kaybı riski açıkça belirtilmemiştir.",
+      "suggestion": "Uyarı: 'Geri yükleme işlemi öncesi hedef klasörün bir kopyasını alın. Aynı isimli dosyalar üzerine yazılacaktır.'",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

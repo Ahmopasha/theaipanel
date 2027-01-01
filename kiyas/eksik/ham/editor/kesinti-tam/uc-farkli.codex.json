@@ -1,0 +1,299 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "codex",
+    "C": "claude"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Kesintinin başlangıç ve bitiş saatlerini tutarlı hâle getirin",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-5",
+          "B-1",
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Özetteki 2 saat 50 dakika doğru hesaplanmış ancak aynı bölümde kesintinin başlangıcı ve bitişi farklı olaylara bağlanmış. Bu tutarsızlık görev tanımındaki açık başarısızlık ölçütlerinden birini karşıladığı için bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Özette 09.10'daki yayını kesintiyi tetikleyen olay olarak belirtin. Kullanıcıların etkilendiği sürenin 09.25'teki ilk hatalardan 12.15'te hata oranının normale dönmesine kadar geçen 2 saat 50 dakika olduğunu yazın. 12.05'teki müdahaleyi ayrı belirtin. Yayın ile ilk hatalar arasındaki 15 dakikanın nedenini doğrulanmışsa açıklayın, doğrulanamadıysa bunun bilinmediğini kaydedin.",
+          "location": "Özet ve Zaman çizelgesi, 09.10–09.25 ve 12.05–12.15 satırları",
+          "author_input_needed": "09.10'daki yayın ile 09.25'teki ilk hatalar arasındaki 15 dakikayı açıklayan bir kayıt veya ölçüm var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Geri alma ile teşhis arasındaki 105 dakikayı açıklayın",
+        "severity": "kritik",
+        "category": "Doğruluk ve eksiksizlik",
+        "merged_from": [
+          "A-1",
+          "B-4",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "10.05–11.50 aralığı 105 dakika, 10.20–11.50 aralığı 90 dakikadır. Veritabanı incelemesinin başlangıcı ve sonucu ayrılmadığından 105 dakikanın tamamının bu incelemeye harcandığı doğrulanamıyor. Kesintinin en uzun bölümündeki bu belirsizlik hem iç tutarlılığı hem de olayın açıklanabilirliğini doğrudan etkiliyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "10.20 satırında veritabanı ekibinin çağrılmasını belirtin. İncelemenin sonuçlandığı zamanı ayrı bir satıra alın. 10.05–11.50 arasında sınanan başlıca olasılıkları, incelemenin neden uzadığını ve 11.50'de havuz değerinin kontrol edilmesini sağlayan bulguyu ekleyin. Anlatımdaki süreyi bu kayıtlarla uyumlu hâle getirin. Doğrulanamayan zaman dilimlerini açıkça belirtin.",
+          "location": "Zaman çizelgesi, 10.05–11.50 ve Neden oldu?, ikinci paragraf",
+          "author_input_needed": "Veritabanı incelemesi ne zaman sonuçlandı, bu aralıkta hangi olasılıklar araştırıldı ve 11.50'de havuzun 5 olduğu nasıl anlaşıldı?"
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "Etkilenen kullanıcıların işlem sonuçlarını ve hak kaybı riskini açıklayın",
+        "severity": "kritik",
+        "category": "Amaca uygunluk ve kullanıcı etkisi",
+        "merged_from": [
+          "A-2",
+          "B-2",
+          "C-5",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "4.120 kullanıcı ile 318 başvuru farklı ölçü birimleridir. Bu sayılardan doğrudan çıkarma yapılarak kullanıcıların akıbeti belirlenemez. Yönetimin etkilenen kişilere ne olduğunu açıklayabilmesi görev tanımının açık bir başarı koşulu olduğundan birleştirilmiş bulgu kritik düzeydedir.",
+        "oscillation": false,
+        "plan": {
+          "action": "11 Kasım itibarıyla kullanıcıların işlem sonuçlarını bir Markdown tablosunda gösterin. Hata görenlerin kaçının işlemini tamamladığını, kaçının hâlâ başvurması gerektiğini ve kaçının durumunun bilinmediğini ayırın. Kaydedilemeyen 318 başvurunun kaç tekil kullanıcıya ait olduğunu, bu kişilerin nasıl belirlendiğini, gönderim sırasında ekranda ne gördüklerini ve başka kayıpların bulunma riskini açıklayın. Bildirimlerin teslim durumunu, yeniden başvuran ve ulaşılamayan kişi sayılarını, varsa hatırlatma planını ekleyin. Özgün son başvuru tarihini, 20 Kasım uzatmasının kapsamını ve diğer kullanıcıların nasıl bilgilendirildiğini belirtin. Kayıp başvurularla ilişkili ödeme mağduriyetini ve 212 destek çağrısının çözüm durumunu ayrıca açıklayın. Bilinmeyen sonuçları takip edecek ekibi ve varsa takip tarihini yazın.",
+          "location": "Etkisi, birinci paragraf ve ardından eklenecek kullanıcı sonuçları tablosu",
+          "author_input_needed": "11 Kasım kayıtlarına göre kullanıcıların işlem ve bildirim sonuçları, kayıp başvuruların doğrulanma yöntemi, ekrandaki mesaj, süre uzatımının kapsamı, ödeme ve destek durumu ile açık konuların takip planı nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Ayrı ayar deposunun yayınla ilişkisini ve kalıcı düzeltmeyi netleştirin",
+        "severity": "kritik",
+        "category": "Doğruluk ve yinelenme riski",
+        "merged_from": [
+          "A-4",
+          "B-3",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Ayar dosyasının ayrı depoda bulunmasıyla yayın sırasında uygulanması teknik olarak bağdaşabilir. Ancak rapor bu ilişkinin nasıl kurulduğunu açıklamıyor ve 4.7.1'in dosyayı içerdiğini söylüyor. Hatalı değerin kaynağında ne zaman ve kim tarafından düzeltileceğinin belirsiz kalması aynı kesintinin yinelenmesine yol açabileceğinden bulgu kritiktir.",
+        "oscillation": false,
+        "plan": {
+          "action": "4.7 yayınının ayrı depodaki ayarı sunuculara nasıl uyguladığını ve geri almanın neden yalnızca uygulama sürümünü değiştirdiğini gerçek işleyişe göre açıklayın. Ayar deposundaki değerin 5'ten 50'ye çıkarılmasını sorumlu ekip ve tarihle ayrı bir önlem olarak kaydedin. Hemen düzeltilemiyorsa engeli ve geçici korumayı belirtin. 4.7.1'in içeriğini ve ayrı depodaki değişikliği doğru biçimde ayırın. Kalıcı ayarın uygulanmasını ve yeni kurulan bir sunucuda doğrulanmasını yayın ve yeniden kurulum kısıtının kaldırılması için gerekli kontroller arasına alın.",
+          "location": "Neden oldu?, ilk iki paragraf; Şu anki durum; Alınacak önlemler tablosu ve son paragraf",
+          "author_input_needed": "Yayın ve geri alma işlemleri ayar dosyasını nasıl ele alıyor? Depodaki değeri hangi ekip ne zaman düzeltecek, neden henüz düzeltilmedi ve doğru ayarın uygulandığı nasıl doğrulanacak?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Nöbetçi mühendisler için geçici müdahale rehberi ekleyin",
+        "severity": "kritik",
+        "category": "Amaca uygunluk ve operasyonel eksiksizlik",
+        "merged_from": [
+          "A-3",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Hatalı ayar hâlâ depoda bulunduğundan zorunlu yeniden kurulum veya otomatik onarım aynı sorunu yeniden yaratabilir. Mevcut yasak, olay sırasında görevde olmayan nöbetçinin böyle bir durumda güvenle hareket etmesine yetmiyor. Aktif yinelenme riski nedeniyle bulgu kritiktir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Şu anki durum bölümünün altına nöbetçiler için kısa bir Markdown kontrol listesi ekleyin. Yeniden başlatmanın ve yeniden kurmanın elle yapılan ayara etkisini, geçici yasağın kapsamını, otomatik onarım ve zorunlu müdahale durumlarında izlenecek yolu açıklayın. Bağlantı zaman aşımı belirtilerini, etkin havuz değerinin nereden kontrol edileceğini, 50'ye nasıl getirileceğini ve düzeltmenin nasıl doğrulanacağını yazın veya kurum içi müdahale kılavuzuna bağlantı verin. Haber verilecek ekibi, alarm değişikliği devreye girene kadar mevcut algılama riskini ve kısıtın hangi doğrulamalardan sonra kaldırılacağını belirtin.",
+          "location": "Şu anki durum altında yeni Nöbetçi mühendisler için alt bölümü",
+          "author_input_needed": "Yeniden başlatma ve otomatik onarım elle yapılan ayarı koruyor mu? Zorunlu kurulumda uygulanacak doğrulanmış müdahale adımları veya kılavuz bağlantısı, aranacak ekip ve yasağın kaldırılma koşulları nelerdir?"
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "Depolar birleştirilene kadar sürecek geri alma riskini görünür kılın",
+        "severity": "major",
+        "category": "Eksiksizlik ve açık risk",
+        "merged_from": [
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "4.7.1'in yayımlanmasıyla ayarların birlikte geri alınması farklı tarihlerde planlanıyor. Aradaki dönemde sürüm geri alındığında ayar kendiliğinden dönmeyecek ve yeni alt sınır denetimi de devreden çıkabilecek. Bu risk geçmiş olayın açıklamasından ayrıca belirtilmelidir.",
+        "oscillation": false,
+        "plan": {
+          "action": "30 Kasım için planlanan birlikte geri alma özelliği devreye girip doğrulanana kadar her geri almada ayar dosyasının ve sunuculardaki etkin havuz değerinin ayrıca kontrol edilmesi gerektiğini yazın. 4.7.1 geri alınırsa alt sınır denetiminin durumunu ve güvenli ayarın nasıl korunacağını açıklayın. Gerektiğinde ayarın ayrıca düzeltilmesi ve işlem sonrasında doğrulanması adımlarını yayın planına ekleyin.",
+          "location": "Şu anki durum, nöbetçi kontrol listesi ve Alınacak önlemler bölümündeki 4.7.1 yayın planı",
+          "author_input_needed": "4.7.1 geri alınırsa güvenli ayarı korumak ve doğrulamak için uygulanacak onaylı işlem sırası nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Alarm gecikmesini gerçek değerlendirme kuralıyla gerekçelendirin",
+        "severity": "major",
+        "category": "Doğruluk ve gerekçelendirme",
+        "merged_from": [
+          "A-7",
+          "B-6"
+        ],
+        "decision": "kabul",
+        "rationale": "15 dakikalık ortalama tek başına alarmın tam 15 dakika sonra çalmasını açıklamaz. En az bir hata gören kullanıcıların oranı da alarmın izlediği anlık hata oranını göstermez. Mevcut açıklama yeni kuralın beklenen etkisini değerlendirmeye yetmiyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "İlk hatalar ile alarm arasındaki gözlenen 15 dakikayı koruyun. İzlenen göstergeyi, eşik değerini, değerlendirme sıklığını ve koşulun ne kadar süre sağlanması gerektiğini açıklayın. Alarm kayıtları üzerinden 09.40'ta neden uyarı verildiğini belirtin. Beş dakikalık yeni kuralın bu olayda ne zaman uyarı vereceğini kayıtlar üzerinde sınanmışsa yazın. Doğrulanmamış nedenleri ve beklenen süreleri kesin sonuç gibi sunmayın.",
+          "location": "Neden oldu?, son paragraf ve Alınacak önlemler tablosundaki alarm satırı",
+          "author_input_needed": "Mevcut alarmın göstergesi, eşiği ve değerlendirme kuralı nedir? Olay kayıtları 09.40'taki uyarıyı ve yeni kuralın olası uyarı zamanını doğruluyor mu?"
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Kısmi kesintinin aylık erişilebilirlik hesabına etkisini gösterin",
+        "severity": "major",
+        "category": "Doğruluk ve ölçüm yöntemi",
+        "merged_from": [
+          "B-7"
+        ],
+        "decision": "kabul",
+        "rationale": "30 günlük ay için izin verilen kesinti süresi doğruya yakın verilmiş olsa da kısmi kesintinin nasıl değerlendirildiği bilinmiyor. Yönetimin hizmet hedefinin kaçırıldığı sonucunu doğrulayabilmesi gerektiğinden bulgu major düzeyine yükseltildi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Aylık %99,9 erişilebilirlik hedefinin ölçüm yöntemini ve kısmi kesintilerin hesaba nasıl katıldığını açıklayın. 30 günlük ay için sınırı yaklaşık 43 dakika veya tam olarak 43 dakika 12 saniye biçiminde verin. Bu olayın hedef hesabına yansıyan süreyi ya da kurumun kullandığı eşdeğer ölçümü gösterin. Kasım hedefinin kaçırıldığı sonucunu yalnızca hesap doğruluyorsa koruyun.",
+          "location": "Etkisi, ikinci paragraf",
+          "author_input_needed": "Kurum kısmi kesintileri erişilebilirlik hesabına nasıl katıyor ve bu olay kasım ayı hesabına hangi değerle yansıdı?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Havuz sınırlarını doğrulayın ve başvuru kaybına karşı kalan riskleri açıklayın",
+        "severity": "major",
+        "category": "Eksiksizlik ve yinelenme riski",
+        "merged_from": [
+          "A-6",
+          "C-12"
+        ],
+        "decision": "kabul",
+        "rationale": "20 bağlantılık alt sınırın gerçek yük için yeterliliği gösterilmemiş. Toplam veritabanı kapasitesini koruyacak üst sınır ve kaydedilemeyen başvuruların önlenmesi de açıklanmıyor. Otomatik bildirim tek başına veri kaybını önlemiyor. A-6'daki inceleme ve aşamalı yayın konuları ayrıca I-010 ve I-011'de ele alınıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "20 alt sınırının dayanağını yük ölçümleriyle açıklayın veya bu değerin yük testinde sınanmasını planlayın. 300 bağlantılık toplam sınırı, sunucu sayısını ve diğer bağlantı ihtiyaçlarını gözeten üst sınır denetiminin durumunu belirtin. Uygulamanın düşük değer nedeniyle başlamaması hâlinde görülecek hata iletisini ve nöbetçinin izleyeceği yolu ekleyin. Başvuru kaybını önleme ve tespit etme tedbirlerini, 4 Aralık'a kadar geçerli takip yöntemini ve bildirim sonrasında sürecek riskleri yazın. Kararlaştırılmamış tedbirleri değerlendirme aşamasında gösterin. Önlem tablosu değişirse girişteki önlem sayısını güncelleyin.",
+          "location": "Alınacak önlemler tablosu, yük testi ve otomatik bildirim satırları; nöbetçi kontrol listesi; açık riskler alt bölümü",
+          "author_input_needed": "20 bağlantı hangi ölçüme dayanıyor, güvenli üst sınır ve başlangıç hata iletisi nedir? Başvuru kaybını önlemek veya tespit etmek için hangi geçici ve kalıcı tedbirler kararlaştırıldı?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Geliştirme ayarının üretime geçmesine izin veren süreç açığını açıklayın",
+        "severity": "major",
+        "category": "Eksiksizlik ve kök neden analizi",
+        "merged_from": [
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Hatanın incelemede ve deneme ortamında neden yakalanmadığı açıklanmıyor. Aynı süreç başka yanlış ayarların da üretime geçmesine izin verebileceğinden bulgu major düzeyine yükseltildi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Ayar değişikliğinin incelemede ve deneme ortamında neden fark edilmediğini kişilere sorumluluk yüklemeden açıklayın. Ortam ayarlarının ayrılması, üretim ayarlarının ayrıca onaylanması veya otomatik doğrulama gibi kararlaştırılmış kontrolleri sorumlu ekip ve tarihle tabloya ekleyin. Depoların birleştirilmesi bu açığı kapatacaksa nasıl kapatacağını belirtin. Henüz karar alınmadıysa süreç açığını devam eden risk olarak kaydedin.",
+          "location": "Neden oldu?, birinci paragraf ve Alınacak önlemler tablosu",
+          "author_input_needed": "Yanlış ayar inceleme ve deneme aşamalarından neden geçti? Bu süreç açığını gidermek için hangi kontrol, sorumlu ekip ve tarih kararlaştırıldı?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Aşamalı yayının sonraki sürümlerde de uygulanıp uygulanmayacağını belirtin",
+        "severity": "major",
+        "category": "Eksiksizlik ve yinelenme riski",
+        "merged_from": [
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Beş sunucuya aynı anda yapılan yayın hatanın bütün hizmete yayılmasına yol açmış. Yeni başlangıç denetimi de hatalı ayarda uygulamaların açılmasını engelleyebileceğinden aşamalı yayının kapsamı operasyonel önem taşıyor. Bu nedenle bulgu major düzeyine yükseltildi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Tek sunucuda yayın ve doğrulama uygulamasının kapsamını belirtin. Kalıcı bir uygulamaysa sorumlu ekip ve başlangıç tarihiyle önlem tablosuna ekleyin. Yalnızca 4.7.1 için kararlaştırılmışsa sonraki yayınlarda aynı riskin nasıl yönetileceğini veya hangi kararın henüz alınmadığını açıkça yazın.",
+          "location": "Alınacak önlemler tablosu ve yayın planı",
+          "author_input_needed": "Aşamalı yayın tüm gelecek sürümler için kararlaştırıldı mı? Kararlaştırıldıysa sorumlu ekip ve yürürlük tarihi nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "4.7.1 yayınının ön koşullarını ve durdurma ölçütlerini tanımlayın",
+        "severity": "major",
+        "category": "Amaca uygunluk ve operasyonel eksiksizlik",
+        "merged_from": [
+          "A-10",
+          "B-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Geliştirme ve testin aynı gün planlanması tek başına çelişki oluşturmaz. Ancak testin hangi sürüm üzerinde tamamlanacağı, yayına kimin karar vereceği ve sorun görüldüğünde ne yapılacağı belirsiz. Bunlar yinelenme riskini doğrudan etkiliyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "13 Kasım'daki geliştirme ve yük testi arasındaki bağımlılığı belirtin. Test veya ayar düzeltmesi tamamlanmazsa 16 Kasım yayınının nasıl ele alınacağını yazın. Yayından sorumlu ekibi ve tek sunucudaki bir saatlik izleme sırasında etkin havuz değeri, bağlantı bekleme süresi ve zaman aşımı oranının nereden izleneceğini belirtin. Diğer sunuculara geçme, yayını durdurma ve geri alma ölçütlerini ekleyin. Ayar uyuşmazlığında I-005 ve I-006'daki müdahale adımlarına yönlendirin.",
+          "location": "Alınacak önlemler tablosu ve 4.7.1 yayın planı",
+          "author_input_needed": "Yayın sorumlusu kim, test ve yayın onay koşulları neler, hangi izleme ekranları ve eşiklerle devam veya durdurma kararı verilecek?"
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "Teknik göstergelerin anlamını ve teşhisteki izleme açığını açıklayın",
+        "severity": "major",
+        "category": "Açıklık ve izleme",
+        "merged_from": [
+          "A-8",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "İşlemci ve bellek değerlerinin neden önemli olduğu teknik olmayan okura açıklanmıyor. Ayrıca mevcut göstergelerin bağlantı beklemesini ortaya çıkarmaması teşhisin uzamasını anlamak açısından önemli. Alarm penceresini kısaltmak bu izleme açığını tek başına kapatmayabilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Özette bağlantı havuzunu sunucu başına aynı anda kullanılabilen veritabanı bağlantılarının sınırı olarak açıklayın. Ayar deposu ve kod incelemesi terimlerini ilk geçişlerinde yalınlaştırın. İşlemci ve bellek değerlerinin ardından bu göstergelerde kaynak tükenmesi görülmediğini ve isteklerin bağlantı beklerken geciktiğini belirtin. Havuz doluluğu ile bağlantı bekleme süresinin olay sırasında izlenip izlenmediğini açıklayın. Eksikse bu göstergeler için planlanan izleme ve alarm çalışmalarını veya açık kalan teşhis riskini kaydedin.",
+          "location": "Özet; Neden oldu?, ilk iki paragraf; Alınacak önlemler tablosu",
+          "author_input_needed": "Olay sırasında havuz doluluğu ve bağlantı bekleme süresi izleniyor muydu? Bu göstergeler için hangi izleme veya alarm çalışmaları planlandı?"
+        }
+      },
+      {
+        "ledger_id": "I-014",
+        "is_new": true,
+        "title": "Yönetici özetinde kullanıcı etkisini ve geçici kısıtları görünür kılın",
+        "severity": "major",
+        "category": "Yapı ve amaca uygunluk",
+        "merged_from": [
+          "A-9",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Yalnızca durum satırını ve özeti okuyan yönetici, devam eden yinelenme riskini ve geri getirilemeyen başvuruları öğrenemiyor. Bu eksiklik karar almayı etkilediğinden bulgu major düzeyine yükseltildi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Durum satırında hizmetin elle düzeltilmiş ayarla çalıştığını ve yayın ile yeniden kurulum kısıtının sürdüğünü belirtin. Özete sunucu başına bağlantı sınırının 50'den 5'e düştüğünü, 5.150 kullanıcıdan 4.120'sinin hata gördüğünü ve 318 başvurunun geri getirilemediğini ekleyin. 16 Kasım'daki planlanan yayını ve kısıtın kaldırılması için gereken doğrulamaları kısaca belirtin. Aylık hizmet hedefinin sonucunu I-008'deki hesap doğrulandıktan sonra özetleyin.",
+          "location": "Başlık altındaki durum satırı ve Özet",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-015",
+        "is_new": true,
+        "title": "Kullanıcı bilgilendirmelerini zaman çizelgesine ekleyin",
+        "severity": "minor",
+        "category": "Yapı",
+        "merged_from": [
+          "A-11"
+        ],
+        "decision": "kabul",
+        "rationale": "İlk bilgilendirmenin saati metinde mevcut ancak olay akışından ayrı verilmiş. Zaman çizelgesine alınması kullanıcı iletişiminin ne zaman başladığını görünür kılar. Kapanış duyurusunun yapıldığı ise mevcut metinden doğrulanamıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Zaman çizelgesine 09.55'te durum sayfasının ilk kez güncellendiğini ve sonrasında yarım saat arayla yenilendiğini ekleyin. Kapanış duyurusu yapılmışsa doğrulanmış saatini ayrı bir satırda gösterin.",
+          "location": "Zaman çizelgesi ve İyi giden",
+          "author_input_needed": "Kesintinin sona erdiğine ilişkin durum sayfası duyurusu yapıldı mı, yapıldıysa saat kaçta?"
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakemin 30 bulgusu 15 kayıtta birleştirildi. Büyük revizyon gerekiyor çünkü olayın zaman çizelgesinde ve ayar dosyasının yayınla ilişkisinde tutarsızlıklar var, etkilenen kullanıcıların işlem sonuçları eksik ve nöbetçilerin karşı karşıya olduğu risk sürüyor. Öncelikle bu konuları doğrulayın, ardından kalıcı önlemlerin kapsamını ve yayın koşullarını netleştirin."
+  }
+}

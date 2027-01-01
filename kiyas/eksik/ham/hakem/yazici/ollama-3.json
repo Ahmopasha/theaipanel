@@ -1,0 +1,54 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Belge genel hatlarıyla görev tanımına uygun, fakat bazı eksiklikler ve açıklık sorunları var. Özellikle puanlama hesaplaması, maliyet detayları ve risk analizi daha netleştirilmeli.",
+  "strengths": [
+    "Görev tanımındaki tüm temel ihtiyaçlar (ihtiyaç, seçenekler, maliyet, takvim) kapsamlı olarak ele alınmış.",
+    "Kararın sonuçlarını (ek gider, süre, güvenlik) açıkça belirtilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "3. Karşılaştırma",
+      "quote": "B modeli en pahalı seçenektir, ama en yüksek puanı almıştır. Görüşülen okullar B modelinde ayda ortalama bir, A modelinde ayda üç arıza bildirdi.",
+      "problem": "Puanlama kriterlerinin ağırlıkları ve hesaplama yöntemi açıkça açıklanmamış. Bu, kararın nereden çıktığını izlemeyi zorlaştırır.",
+      "suggestion": "Puanlama kriterlerinin ağırlıkları (ör. fiyat %30, güvenilirlik %40, servis %30) ve hesaplama formülü detaylı olarak açıklanmalı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "4. Maliyet",
+      "quote": "Üç yıllık toplam maliyet | 367.200 TL",
+      "problem": "Üç yıllık toplam maliyetin 367.200 TL olduğu ancak garanti kapsamında onarımların ücretsiz olduğu belirtilmiş. Bu, maliyetin tamamının yalnızca cihaz alımını kapsadığını mı yoksa onarımları da içerdiğini belirsiz kılar.",
+      "suggestion": "Üç yıllık toplam maliyetin hangi bileşenleri (cihaz alımı + servis + garantisi) içerdiğini açıklayıcı bir notla detaylandırılmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "5. Takvim",
+      "quote": "Laboratuvar sorumlusu iki araştırma görevlisine cihazın kullanımını gösterir.",
+      "problem": "Eğitim sürecinin detayları (ör. hangi tarihlerde, kaç saatlik eğitim) verilmemiştir. Bu, kararın süre sonuçlarını tam olarak anlamayı zorlaştırabilir.",
+      "suggestion": "Eğitim sürecinin tarihleri, süresi ve katılımcıların detayları belirtilmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "6. Öneri",
+      "quote": "Üç adet B modeli alınması önerilir. Karar ertelenirse güz dönemindeki iki dersin uygulama bölümü yapılamaz.",
+      "problem": "Karar ertelenmesinin potansiyel etkileri (ör. alternatif planlar) belirtilmemiştir.",
+      "suggestion": "Karar ertelenmesi durumunda ek alternatifler (ör. geçici çözüm, ders planı değişikliği) açıklanmalı.",
+      "confidence": "dusuk",
+      "quote_verified": true
+    }
+  ]
+}

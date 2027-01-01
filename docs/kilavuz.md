@@ -86,9 +86,15 @@ Ekran görüntüleri deneme aracıyla (`theaipanel init --fake`) açılmış ör
 
 </details>
 
-**Hazır ayarlar:** çalışmanın Ayarlar sayfasında (ve yeni çalışmanın ikinci adımında) üç düğme formu tek tıkla
-doldurur: **Hızlı** (2 hakem, en çok 3 tur), **Dengeli** (3 hakem, 5 tur), **Titiz** (bütün hakemler, 6 tur, seçiliyse
-bağımsız hakem açık). Düğme yalnızca formu doldurur; kaydetmeden önce değiştirebilirsiniz.
+**Hazır ayarlar:** çalışmanın Ayarlar sayfasında (ve yeni çalışmanın ikinci adımında) dört düğme formu tek tıkla
+doldurur: **Tek hakem** (kısa ve basit metinler, en çok 2 tur), **Hızlı** (2 hakem, en çok 3 tur), **Dengeli** (3 hakem,
+5 tur), **Titiz** (bütün hakemler, 6 tur, seçiliyse bağımsız hakem açık). Düğme yalnızca formu doldurur; kaydetmeden
+önce değiştirebilirsiniz. Abonelikli bir hakem varken yerel model hazır ayarlara girmez, çünkü ölçümümüzde sorunların
+çok daha azını buldu. Metin bilgisayarınızdan çıkmasın istiyorsanız bütün rollere yerel modeli kendiniz seçin.
+
+**Karar kartında** başlığın yanında maddeyi kaç hakemin bulduğu yazar (ör. "2/3 hakem buldu"). Bu bir güven ipucudur,
+eleme ölçütü değildir: ölçümümüzde tek hakemin bulduğu maddelerin yarısından çoğu da işe yarıyordu. Maddeler önem
+sırasındadır; küçük maddeler başlamadan önce araya bir satır girer ve kalanları toplu düğmeyle geçebilirsiniz.
 
 **İnceleme başlamadan önce** onay penceresinde kaç model çağrısı yapılacağı ve yaklaşık ne kadar süreceği yazar
 (ilk tur ve en çok tur sayısına göre üst sınır). Süre, bu bilgisayardaki önceki çalışmalarınızın çağrı sürelerinden
@@ -298,7 +304,7 @@ sayfa: `theaipanel help` (ok ve boşluk tuşlarıyla gezinilir, `q` ile çıkıl
 | Komut | Ne yapar |
 |---|---|
 | `theaipanel help [komut]` | bütün komutları ve seçeneklerini (ya da yalnızca birini) sayfa sayfa gösterir |
-| `theaipanel setup [--preset economy\|balanced\|thorough] [--yes] [--force]` | kurulu yapay zekâ araçlarından rolleri seçip ayar dosyasını yazar (hazır ayar: az kullanım, dengeli, titiz) |
+| `theaipanel setup [--preset single\|economy\|balanced\|thorough] [--yes] [--force]` | kurulu yapay zekâ araçlarından rolleri seçip ayar dosyasını yazar (hazır ayar: tek hakem, az kullanım, dengeli, titiz) |
 | `theaipanel init [--fake] [--works-dir klasör] [--force]` | örnek yapılandırma yazar |
 | `theaipanel demo [--no-ui]` | örnek bir çalışmayı deneme aracıyla çalıştırır ve karar adımını tarayıcıda açar; ayar, hesap ve abonelik gerekmez, gerçek model çağrılmaz |
 | `theaipanel new <ad> [--text dosya \| --example \| --showcase]` | yeni çalışma klasörü açar (görev tanımı şablonuyla); `--text` Word belgesi (.docx) de alır, Markdown'a çevirir |
@@ -348,6 +354,17 @@ ile başka bir ayar dosyası kullanabilir.
   karşılaştırır (ör. "uygulandı" dediği maddede metin değişmiş mi, yazara bıraktım dediği yerde `[YAZAR: ...]` notu
   var mı, rapora yazmadığı bir ekleme yapmış mı). Bulduklarını tur raporuna ve son kabul raporuna uyarı olarak yazar;
   hiçbir şeyi kendiliğinden geri almaz. Model çağırmaz.
+- **Ortam değişkenleri ve API anahtarı (`pass_env`):** panel her araca yalnızca gereken ortam değişkenlerini verir;
+  API anahtarları bunların arasında değildir, çağrılar aboneliğinizle yapılır. Bir araca başka bir değişken gerekiyorsa
+  ya da anahtarla çalışmak istiyorsanız adını yazın (değerini değil; `*` "bununla başlayanlar" demektir):
+
+  ```yaml
+  pass_env:
+    claude: [ANTHROPIC_API_KEY]
+    kimi: ["KIMI_MODEL_*"]
+  ```
+
+  Anahtarla yapılan çağrılar o anahtardan ücretlendirilir; panel bunu metni göndermeden önce yazar.
 - **Her çalışmanın kendi ayarları vardır** (aşağıya bakın): genel yapılandırma yalnızca yeni çalışmanın başlangıç
   değeridir.
 

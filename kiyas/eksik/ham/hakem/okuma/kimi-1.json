@@ -1,0 +1,100 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor açık bir yapıya sahip ve temel sonuçları anlaşılır biçimde sunuyor; ancak kurulun güvenilirlik ve maliyet değerlendirmesi yapabilmesi için gerekli bilgiler eksik. Okul ve öğrenci kayıplarındaki farklılık ile belirsizlik hesaba katılmadan nedensellik ve yayılma garantisi veriliyor. Ayrıca okul sonuçlarından biriyle çelişen bir genelleme, yanlış yüzde yorumu, tutarsız okuma süresi ve büyük bölümü açıklanmayan toplam maliyet var. Bu haliyle rapor, sonucu olduğundan güçlü gösterme ve ödenecek paranın kapsamını belirsiz bırakma riski taşıyor.",
+  "strengths": [
+    "Bölümler program, yöntem, sonuçlar, değerlendirme, maliyet ve öneri biçiminde mantıklı bir sırayla düzenlenmiş.",
+    "Deneme ve karşılaştırma gruplarının ilk test ortalamaları ile son teste giren öğrenci sayılarının ayrı ayrı verilmesi temel karşılaştırmayı izlemeyi kolaylaştırıyor.",
+    "Okul bazındaki artışların ve öğretmen görüşmelerindeki uygulama güçlüğünün raporlanması, yalnızca genel ortalamaya dayanmayan yararlı ayrıntılar sağlıyor.",
+    "Kitaplık için birim maliyetin ve beklenen kullanım süresinin belirtilmesi bütçe değerlendirmesi için gerekli bazı girdileri sunuyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk ve doğruluk",
+      "location": "4. Değerlendirme",
+      "quote": "Bulgular, okuma saatinin okuduğunu anlama puanını her okulda artırdığını kanıtlıyor. Program 40 okula yayıldığında aynı kazanç elde edilecektir; ek bir ölçüme gerek yoktur.",
+      "problem": "Rapor, sınırlı bir denemeden elde edilen farkı kanıt ve 40 okulda aynı kazancın garantisi olarak sunuyor. Okulların gruplara nasıl ayrıldığı belirtilmemiş, deneme grubundaki öğrenci kaybı daha yüksek ve sonuçların belirsizliği verilmemiş. Ayrıca bir okuldaki artış yalnızca 1,9 puan. Bu ifadeler kurulun sonuca olduğundan daha fazla güvenmesine yol açabilir; ek ölçüme gerek olmadığı iddiası da yayılma sırasında sonuçların izlenmesini gereksiz gösterir.",
+      "suggestion": "Kanıt ve garanti dilini kaldırarak gözlenen ortalama farkı ve sınırlılıkları açıkça belirtin. Yayılma kararını koşullu bir öneri olarak yazın; yeni okullarda aynı ölçümlerin sürdürülmesini ve kazancın okul türlerine göre izlenmesini önerin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "3. Sonuçlar",
+      "quote": "İki grubun artışı arasındaki fark 1,6 puandır; programa bağlanabilecek kazanç budur.",
+      "problem": "1,6 puanlık farkın ne kadar güvenilir olduğunu gösteren hiçbir bilgi yok. Okulların deneme ve karşılaştırma gruplarına nasıl seçildiği açıklanmadığı gibi, farkın güven aralığı veya okullar arasındaki değişkenlik dikkate alınarak yapılmış bir değerlendirmesi de bulunmuyor. Öğrenciler aynı okullarda kümelendiği için yalnızca öğrenci sayısına bakmak da güvenilirlik hakkında yeterli bilgi vermez. Kurul, sonucun büyüklüğünü görse de ona ne kadar güvenebileceğini anlayamaz.",
+      "suggestion": "Karşılaştırma grubunun son test ortalamasını ve artışını da verin. Okulların gruplara atanma veya eşleştirilme yöntemini açıklayın. Veriler elveriyorsa 1,6 puanlık fark için okul düzeyindeki kümelenmeyi dikkate alan bir güven aralığı hesaplayın ve bunu istatistik bilmeyen okura, farkın verilerle uyumlu makul aralığı olarak açıklayın; bu hesaplama yapılamıyorsa belirsizliği açık bir sınırlılık olarak yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Amaca uygunluk ve eksiksizlik",
+      "location": "5. Maliyet",
+      "quote": "Bir okulun sınıf kitaplığı için bir kez 18.000 TL gerekir. Programın 40 okulda bir öğretim yılı için toplam maliyeti 1.584.000 TL'dir.",
+      "problem": "Açıklanan kitaplık gideri 40 okul için 720.000 TL tutar. Toplam bütçenin kalan 864.000 TL'sinin hangi giderlerden oluştuğu belirtilmiyor. Dolayısıyla kurul toplamı doğrulayamaz ve ödenecek paranın ne için kullanılacağını göremez; bu doğrudan görev tanımındaki başarısızlık ölçütünü gerçekleştirir.",
+      "suggestion": "Birim maliyet, miktar ve ara toplamları gösteren bir gider tablosu ekleyin. Kitaplık dışındaki 864.000 TL'yi kalemlere ayırın; tek seferlik ve yıl boyunca yinelenen giderleri ayrı gösterin ve tüm ara toplamları 1.584.000 TL ile bağlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "3. Sonuçlar, okul bazında artışlar",
+      "quote": "Artış altı okulun hepsinde 4 puanın üzerindedir.",
+      "problem": "Bu cümle hemen üzerindeki tabloyla çelişiyor: F okulundaki artış 1,9 puandır. Hata, sonuçların bütün okullarda güçlü ve tutarlı olduğu izlenimini yaratıyor ve düşük kazanç görülen okulun yayılma kararındaki önemini gözden kaçırıyor.",
+      "suggestion": "Cümleyi, beş okulda artışın 4 puanın üzerinde, F okulunda ise 1,9 puan olduğunu doğru biçimde ifade edecek şekilde değiştirin. F okulundaki düşük sonucun olası nedenlerini ve yayılma kararına etkisini sınırlılıklarla birlikte ele alın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk ve açıklık",
+      "location": "3. Sonuçlar, yeterli düzey oranı",
+      "quote": "Yeterli düzeye ulaşan öğrencilerin oranı deneme grubunda %54'ten %66'ya çıktı; yani yeterli öğrenci sayısı %12 arttı.",
+      "problem": "%54'ten %66'ya çıkış, oranda 12 yüzde puanlık artıştır; öğrenci sayısında %12 artış anlamına gelmez. İlk ve son testteki paydalar ile öğrenci sayıları verilmeden sayıdaki yüzde değişim de hesaplanamaz. Ayrıca yalnızca deneme grubunun oranı verildiği için bu değişimin programdan mı yoksa zaman içindeki genel gelişimden mi kaynaklandığı görülemez.",
+      "suggestion": "İfadeyi '12 yüzde puan arttı' biçiminde düzeltin. Her iki test için yeterli öğrenci sayısını ve paydayı, ayrıca karşılaştırma grubunun aynı göstergedeki ilk ve son değerlerini verin; öğrenci sayısındaki artışı ancak bu sayılar üzerinden ayrıca hesaplayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk ve eksiksizlik",
+      "location": "2. Yöntem ve 3. Sonuçlardaki öğrenci sayıları",
+      "quote": "| Son teste giren öğrenci | 288 | 324 |",
+      "problem": "Deneme grubunda ilk teste giren 360 öğrencinin 72'si, yani %20'si son teste katılmamış; karşılaştırma grubundaki kayıp 36 öğrenci, yani %10. Kayıpların nedenleri ve kalan öğrencilerin başlangıçta karşılaştırılabilir olup olmadığı açıklanmıyor. Sonuçlar yalnızca son teste girenler üzerinden hesaplandıysa bu farklı kayıplar 1,6 puanlık tahmini iki yönde de etkileyebilir.",
+      "suggestion": "Gruptan ayrılma veya teste katılmama nedenlerini grup bazında bildirin. Son teste giren öğrencilerin ilk test ortalamalarını ayrıca verin ve kayıpların sonucu nasıl etkileyebileceğini açıklayın; mümkünse eksik son testlere ilişkin bir duyarlılık çözümlemesi ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik ve açıklık",
+      "location": "2. Yöntem ve 3. Sonuçlar",
+      "quote": "Testte 30 çoktan seçmeli, 10 açık uçlu soru vardır.",
+      "problem": "Soru sayıları verilmesine rağmen puanın üst sınırı, açık uçlu soruların puanlanması ve 'yeterli düzey' için kullanılan eşik açıklanmıyor. Bu nedenle kurul 1,6 puanlık farkın küçük mü büyük mü olduğunu ve yeterli düzeyin ne anlama geldiğini değerlendiremez.",
+      "suggestion": "Testin toplam puanını, açık uçlu soruların puana katkısını ve yeterli düzey eşiğini tanımlayın. Ardından 1,6 puanlık farkı bu ölçek içinde ve yeterli düzeye ulaşan öğrenci oranındaki grup farkıyla birlikte yorumlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "1. Program",
+      "quote": "Program 14 Eylül–18 Aralık 2026 arasında, haftada 5 gün, 16 hafta sürdü. Bu, tatil ve etkinlik günleri düşülmeden öğrenci başına en çok 1.400 dakika, yani yaklaşık 23 saat okuma eder.",
+      "problem": "Verilen süre ve sıklıkla hesap tutmuyor: 16 hafta × 5 gün × 20 dakika = 1.600 dakika eder. 1.400 dakika ise 70 okuma gününe, yani haftada beş gün üzerinden 14 haftaya karşılık gelir.",
+      "suggestion": "Programın gerçek hafta ve uygulama günü sayısını doğrulayın; hafta, gün ve toplam dakika değerlerini birbiriyle tutarlı hale getirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

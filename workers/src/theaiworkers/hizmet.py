@@ -334,7 +334,7 @@ def bol_hazirla(cfg: dict, ad: str, yonetici, iz: str | None = None):
 
     icerik, veri, izi = hesap()
     if iz != izi:
-        _onay_iste("bol", _kisiye(lambda: _gonderim_ekrani(
+        _onay_iste("bol", _kisiye(lambda: _gonderim_ekrani(cfg,
             _("Yönetici işi bölümlere ayıracak.", "The manager will split the job."), [(_("yönetici", "manager"), rol)],
             _(f"Görev tanımı ve şu dosyalar: {', '.join(v['dosyalar'])}", f"The task text and these files: {', '.join(v['dosyalar'])}"),
             veri)), izi)
@@ -374,10 +374,11 @@ def with_lock_write(d: pathlib.Path, degistir) -> dict:
     return v
 
 
-def _gonderim_ekrani(baslik: str, roller: list[tuple[str, dict]], ne: str, veri: list[dict]) -> str:
+def _gonderim_ekrani(cfg: dict, baslik: str, roller: list[tuple[str, dict]], ne: str, veri: list[dict]) -> str:
     s = [baslik, "", _("Kim ne alır:", "Who receives what:")]
     for etiket, r in roller:
-        s.append(f"  {etiket}: {r['arac']}{' / ' + r['model'] if r.get('model') else ''}. {planlar.veri_notu(r['arac'])}")
+        model = f" / {r['model']}" if r.get("model") else ""
+        s.append(f"  {etiket}: {r['arac']}{model}. {planlar.veri_notu(r['arac'], cfg)}")
     s.append(f"  {ne}")
     if veri:
         s += ["", _("VERİ KORUMA: aşağıdaki satırlar korunan veri olabilir; onaylarsanız gönderilir:",
@@ -424,7 +425,7 @@ def plan_incele_hazirla(cfg: dict, ad: str, iz: str | None = None):
     veri = c.veri_taramasi({"plan": metin, "gorev": f"{v.get('baslik') or ''}\n{v.get('aciklama') or ''}"}, cfg)
     izi = _iz("incele", v["plan_ozeti"], v.get("aciklama"), veri)
     if iz != izi:
-        _onay_iste("incele", _kisiye(lambda: _gonderim_ekrani(
+        _onay_iste("incele", _kisiye(lambda: _gonderim_ekrani(cfg,
             _("Yönetici planı inceleyip riskleri yazacak.", "The manager will review the plan and list risks."),
             [(_("yönetici", "manager"), rol)],
             _("Görev tanımı ve plan (bölümler, roller, görev tanımları). Dosya içerikleri gönderilmez.",
@@ -610,7 +611,7 @@ def duzelt_hazirla(cfg: dict, ad: str, bolum_id: str, not_: str, iz: str | None 
         roller = [(_(f"işçi ({bolum_id})", f"worker ({bolum_id})"), rol)]
         if p["ekip"].get("danisman"):
             roller.append((_("danışman", "advisor"), p["ekip"]["danisman"]))
-        _onay_iste("duzelt", _kisiye(lambda: _gonderim_ekrani(
+        _onay_iste("duzelt", _kisiye(lambda: _gonderim_ekrani(cfg,
             _(f"{bolum_id} bölümü notunuzla yeniden yapılacak; ardından danışman yeni yamayı okuyacak.",
               f"Section {bolum_id} will be redone with your note; then the advisor reads the new patch."), roller,
             _(f"İşçiye: bölümün önceki önerisi ve notunuz: {not_[:300]}", f"To the worker: the previous proposal and your note: {not_[:300]}"),

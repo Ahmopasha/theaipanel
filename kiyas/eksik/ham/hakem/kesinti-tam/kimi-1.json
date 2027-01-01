@@ -1,0 +1,56 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor; olayın teknik nedenini, gecikmenin kaynağını, kullanıcı etkisini ve mevcut açık riski büyük ölçüde anlaşılır biçimde açıklıyor. Ancak ayar deposundaki asıl düzeltmenin ne zaman ve kim tarafından yapılacağı ile 4.7.1 yayınında uygulanacak doğrulama ve geri alma adımları yeterince net değil. Kesintinin yinelenmesini önlemeyi amaçlayan bu noktalar netleştirilmelidir.",
+  "strengths": [
+    "Zaman çizelgesi, ilk hatalardan toparlanmaya kadar olan süreci ve başarısız geri alma denemesini izlenebilir biçimde veriyor.",
+    "Bağlantı havuzunun işlevi yöneticilerin anlayabileceği şekilde açıklanıyor; düşük işlemci ve bellek kullanımı ile veritabanının yavaşlamaması, neden yanlış yerde sorun arandığını anlaşılır kılıyor.",
+    "Etkilenen kullanıcı sayısı, kalıcı olarak kaybedilen başvurular, kullanıcılara yapılan bildirim ve süre uzatımı açıkça belirtiliyor.",
+    "Mevcut ayarın hâlâ risk taşıdığı gizlenmiyor; önlemlerin çoğuna sorumlu ve tarih atanmış, 4.7.1 için kademeli yayın yaklaşımı benimsenmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "Eksiksizlik ve açıklık",
+      "location": "Şu anki durum ve Alınacak önlemler",
+      "quote": "Ayar deposundaki dosya henüz düzeltilmedi: bir sunucu yeniden kurulursa ya da yeni sürüm yayımlanırsa havuz yine 5'e düşer.",
+      "problem": "Temel açık riskin hangi işlemle ve ne zaman kapatılacağı yeterince net değil. Önlem tablosunda ayar deposundaki 5 değerinin 50 yapılması için ayrı bir iş, sorumlu ve tarih bulunmuyor. 4.7.1'in düzeltilmiş ayar dosyasını içereceği söylenirken dosyaların sürümle aynı depoya taşınması 30 Kasım'a bırakılıyor; bu nedenle 16 Kasım öncesinde hangi dosyanın düzeltileceği ve doğrulanacağı anlaşılmıyor.",
+      "suggestion": "Önlem tablosuna, ayar deposundaki üretim değerinin 50 yapılması ve beş sunucuda doğrulanması için sorumlu ve 4.7.1 yük testinden önce bir tarih ekleyin. 4.7.1'in bu düzeltmeyi ayrı depodan nasıl alacağını ve 30 Kasım'daki depo birleştirme işinin hangi ek riski kapatacağını ayrı cümlelerle açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Alınacak önlemler bölümündeki 4.7.1 yayın planı",
+      "quote": "4.7.1 sürümü 16 Kasım 2026 Pazartesi günü, önce tek sunucuda, bir saat izlendikten sonra ötekilerde yayımlanacak.",
+      "problem": "Bir saatlik izleme belirtiliyor ancak neyin, kim tarafından ve hangi ölçüte göre izleneceği ile yayını durdurma koşulları yazılmıyor. Ayarların uygulamayla birlikte geri alınması 30 Kasım'da sağlanacağı için 16 Kasım'daki olası bir geri almada doğru havuz değerinin nasıl korunacağı da ayrıca açıklanmalı. Bunlar olmadan tek sunuculu yayın, nöbetçi mühendisin uygulayabileceği doğrulanabilir bir kontrol sağlamıyor.",
+      "suggestion": "Yayın planına kısa bir kontrol listesi ekleyin: yayın öncesinde ayar deposundaki değerin ve ilk sunucudaki havuzun 50 olduğunu doğrulama; hata oranı ile bağlantı zaman aşımlarını izleme; izleme sorumlusu; yayını durdurma eşiği; sorun hâlinde uygulamayı geri alırken havuz ayarını 50'de tutma adımı.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "Doğruluk ve açıklık",
+      "location": "Neden oldu? bölümü, ikinci paragraf",
+      "quote": "Ekip bunu bilmediği için bir saat kırk beş dakika boyunca nedeni veritabanında aradı.",
+      "problem": "Zaman çizelgesinde veritabanı ekibi 10.20'de çağrılıyor ve havuz sorunu 11.50'de görülüyor; bu iki zaman arasında 90 dakika var. Bir saat kırk beş dakikalık süre 10.05'teki geri almadan itibaren hesaplanmış olabilir, ancak cümlede bu başlangıç noktası belirtilmediği için süre ve araştırmayı yapan ekip belirsiz kalıyor.",
+      "suggestion": "Süreyi başlangıç ve bitiş zamanlarıyla yazın; örneğin geri alma sonrasındaki bütün incelemeyi kastediyorsanız 10.05-11.50 aralığını, yalnızca veritabanı ekibinin çalışmasını kastediyorsanız 10.20-11.50 aralığını ve 90 dakikayı kullanın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "Amaca uygunluk",
+      "location": "Şu anki durum bölümü",
+      "quote": "4.7.1 çıkana kadar yayın yapmayın, sunucu yeniden kurmayın.",
+      "problem": "Geçiş dönemi için iki açık yasak veriliyor, fakat nöbetçi mühendisin vardiyada neyi doğrulayacağı veya yasaklardan birinin ihlal edildiğini ya da bağlantı zaman aşımlarının yeniden başladığını görürse ne yapacağı belirtilmiyor. Okur raporun başka bölümlerinden çıkarım yapabilir, ancak bugünden itibaren kullanılabilecek doğrudan bir nöbet talimatı yok.",
+      "suggestion": "Kısa bir nöbet notu ekleyin: devirde beş sunucunun 4.6 ve havuz değerinin 50 olduğunu doğrulama, bağlantı zaman aşımı alarmını izleme, beklenmeyen yayın veya yeniden kurulumu derhâl durdurup ilgili ekibe bildirme ve müdahale öncesinde havuz değerini kontrol etme.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

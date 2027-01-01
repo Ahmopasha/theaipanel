@@ -50,6 +50,29 @@ class TestSetup(unittest.TestCase):
         self.assertNotIn("bins", cfg)
         self.assertIn("çıkmaz", output)
 
+    @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
+    def test_local_model_is_not_a_default_reviewer_next_to_subscriptions(self):
+        """Ölçümde yerel model sorunların çok azını buldu: abonelikli araç varken yalnızca kullanıcı seçerse girer."""
+        self.write_claude()
+        self.write_cli("codex")
+        with mock.patch.object(ADAPTERS["ollama"], "kurulu_mu", return_value=True), \
+                mock.patch.object(ADAPTERS["ollama"], "list_models_cfg", return_value=[("qwen3:14b", "qwen3:14b")]):
+            for preset in ("dengeli", "titiz"):
+                with self.subTest(preset=preset):
+                    output, _p = self.run_setup(yes=True, preset=preset)
+                    self.assertEqual([r["adapter"] for r in self.read_config()["reviewers"]], ["claude", "codex"])
+                    self.assertIn("Yerel model varsayılan hakemler arasında değil", output)
+                    self.target.unlink()
+
+    @unittest.skipIf(os.name == "nt", "POSIX kabuk betigi gerekir")
+    def test_single_preset_uses_one_strong_reviewer(self):
+        self.write_all_clis()
+        output, _p = self.run_setup(yes=True, preset="tek")
+        cfg = self.read_config()
+        self.assertEqual((len(cfg["reviewers"]), cfg["min_reviewers"], cfg["max_rounds"]), (1, 1, 2))
+        self.assertEqual(cfg["reviewers"][0]["effort"], "high")
+        self.assertNotIn("UYARI: Tek hakem", output)     # kullanıcı bunu bilerek seçti
+
     def test_no_cli_and_no_local_model_points_to_ollama(self):
         output, _p = self.run_setup(yes=True, code=2)
         self.assertIn("theaipanel ollama install", output)

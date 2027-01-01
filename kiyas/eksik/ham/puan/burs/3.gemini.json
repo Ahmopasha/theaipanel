@@ -1,0 +1,501 @@
+{
+  "esleme": {
+    "A": "codex",
+    "B": "gemini",
+    "C": "claude",
+    "D": "ollama",
+    "E": "kimi"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,50 ortalama koşulu ile 2,40'a 'Evet' yanıtı arasındaki çelişkiyi açıkça tespit ediyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Çevrimiçi başvuru formunun nerede olduğunun ve erişim yolunun eksikliğini doğrudan belirtiyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri ödeme taahhütnamesi istenmesine karşın geri ödeme koşullarının metinde yer almadığını açıkça söylüyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç aylık toplam tutarın 36.000 TL değil 27.000 TL olması gerektiğini hesapla gösteriyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödeme tarihinin (14 Mayıs) sözleşme imzasından (18 Mayıs) önce olmasını ve 7. bölümle çelişkisini yakalıyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "100 puanlık değerlendirmede verilen ölçütlerin toplamının 80 puan ettiğini ve 20 puanın eksik olduğunu belirtiyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "50 puanlık gelir belgesinin kapsamı ve kabul edilen belge türlerinin belirsizliği ilk kez başvuran öğrenciyi doğrudan etkiler."
+    },
+    {
+      "id": "A-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Başvurunun son günündeki kapanış saatinin verilmediğini açıkça belirtiyor."
+    },
+    {
+      "id": "A-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgelerin öğrenciye nasıl bildirileceğinin ve nasıl tamamlanacağının yazmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sonuçların duyuru kanalı ile yedek liste çağrı sürecinin belirsizliği öğrencinin sözleşme gününü kaçırmasına yol açabilir."
+    },
+    {
+      "id": "A-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eylülde başlayanların ödeme tarihinin ve hafta sonu kuralının ilk ödemeyi kapsayıp kapsamadığının eksikliği okuru etkiler."
+    },
+    {
+      "id": "A-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Zorunlu staj değerlendirme formunun nereden alınacağı ve kimin dolduracağının belirsizliği yükümlülüğün yerine getirilmesini etkiler."
+    },
+    {
+      "id": "A-13",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Ücretsiz staj şartının belge listesinden anlaşılmasına karşın 2. bölümdeki uygunluk koşullarında yer almadığını belirtiyor."
+    },
+    {
+      "id": "A-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi süre ödemesinde iş günü mü takvim günü mü esas alındığının belirtilmemesi alınacak tutarı belirsiz bırakıyor."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,50 ortalama koşulu ile 2,40 ortalamayla başvurulabileceği yanıtı arasındaki çelişkiyi açıkça ortaya koyuyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Aylık 9.000 TL'nin 3 ayda 27.000 TL ettiğini, 36.000 TL'nin aritmetik hata olduğunu bütçeyle doğrulayarak belirtiyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "100 puan üzerinden yapılan değerlendirmede ölçütlerin toplamının 80 puan kaldığını ve 20 puanın eksik olduğunu belirtiyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "14 Mayıs ilk ödeme tarihinin hem 18 Mayıs sözleşme imzasından hem de staj başlangıcından önce olmasını açıkça tespit ediyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Hem çevrimiçi başvuru formunun yerinin hem de son gün kapanış saatinin metinde bulunmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri ödeme taahhütnamesi istenmesine karşın hangi durumlarda geri ödeme yapılacağının açıklanmadığını vurguluyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "18 Mayıs 2027'nin Kurban Bayramı resmî tatiline denk geldiğini ve o gün elden sözleşme imzalanamayacağını açıkça söylüyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Stajın ücretsiz olması koşulunun belge listesinde karşılığı varken 2. bölümdeki uygunluk listesinde yer almadığını belirtiyor."
+    },
+    {
+      "id": "B-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Gelir belgesi, transkript ve işyeri yazısının geçerlilik ve biçim koşullarının belirsizliği eksiksiz başvuruyu doğrudan etkiler."
+    },
+    {
+      "id": "B-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Diğer başvuru sonrası adımların yanında eksik belgenin öğrenciye nasıl bildirileceğinin yazmadığını da açıkça belirtiyor."
+    },
+    {
+      "id": "B-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eylül başlangıçlarının dışarıda kalması, ödeme ifadesindeki muğlaklık ve 15 Temmuz resmî tatili ödeme tarihini gerçekten etkiler."
+    },
+    {
+      "id": "B-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "15 Ekim değerlendirme formu yükümlülüğünün takvimde yer almaması ve teslim/yaptırım ayrıntılarının eksikliği okuru etkiler."
+    },
+    {
+      "id": "B-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bir aydan kısa sürelerin hesabında iş günü-takvim günü ve bölen bilgisinin eksikliği alınacak tutarı belirsiz bırakıyor."
+    },
+    {
+      "id": "B-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İki yerli stajda belge yükleme biçimi ile yurt dışı belgelerinin çeviri onay koşulunun belirsizliği eksiksiz başvuruyu etkiler."
+    },
+    {
+      "id": "B-15",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çevrimiçi başvuru formunun belge listesinin ilk maddesi olması okurun başvuruyu yapmasını engellemekten çok yapısal bir tercihtir."
+    },
+    {
+      "id": "B-16",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Toplam bütçe cümlesinin çıkarılması ve iletişim adresinin ayrı başlığa alınması daha çok sunum ve yapı tercihidir."
+    },
+    {
+      "id": "B-17",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Takvim tablosundaki tarih aralıklarında gün adlarının ve yılın tekrarlanması yalnızca biçimsel tutarlılık tercihidir."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,50 ortalama şartı ile 2,40'a verilen 'Evet' yanıtı arasındaki doğrudan çelişkiyi tespit ediyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri ödeme taahhütnamesi istenmesine karşın geri ödeme doğuran durumların metinde hiç yazmadığını açıkça söylüyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Hem başvuru formunun adresinin/sistemdeki yerinin hem de son gün kapanış saatinin eksikliğini açıkça bildiriyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "9.000 TL üzerinden üç aylık tutarın 36.000 TL değil 27.000 TL olduğunu açıkça gösteriyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin (14 Mayıs) hem sözleşme imzasından (18 Mayıs) hem de staj başlangıcından önce olmasını açıkça tespit ediyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "18 Mayıs 2027'nin Kurban Bayramı resmî tatiline denk geldiğini ve öğrenci işlerinin kapalı olacağını açıkça söylüyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Tek gün elden imza kuralında o gün gelemeyen öğrencinin hakkının yanıp yanmayacağının belirsizliği kazanan öğrenciyi etkiler."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "100 puanlık değerlendirmede listelenen ölçütlerin toplamının 80 puan olduğunu ve 20 puanın eksik kaldığını açıkça belirtiyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Stajın ücretsiz olması şartının uygunluk listesinde yer almadığını ve yalnızca giriş ile 4. belgeden anlaşıldığını belirtiyor."
+    },
+    {
+      "id": "C-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ailenin gelir belgesi için kabul edilen belge türlerinin ve kapsamının yazmaması ilk kez başvuran öğrenciyi doğrudan etkiler."
+    },
+    {
+      "id": "C-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Staj değerlendirme formunun takvimde yer almaması ve temin/doldurma/yaptırım bilgisinin eksikliği yükümlülüğü belirsiz bırakıyor."
+    },
+    {
+      "id": "C-12",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgenin bildirilip bildirilmeyeceğinin ve tamamlanmazsa başvurunun geçersiz olup olmayacağının yazmadığını açıkça söylüyor."
+    },
+    {
+      "id": "C-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ödeme ifadesinin muğlaklığı, eylül başlangıçlarının eksikliği ve 15 Temmuz resmî tatilinin kapsanmaması okuru gerçekten etkiler."
+    },
+    {
+      "id": "C-14",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Komisyon onayının başvuru öncesinde gerektiği uygunluk ve belge listesinde zaten yer almakta olup ek uyarı koymak tercihe bağlıdır."
+    },
+    {
+      "id": "C-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sonuçların duyuru kanalı ile yedeklerin nasıl çağrılacağının yazmaması öğrencinin sözleşme gününü kaçırmasına neden olabilir."
+    },
+    {
+      "id": "C-16",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Başvuru numarası gelmeyen öğrencinin ne kadar bekleyeceğinin ve ne yapacağının belirsizliği başvurusunu kaçırmasına yol açabilir."
+    },
+    {
+      "id": "C-17",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Toplam bütçe bilgisinin çıkarılması ve iletişim adresinin ayrı başlığa taşınması içerik ve düzen tercihidir."
+    },
+    {
+      "id": "D-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Gelir ve ortalama puanlama formüllerinin verilmemesi metin için doğru olsa da başvurunun eksiksiz yapılmasını doğrudan etkilemez."
+    },
+    {
+      "id": "D-2",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "2,40-2,50 çelişkisini ıskalayıp yalnızca ortalamanın puana etkisine örnek istemesi doğrudan bir hata değil ek açıklama tercihidir."
+    },
+    {
+      "id": "D-3",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Hafta sonu durumunda ödemenin izleyen pazartesi yapılacağı metinde açıkça yazdığı hâlde bunu belirsiz ve açıklamasız sayıyor."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,40 ortalamaya verilen 'Evet' yanıtının 2,50 koşuluyla doğrudan çeliştiğini açıkça tespit ediyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç aylık ödemenin 36.000 TL değil 27.000 TL olduğunu ve bütçeyle de çeliştiğini açıkça belirtiyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Başvuru formunun hangi sistemde veya sayfada bulunduğunun belirtilmediğini doğrudan tespit ediyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Geri ödeme taahhütnamesi istenmesine karşın hangi durumlarda geri ödeme doğacağının açıklanmadığını açıkça söylüyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "100 puanlık değerlendirmede verilen ölçütlerin toplamının 80 puan olduğunu ve 20 puanın eksik kaldığını belirtiyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin (14 Mayıs) sözleşme imzasından (18 Mayıs) önce olmasının 7. bölüm kuralıyla bağdaşmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ailenin gelir belgesi için kabul edilen belgeler, aile kapsamı ve gelir döneminin belirsizliği eksiksiz başvuruyu etkiler."
+    },
+    {
+      "id": "E-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgenin öğrenciye nasıl bildirileceğinin ve nereye yükleneceğinin açıklanmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "E-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi süre ödemesinde takvim günü mü iş günü mü kullanıldığının ve bölenin belirsizliği okurun tutarı hesaplamasını engeller."
+    }
+  ]
+}

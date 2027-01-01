@@ -1,0 +1,188 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Kılavuzun bölüm düzeni başvuru sürecini izlemeyi kolaylaştırıyor. Ancak ortalama koşulu, toplam burs tutarı ve ilk ödeme tarihi konusunda çelişkili bilgiler veriliyor. Başvuru formuna nasıl ulaşılacağı ve geri ödeme taahhüdünün hangi yükümlülükleri doğurduğu açıklanmıyor. Bu haliyle uygunluk, eksiksiz başvuru ve yükümlülükleri önceden anlama hedefleri karşılanmıyor.",
+  "strengths": [
+    "Belgelerin PDF biçiminde yüklenmesi ve dosya başına boyut sınırı açıkça belirtilmiş.",
+    "Çift anadal, önceki yıllarda burs alma ve iki ayrı yerde staj yapma durumları ele alınmış.",
+    "Başvurunun alındığını doğrulamak için başvuru numarası kullanılacağı açıklanmış.",
+    "Başvuru, eksik belge tamamlama ve sonuç duyurusu tarihleri tek bir takvimde toplanmış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "2. Kimler başvurabilir? ve 8. Sık sorulanlar",
+      "quote": "**Ortalamam 2,40. Başvurabilir miyim?** Evet. Ortalama ayrıca puana da etki eder.",
+      "problem": "Başvuru koşullarında genel not ortalamasının en az 2,50 olması isteniyor. Burada ise 2,40 ortalamayla başvuruya izin veriliyor. Öğrenci hangi koşulun geçerli olduğunu belirleyemez.",
+      "suggestion": "Geçerli ortalama koşulunu doğrulayın ve iki bölümü uyumlu hale getirin. Ortalamanın başvuruya ve sıralama puanına etkisini ayrı ayrı açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "3. Gerekli belgeler ve 4. Nasıl başvurulur?",
+      "quote": "1. Çevrimiçi başvuru formu",
+      "problem": "Formun bağlantısı veya hangi sistemde, hangi menüden açılacağı verilmemiş. Ayrıca formun belgeler arasında sayılması, kendisinin de PDF olarak yüklenip yüklenmeyeceğini belirsiz bırakıyor. İlk kez başvuracak öğrenci işlemi başlatamayabilir.",
+      "suggestion": "Başvuru sayfasına bağlantı verin ve gerekiyorsa girişten forma kadar izlenecek menü yolunu yazın. Çevrimiçi doldurulacak alanları, PDF olarak yüklenecek ekleri ve başvuruyu kesinleştiren işlemi ayırın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "3. Gerekli belgeler, 6. madde",
+      "quote": "6. Geri ödeme taahhütnamesi (form ekinde; imzalanıp taranır)",
+      "problem": "Öğrenciden mali bir taahhüt imzalaması isteniyor ancak bursun hangi durumlarda geri ödeneceği, geri istenecek tutar ve ödeme süresi açıklanmıyor. Öğrenci stajın yarıda kalmasının veya belge tesliminin gecikmesinin mali sonucunu da öğrenemiyor.",
+      "suggestion": "Taahhütname ve sözleşmedeki geri ödeme koşullarını kılavuzda ayrı bir başlık altında özetleyin. Hangi durumlarda ne kadar ödeme isteneceğini, süreleri ve varsa istisnaları açıklayın. İmzalanacak metinlere bağlantı verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "1. Burs ne kadar?",
+      "quote": "Aylık 9.000 TL'dir ve staj süresince, en çok 3 ay ödenir. Üç ay staj yapan bir öğrenci toplam 36.000 TL alır.",
+      "problem": "Aylık 9.000 TL üzerinden üç aylık toplam 27.000 TL'dir. Metnin sonundaki 1.620.000 TL bütçe de 60 öğrenci için kişi başına 27.000 TL'ye karşılık geliyor. Verilen örnek öğrencinin bekleyeceği ödemeyi 9.000 TL fazla gösteriyor.",
+      "suggestion": "Aylık tutar ve üç aylık üst sınır doğruysa örnekteki toplamı 27.000 TL olarak düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "6. Takvim ve 7. Ödeme",
+      "quote": "| 18 Mayıs Salı | Burs sözleşmelerinin öğrenci işlerinde elden imzalanması |\n| 14 Mayıs Cuma | İlk ödeme |",
+      "problem": "İlk ödeme, sözleşmenin imzalanmasından dört gün önceye konmuş. Ödeme bölümünde ise sözleşme imzalanmadan ödemenin başlamayacağı belirtiliyor. Öğrenci ilk ödemeyi ne zaman alacağını bilemez.",
+      "suggestion": "İmza ve ilk ödeme tarihlerini doğrulayın, sözleşme koşuluyla uyumlu hale getirin ve takvim satırlarını tarih sırasına koyun. Staj başlamadan ödeme yapılacaksa bunun hangi öğrenciler için geçerli olduğunu açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "3. Gerekli belgeler, 5. madde",
+      "quote": "5. Ailenin gelir belgesi",
+      "problem": "Hangi aile bireylerinin gelirinin, hangi dönem için ve hangi belgelerle gösterileceği açıklanmıyor. Geliri olmayan aile bireyleri için ne sunulacağı da belirsiz. Öğrenci hem zorunlu bir belgeyi eksik sunabilir hem de en yüksek puan ağırlığına sahip ölçüt için yanlış bilgi verebilir.",
+      "suggestion": "Geliri bildirilecek kişileri, belgenin kapsaması gereken dönemi ve çalışma ya da gelir durumuna göre kabul edilen belgeleri listeleyin. Geliri olmayanlar için uygulanacak işlemi de belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "4. Nasıl başvurulur?",
+      "quote": "Başvurular 5 Nisan Pazartesi–16 Nisan 2027 Cuma arasında yapılır.",
+      "problem": "Çevrimiçi başvurunun son gün saat kaçta kapanacağı belirtilmemiş. Öğrenci gün sonuna kadar vakti olduğunu varsayarak başvurusunu kaçırabilir.",
+      "suggestion": "Başvurunun kapanış saatini ve geçerli saat dilimini yazın. Eksik belge tamamlama süresinin bitiş saatini de takvime ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "4. Nasıl başvurulur? ve metnin sonundaki iletişim bilgisi",
+      "quote": "Formu gönderdikten sonra e-postayla bir başvuru numarası gelir; numara gelmediyse başvuru alınmamıştır.",
+      "problem": "Numaranın hangi adrese, ne kadar sürede gönderileceği ve gelmezse öğrencinin başvurusunu nasıl tamamlayacağı belirtilmiyor. Sayfa sonundaki burs@ornek.example adresi de örnek alan adı kullandığı için öğrenciye ulaşılabilir bir destek kanalı sunmuyor.",
+      "suggestion": "Numaranın gönderileceği adresi, bekleme süresini, başvuru durumunu kontrol etme ve gerekiyorsa yeniden gönderme adımlarını açıklayın. Yayımdan önce çalışan bir destek adresi verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "6. Takvim, eksik belge tamamlama satırı",
+      "quote": "| 19–21 Nisan | Eksik belge tamamlama |",
+      "problem": "Öğrencinin eksik belgesi olduğunu nereden öğreneceği ve gönderilmiş başvuruya nasıl belge ekleyeceği açıklanmıyor. Üç günlük tamamlama süresi bu işlem bilinmeden geçebilir.",
+      "suggestion": "Eksiklerin ne zaman ve hangi kanaldan bildirileceğini, belgelerin nereye yükleneceğini ve güncellemenin nasıl kesinleştirileceğini yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "5. Değerlendirme",
+      "quote": "Başvurular 100 puan üzerinden değerlendirilir:\n\n- Ailenin gelir durumu: en çok 50 puan\n- Genel not ortalaması: en çok 30 puan",
+      "problem": "Listelenen ölçütler en çok 80 puan ediyor. Kalan 20 puanın nasıl verildiği veya toplam puanın yanlış yazılıp yazılmadığı anlaşılamıyor.",
+      "suggestion": "Puanlama sistemini doğrulayın. Eksik ölçüt varsa adını ve ağırlığını ekleyin. Yalnızca bu iki ölçüt kullanılıyorsa toplamı veya 100 puana dönüştürme yöntemini doğru biçimde belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "5. Değerlendirme ve 6. Takvim",
+      "quote": "| 10 Mayıs Pazartesi | Sonuçların duyurulması |",
+      "problem": "Sonuçların nerede yayımlanacağı ve yedek listedekilerin sıralarının geldiğini nasıl öğreneceği belirtilmemiş. Elden imza için tek bir gün gösterildiğinden duyuruyu kaçıran öğrenci burs hakkını kullanamayabilir.",
+      "suggestion": "Sonuçların izleneceği sayfayı veya bildirim kanalını, yedeklerin çağrılma yöntemini ve imza gününü kaçırmanın sonucunu açıklayın. Elden imza için saat ve yer bilgilerini tamamlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "7. Ödeme, ilk ödeme kuralı",
+      "quote": "Stajı temmuzda ya da ağustosta başlayanların ilk ödemesi, stajın başladığı ayı izleyen 15'inde yapılır.",
+      "problem": "Başvuru koşulları eylülde başlayıp en az 20 iş günü süren bir staja da izin veriyor. Bu öğrencilerin mayıstaki genel ödeme tarihine mi yoksa staj başlangıcına bağlı bir tarihe mi tabi olduğu açıklanmıyor. Ayrıca izleyen ayın kastedildiği ifade açık değil.",
+      "suggestion": "Haziran, temmuz, ağustos ve eylül başlangıçları için geçerli ilk ödeme tarihlerini küçük bir tabloda gösterin. Tarihleri sözleşme koşulu ve hafta sonu kuralıyla uyumlu hale getirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-13",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "7. Ödeme, son paragraf",
+      "quote": "Öğrenci staj bittikten sonra en geç 15 Ekim 2027 Cuma gününe kadar staj değerlendirme formunu öğrenci işlerine verir.",
+      "problem": "Teslim tarihi ve birim belirtilmiş ancak formun nereden alınacağı, kim tarafından doldurulacağı ve varsa hangi onayların gerektiği açıklanmıyor. Öğrenci staj yerinden ayrılmadan önce tamamlaması gereken bir işlem olup olmadığını bilemez.",
+      "suggestion": "Bu yükümlülüğü bursiyerlerin sorumlulukları altında gösterin. Forma bağlantı verin, doldurma ve onay adımlarını, teslim yöntemini ve sürenin kaçırılmasının sonucunu açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-14",
+      "severity": "minor",
+      "category": "Yapı",
+      "location": "2. Kimler başvurabilir? ve 3. Gerekli belgeler",
+      "quote": "4. Staj yerinden, öğrenciye ücret ödenmeyeceğini gösteren imzalı yazı",
+      "problem": "Ücretsiz staj koşulu girişten ve belge listesinden anlaşılıyor ancak uygunluk koşulları arasında yer almıyor. Yalnızca ilgili başlığı tarayan ücretli staj öğrencisi kendisini uygun sanabilir.",
+      "suggestion": "Staj süresince öğrenciye ücret ödenmemesi koşulunu uygunluk listesine de ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-15",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "1. Burs ne kadar?",
+      "quote": "Bir aydan kısa kalan süre için ödeme gün sayısına göre hesaplanır.",
+      "problem": "Hesapta iş günü mü takvim günü mü kullanılacağı ve aylık tutarın kaça bölüneceği belirtilmemiş. Özellikle 20 iş günlük staj yapacak öğrenci alacağı tutarı hesaplayamaz.",
+      "suggestion": "Günlük tutarın hesaplama yöntemini ve hangi günlerin sayıldığını belirtin. Bir aydan kısa staj için örnek hesap ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-16",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "7. Ödeme, ilk paragraf",
+      "quote": "Ödeme, öğrencinin kendi adına açılmış banka hesabına yapılır.",
+      "problem": "Öğrencinin hesap bilgisini ne zaman ve hangi kanaldan bildireceği belirtilmemiş. Başvurudan önce hesap açması gerekip gerekmediğini anlayamıyor.",
+      "suggestion": "Hesap bilgisinin hangi aşamada, nereden ve hangi tarihe kadar bildirileceğini yazın. Mevcut öğrenci kayıtları kullanılacaksa bunu belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

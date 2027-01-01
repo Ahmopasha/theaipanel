@@ -1,0 +1,44 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin genel olarak amaca uygun ve eksiksiz; ancak değerlendirme kriterlerinin hesaplama yöntemi açıklanmamıştır. Bu, okurun başvuruyu nasıl değerlendirileceğini anlamasını engelleyebilir.",
+  "strengths": [
+    "Amaç, okur ve kalite çıtası doğrudan karşılanmıştır.",
+    "Kapsam dışı konular (staj yeri bulma, belge tasarımı) açıkça belirtilmiştir.",
+    "Kronolojik ve mantıklı bir yapı sunulmuştur."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "doğruluk",
+      "location": "5. Değerlendirme",
+      "quote": "Lisans ve ön lisans başvuruları kendi kontenjanlarında, en yüksek puandan başlayarak sıralanır. Puanlar eşitse gelir puanı yüksek olan öne geçer.",
+      "problem": "Gelir ve ortalama puanlarının hesaplanmasındaki kriterler açıklanmamıştır. Öğrenciler bu değerlendirmenin nasıl yapıldığını anlamayabilir.",
+      "suggestion": "Gelir ve ortalama puanlarının nasıl hesaplandığına dair örnekler veya formüller eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "8. Sık sorulanlar",
+      "quote": "Ortalamam 2,40. Başvurabilir miyim? Evet. Ortalama ayrıca puana da etki eder.",
+      "problem": "Ortalamanın puan üzerindeki etkisi açıklanmamıştır. Bu, okurun kriterleri nasıl karşıladığını anlamasını zorlaştırabilir.",
+      "suggestion": "Ortalamanın puan hesaplamasına nasıl katıldığını açıklayıcı bir örnek eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "7. Ödeme",
+      "quote": "Sonraki ödemeler her ayın 15'inde yapılır; ayın 15'i hafta sonuna gelirse ödeme izleyen pazartesi günü yatar.",
+      "problem": "Ödeme tarihlerinin belirsizliği, özellikle hafta sonu durumunda ekstra açıklama gerekebilir.",
+      "suggestion": "Ödeme tarihlerinin belirsizliği, özellikle hafta sonu durumunda ekstra açıklama gerekebilir.",
+      "confidence": "dusuk",
+      "quote_verified": true
+    }
+  ]
+}

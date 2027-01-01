@@ -258,11 +258,12 @@ def run_reviews(run_dir: pathlib.Path, n: int, cfg: dict, out=print) -> dict:
         "report_language": language(cfg), **inputs}, "working_rules", rules)
 
     # Turun koşulları (kod, config, şema, istem, roller, CLI sürümleri) ve sürüm bekçisi (2026-11-27).
-    from .conditions import drift_warning, endpoint_notice, snapshot
+    from .conditions import api_key_notice, drift_warning, endpoint_notice, snapshot
     cond = snapshot(cfg)
     update_round_meta(rd, conditions=cond)
     from .kullanim import uyarilar
-    for line in drift_warning(cond["version_drift"]) + endpoint_notice(cond["endpoints"]) + uyarilar(run_dir, cfg):
+    for line in (drift_warning(cond["version_drift"]) + endpoint_notice(cond["endpoints"]) + api_key_notice(cfg)
+                 + uyarilar(run_dir, cfg)):
         out(line)
     if not (rd / "mapping.json").exists():
         gunluk.ekle(run_dir, "tur_basladi", tur=n, adresler=cond["endpoints"] or None,

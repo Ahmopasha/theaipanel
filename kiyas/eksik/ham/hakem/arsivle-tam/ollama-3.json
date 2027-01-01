@@ -1,0 +1,45 @@
+{
+  "verdict": "kabul",
+  "summary": "Metin görev tanımına uygun, okurun ihtiyaçlarını karşılayan, net ve yapısal bir README içerir. Kritik bilgiler eksiksiz şekilde aktarılmıştır.",
+  "strengths": [
+    "Kurulum, konfigürasyon ve kullanım adımları açık ve adım adım anlatılmıştır.",
+    "Hedef sunucunun SSH anahtarının eklenmesi gibi temel güvenlik adımları vurgulanmıştır.",
+    "Parola kaybı gibi kritik senaryolar hakkında kullanıcıya bilgi verilmiştir.",
+    "Zamanlama ve hata yönetimi için detaylı örnekler sunulmuştur."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "## Parola",
+      "quote": "**Parolayı bu sunucunun dışında da saklayın.** Parola kaybolursa arşivler hiçbir yolla açılamaz.",
+      "problem": "Parola kaybı senaryosu vurgulanmış ancak 'nasıl saklanacağı' konusunda daha fazla rehberlik eksik.",
+      "suggestion": "Parolayı saklamak için önerilen yöntemler (örneğin, güvenli parola yöneticileri) eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "## Geri yükleme",
+      "quote": "arsivle geri-yukle 2027-03-01 /srv/geri",
+      "problem": "Örnek tarih '2027-03-01' (gelecek tarih) kullanıcıya yanıltıcı olabilir.",
+      "suggestion": "Geçmiş bir tarih (örneğin '2023-01-01') kullanılarak örnek daha net olurdu.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "## Kurulum",
+      "quote": "Hedef sunucuya parola sormadan bağlanabilmelisiniz. SSH anahtarınız yoksa `ssh-keygen` ile oluşturun ve `ssh-copy-id yedek@hedef.example` ile hedefe ekleyin.",
+      "problem": "SSH anahtarının eklenmesi konusunda adım adım rehberlik eksik.",
+      "suggestion": "SSH anahtarının oluşturulan ve hedefe eklenmesi için ekstra açıklama eklenebilir.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

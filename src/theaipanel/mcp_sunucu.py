@@ -776,6 +776,7 @@ class Sunucu:
             oneri_ask = {str(m.get("ledger_id")): m for m in a.get("ask") or [] if isinstance(m, dict)}
             kendi = [m for m in a.get("user_items") or [] if isinstance(m, dict) and str(m.get("action") or "").strip()]
             alanlar, harita, satirlar = {}, {}, []
+            bulan = kararlar.get("bulan_hakemler") or {}
             for tur, liste, anahtar, oneri in (("plan", kararlar.get("plan") or [], "id", oneri_plan),
                                                ("ask", kararlar.get("ask") or [], "ledger_id", oneri_ask)):
                 for m in liste:
@@ -802,7 +803,12 @@ class Sunucu:
                     alanlar[k] = alan
                     harita[k] = (tur, anahtar, kim, ek)
                     degisen = [x for x in ek if str(m.get(x) or "") != ek[x]]
-                    satirlar.append(f"- {etiket} {m.get('title') or ''}" + self._madde_metni(gorunen)
+                    n_bulan = (bulan.get("maddeler") or {}).get(m.get("ledger_id"))
+                    toplam = bulan.get("toplam") or 0
+                    satirlar.append(f"- {etiket} {m.get('title') or ''}"
+                                    + (kisi(f" ({n_bulan}/{toplam} hakem buldu)", f" (found by {n_bulan} of {toplam} reviewers)")
+                                       if n_bulan and toplam > 1 else "")
+                                    + self._madde_metni(gorunen)
                                     + (kisi(f"\n    (ajanın değiştirdiği alanlar: {', '.join(degisen)})",
                                          f"\n    (fields changed by the agent: {', '.join(degisen)})") if degisen else ""))
             for j, m in enumerate(kendi):

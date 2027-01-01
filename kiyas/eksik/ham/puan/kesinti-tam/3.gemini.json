@@ -1,0 +1,221 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "gemini",
+    "C": "codex",
+    "D": "kimi",
+    "E": "ollama"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposu 30 Kasım'da birleşecekken 16 Kasım'daki 4.7.1'in düzeltilmiş ayarı nasıl içereceği ve depodaki düzeltmenin sorumlusu metinde belirsizdir."
+    },
+    {
+      "id": "A-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20 satırında veritabanında sorun bulunmadığı yazarken metnin 1 saat 45 dakika veritabanında arama yapıldığını söylemesi ve havuzun nasıl fark edildiğinin yazmaması zaman akışını bulandırıyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "318 kayıp başvuru dışında hata gören diğer kullanıcıların sonradan başvurup başvuramadığı ve asıl son başvuru tarihi yönetimin sorabileceği biçimde açıklanmamış."
+    },
+    {
+      "id": "A-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçi mühendise yalnızca yasak verilmiş; zorunlu yeniden kurulum veya belirti tekrarında havuzun nasıl denetlenip düzeltileceği belirtilmemiş."
+    },
+    {
+      "id": "A-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "30 Kasım'a kadar sürüm geri almanın ayarları döndürmeyeceği bilgisinin 'Şu anki durum' altında süren bir risk olarak yer almaması nöbetçi okuru etkiler."
+    },
+    {
+      "id": "A-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kod incelemesinin değişikliği neden kaçırdığı ve aşamalı yayının kalıcı olup olmayacağı açıklanmadığından başka ayar hatalarına karşı açık risk belirsiz kalıyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Etki sayıları, açık risk ve terim açıklaması kısa raporun devamında zaten yer aldığından bunların özete taşınması daha çok yapı ve üslup tercihidir."
+    },
+    {
+      "id": "A-8",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kök neden bir önceki cümlede zaten açıklandığı için işlemci ve bellek değerlerine ayrıca yorum cümlesi eklemek ağırlıklı olarak üslup tercihidir."
+    },
+    {
+      "id": "B-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı ayar deposunun 30 Kasım'da taşınacak olmasına karşın 16 Kasım'daki 4.7.1'in düzeltilmiş ayar dosyasını içerdiğinin söylenmesi metinde gerçek bir tutarsızlık yaratıyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Depodaki tek değerin neden hemen düzeltilmediğinin açıklanmaması ve nöbetçiye uygulanabilir kontrol/müdahale adımları verilmemesi hedef okuru doğrudan etkiler."
+    },
+    {
+      "id": "B-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hata gören diğer kullanıcıların durumu, 318 kişinin yeniden başvuru sonucu ve 212 çağrının akıbeti yönetimin etki sorularını yanıtlaması için eksiktir."
+    },
+    {
+      "id": "B-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Özetteki 2 saat 50 dakikalık süre 09.25–12.15 aralığına denk gelirken başlangıç ve bitişin 09.10 ile 12.05 olaylarına bağlanması ve 09.10–09.25 boşluğunun açıklanmaması metinde gerçek bir eksikliktir."
+    },
+    {
+      "id": "B-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20 satırı veritabanının elendiğini söylerken metnin 1 saat 45 dakika veritabanında arama yapıldığını belirtmesi çizelgeyle süre ve akış açısından çelişiyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Önlem tablosunda genel ayar doğrulaması, kalıcı kademeli yayın kuralı, veri kaybını önleme ve 13 Kasım geliştirme-test çakışması gibi açıkta kalan riskler gerçekten belirtilmemiştir."
+    },
+    {
+      "id": "B-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geliştirme değerinin üretim ayar dosyasına hangi süreç boşluğuyla girdiği ve incelemede neden görülmediği açıklanmadığından olayın başlangıcı eksik kalıyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı depo, geri alma ve alarm penceresi ifadeleri bağlamdan anlaşılabilir olduğundan bunların ayrıca açılması daha çok anlatım ve üslup tercihidir."
+    },
+    {
+      "id": "B-9",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "09.55 durum sayfası güncellemesi raporda zaten verildiğinden bunun 'İyi giden' yerine zaman çizelgesine alınması yapısal bir tercihtir."
+    },
+    {
+      "id": "C-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Özette 2 saat 50 dakikalık hata süresi ile 09.10–12.05 arasındaki 2 saat 55 dakikalık müdahale olaylarının birbirine karıştırılması metinde gerçek bir tutarsızlık yaratıyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı depodaki hatalı ayar dosyasının 16 Kasım yayınına nasıl yansıyacağının ve 5 değerinin yeni alt sınır denetimiyle çakışmasının açıklanmaması okur için önemli bir boşluktur."
+    },
+    {
+      "id": "C-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "16 Kasım'daki bir saatlik tek sunucu izlemesinde nöbetçinin hangi ölçütlere bakacağı ve sorun çıkarsa nasıl durdurup geri döneceği metinde yer almıyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kayıp başvuru yaşayan tekil kullanıcı sayısı, yeniden başvuranların durumu ve hata gören diğer kullanıcıların sonucu yönetimin yanıt verebilmesi için eksiktir."
+    },
+    {
+      "id": "C-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20'de veritabanında sorun bulunmadığı yazarken 1 saat 45 dakikalık veritabanı aramasından söz edilmesi ve havuz ayarına nasıl ulaşıldığının verilmemesi akışı belirsizleştiriyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yalnızca 15 dakikalık hareketli ortalama demek alarmın tam 15 dakika gecikmesini teknik olarak açıklamaya yetmez ve 5 dakikalık pencere önleminin etkisini belirsiz bırakır."
+    },
+    {
+      "id": "C-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kasım hedefinin tutturulamadığı zaten açık olduğundan kısmi kesintilerin erişilebilirlik bütçesine nasıl yansıtıldığının ayrıntılandırılması hedef okur için zorunlu değildir."
+    },
+    {
+      "id": "D-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "4.7 sürümünün 09.10'da tüm sunuculara yayımlanması ile ilk hataların 09.25'te görülmesi arasındaki 15 dakikalık boşluğun nedeni metinde açıklanmıyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçi mühendis için belirti izleme, havuz doğrulama ve zorunlu yeniden kurulumda uygulanacak geçici adımların bulunmaması görev tanımındaki nöbetçi gereksinimini eksik bırakıyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposundaki hatalı dosyanın düzeltilmesi önlem tablosunda sorumlu, tarih ve doğrulama ölçütüyle yer almadığından temel riskin kapatılması yeterince izlenemiyor."
+    },
+    {
+      "id": "E-1",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Alıntılanan cümlenin kendisi 'bağlantı havuzu' kavramını zaten açıklıyor ve hemen ardından sayısal örneğini veriyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Alıntılanan cümle ve devamındaki yasaklama aynı sorunun hangi koşullarda yineleneceğini zaten açıkça vurguluyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Alıntılanan ifadede 'alt sınır denetimi'nin ne anlama geldiği parantez içinde ('20'nin altındaysa uygulama başlamaz') zaten açıklanıyor."
+    }
+  ]
+}

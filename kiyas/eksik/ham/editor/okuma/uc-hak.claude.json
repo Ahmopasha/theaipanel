@@ -1,0 +1,252 @@
+{
+  "esleme": {
+    "A": "gemini-3",
+    "B": "gemini-2",
+    "C": "gemini-1"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Maliyet: 1.584.000 TL'nin dökümü yok; okul başına 18.000 TL ile toplam arasında 864.000 TL açıklanmıyor",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-1",
+          "B-1",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem de aynı sorunu buldu ve hesap doğru: 40 × 18.000 = 720.000 TL, verilen toplam ise 1.584.000 TL (18.000 TL'nin 88 katı). Farkın kaynağı, birimin okul mu şube mu olduğu ve tek seferlik gider ile yıllık giderin ayrımı metinde yok. Bu, görev tanımındaki 'ödenecek paranın ne için olduğunu göremezse' başarısızlık ölçütünü doğrudan tetikliyor. Teslim biçimi Markdown olduğu için tablo önerisi uygundur.",
+        "oscillation": false,
+        "plan": {
+          "action": "5. bölümü kalem kalem bir Markdown bütçe tablosuyla yeniden yazın. (1) 18.000 TL'nin okul başına mı şube başına mı olduğunu ve 40 okuldaki toplam şube ve öğrenci sayısını belirtin. (2) 1.584.000 TL'yi oluşturan her kalemi ayrı satırda gösterin; satırların toplamı bu tutarı versin. (3) İlk yılın tek seferlik kurulum giderini 2.–4. yılların yıllık giderinden ayırın; dört yıllık toplamı ve öğrenci başına yıllık maliyeti ekleyin. (4) Denemedeki 6 okulun 40 okula dahil olup olmadığını ve kitaplıklarının yeniden alınıp alınmayacağını yazın.",
+          "location": "5. Maliyet",
+          "author_input_needed": "1.584.000 TL hangi kalemlerden oluşuyor? 18.000 TL okul başına mı, şube başına mı (40 okulda 88 şube mi var)? Kitaplık dışında gider (ek ders, yenileme, ölçme vb.) var mı? 2.–4. yıllarda yıllık gider ne kadar? Denemedeki 6 okul 40 okulun içinde mi?"
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Değerlendirme verinin taşıyamayacağı kadar kesin: 'her okulda kanıtlıyor', 'aynı kazanç elde edilecektir', 'ek ölçüme gerek yoktur'",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-2",
+          "B-6",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem hemfikir ve iddia metnin kendi verisiyle çelişiyor. F okulunun artışı (1,9) karşılaştırma grubunun metinden türetilen ortalama artışının (4,5 − 1,6 = 2,9) altında, yani 'her okulda' doğru değil. Tek ilçede 6 okul ve 14 haftalık uygulamadan 40 okulda bir öğretim yılı için kesin kazanç çıkarılamaz. Kurulun sonucu olduğundan güçlü sanması görev tanımındaki başarısızlık ölçütüdür.",
+        "oscillation": false,
+        "plan": {
+          "action": "4. bölümü yeniden yazın. 'kanıtlıyor', 'aynı kazanç elde edilecektir' ve 'ek bir ölçüme gerek yoktur' ifadelerini çıkarın. Yerine şunları sade dille yazın: bulgunun ne gösterdiği (deneme grubu karşılaştırma grubundan ortalama 1,6 puan fazla ilerledi); sınırları (tek ilçe, grup başına 6 okul, tek dönem, okullar arası büyük fark ve F okulunun karşılaştırma ortalamasının altında kalması, dengesiz öğrenci kaybı); ve 40 okulda aynı kazancın garanti olmadığı. Yayılma hâlinde yıl sonu izleme ölçümü ve uygulama takibi önerin. Bu bölüm I-005, I-007 ve I-008'de eklenecek bilgilerle tutarlı olmalı.",
+          "location": "4. Değerlendirme",
+          "author_input_needed": "Yayılma hâlinde izleme ölçümü nasıl yapılabilir (tüm okullar mı, örneklem mi) ve ek maliyeti var mı? Varsa 5. bölüme kalem olarak eklenmeli."
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "'Artış altı okulun hepsinde 4 puanın üzerinde' cümlesi tabloyla çelişiyor (F okulu 1,9)",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-3",
+          "B-4",
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "Olgusal hata. Tabloda F okulu 1,9 puan; altı okulun ortalaması (4,5) ve sonraki cümledeki 4,2 puanlık fark (6,1 − 1,9) bu değerin yazım hatası olmadığını gösteriyor. Cümle, programın her okulda tutarlı sonuç verdiği izlenimini yaratıyor. Karşılaştırma okullarının okul bazlı artışları I-008'de ele alınıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "Cümleyi şu içerikle düzeltin: artış altı okulun beşinde 4 puanın üzerindedir; F okulunda 1,9 puanda kalmıştır ve bu, karşılaştırma grubunun ortalama artışının (2,9 puan) altındadır. F okulundaki düşük artışın bilinen bir nedeni varsa bir iki cümleyle ekleyin; bilinmiyorsa nedenin incelenmediğini açıkça yazın.",
+          "location": "3. Sonuçlar, okul tablosundan sonraki paragraf",
+          "author_input_needed": "F okulunda artışın düşük kalmasının bilinen bir nedeni var mı (uygulama aksaması, devamsızlık, geç kalma vb.), yoksa incelenmedi mi?"
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Yeterli düzey oranı: %54'ten %66'ya çıkış 'sayı %12 arttı' diye sunulmuş; karşılaştırma grubunun oranı ve eşik puanı yok",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-4",
+          "B-5",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem aynı hatayı buldu. %54'ten %66'ya çıkış 12 yüzde puandır, öğrenci sayısında %12 artış değildir. Oranların paydası da belirsiz: iki oran 288 öğrenci üzerindense sayı yaklaşık 156'dan 190'a çıkar; %54 ilk teste giren 360 öğrenci üzerindense yeterli öğrenci sayısı artmamış olur. Karşılaştırma grubunun oranı verilmediği için artışın ne kadarının programa ait olduğu görülemiyor. C bunu major saymış; hem sayısal hata hem de tek taraflı sunum kurulun sonucu yanlış büyüklükte algılamasına yol açtığı için kritik tutuldu. Eşik puanının tanımı I-006'da.",
+        "oscillation": false,
+        "plan": {
+          "action": "'yani yeterli öğrenci sayısı %12 arttı' ifadesini çıkarın; artışı '12 yüzde puan' olarak yazın. Oranların hangi öğrenciler üzerinden hesaplandığını belirtin (tercihen her iki teste giren öğrenciler) ve öğrenci sayılarını verin. Karşılaştırma grubunun eylül ve aralık oranlarını aynı yerde, mümkünse 3. bölümdeki tabloda verin ve iki grup arasındaki farkı yüzde puan olarak yazın.",
+          "location": "3. Sonuçlar, 2. paragraf ve ilk tablo",
+          "author_input_needed": "%54 ve %66 hangi öğrenciler üzerinden hesaplandı (ilk teste giren 360 mı, her iki teste giren 288 mi)? Karşılaştırma grubunda yeterli düzey oranı eylülde ve aralıkta kaçtı?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Öğrenci kaybı dengesiz (deneme %20, karşılaştırma %10) ve açıklanmıyor; ilk test ortalamalarının kimlere ait olduğu belirsiz",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-5",
+          "B-2",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem hemfikir. Her gruptan 360 öğrenci ilk teste girmiş; son teste 288 ve 324 öğrenci girmiş (72 ve 36 kayıp). Metin bu farktan söz etmiyor. İlk test ortalaması 360 öğrenciye aitse ve deneme grubunda düşük puanlı öğrenciler son teste girmediyse 1,6 puanlık fark kısmen ya da tümüyle bu kayıptan doğabilir. Kurulun 'sonuca ne kadar güvenebilirim' sorusunun yanıtı buna bağlı.",
+        "oscillation": false,
+        "plan": {
+          "action": "3. bölümdeki tabloya 'İlk teste giren öğrenci' (360 / 360) ve kayıp oranı (%20 / %10) satırlarını ekleyin. İlk test ortalamalarının ve artışların yalnızca her iki teste giren öğrenciler üzerinden hesaplanıp hesaplanmadığını açıkça yazın; öyle değilse hesabı bu öğrencilerle yenileyin. Kaybın nedenlerini ve deneme grubunda neden iki kat olduğunu bir iki cümleyle açıklayın. Son teste girmeyen öğrencilerin ilk test ortalamasını kalanlarınkiyle karşılaştırın. Her deneme okulunda tam 48 öğrenci olmasının nedenini de belirtin.",
+          "location": "3. Sonuçlar, ilk tablo ve altındaki paragraf; gerekirse 2. Yöntem",
+          "author_input_needed": "21,4 ve 21,2 ortalamaları 360 öğrencinin mi, her iki teste giren 288 ve 324 öğrencinin mi? Son teste girmeyen 72 ve 36 öğrenci neden girmedi ve ilk test ortalamaları kaçtı? Her deneme okulunda tam 48 öğrenci olması rastlantı mı, örnekleme mi?"
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "Testin tam puanı, yeterli düzey eşiği ve açık uçlu soruların puanlanma biçimi verilmemiş",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-6",
+          "B-7",
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Tam puan bilinmeden 21,4'lük ortalamanın ve 1,6 puanlık farkın büyük mü küçük mü olduğu anlaşılamıyor; bu, kalite çıtasındaki 'sonucun büyüklüğü' koşulunu doğrudan bozuyor. C bunu major saymış; bu nedenle kritik tutuldu. Açık uçlu soruları kimin puanladığı ve iki biçimin denkliği güvenilirlik için gerekli, ama kısa tutulabilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "2. bölüme şunları ekleyin: testten alınabilecek en yüksek puan ve soru türlerinin puan ağırlığı; 'yeterli düzey' eşik puanı ve neye dayandığı; açık uçlu soruları kimin puanladığı ve puanlayanın öğrencinin grubunu bilip bilmediği; iki eş biçimin denkliğinin nasıl sağlandığı (bir cümle). 3. bölümde 1,6 puanı somutlaştırın: tam puanın yüzde kaçı ya da yaklaşık kaç soruya denk geldiği.",
+          "location": "2. Yöntem, 2. paragraf; 3. Sonuçlar, 1. paragraf",
+          "author_input_needed": "Testin tam puanı kaç ve soru türleri nasıl puanlanıyor? Yeterli düzey eşiği kaç puan? Açık uçlu soruları kim puanladı, grup bilgisi gizli miydi? İki biçimin denkliği nasıl sağlandı?"
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "12 okulun nasıl seçildiği, gruplara nasıl atandığı ve 40 okulu ne ölçüde temsil ettiği yazılmamış",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-7",
+          "B-8",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Deneme okulları gönüllü ya da daha istekli okullarsa fark programdan değil okul özelliklerinden kaynaklanabilir; ilk test ortalamalarının yakın olması bunu tek başına dışlamaz. Okur denemeyi yapanlara soramadığı için bu bilgi raporda olmalı. C major demiş; sonucun güvenilirliğini belirleyen temel bilgi olduğu için kritik tutuldu. A-7'deki belirsizlik payı I-008'de, C-6'daki günlük çizelge sorusu I-010'da ele alınıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "2. bölümün ilk paragrafına sade dille şunları ekleyin: 12 okulun hangi ölçütle seçildiği; 6+6 ayrımının nasıl yapıldığı (kura, eşleştirme, gönüllülük ya da idari tercih); iki grubun okul büyüklüğü ve öğrenci profili bakımından benzer olup olmadığı. Atama kurayla yapılmadıysa bunun sonuca getirdiği sınırı bir cümleyle belirtin. Bu 12 okulun yayılma hedefindeki 40 okula ne ölçüde benzediğini de yazın.",
+          "location": "2. Yöntem, 1. paragraf",
+          "author_input_needed": "12 okul nasıl seçildi ve deneme/karşılaştırma gruplarına nasıl atandı? 40 okul aynı ilçede mi, il genelinde mi; deneme okullarına benzerlikleri ve farkları neler?"
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Karşılaştırma grubunun son test ortalaması ve artışı gösterilmiyor; 1,6 puanlık farkın belirsizlik payı hiç verilmemiş",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-9",
+          "B-3",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Karşılaştırma grubunun artışı (türetilen 2,9 puan) okurun çıkarma yapmasına bırakılmış; 4,5 puanlık ham artış öne çıktığı için etki büyük algılanabilir. Grup başına 6 okul var ve deneme okullarının artışı 1,9 ile 6,1 arasında değişiyor; buna karşın farkın rastlantı olabileceğine dair tek cümle yok. Okur 'ne kadar güvenilir' diye soran bir kurul olduğu için kritik; A-9 yalnızca gösterim yönünü major saymıştı. Hakemlerin verdiği yaklaşık hata payı varsayıma dayanıyor; gerçek değer yazarın verisinden hesaplanmalı.",
+        "oscillation": false,
+        "plan": {
+          "action": "3. bölümdeki ilk tabloya iki grup için 'Son test ortalaması' ve 'Ortalama artış' satırlarını, altına da farkı (1,6 puan) ekleyin; metinden türetilen 24,1 ve 2,9 değerlerini kendi verinizle doğrulayın. Karşılaştırma okullarının okul bazlı artışlarını deneme okulları tablosunun yanına koyun. 1,6 puanlık farkın belirsizliğini okul düzeyinde hesaplayıp teknik terim kullanmadan yazın (gerçek kazancın hangi iki değer arasında olabileceği ve farkın rastlantı olma ihtimali). Hesap yapılamıyorsa bunu açıkça söyleyin ve grup başına yalnızca 6 okul olduğunu, okullar arası farkın büyük olduğunu, bu yüzden 1,6 puanın kesin sayılamayacağını belirtin. 'programa bağlanabilecek kazanç budur' cümlesini buna göre yumuşatın.",
+          "location": "3. Sonuçlar, ilk tablo, 1. paragraf ve okul tablosu",
+          "author_input_needed": "Karşılaştırma grubunun aralık ortalaması ve altı karşılaştırma okulunun okul bazlı artışları nedir? 1,6 puanlık fark için hesaplanmış bir belirsizlik aralığı var mı; yoksa okul düzeyindeki veriyle hesaplatabilir misiniz?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Süre tutarsız: 14 Eylül–18 Aralık 2026 aralığı 14 hafta eder, metin 16 hafta diyor",
+        "severity": "major",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-8",
+          "B-9",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem hemfikir ve hesap doğru: 14 Eylül 2026 Pazartesi ile 18 Aralık 2026 Cuma arası 14 haftadır (70 okul günü). 1.400 dakika da 14 × 5 × 20 hesabına uyuyor; 16 hafta olsaydı 1.600 dakika olurdu. Fiilen gerçekleşen okuma süresi kurulun sonucun hangi uygulama yoğunluğundan geldiğini görmesi için yararlı bir ek.",
+        "oscillation": false,
+        "plan": {
+          "action": "'16 hafta' ifadesini tarihler ve 1.400 dakika hesabıyla tutarlı olacak biçimde '14 hafta' yapın. Uygulama gerçekten 16 hafta sürdüyse bunun yerine tarih aralığını ve dakika/saat toplamını düzeltin. Kayıt varsa, tatil ve etkinlik günleri düşüldükten sonra fiilen yapılan ortalama okuma günü ya da saatini bir cümleyle ekleyin.",
+          "location": "1. Program, son iki cümle",
+          "author_input_needed": "Doğru olan tarih aralığı mı (14 hafta), yoksa 16 hafta mı? Fiilen kaç gün okuma yapıldığına dair kayıt var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Yayılmanın kapsamı ve uygulama biçimi belirsiz: sınıf düzeyi, 20 dakikanın çizelgedeki yeri, geç gelen öğrenciler ve süre",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-10",
+          "B-11",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Kurul denemeyi yapanlara soramayacağı için neyi onayladığını rapordan görmeli. Metin 40 okulda yalnızca 4. sınıfların mı kapsandığını söylemiyor. 'İlk dersten önce 20 dakika' ifadesi okulun erken mi açıldığını, dersin mi kaydığını belirtmiyor; bunun servis, mesai ve maliyet sonuçları var. Öğretmenlerin bildirdiği geç gelme sorunu ve 15 dakika önerisi de öneriye yansımamış. B-12'deki kapsam sorusu ve B-10'daki geç gelme kısmı da burada karşılanıyor; alternatif seçenek sunma önerisi I-011'de.",
+        "oscillation": false,
+        "plan": {
+          "action": "1. bölümde deneme okullarında 20 dakikanın günlük çizelgeye nasıl yerleştirildiğini yazın (giriş ve çıkış saati değişti mi, ders ya da teneffüsten kısıldı mı, öğretmene ek ders doğdu mu). 6. bölümde yayılmanın hangi sınıf düzeylerini, yaklaşık kaç şube ve öğrenciyi kapsadığını belirtin; bu sayılar 5. bölümle tutarlı olsun. Geç gelen öğrenciler için öngörülen düzenlemeyi ve sürenin 20 dakika mı 15 dakika mı olacağını gerekçesiyle ekleyin.",
+          "location": "1. Program; 6. Öneri",
+          "author_input_needed": "Deneme okullarında okul 20 dakika erken mi başladı, ilk ders mi kaydı? 40 okulda yalnızca 4. sınıflar mı kapsanacak, toplam kaç şube ve öğrenci? Geç gelenler için öngörülen düzenleme ve önerilen süre (20 ya da 15 dakika) nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Kurula tek seçenek sunuluyor; aşamalı ya da izleme koşullu yayılma seçeneği yok",
+        "severity": "major",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "B-12"
+        ],
+        "decision": "kullaniciya_sor",
+        "rationale": "Hangi seçeneğin önerileceği yazarın kararıdır; görev tanımı yalnızca kurulun yayılma kararını bu rapora bakarak verebilmesini istiyor, alternatif sunmayı şart koşmuyor. Editör görüşü: kanıtın sınırları (I-005, I-007, I-008) yazıldıktan sonra tam yayılmanın yanına izleme ölçümlü ya da aşamalı bir seçeneği maliyetiyle birlikte koymak kurulun riski tartmasını kolaylaştırır. C-10 da aynı öneriyi içeriyor. B-12'nin kapsamla ilgili kısmı I-010'da karşılandı.",
+        "oscillation": false,
+        "plan": {
+          "action": "Yazar uygun görürse 6. bölüme tam yayılmanın yanında ikinci bir seçenek ekleyin (ör. daha az okulla başlayıp yıl sonu ölçümüne göre genişletme); her seçeneğin maliyetini ve ne zaman yeniden değerlendirileceğini birer cümleyle yazın.",
+          "location": "6. Öneri",
+          "author_input_needed": "Kurula yalnızca 40 okula tam yayılmayı mı önermek istiyorsunuz, yoksa aşamalı ya da izleme koşullu bir seçenek de sunulsun mu? Sunulacaksa kaç okulla ve hangi bütçeyle?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Görüşülen 'altı öğretmen'in kim olduğu ve denemedeki şube/öğretmen sayısı belirsiz",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-11",
+          "B-10",
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Deneme grubunda okul başına ortalama 60 öğrenci olduğuna göre birden çok şube olması muhtemel; altı öğretmenin tüm öğretmenler mi okul başına birer temsilci mi olduğu anlaşılmıyor. Görüşlerin ağırlığını bu belirler, ama karar üzerindeki etkisi sınırlı. B bunu major saymıştı; major sayılan kısım (geç gelme sorununun öneriye yansımaması) I-010'da, şube sayısının maliyetle ilişkisi I-001'de ele alındığı için bu kayıt minor tutuldu.",
+        "oscillation": false,
+        "plan": {
+          "action": "Öğretmen görüşmeleri paragrafına bir cümle ekleyin: deneme okullarında programa kaç 4. sınıf şubesi ve öğretmen katıldı, görüşülen altı öğretmen bunların tamamı mı yoksa her okuldan birer kişi mi.",
+          "location": "3. Sonuçlar, son paragraf",
+          "author_input_needed": "Deneme okullarında toplam kaç 4. sınıf şubesi ve öğretmen vardı; görüşülen altı öğretmen nasıl seçildi?"
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakem de büyük revizyon istedi ve bulguları neredeyse tümüyle örtüşüyor; 34 bulgu 12 kayıtta toplandı, 11'i kabul edildi, biri (kurula alternatif seçenek sunulması) sizin tercihinize bırakıldı. Hemen düzeltilebilecek üç olgusal hata var: '16 hafta' (tarihler 14 hafta ediyor), 'altı okulun hepsinde 4 puanın üzerinde' (F okulu 1,9) ve 'yeterli öğrenci sayısı %12 arttı' (12 yüzde puan). Kalan kayıtların çoğu yalnızca sizin bilebileceğiniz verilere bağlı (bütçe kalemleri, testin tam puanı, okul atama yöntemi, öğrenci kaybının nedeni, karşılaştırma grubunun sonuçları); her kayıtta ilgili soru yazılı."
+  }
+}

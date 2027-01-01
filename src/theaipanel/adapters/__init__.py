@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 import pkgutil
 
+from ..config import ek_env
 from .base import Adapter, AdapterInfo, CallResult, call_with_retry
 from .fake import FakeAdapter
 from .sahte import SahteAdapter
@@ -43,6 +44,7 @@ def make_adapter(entry: dict, cfg: dict) -> Adapter:
     if not bin_path and cls.info.bin_name is not None:
         raise ValueError(f"{kind} bulunamadı: PATH'te yok ve config.yaml → bins.{kind} tanımlı değil")
     options = {k: entry[k] for k in _OPTION_KEYS if entry.get(k) is not None}
+    options["pass_env"] = ek_env(cfg, kind)
     options.update(cls.config_options(entry, cfg))
     return cls(bin_path, model=entry.get("model"), isolation_root=cfg["isolation_root"], **options)
 

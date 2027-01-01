@@ -1,0 +1,133 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor mevcut hâliyle görev tanımındaki her iki başarısızlık ölçütünü de tetiklemektedir ve il kurulunun 40 okula yayılma kararı vermesi için yeterli değildir. Bir yandan tablo ile doğrudan çelişen olgusal hatalar (F okulu 1,9 puan iken tüm okulların 4 puanın üzerinde olduğunun yazılması, %54'ten %66'ya çıkışın 'öğrenci sayısında %12 artış' diye sunulması, 14 haftalık aralığın 16 hafta yazılması) ve aşırı genellenmiş değerlendirme ifadeleri kurulun sonucu olduğundan güçlü sanmasına yol açmaktadır. Diğer yandan testin puan ölçeğinin, okul atama yönteminin, %20'ye %10'luk dengesiz öğrenci kaybının nedenlerinin, istatistiksel belirsizliğin ve 1.584.000 TL'lik bütçedeki 864.000 TL'lik açıklanmamış kısmın eksikliği kurulun sonucun büyüklüğünü, güvenilirliğini ve paranın ne için ödeneceğini görmesini engellemektedir.",
+  "strengths": [
+    "Karar konusu, hedef öğretim yılı (2027–2028), hedef ölçek (40 okul) ve önerilen uygulama takvimi (30 Haziran 2027 Çarşamba alım, 13 Eylül 2027 Pazartesi başlangıç) baştan ve net biçimde ortaya konulmuştur.",
+    "Yalnızca deneme okullarını izlemek yerine bir karşılaştırma grubu kullanılması ve aynı okuduğunu anlama testinin eylül–aralık eş biçimleriyle ön test–son test uygulanması, temel etki değerlendirmesi mantığına uygundur.",
+    "Okul bazlı ortalama artış tablosu (A–F okulları) ile öğretmen görüşmelerinden elde edilen saha güçlüklerine (geç gelen öğrenciler, süre önerisi) yer verilmesi, ortalamanın arkasındaki çeşitliliği görmek açısından değerli bir zemin sunmaktadır.",
+    "Belgenin genel bölüm sıralaması (Program, Yöntem, Sonuçlar, Değerlendirme, Maliyet, Öneri) kurul dosyasına konacak bir Markdown özet raporu için mantıklı ve kolay taranabilir bir yapıdadır."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "5. Maliyet",
+      "quote": "Bir okulun sınıf kitaplığı için bir kez 18.000 TL gerekir. Programın 40 okulda bir öğretim yılı için toplam maliyeti 1.584.000 TL'dir. Kitaplıkların yaklaşık dört yıl kullanılacağı öngörülüyor.",
+      "problem": "40 okul için okul başına 18.000 TL yalnızca 720.000 TL eder; ancak toplam maliyet 1.584.000 TL (okul başına 39.600 TL) olarak verilmiştir. Aradaki 864.000 TL'lik fark (toplam bütçenin %54,5'i) hiçbir şekilde açıklanmamıştır: 18.000 TL aslında okul değil şube başına mı (ör. 40 okulda 88 şube × 18.000 TL = 1.584.000 TL), yoksa ek ders, yıpranma/yenileme, ölçme-değerlendirme veya lojistik gibi başka giderler mi dahildir belli değildir. Ayrıca tek seferlik kurulum gideri ('bir kez 18.000 TL', 'dört yıl kullanılacağı') ile yıllık gider ('bir öğretim yılı için toplam maliyeti') birbirine karıştırılmıştır; 2., 3. ve 4. yıllarda ek bütçe gerekip gerekmeyeceği ile deneme grubundaki kitaplığı zaten hazır 6 okulun 40 okula dahil olup olmadığı da belirsizdir. Bu durum, bütçe sorumlularının ödenecek paranın ne için olduğunu görmesini engellemekte ve görev tanımındaki başarısızlık ölçütünü doğrudan tetiklemektedir.",
+      "suggestion": "5. bölüme kalem kalem ayrıştırılmış bir Markdown bütçe tablosu ekleyin: (1) Birim maliyetin okul başına mı yoksa 4. sınıf şubesi başına mı olduğunu ve 40 okulda toplam kaç şube/öğrenci bulunduğunu (deneme okullarının hariç mi dahil mi olduğunu) netleştirin. (2) 1.584.000 TL'yi oluşturan tüm kalemleri (kitaplık/kitap alımı, varsa öğretmen ek dersi, kitap yenileme, basım/ölçme vb.) ayrı satırlarda gösterip toplama ulaşın. (3) İlk yıl nakit gereksinimi ile 2–4. yıllardaki yıllık işletme giderini, 4 yıllık toplam maliyeti ve yıllıklaştırılmış öğrenci/okul başı maliyeti ayrı ayrı belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "4. Değerlendirme",
+      "quote": "Bulgular, okuma saatinin okuduğunu anlama puanını her okulda artırdığını kanıtlıyor. Program 40 okula yayıldığında aynı kazanç elde edilecektir; ek bir ölçüme gerek yoktur.",
+      "problem": "Bu iki cümle üç açıdan verinin taşıyamayacağı kadar kesin iddialar kurmakta ve kurulun sonucu olduğundan güçlü sanmasına yol açmaktadır: (1) Karşılaştırma grubunun örtük ortalama artışı 2,9 puan (4,5 − 1,6) iken deneme okullarından F okulu yalnızca 1,9 puan artmıştır; yani programın her okulda net kazanç sağladığı doğru değildir. Okul atama yöntemi, %20'ye %10'luk dengesiz öğrenci kaybı ve istatistiksel belirsizlik açıklanmadan 'kanıtlıyor' demek de nedensel kanıt gücünü abartır. (2) Tek bir ilçedeki 6 deneme okulunda ve tek dönemlik (14 hafta) uygulamada elde edilen sonucun, il genelindeki 40 okulda tüm öğretim yılı boyunca aynı kazancı vereceği garanti edilemez; üstelik 6 okul arasında bile 4,2 puanlık büyük bir açıklık vardır. (3) Okullar arası yüksek değişkenlik, F okulundaki düşük performans ve 1,58 milyon TL'lik harcama göz önüne alındığında 'ek bir ölçüme gerek yoktur' önerisi kurulun kamu kaynağının etkisini izlemesini engeller.",
+      "suggestion": "Kesinlik bildiren ifadeleri ('kanıtlıyor', 'elde edilecektir', 'gerek yoktur') kaldırın. Sonuçların tek ilçedeki 6 deneme okuluna ve tek döneme dayandığını, okullar arasında belirgin farklılıklar görüldüğünü (F okulunun karşılaştırma ortalamasının altında kaldığını) ve 40 okula yayılımda aynı etkinin garanti olmadığını açıkça yazın. Yayılma kararı verilirse en azından seçilecek bir okul örnekleminde uygulama takibi ve yıl sonu izleme ölçümü yapılmasını önerin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "3. Sonuçlar",
+      "quote": "Artış altı okulun hepsinde 4 puanın üzerindedir.",
+      "problem": "Hemen üstündeki okul tablosunda F okulunun ortalama artışı 1,9 puan olarak verilmektedir. Altı okulun ortalaması ((6,1 + 5,2 + 4,9 + 4,6 + 4,3 + 1,9) / 6 = 4,5) ve bir sonraki cümledeki en yüksek–en düşük farkı (6,1 − 1,9 = 4,2) tablodaki 1,9 değerinin esas alındığını doğrulamaktadır. Dolayısıyla artış altı okulun hepsinde değil yalnızca beşinde 4 puanın üzerindedir; F okulu ise karşılaştırma grubunun örtük ortalama artışının (2,9 puan) dahi 1,0 puan altındadır. Bu olgusal çelişki kurulun programın her okulda güçlü sonuç verdiğini sanmasına yol açar.",
+      "suggestion": "Cümleyi 'Artış altı okulun beşinde 4 puanın üzerindedir; F okulunda ise 1,9 puanla sınırlı kalmış ve karşılaştırma grubunun ortalama artışının (2,9 puan) altında gerçekleşmiştir.' şeklinde düzeltin. F okulunda artışın neden düşük kaldığına (ör. uygulama aksaklıkları, geç kalma veya devamsızlık) ilişkin mevcut bulguları ve mümkünse karşılaştırma okullarının okul bazlı artışlarını da ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "3. Sonuçlar",
+      "quote": "Yeterli düzeye ulaşan öğrencilerin oranı deneme grubunda %54'ten %66'ya çıktı; yani yeterli öğrenci sayısı %12 arttı.",
+      "problem": "Bu cümlede hem hesaplama hatası hem de eksik karşılaştırma nedeniyle yanıltıcı bir sunum vardır: (1) %54'ten %66'ya yükseliş '%12 artış' değil, oranda '12 yüzde puan' artıştır. Aynı öğrenci sayısı üzerinden bakıldığında (ör. 288 öğrenci: ~156'dan ~190'a) yeterli öğrenci sayısındaki göreli artış yaklaşık %22,2'dir ((66 − 54) / 54). (2) Eğer %54 ilk teste giren 360 öğrenciye (~194 öğrenci), %66 ise son teste giren 288 öğrenciye (~190 öğrenci) göre hesaplandıysa, yeterli öğrenci sayısı artmamış, aksine hafifçe azalmıştır. (3) Karşılaştırma grubunun eylül ve aralık 'yeterli düzey' oranları hiç verilmemiştir; o grupta da ortalama puan 2,9 puan arttığına göre yeterli düzey oranı muhtemelen yükselmiştir. Yalnızca deneme grubundaki artışı vermek program etkisini olduğundan güçlü gösterir.",
+      "suggestion": "'yani yeterli öğrenci sayısı %12 arttı' ifadesini kaldırın. Hesabı yalnızca her iki teste giren eşleştirilmiş öğrenciler üzerinden yaparak hem deneme hem karşılaştırma grubunun eylül ve aralık 'yeterli düzey' oranlarını (ve öğrenci sayılarını) birlikte verin; iki grup arasındaki kazanım farkını 'yüzde puan' olarak ifade edin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "3. Sonuçlar",
+      "quote": "| Son teste giren öğrenci | 288 | 324 |\n| İlk test ortalaması | 21,4 | 21,2 |",
+      "problem": "2. bölüme göre her gruptan 360 öğrenci ilk teste girmişken, son teste deneme grubunda 288 (%20 kayıp, 72 öğrenci), karşılaştırma grubunda ise 324 (%10 kayıp, 36 öğrenci) öğrenci girmiştir. Deneme grubundaki öğrenci kaybı karşılaştırma grubunun tam iki katıdır ve raporda buna hiçbir açıklama getirilmemiştir (üstelik deneme okullarının her birinde tam 48 öğrencinin son teste girmesi, bunun devamsızlıktan mı yoksa örnekleme/eleme yapılmasından mı kaynaklandığını belirsiz bırakır). Ayrıca ilk test ortalamalarının (21,4 ve 21,2) 360 öğrencinin tamamına mı yoksa yalnızca son teste de giren 288 ve 324 öğrenciye mi ait olduğu belirtilmemiştir. İlk test ortalaması 360 öğrenciye aitse ve deneme grubunda görece düşük puanlı ya da sık devamsız öğrenciler son teste girmediyse, 4,5 puanlık artış ve 1,6 puanlık net fark program etkisinden değil bu ayrışmadan doğmuş olabilir.",
+      "suggestion": "İlk test ortalamalarının ve puan artışlarının yalnızca her iki teste de giren eşleştirilmiş öğrenciler (288 ve 324) üzerinden mi hesaplandığını açıkça yazın ve değilse hesabı eşleştirilmiş öğrencilerle yenileyin. Deneme grubundaki %20'lik ve karşılaştırma grubundaki %10'luk kaybın nedenlerini (devamsızlık, nakil, her okulda tam 48 öğrenci olmasının sebebi vb.) açıklayın; son teste girmeyen öğrencilerin ilk test ortalamalarının kalanlardan farklı olup olmadığını raporlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "2. Yöntem",
+      "quote": "Testte 30 çoktan seçmeli, 10 açık uçlu soru vardır.",
+      "problem": "Testin toplam kaç puan üzerinden puanlandığı (ör. 40, 50 veya 100 tam puan mı), soru türlerinin puan ağırlığı ve 3. bölümde geçen 'yeterli düzey' için kesme puanı raporda hiç verilmemiştir. Tavan puan bilinmeden 21,4 başlangıç ortalamasının, 4,5 puanlık artışın ve programa bağlanan 1,6 puanlık net farkın büyük mü yoksa ihmal edilebilir mi olduğu anlaşılamaz (ör. 40 puan üzerinden 1,6 puan ile 100 puan üzerinden 1,6 puan kurul için tamamen farklı anlamlara gelir). Buna ek olarak 10 açık uçlu sorunun kim tarafından ve öğrencinin hangi grupta olduğu bilinmeden (kör değerlendirme ile) puanlanıp puanlanmadığı açıklanmadığından, 1,6 puanlık farkta puanlayıcı yanlılığı olup olmadığı değerlendirilememektedir.",
+      "suggestion": "Testin tam puanını, çoktan seçmeli ve açık uçlu soruların puan ağırlığını ve 'yeterli düzey' eşik puanını 2. bölümde belirtin. 1,6 puanlık net kazancın büyüklüğünü istatistik eğitimi olmayan okur için somutlaştırın (ör. tam puanın yüzde kaçına veya yaklaşık kaç ek doğru soruya karşılık geldiği). Ayrıca iki eş test biçiminin uygulama sırasını ve 10 açık uçlu sorunun grup bilgisi gizlenerek ortak bir puanlama anahtarıyla değerlendirilip değerlendirilmediğini ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "2. Yöntem",
+      "quote": "On iki okulun altısı deneme, altısı karşılaştırma grubundadır.",
+      "problem": "Görev tanımına göre kurul üyeleri istatistik eğitimi almamıştır ancak bir sonucun ne kadar güvenilir olduğunu sorarlar ve denemeyi yapanlarla konuşma olanakları yoktur. Raporda sonucun güvenilirliğini değerlendirmek için gereken iki temel bilgi eksiktir: (1) 12 okulun ilçedeki okullar arasından nasıl seçildiği ve 6'şarlık deneme–karşılaştırma gruplarına nasıl atandığı (rastgele atama mı, yoksa istekli/gönüllü okullar mı) ile iki grubun başlangıç özelliklerinin (sınıf mevcudu, sosyoekonomik yapı vb.) benzer olup olmadığı belirtilmemiştir; gönüllü seçimi varsa 1,6 puanlık fark programdan değil okul motivasyonundan kaynaklanabilir. (2) Uygulama grup başına yalnızca 6 okul düzeyinde yürütülmüş ve deneme okullarında artışlar 1,9 ile 6,1 puan arasında geniş biçimde dağılmıştır; buna rağmen 1,6 puanlık farkın rastlantısal dalgalanma olabilme olasılığına veya tahmin belirsizliğine dair sade dilli hiçbir bilgi verilmemiştir.",
+      "suggestion": "2. bölümde 12 okulun seçim ölçütünü, deneme ve karşılaştırma gruplarına atama yöntemini (rastgele, eşleştirilmiş veya gönüllü) ve iki grubun başlangıç benzerliğini açıklayın. 3. bölümde ise teknik istatistik terimlerine boğmadan, okul düzeyindeki 6'ya 6 örneklem büyüklüğü ve okullar arası yayılım göz önüne alındığında 1,6 puanlık tahminin güven aralığını / belirsizlik payını (ör. 'gerçek fark büyük olasılıkla X ile Y puan arasındadır; okul sayısı az olduğu için belirsizlik payı geniştir/dardır') açıkça paylaşın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "1. Program",
+      "quote": "Program 14 Eylül–18 Aralık 2026 arasında, haftada 5 gün, 16 hafta sürdü. Bu, tatil ve etkinlik günleri düşülmeden öğrenci başına en çok 1.400 dakika, yani yaklaşık 23 saat okuma eder.",
+      "problem": "14 Eylül 2026 (Pazartesi) ile 18 Aralık 2026 (Cuma) arasındaki süre 16 hafta değil, tam 14 haftadır (70 okul günü). Hemen ardından verilen dakika hesabı da 14 haftaya göre yapılmıştır: 14 hafta × 5 gün × 20 dakika = 1.400 dakika (23,3 saat). Süre gerçekten 16 hafta olsaydı toplam 1.600 dakika (26,7 saat) ederdi. Ayrıca tatil ve etkinlik günleri düşülmeden yalnızca kuramsal üst sınır verildiği için, öğrencilerin fiilen ortalama kaç gün/saat okuma yaptığı da görülmemektedir.",
+      "suggestion": "'16 hafta' ifadesini tarih aralığı ve 1.400 dakika hesabıyla tutarlı olacak şekilde '14 hafta' olarak düzeltin (uygulama gerçekten 16 hafta sürdüyse tarih aralığını ve dakika/saat toplamını buna göre güncelleyin). Mümkünse resmi tatil, ara tatil ve okul etkinlikleri düşüldükten sonra fiilen gerçekleşen ortalama okuma günü/süresini de ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "3. Sonuçlar",
+      "quote": "Deneme grubunun ortalaması aralıkta 25,9'a çıktı: 4,5 puanlık artış. İki grubun artışı arasındaki fark 1,6 puandır; programa bağlanabilecek kazanç budur.",
+      "problem": "3. bölümdeki özet tablo ve metin, karşılaştırma grubunun aralık son test ortalamasını (24,1) ve kendi ortalama artışını (2,9 puan) açıkça göstermemekte, okuru çıkarma işlemi yapmaya bırakmaktadır. Deneme grubunun 4,5 puanlık toplam artışı öne çıkarılırken karşılaştırma grubunun okuma saati olmadan da 2,9 puan ilerlediğinin görünür kılınmaması, kurulun program etkisini olduğundan büyük algılamasına zemin hazırlar.",
+      "suggestion": "3. bölümdeki Markdown tablosuna her iki grup için 'İlk teste giren öğrenci', 'Son teste giren öğrenci (ve kayıp oranı)', 'İlk test ortalaması', 'Son test ortalaması', 'Ortalama artış' ve 'Yeterli düzey oranı (Eylül / Aralık)' satırlarını ekleyerek 25,9 (+4,5) ile 24,1 (+2,9) değerlerini ve +1,6 puanlık net farkı doğrudan yan yana gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "6. Öneri",
+      "quote": "Programın 40 okula yayılması ve kitap alımlarının 30 Haziran 2027 Çarşamba gününe kadar tamamlanması önerilir. Kurul uygun görürse uygulama 13 Eylül 2027 Pazartesi günü başlar.",
+      "problem": "Denemeyi yapanlarla görüşemeyecek eğitim yöneticilerinin karar verebilmesi için gereken üç temel uygulama detayı öneride eksiktir: (1) 40 okula yayılımın denemedeki gibi yalnızca 4. sınıfları mı, yoksa tüm ilkokul sınıflarını mı kapsayacağı belirtilmemiştir. (2) 1. bölümde 'ilk dersten önce 20 dakika', 2. bölümde ise karşılaştırma okullarında 'ilk ders her zamanki saatte başladı' dendiğinden, deneme okullarında okulun 20 dakika erken mi açıldığı yoksa ilk dersin 20 dakika geç başlayıp çıkış saatinin mi uzadığı belirsizdir (servis düzeni ve öğretmen çalışma saati açısından kritik). (3) 3. bölümde öğretmenlerin en sık bildirdiği güçlük olan geç gelen öğrencilerin okumayı bölmesi ve altı öğretmenden ikisinin süreyi 15 dakikaya indirme önerisi, 40 okula yayılma tasarımında hiç ele alınmamıştır.",
+      "suggestion": "6. bölümde (veya 1. bölümle bağlantılı olarak) 40 okuldaki hedef sınıf düzeyini, 20 dakikalık okuma süresinin okulun günlük ders çizelgesine tam olarak nasıl yerleştirileceğini (giriş/çıkış saatine etkisini) ve geç gelen öğrencilerin okumayı bölmesini önleyecek somut önlemi (ör. sürenin ilk dersin başına alınması veya 15–20 dakika tercihi) açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "3. Sonuçlar",
+      "quote": "Altı öğretmenden dördü süreyi yeterli buldu, ikisi 15 dakikaya indirilmesini önerdi.",
+      "problem": "Deneme grubundaki 6 okulda ilk teste 360 öğrenci (okul başına ortalama 60 dördüncü sınıf öğrencisi) girdiğine göre okullarda birden fazla 4. sınıf şubesi ve öğretmeni bulunması beklenir. Buna karşın görüşmelerin yalnızca 'altı öğretmen' üzerinden aktarılması, denemede toplam kaç öğretmenin görev aldığını ve bu 6 öğretmenin tüm öğretmenler mi yoksa her okuldan seçilen birer temsilci mi olduğunu belirsiz bırakmaktadır.",
+      "suggestion": "Deneme okullarında programa katılan toplam 4. sınıf şube ve öğretmen sayısını yazın; görüşülen 6 öğretmenin nasıl seçildiğini (ör. her okuldan bir öğretmen) bir cümleyle belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

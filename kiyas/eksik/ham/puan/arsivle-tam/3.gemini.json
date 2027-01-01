@@ -1,0 +1,312 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "kimi",
+    "C": "ollama",
+    "D": "gemini",
+    "E": "codex"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Örnekte /etc yedeklenirken kurulum ve cron'un hangi kullanıcıyla yürütüleceği ile W1 uyarısının çözümü belirtilmemiştir."
+    },
+    {
+      "id": "A-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Uyarı betiği yalnızca çıkış kodu 2'yi denetlediğinden eksik arşiv (1) ve komut/süreç hataları (126, 127, 137) sessizce geçer."
+    },
+    {
+      "id": "A-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eski sunucu dağıtımlarında Python 3.11+ edinme yolu ve Debian/Ubuntu'daki python3-venv gereksinimi açıklanmamıştır."
+    },
+    {
+      "id": "A-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Elle çalıştırma için ARSIVLE_PAROLA'yı dışa aktaran komut verilmediğinden komutları sırayla kopyalayan okur E3 hatası alır."
+    },
+    {
+      "id": "A-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kaynak sunucunun tamamen kaybedildiği felaket senaryosunda yeni bir sunucudan geri yükleme adımları metinde yer almıyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "E-posta betiğinin yolu, çalıştırma izni, crontab güncellemesi ve mail/posta aktarımı ön koşulları eksik bırakılmıştır."
+    },
+    {
+      "id": "A-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Cron ortamında ssh-agent bulunmadığından SSH anahtarının parolasız olması gerektiği belirtilmemiş ve bu durum gece E5 hatasına yol açabilir."
+    },
+    {
+      "id": "A-8",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Zorunlu arsivle hazirla adımı hemen bir önceki cümlede açıkça verildiği için kod bloğuna alınması sunum tercihidir."
+    },
+    {
+      "id": "A-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yeni kurulumda ~/.config/arsivle klasörünün oluşturulması adımı eksik olduğundan ayar dosyasını kaydetme aşamasında takılma yaşanabilir."
+    },
+    {
+      "id": "A-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aynı gün birden fazla arşiv alındığında üstüne yazma ya da geri yüklemede hangisinin seçileceği belirsizdir."
+    },
+    {
+      "id": "A-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yeni arşiv başarısız olduğunda süresi dolan eski arşivlerin silinip silinmediği yazılmadığından olası bir veri kaybı durumu belirsiz kalır."
+    },
+    {
+      "id": "A-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geri yüklemede dosya sahipliği ve izinlerinin korunup korunmadığı ile root gereksinimi belirtilmemiştir."
+    },
+    {
+      "id": "B-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dosyasını oluşturmadan önce ~/.config/arsivle dizinini oluşturma adımı metinde eksiktir."
+    },
+    {
+      "id": "B-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Zamanlama bölümündeki crontab örneğinde zorunlu ARSIVLE_PAROLA tanımı yer almadığından örneği kopyalayan okurun görevi E3 ile durur."
+    },
+    {
+      "id": "B-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Örnek /etc dizinini içerdiği hâlde çalıştırma kullanıcısı ve okuma yetkisi ön koşulu açıklanmamıştır."
+    },
+    {
+      "id": "B-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Uyarı betiği çıkış kodu 1 durumunda e-posta göndermediğinden okunamayan dosyalar nedeniyle oluşan eksik yedekler fark edilmez."
+    },
+    {
+      "id": "B-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "E-posta bildirimi için sunucuda mail istemcisi ve giden posta yapılandırması gerektiği belirtilmemiştir."
+    },
+    {
+      "id": "C-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parolanın sunucu dışında saklanması zaten vurgulanmış olup bunun için araç önermek sistem yöneticisi için zorunlu değildir."
+    },
+    {
+      "id": "C-2",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geri yükleme komutunda örnek tarih olarak gelecek bir tarihin kullanılması yalnızca üslup tercihidir."
+    },
+    {
+      "id": "C-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Hedef okur zaten SSH kullanan sistem yöneticileri olduğundan adım adım temel SSH rehberliği istenmesi ayrıntı tercihi ve önerisi muğlaktır."
+    },
+    {
+      "id": "D-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Zamanlama örneğinde ARSIVLE_PAROLA satırı ve crontab sözdizimi kuralları verilmediği için gece yedeği sessizce E3 ile başarısız olabilir."
+    },
+    {
+      "id": "D-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betik yalnızca çıkış kodu 2'yi kontrol ettiğinden eksik arşiv (1) ve çalışma zamanı hataları (126, 127, 137) bildirilmez."
+    },
+    {
+      "id": "D-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Etkileşimli kabukta ARSIVLE_PAROLA'yı dışa aktaran komut verilmediği için Kullanım bloğu doğrudan çalıştırıldığında E3 hatası alınır."
+    },
+    {
+      "id": "D-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Normal kullanıcı kurulumu ile /etc yedeklemesi ve /srv/geri yolu arasında yetki tutarsızlığı vardır ve W1 satırı çözüm sunmaz."
+    },
+    {
+      "id": "D-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geri yükleme bölümünde oturumda parola tanımlama ve sunucu kaybı sonrası yeni makineden kurtarma adımları eksiktir."
+    },
+    {
+      "id": "D-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eski sunucu dağıtımlarında Python 3.11+ kurulumu ve Debian/Ubuntu'da python3-venv paketi gereksinimi metinde yoktur."
+    },
+    {
+      "id": "D-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parolalı SSH anahtarlarının cron ortamında ssh-agent olmadan E5 hatası vereceği ve bunu gizleyen etkileşimli sınama sorunu belirtilmemiştir."
+    },
+    {
+      "id": "D-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Uyarı betiğinin dosya yolu, çalıştırma izni, crontab değişikliği ve mail/MTA ön koşulları yazılmamıştır."
+    },
+    {
+      "id": "D-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Şifreleme parolası değiştirildiğinde eski arşivleri açmak için önceki parolanın da saklanması gerektiği belirtilmemiştir."
+    },
+    {
+      "id": "D-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hedef sunucuda /yedek üst dizininin yazılabilir olması ve SHA-256 için SSH komut çalıştırma yetkisi gerektiği açıklanmamıştır."
+    },
+    {
+      "id": "D-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aynı gün içinde arsivle al birden fazla çalıştırıldığında önceki arşivin üstüne yazılıp yazılmadığı belirtilmemiştir."
+    },
+    {
+      "id": "D-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dosyasını kaydetmeden önce ~/.config/arsivle klasörünün oluşturulması adımı eksiktir."
+    },
+    {
+      "id": "E-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betik yalnızca çıkış kodu 2'de uyarı verdiğinden eksik arşiv (1) ve başlatma hataları (126, 127) gözden kaçar."
+    },
+    {
+      "id": "E-2",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Üzerine yazma uyarısı hemen alt cümlede verilmiş ve örnek tarih standart olduğundan bu daha çok sıralama ve örnek tercihidir."
+    },
+    {
+      "id": "E-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çalıştırma kullanıcısı, /etc okuma izinleri ve hedef sunucudaki /yedek yazma yetkisi ön koşulları belirtilmemiştir."
+    },
+    {
+      "id": "E-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Elle çalıştırmada export örneği, zamanlama bloğunda parola tanımı ve geri yüklemede parola gereksinimi eksik bırakılmıştır."
+    },
+    {
+      "id": "E-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "E5 sorun giderme satırı yalnızca anahtar eklenmemesini anıp anahtar parolası ve cron'da ssh-agent eksikliğini kapsamıyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İlk çalıştırma bloğunda arsivle listele hemen ardından çalıştığı için arsivle al'ın eksik arşiv (1) çıkış kodunu gizleyebilir."
+    },
+    {
+      "id": "E-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Uyarı betiğinin konumu, izinleri, yeni crontab satırı ve mail/posta yapılandırması ön koşulları eksiktir."
+    },
+    {
+      "id": "E-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eski dağıtımlarda Python 3.11 kurulumu, ayrı venv paketi ve sürüm belirterek sanal ortam oluşturma adımı eksik bırakılmıştır."
+    },
+    {
+      "id": "E-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aynı gün içinde birden çok kez yedek alındığında aracın nasıl davrandığı ve geri yüklemede hangisini seçtiği yazılmamıştır."
+    },
+    {
+      "id": "E-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yeni kurulumda ~/.config/arsivle üst dizinini oluşturma adımı metinde yer almıyor."
+    },
+    {
+      "id": "E-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Boyut hesabının yaklaşık olduğu ve verinin büyüyebileceği sistem yöneticileri için açıktır; bu bir anlatım inceliğidir."
+    }
+  ]
+}

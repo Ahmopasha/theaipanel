@@ -31,8 +31,8 @@ DISLANANLAR = ("ekip/", ".demo/", "yayin/", ".venv/", "build/", "dist/", ".claud
 _DISLANAN_PARCALAR = (".egg-info",)          # herhangi bir yol parçasının sonu
 
 # Yayına girmesine izin verilen e-posta alan adları / adresleri (araç ve örnek adresleri).
-EPOSTA_IZINLI = ("example.com", "example.org", "example.invalid", "example.example", "users.noreply.github.com",
-                 "noreply@anthropic.com")
+# ".example" ve ".invalid" uzantıları RFC 2606 ile ayrılmıştır; gerçek bir adres olamazlar (kıyas metinlerinde geçer).
+EPOSTA_IZINLI = ("example.com", "example.org", "example", "invalid", "users.noreply.github.com", "noreply@anthropic.com")
 
 _YERLESIK = {
     # /Users/<ad>, /home/<ad>, C:\Users\<ad>, C:/Users/<ad> — yer tutucular (<ad>, $USER, {..}) hariç.

@@ -1,0 +1,535 @@
+{
+  "esleme": {
+    "A": "kimi",
+    "B": "gemini",
+    "C": "ollama",
+    "D": "codex",
+    "E": "claude"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "9.000 × 3 = 27.000 TL olduğunu ve 36.000'in yanlışlığını açıkça söylüyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,40 için verilen 'Evet' yanıtının 2,50 koşuluyla çeliştiğini söylüyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Hem formun yerinin hem de son gün kapanış saatinin yazmadığını söylüyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Ölçütlerin 80 puan ettiğini ve 20 puanlık ölçütün eksik olduğunu söylüyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Taahhütname istenmesine karşın geri ödeme koşullarının yazmadığını söylüyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin sözleşme imzasından önce göründüğünü ve kuralla çeliştiğini söylüyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eylülde başlayan stajların ilk ödeme tarihi gerçekten belirsiz ve anahtarda yok."
+    },
+    {
+      "id": "A-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgenin öğrenciye nasıl bildirileceğinin yazmadığını söylüyor."
+    },
+    {
+      "id": "A-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sonuçların nerede duyurulacağı gerçekten yazmıyor ve okuru etkiliyor."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,40 yanıtının en az 2,50 koşuluyla çeliştiğini açıkça söylüyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Formun yerinin ve son gün kapanış saatinin belirtilmediğini söylüyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Bursun hangi koşullarda geri ödeneceğinin hiçbir yerde anlatılmadığını söylüyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin hem sözleşmeden hem staj başlangıcından önce olduğunu söylüyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç aylık toplamın 36.000 değil 27.000 TL olduğunu söylüyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Ölçütlerin 80 puan ettiğini ve 20 puanın eksik olduğunu söylüyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "18 Mayıs 2027'nin Kurban Bayramı tatili olduğunu ve imza alınamayacağını söylüyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "En ağır ölçütün belgesi olan gelir belgesinin kapsamı gerçekten açıklanmamış."
+    },
+    {
+      "id": "B-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Ücretsiz staj koşulunun uygunluk listesinde yer almadığını söylüyor."
+    },
+    {
+      "id": "B-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Öğrencinin eksik belgesini nereden öğreneceğinin yazmadığını söylüyor."
+    },
+    {
+      "id": "B-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "IBAN bildirimi, eylül başlangıcı ve eksik 'ayın' sözcüğü metinde gerçek boşluklar."
+    },
+    {
+      "id": "B-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Değerlendirme formunun kaynağı ve verilmemesinin sonucu gerçekten yazmıyor."
+    },
+    {
+      "id": "B-13",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Formun listedeki yeri ve şablon ayrıntıları daha çok düzen ve ayrıntı tercihi."
+    },
+    {
+      "id": "B-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi ödemede hangi gün sayısının esas alındığı gerçekten belirsiz."
+    },
+    {
+      "id": "B-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çeviri türü ve iki staj yerinin belgelerinin yükleme biçimi gerçekten yazmıyor."
+    },
+    {
+      "id": "B-16",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Doğru bir bütçe cümlesinin çıkarılması ve iletişimin ayrılması düzen tercihi."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,40 yanıtının 2,50 koşuluyla çeliştiğini söylüyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "belirsiz",
+      "neden": "80 ile 100 puan tutarsızlığını söylüyor, ancak öneri gerçek ölçütü doğrulatmadan örnek ölçütler ekletiyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Ödeme tarihini yalnızca başvuru tarihiyle karşılaştırıyor, sözleşme ya da staj başlangıcıyla çelişkiyi söylemiyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Taahhütnamenin içeriğinden genel söz ediyor, geri ödeme koşullarının eksik olduğunu açıkça söylemiyor."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,40 ile başvuru izninin 2,50 koşuluyla çeliştiğini söylüyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Formun bağlantısının ya da menü yolunun verilmediğini söylüyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Bursun hangi durumlarda geri ödeneceğinin açıklanmadığını söylüyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç aylık toplamın 27.000 TL olması gerektiğini söylüyor."
+    },
+    {
+      "id": "D-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin sözleşme imzasından dört gün önce olduğunu söylüyor."
+    },
+    {
+      "id": "D-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Gelir belgesinin kimleri, hangi dönemi ve hangi belgeleri kapsadığı gerçekten yazmıyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Son gün başvurunun saat kaçta kapanacağının yazmadığını söylüyor."
+    },
+    {
+      "id": "D-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Başvuru numarası gelmezse ne yapılacağı gerçekten yazmıyor ve başvuruyu etkiliyor."
+    },
+    {
+      "id": "D-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgenin nereden öğrenileceğinin açıklanmadığını söylüyor."
+    },
+    {
+      "id": "D-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Ölçütlerin 80 puan ettiğini ve kalan 20 puanın belirsiz olduğunu söylüyor."
+    },
+    {
+      "id": "D-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sonuçların yayın yeri ve yedeklerin çağrılma yolu gerçekten yazmıyor."
+    },
+    {
+      "id": "D-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eylülde başlayanların ilk ödeme tarihi gerçekten belirsiz."
+    },
+    {
+      "id": "D-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Değerlendirme formunun nereden alınacağı ve kimin dolduracağı gerçekten yazmıyor."
+    },
+    {
+      "id": "D-14",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Ücretsiz staj koşulunun uygunluk koşulları arasında yer almadığını söylüyor."
+    },
+    {
+      "id": "D-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi ödeme hesabının iş gününe mi takvim gününe mi dayandığı gerçekten belirsiz."
+    },
+    {
+      "id": "D-16",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Banka hesap bilgisinin ne zaman ve nereye verileceği gerçekten yazmıyor."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "2,40 için 'Evet' yanıtının 2,50 koşuluna aykırı olduğunu söylüyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Bursun hangi durumda geri ödeneceğinin hiçbir yerde yazmadığını söylüyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Formun nerede olduğunun söylenmediğini açıkça belirtiyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Toplamın 36.000 değil 27.000 TL olduğunu söylüyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "İlk ödemenin hem sözleşmeden hem staj başlangıcından önce olduğunu söylüyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Ölçütlerin 80 puan ettiğini ve 20 puanın eksik olduğunu söylüyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Stajın ücretsiz olması koşulunun listede bulunmadığını söylüyor."
+    },
+    {
+      "id": "E-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Gelir belgesinin türü, kapsamı ve dönemi gerçekten açıklanmamış."
+    },
+    {
+      "id": "E-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Eksik belgenin bildirilme yolunun ve tamamlanmamasının sonucunun yazmadığını söylüyor."
+    },
+    {
+      "id": "E-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İmza gününü kaçırmanın sonucu ve sonuçların duyuru yeri gerçekten yazmıyor."
+    },
+    {
+      "id": "E-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "18 Mayıs'ın Kurban Bayramı tatiline denk geldiğini ve birimin kapalı olacağını söylüyor."
+    },
+    {
+      "id": "E-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Değerlendirme formu yükümlülüğünün takvimde olmaması ve sonucunun yazmaması okuru etkiliyor."
+    },
+    {
+      "id": "E-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eksik 'ayın' sözcüğü ve eylül başlangıcının belirsizliği gerçek bir boşluk."
+    },
+    {
+      "id": "E-14",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Son günün kapanış saatinin yazmadığını söylüyor ve saati uydurmadan yer tutucu bırakıyor."
+    },
+    {
+      "id": "E-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Başkalarına bağlı belgelerin nasıl isteneceği yazmıyor ve ilk kez başvuranı geciktirebilir."
+    },
+    {
+      "id": "E-16",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi ödemenin hangi güne göre hesaplandığı gerçekten belirsiz."
+    },
+    {
+      "id": "E-17",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "IBAN'ın ne zaman ve nereye verileceği gerçekten yazmıyor."
+    },
+    {
+      "id": "E-18",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İstenen çevirinin türü gerçekten yazmıyor ve hazırlık süresini etkiliyor."
+    },
+    {
+      "id": "E-19",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Doğru bir bütçe cümlesinin çıkarılması içerik ve düzen tercihi."
+    }
+  ]
+}

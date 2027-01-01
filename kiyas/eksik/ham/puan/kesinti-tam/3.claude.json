@@ -1,0 +1,221 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "gemini",
+    "C": "codex",
+    "D": "kimi",
+    "E": "ollama"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı depodaki dosyanın 4.7.1 ile nasıl düzeleceği ve bu işin sorumlusu ile tarihi gerçekten yazmıyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20-11.50 arasında ne yapıldığı ve havuz değerinin nasıl fark edildiği metinde yok; kalite çıtasını etkiliyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "318 kişi dışındaki hata gören kullanıcılara ne olduğu yazmıyor; yönetim bunu yanıtlayamaz."
+    },
+    {
+      "id": "A-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçiye yalnızca yasak veriliyor; belirti, denetim ve zorunlu kurulum adımları metinde yok."
+    },
+    {
+      "id": "A-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geri almanın 30 Kasım'a kadar ayarları döndürmeyeceği süren bir risk olarak belirtilmiyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İncelemenin değişikliği neden kaçırdığı ve aşamalı yayının kalıcı olup olmadığı gerçekten yazmıyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Özette etki sayıları ve açık risk yok; yönetici okur bunları ilk bakışta göremiyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sayıların sonucu bağlamdan çıkarılabiliyor; yorum cümlesi eklemek yararlı ama tercihe bağlı."
+    },
+    {
+      "id": "B-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı depo ile sürümün içeriği arasındaki belirsizlik gerçek, ama doğrudan çelişki olduğu iddiası abartılı."
+    },
+    {
+      "id": "B-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Dosyanın neden hemen düzeltilmediği ve nöbetçinin uygulayacağı denetim adımları metinde yok."
+    },
+    {
+      "id": "B-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hata gören öteki kullanıcıların durumu ve yeniden başvuranların sayısı yazmıyor; başarısızlık ölçütüne dokunuyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "2 saat 50 dakika 09.25-12.15 aralığıyla tam uyuşuyor; çizelgeyle çelişki yok."
+    },
+    {
+      "id": "B-5",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "1 saat 45 dakika 10.05-11.50 aralığına uyuyor; süre bakımından çelişki iddiası yanlış."
+    },
+    {
+      "id": "B-6",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kalıcı yayın kuralı gibi haklı noktaları, 20 sınırını yetersiz sayma gibi tartışmalı isteklerle karıştırıyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "5 değerinin üretim dosyasına hangi süreç boşluğuyla girdiği ve incelemede neden görülmediği açıklanmıyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kavramların anlamı cümlenin bağlamından büyük ölçüde anlaşılıyor; ek açıklama üslup tercihine yakın."
+    },
+    {
+      "id": "B-9",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bilgi metinde var; çizelgeye taşınması yalnızca düzen tercihi."
+    },
+    {
+      "id": "C-1",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Özetteki süre hata görülen 09.25-12.15 aralığıyla doğru; saatlerin karıştırıldığı iddiası yanlış."
+    },
+    {
+      "id": "C-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı depodaki değerin 16 Kasım yayınında nasıl düzeleceği ve doğrulanacağı gerçekten açıklanmıyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bir saatlik izlemede bakılacak göstergeler ve yayını durdurma ölçütleri metinde yok."
+    },
+    {
+      "id": "C-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yeniden başvuranların sayısı ve hata gören öteki kullanıcıların sonucu yazmıyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Veritabanının ne zaman elendiği ve ekibin havuz ayarına nasıl yöneldiği metinden anlaşılmıyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Teknik olarak haklı, ama metindeki açıklama bu okur için yeterli sayılabilir."
+    },
+    {
+      "id": "C-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi kesintinin hesaba nasıl katıldığı ayrıntıdır; hedefin tutturulamadığı sonucu zaten açık."
+    },
+    {
+      "id": "D-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yayın ile ilk hatalar arasındaki 15 dakikanın nedeni gerçekten açıklanmıyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçinin havuz değerini nasıl doğrulayacağı ve sorun yinelenirse ne yapacağı yazmıyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dosyasının düzeltilmesi önlem tablosunda yok; sorumlusu ve doğrulama ölçütü belirtilmemiş."
+    },
+    {
+      "id": "E-1",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Alıntılanan cümle bağlantı havuzunu zaten açıklıyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yinelenme riski alıntılanan cümlede ve ardından gelen uyarıda açıkça yazıyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Denetimin nasıl işlediği parantez içinde zaten yazıyor; öneri aynı bilgiyi yineliyor."
+    }
+  ]
+}

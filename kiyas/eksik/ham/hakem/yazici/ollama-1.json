@@ -1,0 +1,55 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin genel olarak amacına uygun ve düzenlidir ancak kritik maliyet ve garanti hataları, kararın güvenilirliğini zedeleyebilir. Maliyet hesaplamasındaki sayısal tutarsızlık ve garanti süresi açıklamasındaki çelişki, büyük revizyon gerektirir.",
+  "strengths": [
+    "Kapsamlı ihtiyaç ve seçenek analiziyle karar süreci net şekilde sunulmuştur.",
+    "Zaman çizelgesi ve maliyet tabloları detaylı ve okunaklıdır.",
+    "Karar önerisi açıkça belirtilmiş ve nedenleriyle desteklenmiştir."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "doğruluk",
+      "location": "4. Maliyet",
+      "quote": "Üç adet B modeli | 223.200 TL",
+      "problem": "B modelinin birim fiyatı 62.000 TL olduğuna göre 3 adet için toplam maliyet 186.000 TL olmalıdır. Ancak metin 223.200 TL olarak yanlış hesaplanmıştır.",
+      "suggestion": "Maliyet hesaplamasındaki sayısal hata düzeltilmeli. 3×62.000=186.000 TL olmalıdır.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "doğruluk",
+      "location": "4. Maliyet",
+      "quote": "Üç yılın tamamında garanti geçerlidir; bu sürede onarım için ayrıca para ayrılmasına gerek yoktur.",
+      "problem": "B modelinin garanti süresi 2 yıl olarak belirtilmişken, metin 3 yıl geçerli olduğuna dair yanlış bilgi vermektedir.",
+      "suggestion": "Garanti süresi 2 yıl olduğu açıkça belirtilmeli ve 3 yıllık süre için ek maliyetlerin olabileceği vurgulanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "açıklık",
+      "location": "3. Karşılaştırma",
+      "quote": "Fiyat puanı düşük fiyata, servis puanı servisin yakınlığına göre verildi. Güvenilirlik puanı, aynı modeli kullanan dört okulla yapılan görüşmelere dayanır.",
+      "problem": "Ağırlıklı puanın nasıl hesaplandığı açıklanmamıştır. Okulların görüşmelerine dayalı güvenilirlik puanı nasıl ağırlıklandırıldığı belirsizdir.",
+      "suggestion": "Her kriterin ağırlıklandırılması ve puanlama formülü açık şekilde açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "2. Seçenekler",
+      "quote": "C modeli | ... | başka şehirde",
+      "problem": "C modelinin servis bilgisi 'başka şehirde' olarak belirtilmiş ancak bu durumun karar sürecine nasıl etki edeceği tartışılır.",
+      "suggestion": "C modelinin servis konumunun karar üzerindeki etkisi açıkça analiz edilmeli.",
+      "confidence": "dusuk",
+      "quote_verified": false
+    }
+  ]
+}

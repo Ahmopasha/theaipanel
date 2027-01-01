@@ -1,0 +1,45 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Metin kök nedeni, geri almanın neden işe yaramadığını, kullanıcı etkisini ve devam eden riski güçlü biçimde açıklıyor; sayılar ve zamanlar kendi içinde tutarlı. Bununla birlikte yayımlama ile ilk hatalar arasındaki 15 dakika açıklanmamış, nöbetçi mühendislere yönelik izleme ve müdahale talimatları somutlaştırılmamış ve yanlış ayarın kalıcı düzeltmesi önlemler tablosunda ayrıca izlenemiyor.",
+  "strengths": [
+    "Zaman çizelgesi, teknik neden ve etki bölümleri birbirini destekliyor; kesinti süresi, kullanıcı oranı ve erişilebilirlik hesabı tutarlı.",
+    "Sürüm geri alındığı hâlde kesintinin neden sürdüğü, ayar dosyasının ayrı bir depoda tutulması üzerinden anlaşılır biçimde açıklanıyor.",
+    "Kaybolan başvuruların sayısı, kullanıcılarla iletişim ve başvuru süresinin uzatılması gibi yönetimin ihtiyaç duyacağı bilgiler açıkça veriliyor.",
+    "Yanlış ayar dosyasının hâlâ düzeltilmemiş olmasından doğan risk gizlenmiyor; geçici yayın ve yeniden kurulum yasağı ile kalıcı önlemlerin sorumluları ve tarihleri belirtiliyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Zaman çizelgesi",
+      "quote": "| 09.10 | 4.7 sürümü beş sunucunun hepsine yayımlandı |",
+      "problem": "İlk hataların 09.25'te görüldüğü belirtilmesine rağmen yayımlama ile hataların başlaması arasındaki 15 dakikanın nedeni açıklanmıyor. Metin alarmın neden 15 dakika geciktiğini açıklasa da ayar 5'e düştüğü hâlde kullanıcı hatalarının neden hemen başlamadığı belirsiz kalıyor; bu, olayın başlangıcındaki nedensel zincirde boşluk oluşturuyor.",
+      "suggestion": "Doğrulanmış bilgi varsa bu 15 dakikanın nedenini zaman çizelgesi veya neden bölümüne ekleyin; örneğin etkinin kademeli oluşup oluşmadığını ve ayarın ne zaman devreye girdiğini açıklayın. Neden bilinmiyorsa bunun açıklanamayan bir zaman aralığı olduğunu açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Şu anki durum",
+      "quote": "4.7.1 çıkana kadar yayın yapmayın, sunucu yeniden kurmayın.",
+      "problem": "Geçici risk ve iki yasak açık olsa da nöbetçi mühendisin hangi göstergeleri ne zaman denetleyeceği, havuzun yeniden 5'e düştüğünü nasıl doğrulayacağı ve hatalar yeniden başlarsa ya da yeniden kurulum kaçınılmaz olursa ne yapacağı yazılmıyor. Sürüm geri almanın çözüm olmadığı raporun başka yerinde anlatılıyor, ancak bu bilgi doğrudan uygulanabilir bir nöbet talimatına dönüştürülmüyor.",
+      "suggestion": "Kısa bir 'Nöbetçi mühendis için geçici talimat' bölümü ekleyin. Burada izlenecek hata alarmı ile her sunucudaki beklenen havuz değerini, kontrol zamanını, değer 5 görülürse uygulanacak güvenli düzeltme ve eskalasyon adımlarını ve zorunlu yeniden kurulumda izlenecek yolu belirtin; yalnızca sürümü geri almanın ayarı düzeltmeyeceğini bu bölümde de vurgulayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "Yapı ve eksiksizlik",
+      "location": "Şu anki durum ve Alınacak önlemler",
+      "quote": "Ayar deposundaki dosya henüz düzeltilmedi: bir sunucu yeniden kurulursa ya da yeni sürüm yayımlanırsa havuz yine 5'e düşer.",
+      "problem": "Açık riski doğrudan ortadan kaldıracak ayar dosyası düzeltmesi önlemler tablosunda yer almıyor; yalnızca sonraki paragrafta 4.7.1'in düzeltilmiş dosyayı içereceği belirtiliyor. Bu nedenle düzeltmenin sorumlusu ve yayımlandığında doğru değerin uygulandığının nasıl doğrulanacağı diğer önlemler kadar görünür değil.",
+      "suggestion": "Yanlış ayar değerinin düzeltilmesini tabloya ayrı bir satır olarak ekleyin; sorumlu ekibi, tamamlanma tarihini ve 4.7.1 yayımlandığında beş sunucunun tamamında havuz değerinin 50 olduğunu doğrulama ölçütünü belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

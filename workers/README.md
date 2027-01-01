@@ -26,7 +26,7 @@ veri koruma, kullanım kaydı, MCP sunucusu) kullanır.
 pipx install theaiworkers
 ```
 
-theaipanel 0.12.2 ya da daha yenisi gerekir; birlikte kurulur. Güncellemek için `theaiworkers update` (ya da
+theaipanel 0.14.0 ya da daha yenisi gerekir; birlikte kurulur. Güncellemek için `theaiworkers update` (ya da
 `theaipanel update`; ikisi aynı işi yapar): iki paketi, eklentileri ve `integrate` kopyalarını birlikte günceller. İki paketin uyumunu panelin çekirdek sürümü (`CEKIRDEK_SURUMU`) belirler: uyumsuz bir panelle `theaiworkers` açılışta durur ve ikisini birlikte güncellemenizi söyler.
 
 Beceri Agensi'de de ücretsiz listeleniyor: [TheAIWorkers: Multi-Model Code Team](https://www.agensi.io/skills/theaiworkers-multi-model-code-team) (program ayrıca kurulur).

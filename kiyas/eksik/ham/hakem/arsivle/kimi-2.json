@@ -1,0 +1,111 @@
+{
+  "verdict": "ret",
+  "summary": "README; veritabanı sınırlarını, çıkış kodlarını ve geri yükleme yol eşlemesini iyi açıklıyor. Ancak bu hâliyle temel iş akışı güvenle uygulanamıyor: ayar anahtarları tutarsız, şifreleme parolasının tanımlanması ve saklanması belgelenmemiş, ilk hazırlık adımı atlanmış ve cron satırı geçersiz. Ayrıca hata bildirimi yanlış çıkış kodunu izliyor ve disk alanı hesabı hatalı. Bunlar okurun yedek alamamasına, alındığını sanmasına veya arşivini açamamasına yol açabilir.",
+  "strengths": [
+    "Çalışan veritabanlarının dosya düzeyinde tutarlı kopyalanamayacağı açıkça belirtilmiş ve döküm alınması istenmiş.",
+    "Başarı, kısmi arşiv ve başarısızlık için ayrı çıkış kodları verilmiş; okunamayan dosyaların arşivi eksik bırakabileceği anlaşılıyor.",
+    "Geri yüklemede tam yolların hedef klasörün altına nasıl yerleştirileceği somut örnekle açıklanmış.",
+    "Hedefteki sağlama toplamı denetimi ve geri yükleme denemesi gibi doğrulama adımlarına yer verilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Ayar — örnek yapılandırma ve anahtar tablosu",
+      "quote": "hedef_klasor = \"yedek@hedef.example:/yedek/web1\"",
+      "problem": "Örnek dosya zorunlu hedefi `hedef_klasor` olarak tanımlarken hemen altındaki tablo zorunlu anahtarı `hedef` olarak adlandırıyor. Okur hangisinin geçerli olduğunu bilemez; örneği aynen kopyaladığında araç hedefi tanımayabilir veya eksik zorunlu ayar nedeniyle çalışmayabilir.",
+      "suggestion": "Aracın gerçekten kabul ettiği anahtarı belirleyip örnekte ve tabloda aynı adı kullanın. Ardından örneğin doğrudan kullanılabilen, eksiksiz ve geçerli bir ilk yapılandırma olduğunu doğrulayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Ayar ve Sorun giderme — şifreleme parolası",
+      "quote": "| `E3: şifreleme parolası bulunamadı` | Parola tanımlı değil. Ayar bölümüne bakın. |",
+      "problem": "Sorun giderme tablosu parola tanımlanmasını gerektiriyor ve okuru Ayar bölümüne gönderiyor; ancak o bölümde parola anahtarı, ortam değişkeni, parola dosyası ya da başka bir tanımlama yöntemi yok. Bu eksik ilk yedeklemeyi E3 ile durdurabilir. Ayrıca parolanın güvenli biçimde saklanması ve sunucu kaybolduğunda geri yükleme için erişilebilir tutulması açıklanmadığından, arşivler mevcut olsa bile kalıcı veri kaybı yaşanabilir.",
+      "suggestion": "Aracın desteklediği gerçek parola sağlama yöntemini, gerekli dosya izinlerini ve parolasız davranışı açıklayın. Parolanın yalnızca yedeklenen sunucuda tutulmaması gerektiğini, güvenli bir çevrimdışı kopyasının saklanmasını ve geri yükleme sırasında nasıl kullanılacağını belgeleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Zamanlama — crontab satırı",
+      "quote": "2 30 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1",
+      "problem": "Cron alanlarının sırası dakika ve saat biçimindedir. Bu satır dakikayı 2, saati 30 yapar; 30 geçerli bir saat değildir. Dolayısıyla belirtilen 02.30 görevi kurulamaz ve okur gecelik yedeklerin çalıştığını sanarken hiç çalışmayabilir.",
+      "suggestion": "Satırı `30 2 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1` olarak düzeltin ve aynı düzeltmeyi betikle çalıştırılan cron örneğine de uygulayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kullanım — ilk arşiv adımları",
+      "quote": "| `arsivle hazirla` | Hedefte klasörü ve kayıt dosyasını oluşturur |",
+      "problem": "Hedef klasörünü ve kayıt dosyasını oluşturan `hazirla` komutu tabloda tanımlanıyor ancak kurulumdan sonraki ilk kullanım yalnızca `arsivle al` ve `arsivle listele` ile başlıyor. Okur, gerekli tek seferlik hazırlığı yapmadan ilk arşivi almaya çalışabilir. `al` komutunun hazırlığı otomatik yapıp yapmadığı da belirtilmemiş.",
+      "suggestion": "Gerekliyse ilk arşivden önce `arsivle hazirla` komutunu aynı kullanıcı ve SSH hesabıyla çalıştırın; ardından `al` ve `listele` adımlarını verin. Hazırlık otomatikse bunu açıkça yazarak `hazirla` komutunun ne zaman gerekli olduğunu belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Zamanlama — e-posta gönderen betik",
+      "quote": "if [ $? -eq 1 ]; then",
+      "problem": "Betik yalnızca çıkış kodu 1 olduğunda e-posta gönderiyor. Oysa 1, arşivin alındığı ancak bir dosyanın okunamadığı uyarısıdır; asıl 'arşiv alınamadı' durumu olan 2 kodunda hiçbir bildirim gönderilmiyor. Ayrıca 1 kodunda gönderilen 'arşiv alınamadı' konulu ileti durumu yanlış anlatıyor. Böylece gecelik görev tamamen başarısız olsa bile yönetici uyarılmayabilir.",
+      "suggestion": "Komuttan hemen sonra çıkış kodunu bir değişkene kaydedin ve sıfırdan farklı tüm kodları bildirin; konu veya ileti gövdesinde kodu belirtin. Alternatif olarak 1 ve 2 için ayrı, doğru iletiler kullanın. Betiğin kaydedileceği yolu, çalıştırma iznini ve cron'dan nasıl çağrılacağını da gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Hedefte ne kadar yer gerekir?",
+      "quote": "Sıkıştırılmış hâli 2 GB olan bir site için 30 arşiv 6 GB tutar; yeni arşiv eskisi silinmeden önce yazıldığı için buna bir arşivlik yer daha ekleyin.",
+      "problem": "2 GB boyutundaki 30 arşiv 6 GB değil, 60 GB tutar. Geçici olarak gereken ek arşivle birlikte örnekteki gereksinim yaklaşık 62 GB olur. On kat düşük verilen kapasite, hedef diskinin dolmasına ve sonraki yedeklerin başarısız olmasına yol açabilir.",
+      "suggestion": "Örneği 60 GB ve ek arşivle yaklaşık 62 GB olacak şekilde düzeltin; hesabın arşiv boyutlarının değişebileceği nedeniyle bir alt sınır ya da yaklaşık değer olduğunu belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "Ayar — saklama anahtarı",
+      "quote": "| `saklama` | hayır (30) | Bir arşivin silinmeden önce ne kadar tutulacağı |",
+      "problem": "Değerin gün sayısı mı, arşiv adedi mi olduğu açıklanmıyor. Disk alanı bölümü 30 değerini 30 arşiv gibi kullanırken tablodaki 'ne kadar tutulacağı' ifadesi süre çağrışımı yapıyor. Okur beklediğinden erken silinen arşivlerle veya beklediğinden çok yer kullanan bir saklama politikasıyla karşılaşabilir.",
+      "suggestion": "Birimi açıkça yazın ve silme ölçütünü örneklendirin. Değer arşiv adediyselle elle alınan ek arşivlerin etkisini; gün sayısıysa aynı gün birden fazla arşivin nasıl ele alındığını açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kurulum — SSH anahtarı ve etkileşimsiz kullanım",
+      "quote": "Hedef sunucuya parola sormadan bağlanabilmelisiniz. SSH anahtarınız yoksa `ssh-keygen` ile oluşturun ve `ssh-copy-id yedek@hedef.example` ile hedefe ekleyin.",
+      "problem": "Bu adımlar etkileşimli SSH bağlantısını kurmaya yarayabilir ancak cron ortamında anahtarın kullanılabilir olacağını garanti etmez. `ssh-keygen` ile parola korumalı bir anahtar oluşturulursa cron altında çalışan görev bu parolayı soramaz; kullanıcının etkileşimli SSH agent'ına da erişemeyebilir. Elle yapılan bağlantı başarılıyken gecelik yedek yine başarısız olabilir.",
+      "suggestion": "Gecelik iş için desteklenen etkileşimsiz kimlik doğrulama yöntemini açıklayın; örneğin göreve özel ve yetkileri sınırlandırılmış bir anahtar ya da cron'un erişebildiği bir agent yapılandırması verin. SSH bağlantısını ve yedek komutunu cron'u çalıştıracak hesabın etkileşimsiz ortamında test etmeyi adım olarak ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar, Kullanım ve Zamanlama — çalıştıran kullanıcı",
+      "quote": "kaynaklar = [\"/srv/site\", \"/etc\"]",
+      "problem": "Örnek `/etc` gibi birçok dosyası yalnızca yetkili hesaplarca okunabilen bir kaynak içeriyor; buna karşılık yapılandırma kullanıcının ev dizininde, cron ise `crontab -e` ile belirsiz bir kullanıcıya kuruluyor. Farklı kullanıcılarla kurulum, elle deneme ve zamanlama yapılırsa yapılandırma veya SSH anahtarı bulunamayabilir. Sıradan kullanıcıyla çalıştırmak da W1 uyarılarıyla eksik arşivler üretebilir.",
+      "suggestion": "Kurulum, yapılandırma, SSH anahtarı, elle deneme ve crontab için aynı hesabın kullanılacağını açıkça belirtin. Bu hesabın bütün kaynakları okuma, günlük dosyasına yazma ve hedefe erişme yetkilerini doğrulatın; ayrıca çıkış kodu 1'in tam yedek sayılmaması gerektiğini zamanlama bölümünde vurgulayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

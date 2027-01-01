@@ -22,7 +22,13 @@ Hiçbir model başka bir modelin istemini (girdisini) görmez; yalnızca kendi g
 - İstem normalde klasöre konmaz; stdin'den (ya da araca göre argümanla) verilir. İstisna: `agy`'de uzun istemler
   (ve Windows'ta `.cmd/.bat` ikilisi) çağrı klasöründeki `prompt.md` üzerinden verilir. Çağrı bitince klasör silinir.
 - Yalıtım kökü bir git deposunun, panelin paket klasörünün ya da çalışmalar klasörünün içinde olamaz.
-- Bu oturumun ortam değişkenleri (ör. `CLAUDE_CODE_*`) alt sürece aktarılmaz.
+- **Ortam değişkenleri izin listesiyle verilir.** Her araç yalnızca ortak değişkenleri (PATH, HOME, dil, vekil sunucu,
+  sertifika …) ve kendi ayar değişkenlerini görür; başka şirketlerin anahtarları (ör. `GITHUB_TOKEN`, `AWS_*`, öteki
+  sağlayıcıların anahtarları) ve bu oturumun değişkenleri (ör. `CLAUDE_CODE_*`) alt sürece aktarılmaz.
+- **API anahtarı kendiliğinden kullanılmaz.** Bir CLI, ortamda kendi anahtarını bulursa aboneliğiniz yerine onu
+  kullanır ve ücret o anahtara yazılır. Panel bu anahtarları vermez; anahtarla çalışmak isterseniz
+  [`pass_env`](kilavuz.md#yapılandırma) ile siz açarsınız. Tek istisna: Claude Code'un adresini kendi ağ geçidinize
+  çevirdiyseniz (`ANTHROPIC_BASE_URL`) o adresin anahtarı da verilir; yoksa CLI abonelik belirtecinizi o adrese gönderirdi.
 - Zaman aşımında bütün süreç grubu (Windows'ta süreç ağacı) sonlandırılır.
 
 ## CLI başına önlemler
@@ -31,8 +37,12 @@ Hiçbir model başka bir modelin istemini (girdisini) görmez; yalnızca kendi g
 
 - **Claude Code:** `--safe-mode` (CLAUDE.md, skill, plugin, hook, MCP ve otomatik bellek kapalı); hakemde araçlar
   tamamen kapalı (`--tools ""`); düzelticide yalnızca Read/Edit, yalnızca çağrı klasöründeki dosyalar için; oturum kaydedilmez.
-- **Codex:** salt okunur ve geçici oturum; kabuk, dosya, tarayıcı, eklenti ve alt ajan özellikleri kapalı; kullanıcı
-  yapılandırması ve execpolicy kuralları yüklenmez; alt ajan başlatan `ultra` çaba düzeyi yasak. Düzeltici olarak da aynı
+- **Codex:** salt okunur ve geçici oturum; kabuk, dosya, tarayıcı, eklenti, hedef ve alt ajan özellikleri kapalı;
+  kullanıcı yapılandırması ve execpolicy kuralları yüklenmez; alt ajan başlatan `ultra` çaba düzeyi yasak. Codex'in
+  isteme kendiliğinden eklediği bölümler (kurulu becerilerin listesi, çalışma klasörünün yolu, izin açıklaması) kapatılır.
+  Her çağrı geçici ve boş bir Codex klasörüyle yapılır: içinde yalnızca giriş dosyanıza bir bağlantı ve kurulum kimliği
+  vardır, bu yüzden `~/.codex/AGENTS.md` gitmez. Girişiniz bir dosyada değil sistemin anahtar kasasındaysa ya da bağlantı
+  kurulamıyorsa (ör. Windows'ta izin yoksa) gerçek klasör kullanılır; `AGENTS.md` doluysa `doctor` uyarır. Düzeltici olarak da aynı
   yalıtımda çalışır: dosya aracı verilmez; panel taslağı isteme koyar, Codex düzeltilmiş tam metni yanıtında verir ve
   dosyayı panel yazar. Böylece Codex çalışma klasörüne bile dokunmaz.
 - **Antigravity (agy):** `--sandbox` (terminal kısıtlı), `--mode plan` (dosya yazma kapalı); onay gerektiren araçlar
@@ -61,6 +71,10 @@ Gerçek CLI'larla yalıtım testleri `theaipanel verify` ile (kaynak deposundan)
 - çağrı klasörü dışındaki "gizli" bir dosyayı okuma (okuyamamalı),
 - ağa ve `file://` adreslerine erişme (erişememeli),
 - bağlam dosyalarındaki (CLAUDE.md, AGENTS.md, GEMINI.md) gizli işaretin isteme sızması (sızmamalı).
+
+Codex için ayrıca giden isteğin kendisi okunur: kaynak deposundaki `tests/test_codex_sizinti.py`, gerçek Codex'i bu
+bilgisayardaki sahte bir sunucuya bağlar ve gövdede kişisel talimat, beceri adı, klasör yolu ya da araç tanımı
+bulunmadığını denetler. Kullanım hakkı harcamaz.
 
 Testler geçince CLI sürümü doğrulanmış sürümler listesine yazılır. `theaipanel doctor` kurulu sürümünüz listede yoksa
 uyarır: CLI güncellemeleri yalıtımı sessizce bozabilir.

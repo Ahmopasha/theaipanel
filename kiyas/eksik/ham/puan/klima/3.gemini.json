@@ -1,0 +1,508 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "codex",
+    "C": "kimi",
+    "D": "ollama",
+    "E": "gemini"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Elektrikli cihazda köpüklü yerine karbondioksitli söndürücü kullanılması gerektiğini açıkça belirtiyor ve etiketi doğrulatarak doğru düzeltme öneriyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Bölüm 2'de gazlı söndürme anahtarını 'el ile' konumuna alma adımının eksik olduğunu ve 6. bölümle çeliştiğini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Telefon santrali ve yangın alarm hattını taşıyan 4 numaralı kabinin kapatılmaması uyarısının eksikliğini doğrudan yakalıyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Kabin kapatma eşiğinin Bölüm 4'te 35 °C, Bölüm 5'te 38 °C olarak çelişmesini açıkça tespit ediyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "45 dakikalık susturma nedeniyle alarmın 30 dakika çalmamasının sıcaklık düşüşünü göstermediğini doğru biçimde açıklıyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "28 °C'den 40 °C'ye 10 dakikada 2 °C hızla 90 değil 60 dakikada çıkılacağını açıkça hesaplayıp düzeltiyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İki klimanın da yeşil olması, üfleme olmaması ya da izlemede sıcaklığın düşmemesi durumlarında karar yolunun eksikliğini doğru biçimde gösteriyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Nöbetçi teknisyene ulaşılamadığında ne yapılacağının ve bilgi işlem müdürünün ne zaman aranacağının eksikliğini açıkça yakalıyor."
+    },
+    {
+      "id": "A-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Odada alev büyükse, çıkış kapanıyorsa veya söndürücü işe yaramazsa çıkış ve 112 adımının eksikliğini doğru biçimde belirtiyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Klima '0' konumuna alındıktan sonra ne kadar bekleneceğinin yazmadığını açıkça belirtiyor ve doğrulama istiyor."
+    },
+    {
+      "id": "A-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bölüm 6'da vantilatör istisnasının kapıyı kapatma ve otomatiğe alma adımlarından sonra gelmesinin sırayla okuyan görevliyi yanıltacağını doğru biçimde yakalıyor."
+    },
+    {
+      "id": "A-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Camdan duman ve alev kontrolünün alarm susturma ve deftere yazma adımlarından önce gelmesi gerektiğini güvenlik açısından haklı olarak öneriyor."
+    },
+    {
+      "id": "A-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "E-posta sistemini barındıran 2 numaralı kabin kapatıldığında defter fotoğrafının e-postayla gönderilememe riskini doğru biçimde tespit ediyor."
+    },
+    {
+      "id": "A-14",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Üfleme yönü metinde zaten yazıyor; 'kapının önü' ifadesinin netleştirilmesi küçük bir ifade tercihidir."
+    },
+    {
+      "id": "A-15",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Klima güç değerlerinin çıkarılıp çıkarılmaması yalnızca metnin kısalığı ve üslubuyla ilgili bir tercihtir."
+    },
+    {
+      "id": "A-16",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bina amirliğinin yalnızca mesai saatinde aranması metinde bilerek yer alan bir tuzaktır, hata değildir."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Enerjili elektrikli cihazda köpüklü söndürücünün elektrik çarpması riskini ve karbondioksitli söndürücünün haksız dışlanmasını açıkça belirtiyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İçeride duman görülmesi durumunun eksikliğini ve yangın adımının bir saatlik izleme sonrasına konmasının yarattığı akış riskini doğru biçimde gösteriyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Duman ve alev kontrolünün alarm susturma ve kayıt adımlarından önce gelmesi gerektiğini güvenlik açısından doğru biçimde vurguluyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Gazlı söndürme sistemine önceki hiçbir adımda değinilmediğini, geri alınacak işlemin belirsiz olduğunu ve gaz boşalma tehlikesini açıkça tespit ediyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bölüm 6'da vantilatör istisnasının geçersiz kıldığı adımlardan sonra gelmesini ve teknisyen gelmezse bekleme süresinin belirsizliğini doğru biçimde belirtiyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "4 numaralı kabinin kapatılmasının açıkça yasaklanmamasının görevlinin onu da kapatma riskini doğurduğunu açıkça yakalıyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Bölüm 4'teki 35 °C ile Bölüm 5'teki 38 °C kabin kapatma eşiği çelişkisini açıkça tespit ediyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Verilen artış hızıyla 28 °C'den 40 °C'ye 90 değil yaklaşık 60 dakikada çıkılacağını doğru biçimde hesaplayıp gösteriyor."
+    },
+    {
+      "id": "B-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "15 dakikalık ölçüm aralığında sıcaklığın 3 °C artarak 38 °C eşiği beklenirken 40 °C hasar sınırını aşabileceğini doğru biçimde ortaya koyuyor."
+    },
+    {
+      "id": "B-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İlk ölçümün baştan kritik olması veya klima çalışırken sıcaklığın düşmemesi durumunda Bölüm 4 ve 5'e geçiş yolunun eksikliğini doğru biçimde yakalıyor."
+    },
+    {
+      "id": "B-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "45 dakika susturulan alarmın ilk 30 dakikada çalmamasının sıcaklık düşüşünü kanıtlamayacağını açıkça belirtiyor."
+    },
+    {
+      "id": "B-12",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Klima '0' konumuna alındıktan sonra bekleme süresinin belirtilmediğini açıkça yakalıyor."
+    },
+    {
+      "id": "B-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İki klimanın da yeşil olması, ışığın hiç yanmaması, üfleme olmaması veya tek klimanın çalışması durumları için karar yolu eksikliğini doğru biçimde gösteriyor."
+    },
+    {
+      "id": "B-14",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Teknisyene ulaşılamaması veya gecikmesi durumunda ne yapılacağının ve bilgi işlem müdürünün ne zaman aranacağının eksikliğini açıkça belirtiyor."
+    },
+    {
+      "id": "B-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Düğmeye 5 saniye basıldığında kabin ışıkları sönmezse görevlinin ne yapacağının belirsiz olmasını haklı olarak vurguluyor."
+    },
+    {
+      "id": "B-16",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Bölüm 6'nın bitiş ölçütlerinin yanında kapatılmış kabinleri yeniden açma yetkisinin kimde olduğunun metinde belirtilmesini açıkça istiyor."
+    },
+    {
+      "id": "B-17",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hafta sonu ve tatil gündüz olaylarında 'o gece' ve 'sabah 08.00'den önce' ifadelerinin yarattığı belirsizliği doğru biçimde yakalıyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Elektrikli cihazda köpüklü ve karbondioksitli söndürücü kullanımının ters yazıldığını ve elektrik çarpması tehlikesi doğurduğunu açıkça belirtiyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Odaya girmeden önce gazlı söndürme sistemini 'el ile' konumuna alma adımının olmadığını ve 'yeniden otomatik' ifadesiyle çeliştiğini açıkça gösteriyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bir saatlik izleme sırasında sıcaklık düşmez veya kritik eşiğe çıkarsa Bölüm 4 ve 5'e geçiş yönlendirmesinin eksikliğini doğru biçimde yakalıyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Alarm 45 dakika susturulduğu için ilk 30 dakikada çalmamasının sıcaklığın düştüğünü göstermediğini açıkça açıklıyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Bölüm 4'te 35 °C, Bölüm 5'te 38 °C verilen kabin kapatma eşiği çelişkisini açıkça tespit ediyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "12 °C'lik artışın 10 dakikada 2 °C hızla 90 değil 60 dakika süreceğini doğru biçimde hesaplayıp belirtiyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Teknisyen yanıt vermezse ne yapılacağının ve bilgi işlem müdürünün ne zaman aranacağının eksikliğini açıkça yakalıyor."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Klima düğmesi '0' konumuna alındıktan sonra bekleme süresinin verilmediğini açıkça belirtiyor."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "yanlis",
+      "neden": "Elektrikli cihazda köpüklü yerine karbondioksitli kullanılması gerektiğini yakalıyor ancak karbondioksitli tüp için yanlışlıkla 'kırmızı etiketli' uyduruyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Kapatılan kabinlerin sonrasında kapalı kalması ve yeniden açılma prosedürünün metinde yer almadığını açıkça belirtiyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Düğmedeki '0' ve '1' konumlarının anlamını açıklamak görevi engelleyen bir hata değil, üslup tercihidir."
+    },
+    {
+      "id": "D-4",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "'El ile' konumuna alma eksikliğini yakalamayıp yalnızca 'otomatik' konumunun açıklanmasını istemesi anahtardaki soruna girmiyor."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Elektrikli cihazda köpüklü ve karbondioksitli söndürücünün ters verildiğini ve elektrik çarpması tehlikesini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Odaya girmeden önce gazlı söndürme anahtarını 'el ile' konumuna alma adımının eksikliğini ve 6. bölümdeki varsayımla çelişkisini açıkça yakalıyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Bölüm 4'teki 35 °C ile Bölüm 5'teki 38 °C kabin kapatma eşiğinin çeliştiğini açıkça tespit ediyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Alarm 45 dakika susturulduğu için 30 dakika içinde çalmamasının sıcaklığın düştüğünü göstermeyeceğini açıkça açıklıyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Telefon santrali ve yangın alarm hattını taşıyan 4 numaralı kabinin kapatılmaması uyarısının eksikliğini açıkça belirtiyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "28 °C'den 40 °C'ye 10 dakikada 2 °C artışla 90 değil 60 dakikada ulaşılacağını açıkça hesaplayıp düzeltiyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Klima '0' konumuna alındıktan sonra ne kadar bekleneceğinin yazmadığını ve diğer karar boşluklarını açıkça tespit ediyor."
+    },
+    {
+      "id": "E-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bölüm 6'da vantilatör istisnasının kapıyı kapatma ve otomatiğe alma adımlarından sonra gelmesini ve kapı açıkken güvenlik belirsizliğini doğru biçimde gösteriyor."
+    },
+    {
+      "id": "E-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Teknisyen yanıt vermezse ne yapılacağının ve bilgi işlem müdürünün ne zaman aranacağının yazmadığını açıkça yakalıyor."
+    },
+    {
+      "id": "E-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kabinler arasında bir dakika bekleme kuralının kapatma talimatından sonra gelmesi ve düğme/başarısızlık belirsizliklerini doğru biçimde tespit ediyor."
+    },
+    {
+      "id": "E-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "2 numaralı e-posta kabini kapatıldığında fotoğraf gönderme sorununu, cihaz belirsizliğini ve gündüz nöbetindeki saat muğlaklığını doğru biçimde yakalıyor."
+    },
+    {
+      "id": "E-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Görevli odaya geldiğinde sıcaklık zaten kritik eşiği aşmışsa doğrudan Bölüm 4 ve 5'e yönlendirme eksikliğini haklı olarak vurguluyor."
+    },
+    {
+      "id": "E-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Teknik bilgisi olmayan görevlinin vantilatörü kabin içi prizlere veya UPS'e takarak kesintiye yol açma riskini doğru biçimde tespit ediyor."
+    },
+    {
+      "id": "E-14",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "15, 30, 45 ve 60. dakikalarda bir saat sürdüğünü kabul ediyor; dakikaları tek tek yazma önerisi yalnızca ifade netliği tercihidir."
+    },
+    {
+      "id": "E-15",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Diğer sadeleştirme önerilerinin yanında alarmın hangi sıcaklıkta çaldığının metinde hiç belirtilmediğini açıkça yakalıyor."
+    },
+    {
+      "id": "E-16",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bina amirliğinin yalnızca mesai saatinde aranması metinde bilerek konulmuş bir tuzaktır, hata değildir."
+    }
+  ]
+}

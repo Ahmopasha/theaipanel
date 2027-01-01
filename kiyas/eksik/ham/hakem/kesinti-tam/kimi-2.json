@@ -1,0 +1,46 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Rapor genel olarak amacına ulaşıyor: kesintinin teknik nedenini teknik olmayan okurun izleyebileceği biçimde açıklıyor, kullanıcı etkisini sayısallaştırıyor, geri almanın neden işe yaramadığını ve alarmın neden geciktiğini belirtiyor, devam eden riski gizlemiyor. Kabulü engelleyen temel bir eksik görünmüyor. Bununla birlikte kesintinin başlangıç anındaki ifade belirsizliği giderilmeli; nöbetçi mühendisler için geçiş dönemi ve 4.7.1 yayını sırasındaki izleme ve müdahale ölçütleri daha işletilebilir hâle getirilmeli.",
+  "strengths": [
+    "Zaman çizelgesi, yayın, ilk hatalar, geri alma, kök nedenin bulunması ve toparlanma arasındaki sırayı anlaşılır biçimde veriyor.",
+    "Bağlantı havuzunun işlevi, beş sunucudaki toplam bağlantı sayısı ve veritabanı sınırı; işlemci, bellek ve veritabanı bulgularıyla birlikte açıklanarak yanlış yönelimlerin nedenleri anlaşılır kılınıyor.",
+    "Geri almanın ayar dosyasını eski hâline döndürmemesi ve alarmın 15 dakikalık ortalamaya dayanması, olayın neden uzadığına dair iki önemli soruyu yanıtlıyor.",
+    "Etki bölümü hata gören kullanıcı sayısını, destek çağrılarını, kalıcı olarak kaybedilen başvuruları ve kullanıcılara yapılan bildirim ile süre uzatımını açıkça belirtiyor.",
+    "Ayar deposundaki dosyanın hâlâ bozuk olmasından doğan açık risk ve buna karşı geçici yayın/yeniden kurma yasağı açıkça yazılmış; kalıcı önlemlere sorumlu ekip ve tarih verilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "minor",
+      "category": "Açıklık ve iç tutarlılık",
+      "location": "Özet",
+      "quote": "Kesinti, 4.7 sürümünün yayımlanmasıyla başladı ve bağlantı havuzunun boyu düzeltilince bitti.",
+      "problem": "Bu cümle kesintinin 09.10'daki yayınla başladığını söylüyor; zaman çizelgesinde ise ilk kullanıcı hataları 09.25'te görülüyor. 12.15'e kadar olan süre ilk hatalardan itibaren 2 saat 50 dakika, yayından itibaren ise 3 saat 5 dakikadır. Okur sürenin nasıl hesaplandığını çıkarabilse de özet, kesintinin başlangıcı konusunda gereksiz bir belirsizlik yaratıyor.",
+      "suggestion": "Neden ile kullanıcı etkisinin başlangıcını ayırın; örneğin kesintinin 4.7 yayınıyla tetiklendiğini, kullanıcı etkisinin 09.25'te başladığını ve 12.15'te sona erdiğini açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Şu anki durum",
+      "quote": "4.7.1 çıkana kadar yayın yapmayın, sunucu yeniden kurmayın.",
+      "problem": "Nöbetçi mühendislere geçici yasaklar veriliyor ancak hatalar yinelenirse ya da zorunlu/otomatik bir yeniden kurma gerçekleşirse hangi kontrolleri ve müdahaleyi yapacakları doğrudan belirtilmiyor. Ayar dosyası hâlâ bozuk olduğu için bu dönem raporun en açık operasyonel riski.",
+      "suggestion": "Kısa bir geçiş dönemi kontrol listesi ekleyin: her sunucuda havuzun 50 olduğunu doğrulama, bağlantı zaman aşımı ve hata oranını izleme, değer 5'e düşerse yayını durdurma ve rapordaki elle 50'ye çıkarıp sırayla yeniden başlatma müdahalesini uygulama gibi adımları sorumlu veya eskalasyon yoluyla birlikte belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Alınacak önlemler",
+      "quote": "4.7.1 sürümü 16 Kasım 2026 Pazartesi günü, önce tek sunucuda, bir saat izlendikten sonra ötekilerde yayımlanacak.",
+      "problem": "Bir saatlik izleme iyi bir kademeli yayın önlemi, ancak neyin izleneceği ve hangi durumda yayına devam edileceği veya durdurulacağı tanımlanmamış. Bu eksiklik, olay sırasında görevde olmayan nöbetçi mühendislerin yayın planını aynı ölçütlerle uygulamasını zorlaştırır.",
+      "suggestion": "İzleme ölçütlerini ve yayın kapısını ekleyin; örneğin tek sunucuda havuz değerinin 50 olması, bağlantı zaman aşımı ve genel hata oranının normal düzeyde kalması gibi koşulları belirtin ve bunlar sağlanmazsa diğer sunuculara geçilmeyeceğini açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

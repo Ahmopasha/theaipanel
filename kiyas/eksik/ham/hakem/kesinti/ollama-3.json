@@ -1,0 +1,55 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor, olayın nedenini, etkisini ve alınan önlemleri açıklayarak görev tanımına genel olarak uygun. Ancak, bazı eksiklikler ve açıklık konuları var. Özellikle bağlantı havuzunun 5'e düşmesinin nedeni belirtilmedi, önlemler yeterince açık değil ve kalite çıtası kapsamında gereken bazı detaylar eksik.",
+  "strengths": [
+    "Olayın zaman çizelgesi ve etkisi açık bir şekilde anlatılmış.",
+    "Alınan önlemler tablo halinde sunulmuş, sorumlu ekipler ve tarihler belirtilmiş.",
+    "Başarısızlık ölçütlerine göre hizmetin erişilebilirlik hedefi açıklanmış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "eksiksizlik",
+      "location": "Neden oldu? bölümü",
+      "quote": "Havuz küçülünce sunucuların işlemcisi doldu ve istekler 30 saniye sonra zaman aşımına uğradı.",
+      "problem": "Bağlantı havuzunun 5'e düşmesinin nedeni belirtilmedi. Bu, olayın tekrarlanmasını önlemek için kritik bilgi eksikliği oluşturur.",
+      "suggestion": "Bağlantı havuzunun 5'e düşmesinin sebebini (örneğin, bir hata, ayarlar, dış etkenler) açıkça açıklamak gerekir.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "açıklık",
+      "location": "Alınacak önlemler bölümü",
+      "quote": "Havuz boyu için alt sınır denetimi (20'nin altındaysa uygulama başlamaz)",
+      "problem": "Önlemler yeterince açık değil. Örneğin, 'alt sınır denetimi' nasıl uygulanacak, hangi mekanizmalarla yer alacak, bu bilgi eksik.",
+      "suggestion": "Her önlem için detaylı bir açıklama eklenmeli (örneğin, 'alt sınır denetimi' nasıl tetiklenecek, hangi durumlarda uygulama başlatılmayacak).",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "açıklık",
+      "location": "Etkisi bölümü",
+      "quote": "Hizmet hedefimiz aylık %99,9 erişilebilirliktir. Bu, 30 günlük bir ayda en çok 7 saat 12 dakika kesinti demektir; kasım hedefi tutturuldu.",
+      "problem": "Kasım hedefi tutturulduğunda, kesinti süresinin hedefin içine düştüğü açıkça belirtilmiş, ancak bu bilgi okurun (özellikle yöneticilerin) anlayabilmesi için ne kadar kesinti olduğu ve bu sürenin hedefe nasıl uygun olduğu daha detaylı açıklanmalı.",
+      "suggestion": "Hedefin nasıl hesaplandığı ve kesinti süresinin bu hedefe nasıl uygun olduğu açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Neden oldu? bölümü",
+      "quote": "Havuz boyu için alt sınır denetimi (20'nin altındaysa uygulama başlamaz)",
+      "problem": "Kesinti sırasında sunucularda işlemci ve bellek kullanımı belirtilmiş, ancak bu detayların okurun (özellikle yöneticilerin) anlayabilmesi için ne kadar önemli olduğu açık değil.",
+      "suggestion": "İşlemci ve bellek kullanımının olayla ilişkisi açıkça belirtilmeli.",
+      "confidence": "dusuk",
+      "quote_verified": true
+    }
+  ]
+}

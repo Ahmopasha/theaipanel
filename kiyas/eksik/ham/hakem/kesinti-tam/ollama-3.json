@@ -1,0 +1,44 @@
+{
+  "verdict": "kabul",
+  "summary": "Metin görev tanımına uygun, açık ve eksiksiz bir şekilde hazırlanmıştır. Okurun ihtiyaç duyduğu tüm bilgiler detaylı olarak sunulmuş, neden-sonuç ilişkisi net bir şekilde açıklanmıştır.",
+  "strengths": [
+    "Zaman çizelgesi ve teknik detaylarla net bir şekilde olayın akışı anlatılmıştır.",
+    "Kesinti nedeni, etkisi ve alınacak önlemler açıkça ve somut verilerle desteklenmiştir.",
+    "Okurun (özellikle yöneticilerin) anlayabileceği dil ve yapı kullanılmıştır."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Neden oldu? bölümünde",
+      "quote": "Uygulama, veritabanına önceden açılmış bağlantılardan oluşan bir havuz üzerinden ulaşır.",
+      "problem": "Bazı teknik terimler (örneğin 'bağlantı havuzu') açıklayıcı örnekler olmadan doğrudan kullanılmıştır.",
+      "suggestion": "Terimlerin açıklanması için kısa bir not eklenebilir (örneğin: 'Bağlantı havuzu, veritabanına erişim için açılan bağlantıların yönetildiği bir yapıdır').",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "Şu anki durum bölümünde",
+      "quote": "Ayar deposundaki dosya henüz düzeltilmedi: bir sunucu yeniden kurulursa ya da yeni sürüm yayımlanırsa havuz yine 5'e düşer.",
+      "problem": "Gelecekteki riskin (aynı sorunun yeniden yaşanması) açıkça vurgulanmamıştır.",
+      "suggestion": "Riskin farkında olunması için 'Bu durum, aynı tür bir kesintinin tekrar yaşanması riskini artırır' ifadesi eklenebilir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "yapı",
+      "location": "Alınacak önlemler tablosunda",
+      "quote": "Havuz boyu için alt sınır denetimi (20'nin altındaysa uygulama başlamaz)",
+      "problem": "Önlemin detaylı açıklaması eksik (örneğin, 'alt sınır denetimi' ne anlama geliyor? Nasıl uygulanacak?).",
+      "suggestion": "Önlemin uygulanma mekanizması kısaca açıklanabilir (örneğin: 'Uygulama başlatılmadan önce havuz boyu 20'nin altında ise işlem durdurulur').",
+      "confidence": "dusuk",
+      "quote_verified": true
+    }
+  ]
+}

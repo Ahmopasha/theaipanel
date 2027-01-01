@@ -177,7 +177,14 @@ class TestDoctor(unittest.TestCase):
             self.assertFalse(any("AGENTS.md" in u for u in json.loads(cikti)["warnings"]))
             (ev / "AGENTS.md").write_text("kisisel talimat\n", encoding="utf-8")
             _, cikti = self.run_command("--json")
-        self.assertTrue(any("AGENTS.md" in u for u in json.loads(cikti)["warnings"]))
+            self.assertTrue(any("AGENTS.md" in u and "her hakem" in u for u in json.loads(cikti)["warnings"]))
+            # Giriş bir dosyadaysa çağrılar boş bir Codex klasörüyle yapılır: dosya gitmez, uyarı da yoktur.
+            (ev / "auth.json").write_text("{}", encoding="utf-8")
+            _, cikti = self.run_command("--json")
+            self.assertFalse(any("AGENTS.md" in u for u in json.loads(cikti)["warnings"]))
+        with mock.patch.dict(os.environ, {"OPENAI_BASE_URL": "https://gecit.example/v1"}):
+            _, cikti = self.run_command("--json")
+        self.assertTrue(any("OPENAI_BASE_URL" in u and "OpenAI'a gider" in u for u in json.loads(cikti)["warnings"]))
 
     def test_unknown_adapter_warns_and_returns_one(self):
         self.write_cli("claude", status=("auth status", """echo '{"loggedIn":true}'"""))

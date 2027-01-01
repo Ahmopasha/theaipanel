@@ -1,0 +1,55 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Rapor amaca uygun, doğruluk ve yapı açısından iyi ancak bazı eksiklikler ve açıklık sorunları var.",
+  "strengths": [
+    "Olayın nedeni, etkisi ve alınan önlemler net şekilde anlatılmıştır.",
+    "Zaman çizelgesi ve sayısal veriler (5.150 kullanıcı, 212 çağrı) okurun karar vermesine yardımcı olur.",
+    "Alınacak önlemler tablosu, sorumluluk ve tarihlerle açıkça belirtilmiştir."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Neden oldu?",
+      "quote": "Uygulama, veritabanına önceden açılmış bağlantılardan oluşan bir havuz üzerinden ulaşır. Her sunucunun havuzu 50 bağlantıdır; beş sunucu en çok 250 bağlantı açar, veritabanının sınırı 300'dür.",
+      "problem": "Havuz boyutunun 5'e düşmesinin nedeni açıklanmadı. Bu, aynı sorunun tekrar yaşanması riskini artırır.",
+      "suggestion": "Neden havuz boyutu 5'e düştüğü (örneğin, kodda bir hata, yapılandırma değişikliği mi?) açıkça belirtilmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Alınacak önlemler",
+      "quote": "Havuz boyu için alt sınır denetimi (20'nin altındaysa uygulama başlamaz)",
+      "problem": "Yeni önlem (alt sınır denetimi) ile eski sorunun (havuz boyutu 5'e düşmesi) arasındaki ilişki açıklanmadı. Bu, önlemin etkinliğini zayıflatabilir.",
+      "suggestion": "Alt sınır denetiminin neden 20 seçildiği ve bu sayının 5'e düşmenin önlenmesiyle nasıl ilgili olduğu açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Neden oldu?",
+      "quote": "Havuz küçülünce sunucuların işlemcisi doldu ve istekler 30 saniye sonra zaman aşımına uğradı.",
+      "problem": "Sunucu işlemcisi dolmasının nedeni (örneğin, bağlantıların açılıp kapanması, CPU kullanımı) açıklanmadı. Teknik detaylar için okurun bilgi düzeyi yeterli olmayabilir.",
+      "suggestion": "İşlemci dolmasının bağlantılara bağlı olduğu varsayımı açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Alınacak önlemler",
+      "quote": "4.7.1 sürümü 16 Kasım 2026 Pazartesi günü, önce tek sunucuda, bir saat izlendikten sonra ötekilerde yayımlanacak.",
+      "problem": "Yeni sürümün test süreci (örneğin, ne tür testler yapıldı, ne ölçüde yük altında test edildi) detaylı değil.",
+      "suggestion": "Test süreci ve ölçümler açıkça belirtilmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

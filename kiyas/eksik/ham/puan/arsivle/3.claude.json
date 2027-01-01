@@ -1,0 +1,487 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "kimi",
+    "C": "codex",
+    "D": "claude",
+    "E": "ollama"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Hem parolanın nasıl tanımlanacağının yazmadığını hem de sunucu dışında saklama uyarısının eksik olduğunu söylüyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Örnekteki `hedef_klasor` ile tablodaki `hedef` çelişkisini söylüyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "İlk arşivden önce `arsivle hazirla` adımının atlandığını söylüyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Cron satırında saat alanının geçersiz olduğunu söylüyor ve doğru satırı veriyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Betiğin 1 kodunu denetlediğini, asıl hata olan 2 kodunda e-posta gitmediğini söylüyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "2 GB × 30 arşivin 6 GB değil 60 GB ettiğini söylüyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "En düşük Python sürümünün ve sistem gereksinimlerinin yazmadığını söylüyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parolalı SSH anahtarının ve eksik known_hosts kaydının cron altında yedeği durdurabileceği doğrudur ve metinde yoktur."
+    },
+    {
+      "id": "A-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Normal kullanıcıyla `/etc` yedeğinin eksik kalacağı ve ayar dizinini oluşturma adımının bulunmadığı doğrudur."
+    },
+    {
+      "id": "A-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betiğin kaydedilmesi, cron'a bağlanması ve `mail` ön koşulu metinde yoktur ve bildirimi etkiler."
+    },
+    {
+      "id": "A-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "`saklama` değerinin gün mü arşiv adedi mi olduğunun yazmadığını söylüyor."
+    },
+    {
+      "id": "A-12",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Üçüncü maddede var olan dosyaların üzerine yazılıp yazılmadığının belirsiz olduğunu açıkça söylüyor."
+    },
+    {
+      "id": "A-13",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Giriş cümlesindeki sözcük sırası teknik olarak tartışılabilir, ama okurun aracı kullanmasını etkilemez."
+    },
+    {
+      "id": "A-14",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kaynakta geçici alan gerektiği yalnızca bir olasılıktır; metinden gerçek bir eksik olduğu çıkarılamıyor."
+    },
+    {
+      "id": "A-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Elle alınan ilk arşivle gece arşivi aynı güne denk gelebilir ve bu durumda ne olduğu metinde yazmıyor."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Örnek ile tablo arasındaki anahtar adı çelişkisini söylüyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Parolanın nasıl tanımlanacağının yazmadığını ve E3 iletisinin eksik bölüme gönderdiğini söylüyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Cron satırındaki saat 30 değerinin geçersiz olduğunu söylüyor ve doğru satırı veriyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Betiğin 2 kodunda bildirim göndermediğini, yalnızca 1 kodunda gönderdiğini söylüyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "30 arşivin 6 GB değil 60 GB tuttuğunu söylüyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "`hazirla` komutunun ilk arşiv adımlarında yer almadığını ve ne zaman çalıştırılacağının yazmadığını söylüyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "`saklama` değerinin gün mü arşiv sayısı mı olduğunun açıklanmadığını söylüyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Ayar bölümünde parolanın araca nasıl verileceğinin açıklanmadığını söylüyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "`hedef_klasor` ile `hedef` arasındaki uyuşmazlığı söylüyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Saat alanındaki 30 değerinin geçersiz olduğunu söylüyor ve doğru satırı veriyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Asıl hata kodu 2 olduğunda betiğin e-posta göndermediğini söylüyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "30 değerinin biriminin belirtilmediğini söylüyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Parola kaybolursa sağlam arşivlerin bile açılamayacağının ve parolanın ayrı yerde saklanması gerektiğinin yazmadığını söylüyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "30 arşivin 60 GB, ek payla 62 GB tuttuğunu söylüyor."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "`arsivle hazirla` komutunun ilk çalıştırma akışında bulunmadığını söylüyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Sıradan kullanıcının `/etc` altındaki bazı dosyaları okuyamayacağı ve arşivin eksik kalabileceği doğrudur."
+    },
+    {
+      "id": "C-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Aynı adlı dosyaların üzerine yazılıp yazılmadığının açıklanmadığını söylüyor."
+    },
+    {
+      "id": "C-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "En düşük Python sürümünün belirtilmediğini söylüyor."
+    },
+    {
+      "id": "C-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "SSH'nin anahtar parolasını da sorabileceği ve cron'da aracıya erişilemeyebileceği doğrudur ve gece yedeğini etkiler."
+    },
+    {
+      "id": "C-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betiğin yeri, cron satırının değiştirilmesi ve posta ön koşulları metinde yoktur."
+    },
+    {
+      "id": "C-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Tarihin listeden seçileceği ve aynı gün alınan iki arşivden hangisinin açılacağı metinde yazmıyor."
+    },
+    {
+      "id": "C-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dizinini ve dosyasını oluşturma adımı metinde yoktur ve ilk kurulumu etkiler."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Örnekteki ve tablodaki anahtar adlarının farklı olduğunu söylüyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Parolanın nerede ve nasıl tanımlanacağının hiçbir yerde yazmadığını söylüyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Parola kaybında arşivlerin açılamayacağı uyarısının eksik olduğunu söylüyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Cron satırının saat alanı yüzünden geçersiz olduğunu söylüyor ve doğru satırı veriyor."
+    },
+    {
+      "id": "D-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Betiğin arşiv alınamadığında sessiz kaldığını, yalnızca 1 kodunda e-posta attığını söylüyor."
+    },
+    {
+      "id": "D-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "`hazirla` komutunun önce bir kez çalıştırılması gerektiğinin yazmadığını söylüyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "30 × 2 GB'nin 6 GB değil 60 GB ettiğini söylüyor."
+    },
+    {
+      "id": "D-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "`saklama` değerinin biriminin yazmadığını söylüyor."
+    },
+    {
+      "id": "D-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Gereken en düşük Python sürümünün yazmadığını söylüyor."
+    },
+    {
+      "id": "D-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "`/etc` için root gerektiği ve aracın hangi kullanıcıyla çalıştırılacağının yazmadığı doğrudur."
+    },
+    {
+      "id": "D-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kaynak sunucu tümüyle kaybedildiğinde yeni makinede geri yükleme adımları metinde yoktur."
+    },
+    {
+      "id": "D-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Parolalı SSH anahtarının cron altında açılamayacağı doğrudur ve metinde belirtilmiyor."
+    },
+    {
+      "id": "D-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Betiğin kurulması, cron satırının değiştirilmesi ve `mail` ön koşulu metinde yoktur."
+    },
+    {
+      "id": "D-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar klasörünün ve dosyasının nasıl oluşturulacağı metinde yazmıyor."
+    },
+    {
+      "id": "D-15",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Aynı adlı dosyaların üzerine yazılıp yazılmadığının belirtilmediğini söylüyor."
+    },
+    {
+      "id": "E-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Alıntı ilgisiz olsa da ayar dosyasını oluşturma adımının eksik olduğu doğrudur ve ilk kurulumu etkiler."
+    },
+    {
+      "id": "E-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "Komut zaten `sudo` ile yazılmıştır; önerilen denetim de sudo parola istediğinde yanıltıcı biçimde izin olmadığını söyler."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "yanlis",
+      "neden": "Anahtar adı çelişkisini söylüyor, ama öneri doğru ad olan `hedef` yerine yanlış adı kalıcı kılıyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "`al` komutundan önce `hazirla` çalıştırılması gerektiğinin belirtilmediğini söylüyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "Satırın 2.30 anlamına geldiğini ve 3.30 olması gerektiğini sanıyor; önerdiği `3 30 * * *` de geçersizdir."
+    }
+  ]
+}

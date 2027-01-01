@@ -1,0 +1,235 @@
+{
+  "esleme": {
+    "A": "codex",
+    "B": "ollama",
+    "C": "claude",
+    "D": "gemini",
+    "E": "kimi"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "2 saat 50 dakika 09.25-12.15 ile tutarlı; özet nedeni anlatıyor, saatleri ayırmak yalnızca netlik katar."
+    },
+    {
+      "id": "A-2",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Metin bu kullanıcılara bildirim yapıldığını zaten söylüyor; tekil kullanıcı ayrımı ve tespit yöntemi ise ikincil ayrıntı."
+    },
+    {
+      "id": "A-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Zorunlu yeniden kurulumda ya da yinelemede nöbetçinin ne yapacağı gerçekten yazmıyor ve bu okuru etkiliyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposundaki düzeltmenin ayrı sorumlusu ve tarihi ile bir saatlik izlemenin ölçütleri metinde yok."
+    },
+    {
+      "id": "A-5",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Teknik olarak makul bir ayrıntı isteği, ama metin gecikmenin nedenini bu okur için yeterince veriyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20-11.50 arasında aramanın neden sürdüğü ve havuzun nasıl fark edildiği gerçekten açıklanmıyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi kesintinin hesaba katılışı yazmıyor, ama 170 dakika ve %80 etkiyle hedefin aşıldığı sonucu değişmiyor."
+    },
+    {
+      "id": "B-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Ayrı deponun tarihsel gerekçesi okurun olayı ya da riski anlaması için gerekli değil."
+    },
+    {
+      "id": "B-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Metin kullanıcıların %20'sinin değil %80'inin hata gördüğünü söylüyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Düzeltmenin 4.7.1 ile geleceği, yük altında sınanacağı ve kademeli izleneceği metinde yazıyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Veritabanında sorun bulunmadığı hâlde aramanın 11.50'ye dek neden sürdüğü ve havuzun nasıl fark edildiği yazmıyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposundaki değerin düzeltilmesi için önlem tablosunda sorumlu ve tarih bulunmaması gerçek bir boşluk."
+    },
+    {
+      "id": "C-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hata gören öteki kullanıcıların durumu ve olağan son başvuru tarihi yok; yönetim bu soruyla karşılaşabilir."
+    },
+    {
+      "id": "C-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçi için iki yasak dışında zorunlu durumda izlenecek yol gerçekten verilmiyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar değişikliğinin incelemede neden görülmediği ve sınama ile kademeli yayının kalıcı olup olmadığı yazmıyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Süre çizelgeyle tutarlı; başlangıç saatini açıkça yazmak yalnızca netlik iyileştirmesi."
+    },
+    {
+      "id": "C-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Özet kalıcı başvuru kaybını ve süren riski içermiyor; yalnızca özeti okuyan yönetici bunları kaçırır."
+    },
+    {
+      "id": "C-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kaynak kullanımı cümlesinin ne anlama geldiği söylenmiyor; yazılımcı olmayan okur sonucu çıkaramayabilir."
+    },
+    {
+      "id": "D-1",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çelişki yok: ayrı depodaki ayar dosyası 4.7'de olduğu gibi sürümle birlikte yayımlanabilir, 30 Kasım işi depo birleştirmesidir."
+    },
+    {
+      "id": "D-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bilinen hatalı değerin neden hemen düzeltilmediği açıklanmıyor ve bu, yinelenme riskini doğrudan ilgilendiriyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "318 başvuru dışındaki hata gören kullanıcılara ne olduğu ve olağan son tarih metinde yok."
+    },
+    {
+      "id": "D-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçiye yineleme belirtileri, havuz denetimi ve zorunlu kurulum adımları gerçekten verilmiyor."
+    },
+    {
+      "id": "D-5",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Süre 09.25-12.15 ile tutarlı olduğundan çelişki savı abartılı; saatleri ayırmak yalnızca netlik katar."
+    },
+    {
+      "id": "D-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Süre 10.05-11.50 ile uyuşsa da veritabanı aklandıktan sonra aramanın neden sürdüğü gerçekten açıklanmıyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kalıcı sınama boşluğu yerinde, ama bulgu üst sınır ve yeni alarm gibi kararlaştırılmamış ek önlem istekleriyle karışık."
+    },
+    {
+      "id": "D-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geliştirme değerinin yayına nasıl girdiği ve sınamada neden yakalanmadığı metinde açıklanmıyor."
+    },
+    {
+      "id": "D-9",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eşik değeri ayrıntısı teknik olarak makul, ama raporun okuru için gecikmenin nedeni zaten verilmiş."
+    },
+    {
+      "id": "D-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Özette kullanıcı etkisi ve açık risk yok, bağlantı havuzu da açıklanmadan geçiyor; yönetici okuru etkiler."
+    },
+    {
+      "id": "D-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Durum sayfası bilgisi metinde var; çizelgeye taşınması yalnızca düzen tercihi."
+    },
+    {
+      "id": "E-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Süre çizelgeden doğru çıkıyor; bulgu da bunu kabul edip yalnızca netlik öneriyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geçiş döneminde yineleme ya da zorunlu kurulum hâlinde nöbetçinin yapacağı denetim ve müdahale yazmıyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Tek sunuculu izlemede neye bakılacağı ve yayının ne zaman durdurulacağı metinde tanımlı değil."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Metin temel görev tanımına ulaşmakta ancak bazı kritik eksiklikler ve hatalar var. Özellikle Python 3 bağımlılığı, yapılandırma anahtarlarının çelişkisi, hatalı depolama hesaplaması ve örneklerdeki tarih hataları dikkat çekiyor.",
+  "strengths": [
+    "Açıklık ve yapı iyi; bölümler mantıklı sırayla düzenlenmiştir.",
+    "Kurulum ve ayar adımları net ve adım adım verilmiştir.",
+    "Hata ayıklama bölümü yaygın sorunlara dair önceden bilgi sağlıyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "eksiksizlik",
+      "location": "Kurulum",
+      "quote": "python3 -m venv ~/arsivle-ortam",
+      "problem": "Python 3 bağımlılığı belirtilmedi. Kullanıcının sisteminde Python 3 kurulu olmaması kurulumu engelleyebilir.",
+      "suggestion": "İlk adımda 'Python 3 kurulu olmalıdır' uyarısı eklenmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "doğruluk",
+      "location": "Ayar",
+      "quote": "hedef_klasor = \"yedek@hedef.example:/yedek/web1\"",
+      "problem": "Ayar tablosunda 'hedef' anahtarı zorunludur ancak TOML örneğinde 'hedef_klasor' kullanılmıştır. Bu çelişki kullanıcının hata yapmasına neden olabilir.",
+      "suggestion": "Ayar tablosunda 'hedef_klasor' yerine 'hedef' anahtarı kullanılmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "doğruluk",
+      "location": "Hedefte ne kadar yer gerekir?",
+      "quote": "30 arşiv 6 GB tutar",
+      "problem": "2 GB'lık arşivlerin 30 katı 60 GB olmalı. Bu hesaplama hatası kullanıcıya yanlış depolama beklentisi yaratır.",
+      "suggestion": "Hesaplama 30 * 2 GB = 60 GB olarak düzeltilmeli.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "açıklık",
+      "location": "Geri yükleme",
+      "quote": "arsivle geri-yukle 2027-03-01 /srv/geri",
+      "problem": "Örnek tarih gelecekte. Kullanıcı bu tarihi kopyalayarak hata yapabilir.",
+      "suggestion": "Örnek tarih geçmişte olmalı (örneğin 2023-03-01).",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "Ayar",
+      "quote": "sikistirma = 6",
+      "problem": "Şifreleme parolası yapılandırılmadığı belirtilmiş ancak TOML örneğinde parola alanı eksik.",
+      "suggestion": "Ayar dosyasında 'parola' anahtarı eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "Zamanlama",
+      "quote": "tail -n 20 ~/arsivle.log | mail ...",
+      "problem": "mail komutunun kurulu olması gerektiği belirtilmemiş. Bazı sistemlerde mail yoktur.",
+      "suggestion": "mail komutunun kurulu olması gerektiği notu eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": false
+    }
+  ]
+}

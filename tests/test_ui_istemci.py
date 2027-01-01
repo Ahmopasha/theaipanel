@@ -1102,6 +1102,38 @@ class TestUiIstemci(unittest.TestCase):
           assert.deepEqual(istekler.at(-1).slice(0, 2), ["/api/calisma/biten/arsivle", "POST"]);
         """)
 
+    def test_kartta_bulan_hakem_sayisi_ve_kucuk_maddelerden_once_ayrac(self):
+        self.javascript_calistir("""
+          const madde = (no, severity) => ({id: "P-0" + no, ledger_id: "I-00" + no, title: "M" + no, decision: "kabul",
+            severity, action: "a", location: "", note: ""});
+          const kararlar = {round: 1, onay_bekleyen: [], user_items: [], ask: [],
+            plan: [madde(1, "kritik"), madde(2, "major"), madde(3, "minor"), madde(4, "minor")],
+            bulan_hakemler: {toplam: 3, maddeler: {"I-001": 3, "I-002": 1, "I-003": 2}}};
+          let giden;
+          const sirala = (form) => {
+            const sira = [];
+            (function topla(d) {
+              if (typeof d === "string") return;
+              if (d.className === "bulan-hakem") sira.push(d.textContent);
+              if (d.className === "kucuk-maddeler") sira.push("ayraç " + d.textContent.match(/\\d+/)[0]);
+              if (d.className === "madde-kimligi") sira.push(d.textContent.slice(0, 4));
+              d.children.forEach(topla);
+            })(form);
+            return sira;
+          };
+          const form = kararFormu(kararlar, "", async (body) => { giden = body; return {kararlar: body}; }, async () => {}, false, null);
+          assert.deepEqual(sirala(form), ["P-01", "3/3 hakem buldu", "P-02", "1/3 hakem buldu", "ayraç 2",
+            "P-03", "2/3 hakem buldu", "P-04"]);      // sayısı bilinmeyen maddede bir şey yazmaz
+          const tus = dugumBul(form, (d) => d.tur === "button" && d.textContent === yazi("kaydet"));
+          await form.tetikle("submit", {submitter: tus});
+          assert.equal(giden.plan.length, 4);
+          assert.equal(giden.plan.some((m) => Object.hasOwn(m, "bulan")), false, "sayı karar dosyasına gönderilmez");
+          // Tek hakemli turda sayı yazmaz; maddelerin hepsi küçükse ayraç yoktur.
+          const tekli = kararFormu({...kararlar, plan: [madde(3, "minor")], bulan_hakemler: {toplam: 1, maddeler: {"I-003": 1}}},
+            "", async () => ({}), async () => {}, false, null);
+          assert.deepEqual(sirala(tekli), ["P-03"]);
+        """)
+
     def test_karar_ekrani_kimlikleri_gosterir_ve_editor_onerisini_kendiliginden_uygulamaz(self):
         self.javascript_calistir("""
           const kararlar = {round: 1, onay_bekleyen: ["P-01", "P-02"], user_items: [],
@@ -1377,6 +1409,23 @@ class TestUiIstemci(unittest.TestCase):
             [[true, "xhigh"], [true, "high"], [true, "xhigh"], [false, "max"]]);
           const durum = dugumBul(form, (d) => typeof d.textContent === "string" && d.textContent.includes("forma yazıldı"));
           assert.match(durum.textContent, /3 hakem açık, tur sınırı 5/);
+          await tus("hazir_tek").tetikle("click");
+          assert.equal(alaniBul(form, "min_reviewers").value, "1");
+          await form.tetikle("submit");
+          assert.deepEqual(giden.reviewers.map((h) => h.enabled), [true, false, false, false]);
+          await tus("hazir_dengeli").tetikle("click");
+          assert.equal(alaniBul(form, "min_reviewers").value, "2", "tek hakemli ayardan dönüşte en az iki hakem");
+          // Yerel model, abonelikli hakem varken hazır ayara girmez; yalnızca o varsa girer.
+          const ollama = {ad: "ollama", marka: "Ollama", kurulu: true, modeller: [], revizor_olabilir: true, eforlar: [], yerel: true};
+          const yerelli = (reviewers) => ayarFormu({adaptorler: [claude, kimi, ollama], ayarlar: {...veri.ayarlar, reviewers,
+            min_reviewers: 1}}, new AbortController().signal, async (body) => { giden = body; }, () => {}, "");
+          for (const [reviewers, beklenen] of [
+            [[hakem("y", "ollama"), hakem("a", "claude"), hakem("b", "kimi")], [false, true, true]], [[hakem("y", "ollama")], [true]]]) {
+            const f = yerelli(reviewers);
+            await dugumBul(f, (d) => d.tur === "button" && d.textContent === yazi("hazir_titiz")).tetikle("click");
+            await f.tetikle("submit");
+            assert.deepEqual(giden.reviewers.map((h) => h.enabled), beklenen);
+          }
         """)
 
     def test_403_kodlari_ayristirilir_ve_belirtec_basliktadir(self):

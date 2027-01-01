@@ -1,0 +1,89 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor, kesintinin teknik nedenini ve sürüm geri alındığında neden düzelmediğini anlaşılır biçimde açıklıyor. Ancak kesintinin başlangıç ve bitiş zamanları özette yanlış aktarılıyor. Kalıcı ayar düzeltmesinin nasıl güvenceye alınacağı, nöbetçilerin yayını hangi koşullarda durduracağı ve başvuru kaybının kaç kişiyi etkilediği de netleştirilmeli.",
+  "strengths": [
+    "Bağlantı havuzunun işlevi ve yanlış ayarın zaman aşımına nasıl yol açtığı teknik olmayan okurların izleyebileceği biçimde açıklanıyor.",
+    "Geri alma işleminin neden başarısız olduğu ve mevcut geçici düzeltmenin hangi koşullarda kaybolabileceği açıkça belirtiliyor.",
+    "Kullanıcıların gördüğü hatalar, kaydedilemeyen başvurular ve sağlanan süre uzatımı somut bilgilerle aktarılıyor.",
+    "Önlemler için sorumlu ekipler ve hedef tarihler verilmesi takibi kolaylaştırıyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Özet ve Zaman çizelgesi",
+      "quote": "Kesinti, 4.7 sürümünün yayımlanmasıyla başladı ve bağlantı havuzunun boyu düzeltilince bitti.",
+      "problem": "Yayın 09.10'da, havuz müdahalesi 12.05'te gerçekleşmiş. Bu iki saat arasında 2 saat 55 dakika var. Özetteki 2 saat 50 dakikalık süre ise ilk hataların görüldüğü 09.25 ile hizmetin normale döndüğü 12.15 arasına karşılık geliyor. Özet, müdahale saatleriyle kullanıcıların etkilendiği saatleri birbirine karıştırıyor.",
+      "suggestion": "Özette kullanıcı etkisinin 09.25–12.15 arasında sürdüğünü açıkça yazın. 09.10'daki yayını kesintiyi tetikleyen işlem, 12.05'teki ayar değişikliğini iyileşmeyi başlatan müdahale olarak belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Şu anki durum ve Alınacak önlemler",
+      "quote": "Bu sürüm düzeltilmiş ayar dosyasını ve alt sınır denetimini içerir.",
+      "problem": "Ayar dosyası ayrı bir depoda ve hâlâ hatalı. Depoların birleştirilmesi 30 Kasım'a planlanmışken 16 Kasım'daki yayının ayrı depodaki değeri nasıl düzelteceği açıklanmıyor. Yeniden kurulum sırasında hangi ayarın kullanılacağı da belirsiz. Değer 5 kalırsa yeni alt sınır denetimi uygulamanın başlamasını engelleyecek.",
+      "suggestion": "Ayar deposundaki kalıcı düzeltmeyi sorumlu ekip ve tarihle önlemler tablosuna ekleyin. Yayın ve yeniden kurulum işlemlerinin 50 değerini kullandığının nasıl doğrulanacağını ve geçici yasağın hangi doğrulamadan sonra kaldırılacağını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Alınacak önlemler, 4.7.1 yayın planı",
+      "quote": "4.7.1 sürümü 16 Kasım 2026 Pazartesi günü, önce tek sunucuda, bir saat izlendikten sonra ötekilerde yayımlanacak.",
+      "problem": "Bir saatlik izleme süresi verilmiş ancak nöbetçinin hangi göstergeleri izleyeceği, hangi koşullarda yayını durduracağı ve sorun tekrarlarsa nasıl müdahale edeceği belirtilmemiş. Olay sırasında yalnızca sürümü geri almanın yetersiz kaldığı biliniyor.",
+      "suggestion": "Nöbetçiler için kısa bir kontrol listesi ekleyin. Çalışan sunucudaki havuz değeri, bağlantı bekleme süresi ve zaman aşımı oranı için kabul koşullarını, yayını durdurma ölçütlerini ve ayarı da kapsayan geri dönüş adımlarını yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Etkisi, kaydedilemeyen başvurular",
+      "quote": "Gönderilen 318 başvuru kaydedilemedi ve geri getirilemez; bu kullanıcılara 10 Kasım'da e-posta ve kısa mesajla yeniden başvurmaları söylendi, başvuru süresi onlar için 20 Kasım'a uzatıldı.",
+      "problem": "318 sayısı başvuruları ifade ediyor. Kaç farklı kullanıcının başvuru kaybı yaşadığı ve hata gören 4.120 kişinin kaçının işlemini sonradan tamamlayabildiği açıklanmıyor. Yönetim, etkilenen kişilerin sonuçlarına ilişkin soruları mevcut sayılardan güvenle yanıtlayamaz.",
+      "suggestion": "Başvuru kaybı yaşayan tekil kullanıcı sayısını ve rapor tarihi itibarıyla başarıyla yeniden başvuranların sayısını belirtin. Hata gören diğer kullanıcıların işlemlerinin sonucu biliniyorsa özetleyin. Henüz belirlenemeyen sayıları açıkça işaretleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Neden oldu? ve Zaman çizelgesi",
+      "quote": "Ekip bunu bilmediği için bir saat kırk beş dakika boyunca nedeni veritabanında aradı.",
+      "problem": "Bir saat kırk beş dakika, 10.05'teki geri alma ile 11.50'deki teşhis arasındaki sürenin tamamına karşılık geliyor. Çizelgede veritabanı incelemesine ilişkin ilk kayıt 10.20'de ve aynı satırda veritabanında sorun bulunmadığı yazıyor. İncelemenin ne zaman başladığı, veritabanının ne zaman elendiği ve ekibin havuz ayarına nasıl yöneldiği anlaşılamıyor.",
+      "suggestion": "Veritabanı incelemesinin başlangıcını ve sonuçlandığı saati ayrı olaylar olarak kaydedin. Havuz ayarının kontrol edilmesini sağlayan bulguyu ekleyin ve belirtilen araştırma süresini bu kayıtlarla uyumlu hâle getirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "Neden oldu?, alarm gecikmesi",
+      "quote": "Alarmın 15 dakika gecikmesinin nedeni, eşiğin son 15 dakikanın ortalamasına bakmasıdır.",
+      "problem": "Hareketli ortalamanın 15 dakikalık olması tek başına alarmın tam 15 dakika sonra çalmasını açıklamaz. Eşiğin ne zaman aşılacağı hata oranına ve alarmın tetiklenme koşuluna da bağlıdır. Bu yüzden önerilen pencere değişikliğinin beklenen etkisi değerlendirilemiyor.",
+      "suggestion": "Alarmın izlediği ölçümü, eşik değerini ve varsa eşiğin aşılması gereken süreyi belirtin. 09.40'taki tetiklenmeyi bu olayın ölçümleriyle açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "Etkisi, erişilebilirlik hedefi",
+      "quote": "Hizmet hedefimiz aylık %99,9 erişilebilirliktir. Bu, 30 günlük bir ayda en çok 43 dakika kesinti demektir; kasım hedefi tutturulamadı.",
+      "problem": "Dakika hesabı yaklaşık olarak doğru. Ancak kullanıcıların bir bölümünün hizmet alabildiği bu olayın erişilebilirlik hesabına nasıl yansıtıldığı belirtilmemiş. En az bir hata gören kullanıcı oranı, tek başına erişilemeyen süreyi göstermiyor.",
+      "suggestion": "Kısmi kesintilerin hizmet hedefinde nasıl sayıldığını ve bu olay nedeniyle aylık kesinti bütçesinden kaç dakika kullanıldığını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

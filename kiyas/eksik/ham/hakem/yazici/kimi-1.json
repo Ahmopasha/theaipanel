@@ -1,0 +1,100 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Not istenen kararı, önerilen modeli ve bütçe kaynağını görünür kılıyor; ancak temel hesap ve planlama sorunları var. Üç cihazın yıllık ihtiyacı karşıladığı iddiası sayılarla çelişiyor, istenen cihaz bedeli birim fiyattan türetilemiyor ve komisyon kararı sipariş son tarihinden sonra kalıyor. Ayrıca puanlama hesabı izlenemiyor, garanti bilgileri çelişiyor; üç yıllık maliyetin kapsamı, dördüncü seçenek ve reçine kullanımının güvenlik gerekleri açıklanmıyor. Metin bu haliyle komisyonun ek gider, gecikme ve güvenlik sonuçlarını görerek karar vermesini sağlamıyor.",
+  "strengths": [
+    "İstenen karar, ödenek tutarı ve karar tarihi belgenin başında açıkça belirtilmiş.",
+    "Derslerin başlangıcı ve kurulumun tamamlanması gereken zaman somut tarihlerle verilmiş.",
+    "Seçenekler; fiyat, malzeme, garanti, servis ve katman ayrıntısı bakımından aynı tabloda karşılaştırılmış.",
+    "Ödeneğin hangi bütçe kaleminden karşılanacağı ve alım sonrasında kalacağı belirtilen bakiye gösterilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk ve amaca uygunluk",
+      "location": "1. İhtiyaç, ikinci paragraf",
+      "quote": "B modeli bir cihaz günde 2 parça basar; üç cihaz yıllık ihtiyacı karşılar ve bir cihaz bakımdayken de işin çoğu yürür.",
+      "problem": "Verilen sayılar bu sonucu desteklemiyor. Üç cihaz 90 günde en fazla 3 × 90 × 2 = 540 parça basar; belirtilen ihtiyaç ise yaklaşık 900 parçadır. Günlük ihtiyaç 10 parçayken üç cihaz günde 6 parça üretir. Bir cihaz bakımdayken kapasite yılda 360 parçaya, yani ihtiyacın yalnızca %40'ına düşer. Dolayısıyla önerilen üç cihaz ne tam kapasiteyle yıllık ihtiyacı ne de bakım sırasında işin çoğunu karşılar.",
+      "suggestion": "Kapasite hesabını parça/gün ve parça/yıl olarak açıkça gösterin. Cihaz sayısını, günlük üretim varsayımını veya laboratuvarın açık olduğu gün sayısını gerçek ihtiyaca göre düzeltin; bakım ve arıza payını da hesaba katan bir yedek kapasite açıklaması ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk ve maliyet izlenebilirliği",
+      "location": "4. Maliyet, maliyet tablosu",
+      "quote": "| Üç adet B modeli | 223.200 TL |",
+      "problem": "Seçenekler tablosunda B modelinin birim fiyatı 62.000 TL olduğundan üç cihazın bedeli 186.000 TL olur. İstenen 223.200 TL ile bu tutar arasında açıklanmamış 37.200 TL fark vardır. Vergi, teslimat veya başka bir kalemin dahil olup olmadığı belirtilmediği için komisyon istenen paranın nasıl hesaplandığını izleyemez.",
+      "suggestion": "Birim fiyatın vergilere ve diğer kalemlere dahil olup olmadığını yazın; üç cihazın toplamını birim fiyat, vergi ve varsa ek kalemlerle ayrı ayrı gösterin. İstenen ödeneği ve alım sonrası kalan bütçeyi düzeltilmiş toplama göre güncelleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk ve takvim",
+      "location": "5. Takvim",
+      "quote": "- Siparişin en geç 19 Temmuz 2027 Pazartesi günü verilmesi gerekir.",
+      "problem": "Kararın 26 Temmuz 2027'de verileceği belirtildiği halde sipariş son tarihi 19 Temmuz 2027'dir. Komisyon onayından sonra sipariş verilecekse belirtilen takvim uygulanamaz. Ayrıca satın alma işlemleri ve teslimat için gereken süre verilmediğinden derslere yetişme iddiası doğrulanamıyor.",
+      "suggestion": "Karar ve sipariş tarihlerini tutarlı biçimde yeniden kurun. Onay, satın alma işlemleri, teslimat, kurulum, deneme baskıları ve eğitim için tarihleri ve sorumluları gösterin; gecikme durumunda derslerin nasıl etkileneceğini ve varsa yedek planı belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Açıklık ve doğruluk",
+      "location": "3. Karşılaştırma, puanlama açıklaması ve tablosu",
+      "quote": "Cihazlar üç ölçütle, 10 üzerinden puanlandı. Fiyat puanı düşük fiyata, servis puanı servisin yakınlığına göre verildi.",
+      "problem": "Ölçüt ağırlıkları ve ham verilerin 10 üzerinden puanlara dönüştürülme yöntemi verilmediği için ağırlıklı puanlar bağımsız olarak hesaplanamıyor. A ve B satırlarından çıkarılabilen %40 fiyat, %35 güvenilirlik ve %25 servis ağırlıklarıyla C modelinin puanı 6 × 0,40 + 5 × 0,35 + 6 × 0,25 = 5,65 olur; tabloda ise 6,85 yazmaktadır. En ucuz model olan C'nin fiyat puanının neden A ve B'den düşük olduğu da açıklanmamıştır.",
+      "suggestion": "Her ölçütün ağırlığını, puanlama formülünü ve puanların dayandığı ham verileri ekleyin. Bütün ağırlıklı puanları aynı formülle yeniden hesaplayıp tabloyu düzeltin; okul görüşmelerinin güvenilirlik puanına nasıl çevrildiğini de gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk ve eksiksizlik",
+      "location": "4. Maliyet, garanti açıklaması",
+      "quote": "Garanti kapsamındaki onarımlar ücretsizdir. Üç yılın tamamında garanti geçerlidir; bu sürede onarım için ayrıca para ayrılmasına gerek yoktur.",
+      "problem": "Seçenekler tablosunda B modelinin garantisi iki yıl olarak verilirken burada üç yılın tamamında garanti olduğu söyleniyor. İki yıllık standart garanti esas alınırsa üçüncü yıl onarımları için öngörülmeyen gider doğabilir. Garanti dışında kalan arıza ve parçaların kapsamı da belirtilmemiştir.",
+      "suggestion": "B modelinin garanti süresini tek ve doğrulanabilir bir değer olarak düzeltin. Üçüncü yıl için uzatılmış garanti gerekiyorsa bedelini ve kapsamını maliyet tablosuna ekleyin; garanti dışı onarımlar için varsayım veya ödenek ihtiyacını açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Eksiksizlik ve maliyet izlenebilirliği",
+      "location": "4. Maliyet, maliyet tablosu",
+      "quote": "| Üç yıllık toplam maliyet | 367.200 TL |",
+      "problem": "Bu tutarla cihazlar için istenen 223.200 TL arasındaki 144.000 TL'nin hangi giderlerden oluştuğu gösterilmiyor. Reçine ve diğer sarf malzemeleri, teslimat ve kurulum, güvenlik donanımı, atık bertarafı ve garanti dışı bakım giderlerinin toplamda yer alıp almadığı anlaşılmıyor. Komisyon hem üç yıllık yükümlülüğü hem de 223.200 TL dışındaki tutarın nasıl karşılanacağını göremiyor.",
+      "suggestion": "Üç yıllık maliyeti tek seferlik ve yıllık kalemlere ayırarak yıllar bazında ayrıntılandırın. Her kalemin miktarını, birim maliyetini ve 223.200 TL'lik ödeneğe dahil olup olmadığını belirtin; ödenek dışında kalan tutarların finansman kaynağını ve üç yıl sonrasındaki önemli işletme giderlerini açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik ve güvenlik",
+      "location": "2. Seçenekler, malzeme satırı ve belge geneli",
+      "quote": "| Malzeme | filament | reçine | filament |",
+      "problem": "Önerilen B modelinin reçine kullandığı belirtilmesine rağmen reçineli üretimin güvenlik ve altyapı gerekleri ele alınmıyor. Havalandırma, kişisel koruyucu donanım, kimyasal saklama, dökülme müdahalesi, atık yönetimi ve öğrenci kullanımının denetimi için mevcut laboratuvarın yeterli olup olmadığı bilinmiyor. Bu eksikler karar sonrasında ek gider, kurulum gecikmesi veya güvenli kullanım sorunu yaratabilir.",
+      "suggestion": "Reçine kullanımına özgü güvenlik ve altyapı ön koşullarını ayrı bir bölümde açıklayın. Mevcut durum ile gereksinimler arasındaki farkları, gerekli donanım ve işlemlerin maliyetini, tamamlanma tarihini ve sorumlusunu belirtin; kullanım eğitimini yalnızca cihaz çalıştırma değil güvenli çalışma ve atık yönetimini de kapsayacak şekilde tanımlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik ve yapı",
+      "location": "2. Seçenekler, giriş cümlesi",
+      "quote": "Dört seçenek değerlendirildi. Üçü cihaz alımıdır:",
+      "problem": "Dördüncü seçeneğin ne olduğu, maliyeti, sonuçları ve neden elendiği belgenin hiçbir yerinde verilmiyor. Bu nedenle komisyon değerlendirmenin kapsamını ve üç alım seçeneği dışındaki olası çözümün neden uygun bulunmadığını izleyemez.",
+      "suggestion": "Dördüncü seçeneği açıkça tanımlayın; maliyetini, kapasite ve takvim açısından sonuçlarını, uygulanabilirse aynı ölçütlerle puanını ve önerilmeme gerekçesini ekleyin. Seçenek sayısı yanlış yazıldıysa cümleyi gerçek değerlendirme kapsamına göre düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

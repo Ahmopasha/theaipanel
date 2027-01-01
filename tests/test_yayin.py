@@ -88,7 +88,7 @@ class TestYayinHazirla(unittest.TestCase):
         self.assertIn("docs/a.md:1", out)
 
     def test_allowed_addresses_and_placeholders_are_not_findings(self):
-        self.write("docs/b.md", "noreply@anthropic.com ve test@example.invalid; C:\\Users\\<ad>\\ ve /home/$USER/\n")
+        self.write("docs/b.md", "noreply@anthropic.com, yedek@hedef.example ve test@example.invalid; C:\\Users\\<ad>\\ ve /home/$USER/\n")
         self.commit()
         code, out = self.run_script()
         self.assertEqual(code, 0, out)

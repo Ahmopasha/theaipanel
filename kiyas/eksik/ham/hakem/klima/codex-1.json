@@ -1,0 +1,188 @@
+{
+  "verdict": "ret",
+  "summary": "Talimat mevcut haliyle kapıya asılmamalıdır. Elektrikli cihaz yangınında önerilen müdahale ve gazlı söndürme sistemine ilişkin çelişkili işlemler görevliyi tehlikeye atabilir. Sıcaklık artışı hesabındaki hata, alarmın sessizliğine yüklenen yanlış anlam ve kapatma eşiklerindeki belirsizlik cihazların zarar görmesine yol açabilir. Birden fazla olası durumda görevlinin izleyeceği yol da eksiktir.",
+  "strengths": [
+    "Sıcaklık ve nem göstergelerinin yerlerini açıklaması, teknik bilgisi olmayan görevlinin doğru değeri okumasını kolaylaştırıyor.",
+    "Kabin numaralarını içerikleriyle eşleştiren tablo, sistemlerin ayırt edilmesine yardımcı oluyor.",
+    "Nöbetçi teknisyenin dahili numarasını ve görüşmede aktarılacak bilgileri ilgili adımda veriyor.",
+    "Kapatılan kabinlerin numaralarının ve işlem saatlerinin kaydedilmesini istemesi, sonraki teknik incelemeyi kolaylaştırıyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk ve can güvenliği",
+      "location": "Bölüm 3, adım 4",
+      "quote": "Klimanın kenarında küçük bir alev görürseniz ve çıkış yolunuz açıksa kapının yanındaki söndürücüyü kullanın. Kapının yanında iki söndürücü vardır; elektrikli cihazda köpüklü (krem etiketli) olanı kullanın, karbondioksitli olanı kullanmayın.",
+      "problem": "Enerjisi kesilmemiş elektrikli cihazda, elektrik yangınlarına uygunluğu doğrulanmamış köpüklü söndürücüyü kullanma emri elektrik çarpması riski yaratır. Ayrıca içeride alev gören görevliye odadan çıkma, 112'yi arama ve tahliyeyi başlatma talimatı verilmiyor.",
+      "suggestion": "Görevliye alev veya duman gördüğünde işlemi bırakmasını, derhal güvenli alana çıkmasını, 112'yi aramasını ve bina tahliye prosedürünü uygulamasını söyleyin. Söndürücüyle müdahaleyi ancak görevlinin eğitimi ve tesisin onaylı yangın prosedürü kapsamında ele alın. Köpüklü söndürücü kullanma emrini kaldırın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik ve can güvenliği",
+      "location": "Bölüm 6, adım 2",
+      "quote": "Gazlı söndürme sisteminin anahtarını yeniden \"otomatik\" konumuna çevirin.",
+      "problem": "Gazlı söndürme sisteminin varlığı ilk kez işin sonunda açıklanıyor. Önceki adımlarda anahtarın hangi durumda olması gerektiği, kimin konum değiştirebileceği ve gaz boşaltma uyarısı varsa görevlinin ne yapacağı belirtilmiyor. Görevli tehlikeli bir ortama girebilir veya söndürme sistemine yetkisiz müdahale edebilir.",
+      "suggestion": "Tesisin onaylı gazlı söndürme prosedürünü girişten önce açıklayın. Görevlinin tanıyabileceği uyarıları, giriş yasağı ve derhal çıkış koşullarını belirtin. Anahtarın konumunu değiştirme yetkisini açıkça tanımlayın ve yetkisiz görevliye bu işlemi yaptırmayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "İç tutarlılık ve can güvenliği",
+      "location": "Bölüm 6, adımlar 1–3",
+      "quote": "1. Odadan çıkın, ışığı ve kapıyı kapatın.\n2. Gazlı söndürme sisteminin anahtarını yeniden \"otomatik\" konumuna çevirin.\n3. Vantilatörleri kullandıysanız teknisyen gelene kadar kaldırmayın; bu durumda kapı da açık kalır ve anahtar \"el ile\" konumunda bekler.",
+      "problem": "Görevliye önce kapıyı kapatıp söndürme sistemini otomatiğe alması, sonraki adımda ise vantilatör kullanılmışsa kapıyı açık ve sistemi elle çalıştırma konumunda bırakması söyleniyor. Adımları sırayla uygulayan görevli birbiriyle bağdaşmayan işlemler yapabilir. Teknisyen gelmezse otomatik yangın koruması belirsiz süreyle devre dışı kalabilir.",
+      "suggestion": "Kapı ve söndürme sistemi için güvenli uygulamayı tesisin yangın güvenliği sorumlusuna doğrulatın. Vantilatör kullanılan ve kullanılmayan durumları işlemlerden önce ayırın. Her durum için tek bir çıkış sırası ve sorumluluğun devredileceği kişiyi belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Bölüm 1, son paragraf",
+      "quote": "Klimaların ikisi de durursa sıcaklık her 10 dakikada yaklaşık 2 °C artar: 28 °C'den 40 °C'ye 90 dakikada çıkar.",
+      "problem": "Verilen artış hızına göre 12 °C'lik yükseliş yaklaşık 60 dakika sürer. Metin görevliye 30 dakika fazla zaman olduğu izlenimini veriyor.",
+      "suggestion": "Artış hızını ve süreyi doğrulayarak birbiriyle uyumlu hale getirin. Verilen hız doğruysa süreyi yaklaşık 60 dakika olarak düzeltin. Tahmini sürenin güvenli bir bekleme süresi olmadığını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Doğruluk ve iç tutarlılık",
+      "location": "Bölüm 3, son paragraf",
+      "quote": "Alarm susturulduktan sonraki 30 dakika içinde yeniden çalmazsa sıcaklık düşmüş demektir; yine de bir saatlik izlemeyi tamamlayın.",
+      "problem": "Bölüm 2'ye göre alarm düğmesi sesi 45 dakika susturuyor. İlk 30 dakikadaki sessizlik sıcaklık yükselirken de beklenen durumdur. Görevli, soğutmanın düzeldiği sonucuna yanlışlıkla varabilir.",
+      "suggestion": "Sessizlikten sıcaklık sonucu çıkaran cümleyi kaldırın. Soğutmanın düzelip düzelmediğini paneldeki ardışık ölçümlerle nasıl değerlendireceğini ve sıcaklık düşmezse hangi adıma geçeceğini açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "kritik",
+      "category": "İç tutarlılık ve açıklık",
+      "location": "Bölüm 4, adım 4 ve Bölüm 5, ilk cümle",
+      "quote": "4. Sıcaklık 35 °C'yi geçerse Bölüm 5'i uygulayın.\n\n## 5. Kabinleri kapatma\n\nKabinleri yalnızca sıcaklık 38 °C'yi geçtiyse kapatın.",
+      "problem": "Örneğin 36 °C ölçen görevli kapatma bölümüne yönlendiriliyor, ancak o bölümde kapatma koşulu sağlanmıyor. Bu sıcaklık aralığında uygulanacak başka bir işlem belirtilmediğinden görevli erken kapatma yapabilir veya ne yapacağını bilemeyip bekleyebilir.",
+      "suggestion": "Kapatma eşiğini tesis sorumlusuna doğrulatın. İki eşik farklı amaçlarla kullanılacaksa 35 °C üzerindeki hazırlık ve izleme işlemlerini ayrı yazın. Kapatmanın hangi değerde başlayacağını ve eşiklere tam olarak eşit ölçümlerde yapılacakları açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "kritik",
+      "category": "Amaca uygunluk ve doğruluk",
+      "location": "Bölüm 4, adım 3",
+      "quote": "Sıcaklığı 15 dakikada bir deftere yazın.",
+      "problem": "Verilen artış hızında iki klima da durmuşsa sıcaklık 15 dakikada yaklaşık 3 °C artabilir. Örneğin 38 °C'de Bölüm 5 henüz kapatmaya izin vermiyor. Bir sonraki ölçümde sıcaklık yaklaşık 41 °C'ye çıkmış ve belirtilen kalıcı hasar sınırı aşılmış olabilir. Kapatma işleminin kendisi de zaman alıyor.",
+      "suggestion": "Kritik sıcaklıklara yaklaşırken ölçüm aralığını kısaltan bir izleme kuralı belirleyin. Ölçüm sıklığını, kapatma eşiğini ve kabinler arasındaki bekleme sürelerini birlikte doğrulayarak işlemlerin hasar sınırından önce tamamlanabilmesini sağlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "kritik",
+      "category": "Eksiksizlik ve karar sırası",
+      "location": "Bölüm 2, adım 2 ve Bölüm 3, adım 3",
+      "quote": "Işık yeşile dönerse ve üfleme başlarsa 15 dakika arayla dört kez sıcaklığı deftere yazın. Bu bir saat sürer.",
+      "problem": "İlk ölçüm zaten 39 °C ise veya yeniden başlatma sonrasında sıcaklık yükselmeye devam ederse görevliye kritik sıcaklık işlemlerine geçmesi söylenmiyor. Bölüm 5'e yönlendirme yalnızca klima arızası bölümünde bulunuyor. Yeşil ışık ve üfleme, odanın yeterince soğuduğunu tek başına göstermiyor.",
+      "suggestion": "İlk ölçümden itibaren ve her sonraki ölçümde uygulanacak sıcaklık kararlarını ortak bir yerde verin. Kritik eşik aşılmışsa klima ışığının renginden bağımsız olarak hangi işlemin öncelikli olduğunu belirtin. Bir saatlik izlemenin hangi durumda kesileceğini yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Yapı ve can güvenliği",
+      "location": "Bölüm 2, adımlar 1–3",
+      "quote": "3. Kapıdaki camdan içeri bakın. Duman ya da alev görüyorsanız içeri girmeyin, 112'yi arayın ve binayı boşaltın.",
+      "problem": "Yangın kontrolü alarmı susturma ve kayıt tutma işlemlerinden sonraya bırakılmış. Duman veya alev varsa görevli acil çağrı ve tahliyeyi gereksiz yere geciktirebilir.",
+      "suggestion": "Kapıdan güvenli biçimde yapılabilecek tehlike kontrolünü ilk adım yapın. Yangın veya başka bir giriş yasağı belirtisi varsa diğer işlemlere geçilmemesi gerektiğini açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Eksiksizlik ve açıklık",
+      "location": "Bölüm 3, adımlar 1–5",
+      "quote": "Her klimanın önündeki ışığa bakın: yeşil çalışıyor, kırmızı durmuş demektir.",
+      "problem": "İki klima da başlangıçta yeşilse, ikisi de kırmızıysa, yalnızca biri yeniden çalışırsa, ışık yanmıyorsa veya yeşile döndüğü halde üfleme başlamazsa izlenecek yol açık değil. Özellikle tek klimanın çalışması, Bölüm 1'deki kapasite bilgisine göre yeterli değildir.",
+      "suggestion": "K1 ve K2'nin ayrı ayrı kontrol edilmesini sağlayan kısa bir karar tablosu ekleyin. Her iki klimanın çalıştığı, yalnızca birinin çalıştığı, ikisinin de durduğu ve durumun anlaşılamadığı hallerde gidilecek adımı belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "major",
+      "category": "Açıklık ve eksiksizlik",
+      "location": "Bölüm 3, adım 2",
+      "quote": "Kırmızı yanan klimanın düğmesini \"0\" konumuna getirin, bekleyin, sonra \"1\" konumuna getirin.",
+      "problem": "Bekleme süresi belirtilmiyor. Yeniden çalıştırdıktan sonra ışığın ve üflemenin başlaması için ne kadar süre tanınacağı da bilinmiyor. Teknik bilgisi olmayan görevli düğmeyi çok erken çevirebilir veya gereğinden uzun bekleyebilir.",
+      "suggestion": "Cihazın onaylı yeniden başlatma prosedüründen doğrulanmış bekleme süresini ve çalışmanın kontrol edileceği süreyi yazın. Süre sonunda beklenen sonuç alınmazsa yapılacak işlemi aynı adımda belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Bölüm 4, adım 1 ve Telefonlar tablosu",
+      "quote": "Nöbetçi teknisyeni arayın (dahili 4120). Durumu, saati ve sıcaklığı söyleyin.",
+      "problem": "Teknisyenin telefonu açmaması, dahili hattın çalışmaması veya teknisyenin gelememesi halinde izlenecek yol belirtilmemiş. Bilgi işlem müdürünün numarası tabloda yer alsa da hangi durumda aranacağı açıklanmıyor. Sonraki işlemler teknisyenin geleceğini varsayıyor.",
+      "suggestion": "Ulaşılamama halinde izlenecek arama sırasını, yeniden arama süresini ve dahili hat çalışmazsa kullanılabilecek doğrulanmış iletişim yolunu ekleyin. Aramalar sırasında sıcaklık takibinin nasıl sürdürüleceğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-13",
+      "severity": "major",
+      "category": "Amaca uygunluk ve açıklık",
+      "location": "Bölüm 5, kapatma sırası",
+      "quote": "Önce 3, sonra 2, sonra 1 numaralı kabini kapatın.",
+      "problem": "Sıralama 4 numaralı kabini dışarıda bırakıyor, ancak telefon santrali ve yangın alarm hattını barındıran bu kabinin kapatılmaması gerektiği açıkça söylenmiyor. Sıcaklık yükselmeye devam ederse görevli genel kapatma talimatını son kabine de uygulayabilir.",
+      "suggestion": "Kapatma işleminin başında 4 numaralı kabinin bu talimat kapsamında kesinlikle kapatılmayacağını ve nedenini yazın. 1 numaralı kabinden sonra işlemin sona erdiğini, sıcaklık yükselmeye devam ederse kime haber verileceğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-14",
+      "severity": "major",
+      "category": "Eksiksizlik ve yapı",
+      "location": "Bölüm 6, bölüm başlangıcı",
+      "quote": "## 6. İş bittikten sonra",
+      "problem": "İşin hangi koşulda bitmiş sayılacağı tanımlanmıyor. Bir saatlik izleme sonunda sıcaklık hâlâ yüksekse, klima arızası sürüyorsa veya üç kabin kapatıldığı halde oda ısınıyorsa görevlinin odadan ayrılıp ayrılamayacağı belirsiz.",
+      "suggestion": "Normal çalışmaya dönüş, arızanın sürmesi ve kabinlerin kapatılması durumları için ayrı bitiş koşulları yazın. İzlemenin ne zaman sonlandırılacağını, hangi koşullarda devam edeceğini ve sorumluluğun kime devredileceğini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-15",
+      "severity": "major",
+      "category": "Açıklık ve can güvenliği",
+      "location": "Telefonlar tablosu",
+      "quote": "| Acil durum | 112 | Yangın, yaralanma |",
+      "problem": "112, başlığı 'Dahili' olan sütunda gösteriliyor. Görevli acil çağrı numarasını kurum içi bir hat sanabilir. Santralden dış aramanın nasıl yapılacağı da açıklanmıyor.",
+      "suggestion": "112'yi dahili numaralardan ayırın. Görevlinin kullanabileceği telefondan acil çağrının nasıl yapılacağını tesisin telefon düzenine göre açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-16",
+      "severity": "minor",
+      "category": "Doğruluk ve eksiksizlik",
+      "location": "Bölüm 6, son paragraf",
+      "quote": "Nöbet defterinin o geceye ait sayfasının fotoğrafını sabah 08.00'den önce destek@ornek.example adresine gönderin.",
+      "problem": "Adres örnek kullanımına ayrılmış .example alan adını taşıyor. Ayrıca hafta sonu gündüz meydana gelen veya saat 08.00'e yakın başlayıp sonrasında süren olaylarda hangi kayıt sayfasının ne zamana kadar gönderileceği belirsiz.",
+      "suggestion": "Baskıdan önce çalışan destek adresini doğrulayıp yazın. Bildirim süresini olayın tamamlanmasına veya vardiya devrine bağlayarak gündüz ve gece nöbetlerini kapsayacak şekilde tanımlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

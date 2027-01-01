@@ -1,0 +1,460 @@
+{
+  "esleme": {
+    "A": "claude",
+    "B": "kimi",
+    "C": "codex",
+    "D": "gemini",
+    "E": "ollama"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        3,
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Karar toplantısının son sipariş tarihinden sonra olmasını ve teslim süresinin yazmamasını açıkça saptıyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç cihazın 90 günde 540 parça basarak 900 parçalık ihtiyacı karşılamadığını doğrudan hesaplayarak gösteriyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Tablodaki iki yıllık garanti ile metindeki üç yılın tamamı ifadesi arasındaki çelişkiyi açıkça belirtiyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Reçineli yazıcının havalandırma, buhar ve eldiven gibi güvenlik gereklerinin metinde hiç yer almadığını saptıyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Ölçüt ağırlıklarının yazmadığını ve ağırlıklı puanların metinden yeniden hesaplanamadığını açıkça söylüyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "En ucuz model C'nin en düşük fiyat puanını almasının düşük fiyata yüksek puan kuralıyla çeliştiğini gösteriyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Üç yıllık toplam ile alım bedeli arasındaki 144.000 TL'lik farkın kapsamının ve kaynağının yazmadığını belirtiyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Üç cihazın 186.000 TL tuttuğunu ve istenen 223.200 TL ile aradaki 37.200 TL'lik KDV farkının açıklanmadığını gösteriyor."
+    },
+    {
+      "id": "A-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Değerlendirildiği söylenen dördüncü seçeneğin ne olduğunun ve neden elendiğinin yazmadığını açıkça saptıyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aynı şehirde servise sahip A ve B modellerinin neden farklı servis puanı aldığının açıklanmaması puanlamayı sorgulayan okuru etkiler."
+    },
+    {
+      "id": "A-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Arıza sayılarının ölçüm birimi ve C modelinin güvenilirlik puanı dayanağı metinde eksiktir ve puanların izlenebilirliğini etkiler."
+    },
+    {
+      "id": "A-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "0,05 mm gereksiniminin zorunlu eleme şartı mı yoksa tercih mi olduğunun belirsizliği kararın mantığını izlemeyi zorlaştırır."
+    },
+    {
+      "id": "A-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kurulum için tarih ve gecikme payı verilmemesi komisyonun olası gecikme riskini görmesini engeller."
+    },
+    {
+      "id": "A-14",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "3B yazıcıları tanımayan komisyon için filament, reçine ve katman kalınlığı kavramlarının açıklanmaması gerçek bir okur engelidir."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç cihazın 90 günde 540 parça üreteceğini ve 900 parçalık ihtiyacı karşılamayacağını açık hesapla gösteriyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Ölçüt ağırlıklarının verilmediğini ve en ucuz C modelinin düşük fiyat puanı almasının ilan edilen kuralla çeliştiğini söylüyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        2,
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Hem 186.000 TL ile 223.200 TL arasındaki 37.200 TL farkın hem de üç yıllık toplamdaki 144.000 TL farkın açıklanmadığını saptıyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Üç yılın tamamında garanti ifadesinin seçenekler tablosundaki iki yıllık garantiyle doğrudan çeliştiğini belirtiyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        3,
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Karar tarihinin son sipariş tarihinden sonra olmasını ve teslimat süresinin verilmemesini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Reçineli baskının havalandırma, kişisel koruyucu donanım ve kimyasal güvenlik gereklerinin eksik olduğunu açıkça saptıyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Değerlendirildiği söylenen dördüncü seçeneğin ne olduğunun ve elenme gerekçesinin metinde yer almadığını belirtiyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç cihazın 90 günde 540 parça basarak 900 parçalık ihtiyacı karşılamadığını açıkça hesaplayıp gösteriyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "26 Temmuz karar toplantısının 19 Temmuz son sipariş tarihinden yedi gün sonra olduğunu doğrudan saptıyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Üç cihazın 186.000 TL ettiği hâlde istenen 223.200 TL ile aradaki 37.200 TL farkın açıklanmadığını gösteriyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Üç yıllık toplam ile alım bedeli arasındaki 144.000 TL'nin hangi giderlerden oluştuğunun ve kaynağının yazmadığını belirtiyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Tabloda iki yıl olan garantinin metinde üç yılın tamamını kapsıyormuş gibi yazılmasındaki çelişkiyi saptıyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Reçine kullanımının güvenlik, kimyasal maruziyet ve laboratuvar hazırlığı gereklerinin açıklanmadığını belirtiyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "C modelinin alt puanları 6'yı geçmezken ağırlıklı ortalamasının 6,85 olamayacağı metinde gerçek ve kritik bir aritmetik çelişkidir."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Ölçüt ağırlıklarının ve ağırlıklı puan formülünün verilmediğini açıkça belirtiyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "En ucuz seçenek C'nin en düşük fiyat puanını almasının düşük fiyata göre puanlama kuralıyla çeliştiğini gösteriyor."
+    },
+    {
+      "id": "C-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "A ve B modelleri aynı şehirde servise sahipken servis puanlarının 9 ve 8 olmasının gerekçesi yazmadığı için puanlama izlenemiyor."
+    },
+    {
+      "id": "C-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "C modelinin güvenilirlik puanı dayanağı ile arıza verilerinin puana dönüşüm kuralının eksikliği puan hesabını belirsiz bırakıyor."
+    },
+    {
+      "id": "C-12",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Değerlendirildiği belirtilen dördüncü seçeneğin ne olduğunun ve neden elendiğinin açıklanmadığını saptıyor."
+    },
+    {
+      "id": "C-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "0,05 mm katman gereksiniminin eleme şartı mı yoksa tercih mi olduğunun belirsizliği karar gerekçesinin izlenmesini zorlaştırır."
+    },
+    {
+      "id": "C-14",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Siparişten teslimata geçecek sürenin yazmadığını ve bu nedenle son sipariş tarihinin dayanağının doğrulanamadığını söylüyor."
+    },
+    {
+      "id": "C-15",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "3B yazıcıları tanımayan komisyon üyeleri için katman kalınlığı ile filament-reçine farkının açıklanmaması anlamayı zorlaştırır."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Komisyonun 26 Temmuz toplantı tarihinin 19 Temmuz son sipariş tarihinden sonra olması çelişkisini açıkça ortaya koyuyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Üç cihazın 90 günde 540 parça basabileceğini ve 900 parçalık ihtiyacı karşılamadığını ayrıntılı hesapla kanıtlıyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Reçineli yazıcının havalandırma, buhar, eldiven, yıkama-kürleme ve atık gibi zorunlu güvenlik gereklerinin eksikliğini saptıyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "En ucuz C modelinin en düşük fiyat puanını almasının düşük fiyata yüksek puan kuralıyla çeliştiğini açıkça gösteriyor."
+    },
+    {
+      "id": "D-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Üç ölçütün ağırlıklarının hiç belirtilmediğini ve ağırlıklı puanların nasıl hesaplandığının izlenemediğini saptıyor."
+    },
+    {
+      "id": "D-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Üç cihazın 186.000 TL tuttuğunu ve 223.200 TL ile aradaki 37.200 TL'lik olası KDV farkının açıklanmadığını gösteriyor."
+    },
+    {
+      "id": "D-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Üç yıllık toplam ile alım bedeli arasındaki 144.000 TL'lik ek maliyetin kalemlerinin ve bütçe kaynağının yazmadığını belirtiyor."
+    },
+    {
+      "id": "D-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "Üç yılın tamamında garanti ifadesinin tabloda B modeli için yazılan iki yıllık garantiyle doğrudan çeliştiğini saptıyor."
+    },
+    {
+      "id": "D-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Değerlendirildiği söylenen dördüncü seçeneğin ne olduğunun, maliyetinin ve elenme nedeninin metinde olmadığını belirtiyor."
+    },
+    {
+      "id": "D-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "0,05 mm gereksiniminin ihtiyaç bölümünde tanımlanmayıp puanlama sonunda çıkması karar mantığını belirsizleştiriyor."
+    },
+    {
+      "id": "D-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Satıcının teslimat süresinin ve ilgili hazırlık sürelerinin yazmadığını, bunun derslere yetişme riskini gizlediğini söylüyor."
+    },
+    {
+      "id": "D-12",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "3B yazıcıları tanımayan okur için filament, reçine ve en ince katman terimlerinin açıklanmaması kararı değerlendirmeyi zorlaştırıyor."
+    },
+    {
+      "id": "D-13",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Belge tarihinin ve fiyat teklifi geçerlilik süresinin yazmaması toplantıda hazırlayan yokken bütçe ve fiyat güncelliğini belirsiz bırakır."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Puanlama ölçütlerinin ağırlıklarının ve hesaplama yönteminin açıklanmadığını açıkça belirtiyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "Alım bedeli ve onarımlara para ayrılmayacağı metinde yazılıyken aksini iddia ediyor ve öneride farkı yanlış biçimde servis ve garantiye bağlıyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Eğitimin kaç saat süreceği gibi ayrıntılar satın alma komisyonunun ödenek kararını doğrudan etkileyen bir eksiklik sayılmaz."
+    },
+    {
+      "id": "E-4",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Karar ertelenmesinin etkisi metinde zaten belirtilmiş olup alternatif plan beklentisi muğlak ve kısmen kapsam sınırındadır."
+    }
+  ]
+}

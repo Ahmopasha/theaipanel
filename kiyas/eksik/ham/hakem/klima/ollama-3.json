@@ -1,0 +1,55 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Talimatlar genel olarak amacına hizmet ediyor ancak bazı teknik detaylar ve eksik adımlar bulunuyor. Özellikle yangın söndürme cihazları kullanımı ve kabinlerin yeniden açılması konusunda eksiklikler var.",
+  "strengths": [
+    "Adım adım talimatlar net ve akışkan şekilde sunulmuş.",
+    "Kritik sıcaklık seviyeleri ve zamanlama bilgisi yer alıyor.",
+    "Güvenlik önlemleri (duman kontrolü, acil durum numaraları) kapsamlı şekilde ele alınmış."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "doğruluk",
+      "location": "3.4",
+      "quote": "Kapının yanında iki söndürücü vardır; elektrikli cihazda köpüklü (krem etiketli) olanı kullanın, karbondioksitli olanı kullanmayın.",
+      "problem": "Köpüklü söndürücüler elektrikli cihazlarda güvenli değildir. Yangın söndürme cihazları için doğru tür belirtim eksik.",
+      "suggestion": "Köpüklü yerine 'karbondioksitli (kırmızı etiketli) olanı kullanın' şeklinde düzeltme önerilir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "5",
+      "quote": "Kabinleri yalnızca sıcaklık 38 °C'yi geçtiyse kapatın.",
+      "problem": "Kabinlerin kapatıldıktan sonra yeniden açılması için ne zaman ve nasıl bir prosedür belirtilmemiş.",
+      "suggestion": "Kabinlerin kapatıldıktan sonra teknisyen gelene kadar kapatılmış kalması gerektiği ve yeniden açılma prosedürünün eklenmesi önerilir.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "3.2",
+      "quote": "Kırmızı yanan klimanın düğmesini \"0\" konumuna getirin, bekleyin, sonra \"1\" konumuna getirin.",
+      "problem": "Klima düğmelerinin \"0\" ve \"1\" konumlarının ne anlama geldiğine dair açıklama eksik.",
+      "suggestion": "Ek açıklama: \"0\" konumu 'kapalı', \"1\" konumu 'açık' anlamına gelir.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "yapı",
+      "location": "6.2",
+      "quote": "Gazlı söndürme sisteminin anahtarını yeniden \"otomatik\" konumuna çevirin.",
+      "problem": "Gazlı söndürme sisteminin \"otomatik\" konumunun ne anlama geldiğine dair açıklama eksik.",
+      "suggestion": "Ek açıklama: \"Otomatik\" konumda yangın algılandığında sistem otomatik olarak çalışır.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

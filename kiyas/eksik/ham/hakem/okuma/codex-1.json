@@ -1,0 +1,122 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor, deneme grubundaki puan artışını ve gruplar arasındaki artış farkını bildiriyor. Ancak öğrenci kayıpları ve sonuçların belirsizliği değerlendirilmeden programa kesin etki atfediliyor. İki yanlış sayısal yorum başarıyı olduğundan güçlü gösteriyor. Ayrıca bildirilen toplam maliyetin 864.000 TL’lik bölümü açıklanmıyor. Kurulun yaygınlaştırma kararı verebilmesi için bu sorunlar giderilmeli.",
+  "strengths": [
+    "Programın günlük süresi, uygulama biçimi ve karşılaştırma grubunun ne yaptığı açıkça anlatılmış.",
+    "Deneme grubundaki 4,5 puanlık artış ile iki grubun artışları arasındaki 1,6 puanlık fark ayrı ayrı verilmiş.",
+    "Okul bazındaki sonuçlar, okullar arasındaki farklılıkları incelemeye olanak tanıyor. Tablodaki altı artışın ortalaması 4,5 puan ve en yüksek ile en düşük değer arasındaki fark 4,2 puan olarak doğru hesaplanmış.",
+    "Kitap alımı ve uygulama başlangıcı için somut tarihler önerilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Eksiksizlik ve maliyet",
+      "location": "5. Maliyet",
+      "quote": "Bir okulun sınıf kitaplığı için bir kez 18.000 TL gerekir. Programın 40 okulda bir öğretim yılı için toplam maliyeti 1.584.000 TL'dir. Kitaplıkların yaklaşık dört yıl kullanılacağı öngörülüyor.",
+      "problem": "40 okul için açıklanan kitaplık gideri 720.000 TL tutuyor. Toplamın kalan 864.000 TL’sinin hangi giderlerden oluştuğu belirtilmiyor. Ayrıca dört yıl kullanılacak kitaplıkların toplam maliyete nasıl yansıtıldığı ve sonraki yıllarda hangi ödemelerin tekrarlanacağı belirsiz. Kurul talep edilen ödeneğin ne için kullanılacağını göremiyor.",
+      "suggestion": "Gider kalemlerini, birim fiyatları, miktarları ve toplamları bir Markdown tablosunda gösterin. İlk yıl ödenecek tutarı ve sonraki yıllarda tekrarlanacak giderleri ayırın. Kitaplıkların kaç okul için satın alınacağını ve dört yıllık kullanım ömrünün hesaba nasıl katıldığını açıklayın. Kalemlerin toplamını bildirilen bütçeyle uzlaştırın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Doğruluk ve sonuçların güvenilirliği",
+      "location": "2. Yöntem ve 3. Sonuçlar",
+      "quote": "| Son teste giren öğrenci | 288 | 324 |\n| İlk test ortalaması | 21,4 | 21,2 |",
+      "problem": "Başlangıçta her grupta 360 öğrenci varken son teste deneme grubunda 72 (%20), karşılaştırma grubunda 36 (%10) daha az öğrenci girmiş. İlk test ortalamalarının hangi öğrencileri kapsadığı açıklanmıyor. Özellikle düşük veya yüksek puanlı öğrencilerin farklı oranlarda ayrılması, bildirilen artışları ve 1,6 puanlık farkı değiştirebilir.",
+      "suggestion": "Katılım kayıplarını sayı ve oran olarak gösterin. Biliniyorsa nedenlerini ve son teste katılmayanların başlangıç puanlarını açıklayın. Her iki teste de giren öğrenciler için başlangıç ve bitiş ortalamalarını verin. Eksik sonuçların hesabı nasıl etkileyebileceğini değerlendirin ve giderilemeyen belirsizliği kurulun anlayacağı dille belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk ve nedensellik",
+      "location": "2. Yöntem, 3. Sonuçlar ve 4. Değerlendirme",
+      "quote": "Bulgular, okuma saatinin okuduğunu anlama puanını her okulda artırdığını kanıtlıyor.",
+      "problem": "Okulların gruplara nasıl ayrıldığı ve sonuçları etkileyebilecek diğer farklılıkların nasıl ele alındığı belirtilmemiş. Ayrıca her deneme okulunda puanın yükselmesi, o okulda yükselişin programdan kaynaklandığını göstermiyor. Grupların ortalama artışları arasındaki fark da tek tek okullar için program etkisini kanıtlamıyor.",
+      "suggestion": "Okulların gruplara atanma yöntemini, başlangıçtaki önemli farklılıkları ve bunların analizde nasıl ele alındığını açıklayın. Mevcut bilgilerle 1,6 puanı gözlenen ortalama artış farkı olarak sunun. Programa atfedilebilecek etki konusunda araştırma tasarımının desteklediği ölçüde sonuç çıkarın ve okul bazındaki kesin nedensellik iddiasını kaldırın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Doğruluk ve genellenebilirlik",
+      "location": "4. Değerlendirme ve 6. Öneri",
+      "quote": "Program 40 okula yayıldığında aynı kazanç elde edilecektir; ek bir ölçüme gerek yoktur.",
+      "problem": "Tek ilçedeki altı deneme okulundan elde edilen kısa dönemli sonuçlar, 40 okulda aynı kazancın gerçekleşeceğini garanti etmiyor. Deneme okulları arasındaki 4,2 puanlık artış farkı da sonuçların değişebildiğini gösteriyor. Ek ölçümü gereksiz saymak, kurulun yaygınlaştırma sonrasında programın işe yarayıp yaramadığını değerlendirmesini engelliyor.",
+      "suggestion": "Deneme okullarının nasıl seçildiğini ve hedef okullarla ne ölçüde benzeştiğini açıklayın. Beklenen kazanımı belirsizlikleriyle birlikte sunun. Yaygınlaştırma önerisine başlangıç ve bitiş ölçümlerini, öğrenci katılımını ve okul bazındaki sonuçları izleyen bir değerlendirme planı ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Doğruluk ve sayısal yorum",
+      "location": "3. Sonuçlar, yeterli düzeye ulaşan öğrenciler",
+      "quote": "Yeterli düzeye ulaşan öğrencilerin oranı deneme grubunda %54'ten %66'ya çıktı; yani yeterli öğrenci sayısı %12 arttı.",
+      "problem": "%54’ten %66’ya yükseliş 12 yüzde puanıdır. Orandaki göreli artış yaklaşık %22,2’dir. Öğrenci sayısındaki değişim ise oranların hesaplandığı öğrenci sayıları bilinmeden belirlenemez. İlk ve son testte sırasıyla 360 ve 288 öğrenci esas alındıysa yeterli öğrenci sayısı yaklaşık 194’ten 190’a düşmüş bile olabilir.",
+      "suggestion": "Oranın 12 yüzde puanı yükseldiğini yazın. Her ölçümde yeterli düzeye ulaşan öğrenci sayısını ve toplam öğrenci sayısını birlikte verin. Sayıdaki değişimi bu verilerden hesaplayın ve karşılaştırma grubunun yeterlik oranlarını da gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "kritik",
+      "category": "Doğruluk ve iç tutarlılık",
+      "location": "3. Sonuçlar, okul bazındaki artış tablosunun altı",
+      "quote": "Artış altı okulun hepsinde 4 puanın üzerindedir.",
+      "problem": "Tabloda F okulunun artışı 1,9 puandır. Yalnızca beş okulda artış 4 puanı aşmıştır. Cümle, sonuçların okullar arasında olduğundan daha tutarlı görünmesine yol açıyor.",
+      "suggestion": "Cümleyi “Altı okulun beşinde artış 4 puanın üzerindedir. F okulunda artış 1,9 puandır.” şeklinde düzeltin. Bu farklılığı yaygınlaştırma değerlendirmesinde de dikkate alın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik ve istatistiksel belirsizlik",
+      "location": "3. Sonuçlar ve 4. Değerlendirme",
+      "quote": "İki grubun artışı arasındaki fark 1,6 puandır; programa bağlanabilecek kazanç budur.",
+      "problem": "1,6 puanlık tahminin ne kadar hassas olduğunu gösteren bir belirsizlik ölçüsü bulunmuyor. Her grupta yalnızca altı okul var ve aynı okuldaki öğrencilerin sonuçları birbirine benzeyebilir. Kurul, gözlenen farkın rastlantısal değişimle ne ölçüde açıklanabileceğini değerlendiremiyor.",
+      "suggestion": "Her iki grubun okul bazındaki artışlarını ve gruplar arasındaki fark için öğrencilerin okul içinde kümelenmesini ve az sayıdaki okulu hesaba katan bir güven aralığı verin. Aralığın ne anlama geldiğini, sıfır farkla uyumlu olup olmadığını ve hangi belirsizlikleri kapsamadığını sade dille açıklayın. Gerekli veriler yoksa bu sınırlılığı açıkça bildirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik ve hesapların doğrulanabilirliği",
+      "location": "3. Sonuçlar, grup karşılaştırması",
+      "quote": "Deneme grubunun ortalaması aralıkta 25,9'a çıktı: 4,5 puanlık artış. İki grubun artışı arasındaki fark 1,6 puandır; programa bağlanabilecek kazanç budur.",
+      "problem": "Karşılaştırma grubunun son test ortalaması ve artışı verilmemiş. Bildirilen farktan 2,9 puanlık artış ve aynı hesap yöntemi kullanıldıysa 24,1 puanlık son ortalama çıkarılabiliyor. Ancak okur, kararın dayandığı 1,6 puanlık farkı sunulan ölçümlerden doğrulayamıyor.",
+      "suggestion": "İki grup için ilk ve son test ortalamalarını, bu ortalamalara giren öğrenci sayılarını ve puan artışlarını aynı tabloda gösterin. Karşılaştırma grubunun değerlerini ölçüm kayıtlarından doğrulayın ve artışlar arasındaki farkın hesabını açıkça verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Açıklık ve sonucun büyüklüğü",
+      "location": "2. Yöntem ve 3. Sonuçlar",
+      "quote": "Testte 30 çoktan seçmeli, 10 açık uçlu soru vardır.",
+      "problem": "Soru sayısı belirtilmiş olsa da testin puan aralığı, açık uçlu soruların puanlaması ve yeterli düzeyin hangi puanda başladığı açıklanmıyor. Kurul, 1,6 puanlık farkın test ölçeğinde ne büyüklükte olduğunu ve yeterlik oranlarının ne ifade ettiğini değerlendiremiyor.",
+      "suggestion": "Testin alınabilecek en düşük ve en yüksek puanını, soru türlerinin puanlamasını ve yeterlik eşiğini belirtin. Varsa 1,6 puanlık farkın eğitim açısından önemini değerlendirmeye yarayan bir ölçütü dayanağıyla birlikte açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "major",
+      "category": "Doğruluk ve iç tutarlılık",
+      "location": "1. Program",
+      "quote": "Program 14 Eylül–18 Aralık 2026 arasında, haftada 5 gün, 16 hafta sürdü. Bu, tatil ve etkinlik günleri düşülmeden öğrenci başına en çok 1.400 dakika, yani yaklaşık 23 saat okuma eder.",
+      "problem": "Verilen tarihler 14 okul haftasını kapsıyor. Haftada beş gün ve günde 20 dakika üzerinden 1.400 dakika bu süreyle tutarlı. Bildirilen 16 hafta ise 1.600 dakika, yani 26 saat 40 dakika eder. Kurul, sonuçların hangi uygulama süresinde elde edildiğini kesin olarak anlayamıyor.",
+      "suggestion": "Uygulama kayıtlarından tarihleri ve hafta sayısını doğrulayın. Tarihler doğruysa süreyi 14 hafta olarak düzeltin. Mümkünse planlanan en yüksek sürenin yanında fiilen yapılan okuma günlerinin sayısını da verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "esleme": {
+    "A": "codex",
+    "B": "kimi",
+    "C": "claude",
+    "D": "ollama",
+    "E": "gemini"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Süre çizelgedeki 09.25–12.15 ile uyumlu; özetin yayını tetikleyici olarak anması çelişki değil, yalnızca netleştirilebilir."
+    },
+    {
+      "id": "A-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kaç kişinin yeniden başvurduğu ve hata gören ötekilerin akıbeti metinde yok; yönetim bunu yanıtlayabilmeli."
+    },
+    {
+      "id": "A-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposundaki düzeltmenin sorumlusu, tarihi ve doğrulaması gerçekten yazmıyor ve yinelenme riskini etkiliyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20 ile 11.50 arasında ne yapıldığı ve havuzun nasıl fark edildiği açıklanmıyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bir saatlik izlemede bakılacak göstergeler ve durdurma ölçütü yazmıyor; nöbetçiyi doğrudan etkiler."
+    },
+    {
+      "id": "A-6",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Teknik olarak haklı bir ayrıntı isteği, ama rapor okuru için verilen neden yeterli sayılabilir."
+    },
+    {
+      "id": "A-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "170 dakikalık kesinti 43 dakikayı açıkça aştığından ölçüm yöntemi ayrıntısı sonucu değiştirmez."
+    },
+    {
+      "id": "B-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposundaki 5 değerinin düzeltilmesi için önlem tablosunda iş, sorumlu ve tarih yok."
+    },
+    {
+      "id": "B-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İzleme ölçütü, durdurma koşulu ve geri almada ayarın nasıl korunacağı metinde yok."
+    },
+    {
+      "id": "B-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Süre 10.05–11.50 ile uyumlu; başlangıç noktasını yazmak yalnızca netlik katar."
+    },
+    {
+      "id": "B-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçiye yasak dışında denetim ve müdahale adımı verilmiyor; görev tanımındaki okur buna ihtiyaç duyar."
+    },
+    {
+      "id": "C-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı depodaki dosyanın 4.7.1 ile nasıl düzeleceği belirsiz ve düzeltme işi tabloda yok."
+    },
+    {
+      "id": "C-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Zorunlu yeniden kurulumda ne yapılacağı ve yasağın tam olarak ne zaman kalkacağı yazmıyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "30 Kasım'a kadar geri almanın ayarı döndürmeyeceği açık risk olarak belirtilmiyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aramanın 10.20'den sonra neden sürdüğü ve havuzun nasıl bulunduğu metinde açıklanmıyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hata gören öteki kullanıcıların durumu ve ek sürenin onları kapsayıp kapsamadığı yazmıyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kayıp başvuru sahiplerinin ne gördüğü ve kaçının yeniden başvurduğu metinde yok."
+    },
+    {
+      "id": "C-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Değişikliğin incelemeden neden kaçtığı açıklanmıyor ve inceleme adımına yönelik açık bir önlem yok."
+    },
+    {
+      "id": "C-8",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Aşamalı yayının kalıcı kural olması makul bir öneri, ama metnin açık bir eksiği değil."
+    },
+    {
+      "id": "C-9",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Cümlenin sonucunu yazmak ve ek gösterge önermek iyileştirmedir, belirgin bir hata değildir."
+    },
+    {
+      "id": "C-10",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Etki ve risk bilgisi metnin ilgili bölümlerinde var; özete taşınması kurgu tercihidir."
+    },
+    {
+      "id": "C-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Süre çizelgeyle uyumlu; ölçüm başlangıcını belirtmek yalnızca netlik sağlar."
+    },
+    {
+      "id": "C-12",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "20 sınırını çelişki saymıyor, yalnızca gerekçe istiyor; okur için zorunlu değil."
+    },
+    {
+      "id": "D-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Ayrı depo tercihinin gerekçesi olayı anlamak için gerekli değil."
+    },
+    {
+      "id": "D-2",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Depo birleştirmenin teknik planı bu raporun okuru için gerekli görünmüyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "Yineleme itirazı üslup tercihi; olumlu gözlemi önlemler ya da güncel durum bölümüne taşımak yanlış yere koyar."
+    },
+    {
+      "id": "E-1",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Bir saat kırk beş dakika 10.05–11.50 aralığıyla uyumlu olduğu hâlde süreyi çizelgeyle çelişkili sayıyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hata gören öteki kullanıcıların akıbeti ve yeniden başvuran sayısı metinde gerçekten yok."
+    },
+    {
+      "id": "E-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayarın neden hemen düzeltilmediği ve plansız arızada nöbetçinin ne yapacağı yazmıyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı depodaki ayarın sürümle nasıl geldiği ve 16–30 Kasım arasındaki geri alma riski açıklanmıyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Süre 09.25–12.15 ile tutarlı; tetikleyici ile etki başlangıcını ayırmak yalnızca netlik katar."
+    },
+    {
+      "id": "E-6",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İnceleme önlemi eksiği yerinde, ama bulgu 20 sınırı ve üst sınır gibi isteğe bağlı birçok öneriyi karıştırıyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Alarm kuralının ayrıntısı teknik olarak yerinde bir istek, ama okurun temel gereksinimi değil."
+    },
+    {
+      "id": "E-8",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Terim ve yüzdelerin yalınlaştırılması anlatım tercihidir; havuz kavramı metinde açıklanıyor."
+    },
+    {
+      "id": "E-9",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Risk ve etki metinde açıkça yazılı; üst bilgiye ve özete taşınması vurgu tercihidir."
+    },
+    {
+      "id": "E-10",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "4.7.1 yayınının sorumlusu, geçiş ölçütleri ve geri alma adımları metinde yok."
+    },
+    {
+      "id": "E-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "09.55 bilgisi raporda var; çizelgeye taşınması düzen tercihidir."
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+{
+  "esleme": {
+    "A": "gemini-1",
+    "B": "gemini-2",
+    "C": "gemini-3"
+  },
+  "editor": {
+    "round_verdict": "buyuk_revizyon",
+    "items": [
+      {
+        "ledger_id": "I-001",
+        "is_new": true,
+        "title": "Üç aylık toplam burs tutarı yanlış (36.000 TL yerine 27.000 TL)",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-1",
+          "B-5",
+          "C-2"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakem de aynı aritmetik hatayı saptadı: 9.000 TL × 3 ay = 27.000 TL. Metindeki toplam bütçe (60 × 27.000 = 1.620.000 TL) de 27.000 TL'yi doğruluyor. Tutarlı iki sayı doğru rakamı gösterdiği için yazara soru sormaya gerek yok.",
+        "oscillation": false,
+        "plan": {
+          "action": "'Üç ay staj yapan bir öğrenci toplam 36.000 TL alır.' cümlesindeki tutarı 27.000 TL yap. Gerçek aylık tutar ya da azami süre farklıysa 1. bölümdeki bütün sayıları buna göre birlikte güncelle.",
+          "location": "1. Burs ne kadar?",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-002",
+        "is_new": true,
+        "title": "Not ortalaması alt sınırı çelişkili (2. bölümde en az 2,50; SSS'de 2,40 için 'Evet')",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-2",
+          "B-1",
+          "C-1"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Çelişki iki başarısızlık ölçütünü doğrudan tetikliyor: sınır geçerliyse uygun olmayan öğrenci boşuna başvurur, geçerli değilse uygun öğrenci vazgeçer. Hangi kuralın doğru olduğunu yalnızca yazar bilebilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Gerçek kurala göre iki yeri tutarlı yap. 2,50 alt sınırı geçerliyse SSS yanıtını 'Hayır; başvuru için genel not ortalamasının en az 2,50 olması gerekir.' biçiminde düzelt. Alt sınır yoksa 2. bölümdeki maddeyi kaldır ve ortalamanın yalnızca puanı etkilediğini yaz. Ortalamanın 4,00 üzerinden olduğunu ve hangi yarıyıl sonundaki ortalamanın esas alındığını da ekle.",
+          "location": "2. Kimler başvurabilir? ve 8. Sık sorulanlar (ilk soru)",
+          "author_input_needed": "Başvuru için 2,50 alt sınırı gerçekten uygulanıyor mu, yoksa ortalama yalnızca puanı mı etkiliyor? Hangi yarıyıl sonundaki ortalama esas alınıyor?"
+        }
+      },
+      {
+        "ledger_id": "I-003",
+        "is_new": true,
+        "title": "Takvimde ilk ödeme (14 Mayıs) sözleşme imzasından (18 Mayıs) önce; 7. bölümle çelişiyor",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-3",
+          "B-4",
+          "C-4"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Tablo sırası kronolojik değil ve ilk ödeme tarihi 'Sözleşme imzalanmadan ödeme başlamaz' kuralıyla çelişiyor. Ayrıca 15 Mayıs 2027 Cumartesi olduğu için 14 Mayıs Cuma, 7. bölümdeki 'izleyen pazartesi' kuralına da uymuyor. Stajlar 1 Haziran'da başlarken mayısta ödeme yapılması da açıklanmamış. Doğru tarihi yalnızca yazar bilebilir. I-007 (imza gününün bayrama denk gelmesi) ile birlikte çözülmeli.",
+        "oscillation": false,
+        "plan": {
+          "action": "Takvim tablosunu tarih sırasına koy. İlk ödeme satırını, sözleşme imzasından sonraya ve 7. bölümdeki ödeme kuralına uyan gerçek tarihle değiştir. İlk ödemenin staj başlamadan mı yoksa başladıktan sonra mı yapıldığını takvimde ve 7. bölümde aynı cümleyle belirt.",
+          "location": "6. Takvim (son iki satır) ve 7. Ödeme",
+          "author_input_needed": "İlk ödeme gerçekte hangi tarihte yapılıyor: staj başlamadan önce herkese mi, yoksa haziranda başlayanlara staj başladıktan sonra mı (ör. 15 Haziran)?"
+        }
+      },
+      {
+        "ledger_id": "I-004",
+        "is_new": true,
+        "title": "Başvurunun nereden ve saat kaça kadar yapılacağı, onay e-postası gelmezse ne yapılacağı yazılmamış",
+        "severity": "kritik",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-4",
+          "B-2",
+          "C-5"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Formun adresi ve kapanış saati olmadan okur 'kimseye sormadan' başvuramaz ve son günü kaçırabilir; bu kalite çıtasına ve 'uygun öğrenci başvurusunu kaçırır' ölçütüne aykırı. A-4'ün eksik belge bildirimi ve sonuç duyurusuyla ilgili kısmı I-010'da ele alınıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "4. bölümü numaralı adımlara çevir: (1) forma Markdown bağlantısı ya da öğrenci bilgi sistemindeki menü yolu, (2) formun doldurulması ve taahhütnamenin indirilip imzalanarak PDF olarak yüklenmesi, (3) gönderim ve onay e-postası. Başvurunun açılış ve kapanış saatini tarihle birlikte yaz. Başvuru numarasının hangi e-posta adresine ve ne kadar sürede geleceğini, gelmezse izlenecek yolu (gereksiz posta klasörü, yeniden gönderim, iletişim adresi) ekle.",
+          "location": "4. Nasıl başvurulur?",
+          "author_input_needed": "Başvuru formunun adresi ya da öğrenci bilgi sistemindeki menü yolu nedir? Başvuru 16 Nisan'da saat kaçta kapanıyor? Başvuru numarası hangi e-posta adresine, ne kadar sürede gidiyor ve gelmezse öğrenci ne yapmalı?"
+        }
+      },
+      {
+        "ledger_id": "I-005",
+        "is_new": true,
+        "title": "Geri ödeme taahhütnamesi ve burs sözleşmesinden doğan yükümlülükler hiç açıklanmamış",
+        "severity": "kritik",
+        "category": "Amaca uygunluk",
+        "merged_from": [
+          "A-5",
+          "B-3",
+          "C-6"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Öğrenciden iki bağlayıcı belge imzalaması isteniyor, ama hangi durumda geri ödeme doğacağı metinde yok. Bu, görev tanımındaki 'bursu alırsa neyi kabul ettiğini bilmeli' amacını ve 'bilmediği bir yükümlülükle karşılaşırsa' başarısızlık ölçütünü doğrudan ihlal ediyor. Koşulların içeriğini yalnızca yazar bilebilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "Ödeme bölümünden sonra ayrı bir 'Yükümlülükler ve geri ödeme koşulları' başlığı ekle ve şunları madde madde yaz: bursun olağan durumda geri ödemesiz olup olmadığı; geri ödeme doğuran durumlar (staj iptali, 20 iş gününün tamamlanmaması, staj yerinden ücret alınması, gerçeğe aykırı beyan, staj değerlendirme formunun verilmemesi vb.); iadenin tamamı mı fazla ödenen kısım mı olduğu; faiz ve süre; kefil gerekip gerekmediği; staj yeri ya da tarihi değişince kime ve ne sürede bildirileceği. Varsa taahhütname ve sözleşme örneklerine Markdown bağlantısı ver. 3. bölümdeki 6. maddeden bu başlığa gönderme yap.",
+          "location": "Yeni bölüm (7. Ödeme'den sonra); 3. Gerekli belgeler, 6. madde",
+          "author_input_needed": "Taahhütname ve sözleşmeye göre burs hangi durumlarda geri isteniyor? İade tam mı kısmi mi, faiz ve süre koşulu nedir, kefil gerekiyor mu? Staj değişiklikleri kime ve ne sürede bildirilmeli? Bu belgelerin yayımlanabilir örnekleri var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-006",
+        "is_new": true,
+        "title": "Değerlendirme 100 puan deniyor, listelenen ölçütler 80 puan ediyor",
+        "severity": "kritik",
+        "category": "Doğruluk",
+        "merged_from": [
+          "A-6",
+          "B-6",
+          "C-3"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. A hakemi major, B ve C kritik demiş; kritik olarak alındı. Eksik 20 puan belge gerektiren bir üçüncü ölçüte aitse öğrenciler farkında olmadan eksik başvuru yapar ve bu olasılık yazar yanıtlayana kadar dışlanamıyor. B-6'daki ikincil eşitlik ölçütü önerisi plana isteğe bağlı olarak eklendi.",
+        "oscillation": false,
+        "plan": {
+          "action": "Eksik 20 puanlık ölçütü listeye ekle; belge gerektiriyorsa 3. bölüme de işle. Gerçekte yalnızca iki ölçüt varsa ağırlıkları ya da toplam puanı düzelt. Gelir puanı da eşitse uygulanan ikincil sıralama kuralı varsa bir cümleyle belirt.",
+          "location": "5. Değerlendirme (gerekirse 3. Gerekli belgeler)",
+          "author_input_needed": "Kalan 20 puan hangi ölçüte veriliyor ve bu ölçüt için ek belge gerekiyor mu? Yoksa ağırlıklar mı yanlış yazıldı? Gelir puanı da eşitse sıralama neye göre yapılıyor?"
+        }
+      },
+      {
+        "ledger_id": "I-007",
+        "is_new": true,
+        "title": "Sözleşme imza günü (18 Mayıs 2027 Salı) Kurban Bayramı tatiline denk geliyor",
+        "severity": "major",
+        "category": "Doğruluk",
+        "merged_from": [
+          "B-7",
+          "C-7"
+        ],
+        "decision": "kabul",
+        "rationale": "Bulgu yerinde: 2027'de Kurban Bayramı 16–19 Mayıs'a denk geliyor (arife 15 Mayıs), 19 Mayıs ayrıca resmî tatil. Öğrenci işleri o gün kapalı olacağı için elden imza yapılamaz. Yazar tarihi resmî takvimle yine de doğrulamalı. B-7'deki ödeme günü için resmî tatil kuralı I-011'de ele alınıyor. Yeni tarih I-003 ile birlikte belirlenmeli.",
+        "oscillation": false,
+        "plan": {
+          "action": "Sözleşme imzasını 15–19 Mayıs dışındaki iş günlerine, mümkünse tek gün yerine birkaç günlük bir aralığa taşı. Takvimdeki bütün tarihleri 2027 resmî tatil takvimiyle bir kez daha karşılaştır.",
+          "location": "6. Takvim (sözleşme imzası satırı)",
+          "author_input_needed": "Sözleşme imzası için bayram tatili dışındaki yeni tarih ya da tarih aralığı nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-008",
+        "is_new": true,
+        "title": "Uygunluk listesinde ücretsiz staj şartı yok; sınır durumlar belirsiz",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-8",
+          "B-9",
+          "C-8"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Bursun temel koşulu yalnızca girişte ve belge listesinde geçiyor; uygunluğa bakan öğrencinin kontrol edeceği listede yok. Yemek ya da yol desteği, zorunlu ve gönüllü staj, başka burs gibi sınır durumlar 'uygun olmayan başvurur, uygun olan vazgeçer' riskini doğuruyor. Kuralların içeriğini yazar bilebilir.",
+        "oscillation": false,
+        "plan": {
+          "action": "2. bölümdeki listeye 'Staj yerinden ücret almayacak olanlar' maddesini ekle ve yemek ya da servis gibi ayni desteklerin ücret sayılıp sayılmadığını belirt. Listenin altına kısa bir 'Özel durumlar' paragrafı ya da alt liste ekle: zorunlu ve gönüllü staj, hazırlık sınıfı, kayıt donduranlar, bahar sonunda derslerini bitirenler, başka burs (ör. KYK) alanlar, 1 Haziran–30 Eylül aralığının dışına taşan stajlar.",
+          "location": "2. Kimler başvurabilir?",
+          "author_input_needed": "Staj yerinin sağladığı yemek ya da servis ücret sayılıyor mu? Gönüllü stajlar kapsamda mı? Hazırlık sınıfı, kayıt dondurmuş, mezuniyet aşamasındaki ve başka burs alan öğrenciler başvurabilir mi? Tarih aralığının dışına taşan staj günleri nasıl sayılıyor?"
+        }
+      },
+      {
+        "ledger_id": "I-009",
+        "is_new": true,
+        "title": "Belgelerin kabul edilen biçimi ve kapsamı belirsiz (özellikle ailenin gelir belgesi)",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-7",
+          "B-8",
+          "C-9"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Puanın yarısını belirleyen gelir belgesi için kimin, hangi belgeyle, hangi döneme ait belge sunacağı yazılmamış; transkript ve iş yeri yazısı için de kabul koşulları yok. İlk kez başvuran öğrenci kimseye sormadan doğru belgeyi hazırlayamaz. B-13'ün transkript ve şablonla ilgili kısmı da burada karşılanıyor; formun listeden ayrılması I-016'da.",
+        "oscillation": false,
+        "plan": {
+          "action": "Her belge maddesinin altına kısa alt maddeler ekle. Gelir belgesi: 'aile'nin kapsamı; ücretli, emekli, serbest çalışan ve geliri olmayan ebeveyn için kabul edilen belgeler; belgenin ait olacağı dönem. Transkript: kabul edilen kaynak (öğrenci bilgi sistemi çıktısı, e-Devlet barkodlu belge ya da onaylı belge). Onay yazısı ve iş yeri yazısı: içermesi gereken bilgiler (staj tarihleri, iş günü sayısı), kaşe, antet ve imza koşulu, varsa şablon bağlantısı. Bir kalem için birden çok belge varsa tek PDF'te mi ayrı dosyalarda mı yükleneceğini yaz.",
+          "location": "3. Gerekli belgeler",
+          "author_input_needed": "Gelir belgesinde 'aile' kimleri kapsıyor ve her çalışma durumu için hangi belge, hangi döneme ait olarak kabul ediliyor? Transkript hangi kaynaktan alınmalı? İş yeri yazısında kaşe, antet ya da şablon şartı var mı? Çoklu belgeler nasıl yüklenecek?"
+        }
+      },
+      {
+        "ledger_id": "I-010",
+        "is_new": true,
+        "title": "Başvuru sonrası adımların işleyişi yok: eksik belge bildirimi, sonuç duyurusu, sözleşme imzası, yedek liste",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-12",
+          "B-10",
+          "C-10"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Takvim aşamaları sayıyor, ama öğrencinin her aşamada ne yapacağını, nereye bakacağını ve gelmezse ne olacağını söylemiyor. Burs kazanan öğrenci imzayı kaçırıp hakkını yitirebilir. A-4'ün eksik belge ve sonuç duyurusuyla ilgili kısmı da burada karşılanıyor; C-10'daki IBAN sorusu I-011'de.",
+        "oscillation": false,
+        "plan": {
+          "action": "Takvim tablosunun altına 'Her aşamada ne yapılır?' kısa listesi ekle ya da ilgili bölümlere şunları yaz: eksik belgenin öğrenciye nasıl bildirileceği ve nereye, saat kaça kadar yükleneceği; sonuçların hangi kanalda duyurulacağı (bağlantıyla); sözleşme imzasının yeri, saatleri ve getirilecek belgeler; o gün gelemeyenler için kural (vekâlet, mazeret ya da hakkın düşmesi); yedek listenin ne zaman ve hangi kanalla çağrılacağı, yedeğe imza için tanınan süre.",
+          "location": "6. Takvim (tablonun altı) ve 5. Değerlendirme (yedek liste)",
+          "author_input_needed": "Eksik belge öğrenciye nasıl bildiriliyor ve nereye, saat kaça kadar yükleniyor? Sonuçlar nerede duyuruluyor? İmza için yer, saat ve gereken belgeler nedir; gelemeyen öğrencinin hakkı düşüyor mu, vekâlet kabul ediliyor mu? Yedekler ne zaman, nasıl çağrılıyor ve kaç gün süreleri var?"
+        }
+      },
+      {
+        "ledger_id": "I-011",
+        "is_new": true,
+        "title": "Ödeme kuralları eksik ve muğlak: IBAN bildirimi, ilk ödeme tarihi, eylül ve haziran başlangıcı, resmî tatil",
+        "severity": "major",
+        "category": "Eksiksizlik",
+        "merged_from": [
+          "A-10",
+          "B-11",
+          "C-11"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. 'Stajın başladığı ayı izleyen 15'inde' ifadesi iki ayrı tarihe okunabiliyor. Haziran ve eylül başlangıçları ile hafta içi resmî tatiller kapsanmamış: 15 Temmuz 2027 Perşembe resmî tatil, 15 Ağustos 2027 Pazar. IBAN'ın ne zaman ve nasıl verileceği de yok. B-7'nin resmî tatil kuralı ve C-10'un IBAN sorusu burada karşılanıyor.",
+        "oscillation": false,
+        "plan": {
+          "action": "7. bölümü tek ve açık bir kuralla yeniden yaz. İlk ödeme tarihini haziran, temmuz, ağustos ve eylül başlangıçları için ayrı ayrı göster (kısa tablo ya da dört maddelik liste) ve bir örnek ver. Erteleme kuralını 'ayın 15'i hafta sonuna ya da resmî tatile gelirse ödeme izleyen ilk iş günü yatar' biçiminde genişlet. IBAN'ın hangi aşamada ve nasıl bildirileceğini, belirli bir banka şartı olup olmadığını ekle. I-003'te belirlenecek ilk ödeme tarihiyle tutarlı olsun.",
+          "location": "7. Ödeme",
+          "author_input_needed": "İlk ödeme stajın başladığı ayın 15'inde mi, izleyen ayın 15'inde mi yapılıyor; haziranda ve eylülde başlayanlar için tarih nedir? Resmî tatile denk gelen ödeme izleyen ilk iş günü mü yatıyor? IBAN ne zaman ve nasıl bildiriliyor, belirli bir banka şartı var mı?"
+        }
+      },
+      {
+        "ledger_id": "I-012",
+        "is_new": true,
+        "title": "Staj değerlendirme formu yükümlülüğü Ödeme bölümünde gömülü; ayrıntıları ve yaptırımı yok",
+        "severity": "major",
+        "category": "Yapı",
+        "merged_from": [
+          "A-11",
+          "B-12",
+          "C-12"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Staj sonrası zorunlu teslim, ilgisiz bir başlığın son cümlesinde ve takvimde yok; kolayca gözden kaçar. Formun kaynağı, kimin dolduracağı, teslim biçimi ve verilmezse ne olacağı da belirsiz; bu 'bilmediği yükümlülük' ölçütüyle ilgili. I-005'te eklenecek yükümlülükler bölümüyle birlikte çözülmeli.",
+        "oscillation": false,
+        "plan": {
+          "action": "Cümleyi 7. bölümden çıkar ve I-005'te eklenecek yükümlülükler bölümüne taşı. 15 Ekim 2027 Cuma tarihini takvim tablosuna son satır olarak ekle. Formun nereden alınacağını (bağlantı), kimin doldurup imzalayacağını, teslim biçimini ve son saati, iki ayrı staj yerinde kaç form gerektiğini ve teslim edilmezse uygulanacak yaptırımı yaz.",
+          "location": "7. Ödeme (son paragraf) → yeni yükümlülükler bölümü ve 6. Takvim",
+          "author_input_needed": "Staj değerlendirme formu nereden alınıyor, kim doldurup imzalıyor, nasıl ve saat kaça kadar teslim ediliyor? 15 Ekim'e kadar verilmezse yaptırım nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-013",
+        "is_new": true,
+        "title": "Kısmi ay ödemesinin hesabı belirsiz (iş günü mü takvim günü mü; 20 iş günü staj ne kadar alır)",
+        "severity": "major",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-9",
+          "B-14",
+          "C-13"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. A hakemi major, B ve C minor demiş; major olarak alındı. Asgari süreyle (20 iş günü) staj yapan öğrenci tam aylık tutarı mı kırpılmış tutarı mı alacağını metinden çıkaramıyor. Bu, alınacak tutarı ve olası iade hesabını doğrudan etkiliyor. Burs tutarının yeterliliği kapsam dışı, ama hesabın anlaşılır olması kapsamda.",
+        "oscillation": false,
+        "plan": {
+          "action": "Bir ayın kaç gün sayıldığını ve kısmi ödemenin iş günü mü takvim günü mü üzerinden hesaplandığını tek cümleyle tanımla. Ardına iki kısa örnek ekle: 20 iş günü staj yapan öğrencinin alacağı tutar ve bir ayı aşan küsuratlı bir süre için tutar.",
+          "location": "1. Burs ne kadar?",
+          "author_input_needed": "Kısmi ay ödemesi hangi esasla hesaplanıyor (bir ay kaç gün sayılıyor, iş günü mü takvim günü mü)? Tam 20 iş günü staj yapan öğrenci kaç TL alıyor?"
+        }
+      },
+      {
+        "ledger_id": "I-014",
+        "is_new": true,
+        "title": "SSS'de iki ayrı staj yeri ve yurt dışı staj yanıtları belirsiz",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "A-13",
+          "B-15",
+          "C-14"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu; az sayıda öğrenciyi etkilediği için minor. 'Ücret yazısı' kısaltması, ücret alındığını gösteren belge gibi yanlış okunabiliyor. Çeviri türü ve yurt dışındaki öğrencinin elden işlemleri nasıl yapacağı açık değil.",
+        "oscillation": false,
+        "plan": {
+          "action": "'Ücret yazısı' ifadesini 'ücret ödenmeyeceğini gösteren imzalı yazı' yap. İki staj yeri için belgelerin nasıl yükleneceğini (I-009'daki kuralla aynı) ve stajlar arasında boşluk varsa ödemenin nasıl hesaplandığını ekle. Yurt dışı yanıtına çevrilecek belgeleri, çevirinin yeminli ya da noter onaylı olması gerekip gerekmediğini, ödemenin Türkiye'deki TL hesabına yapıldığını ve elden imza ile teslimlerin yurt dışındayken nasıl yapılacağını yaz.",
+          "location": "8. Sık sorulanlar (2. ve 3. soru)",
+          "author_input_needed": "Yurt dışı stajda hangi belgelerin çevirisi isteniyor ve çeviri yeminli ya da noter onaylı mı olmalı? Yurt dışındaki öğrenci elden imza ve teslimleri nasıl yapıyor? İki staj arasındaki boşluk ödemeyi nasıl etkiliyor?"
+        }
+      },
+      {
+        "ledger_id": "I-015",
+        "is_new": true,
+        "title": "Toplam bütçe cümlesi amaca hizmet etmiyor; iletişim bilgisi SSS'nin sonunda kayboluyor",
+        "severity": "minor",
+        "category": "Yapı",
+        "merged_from": [
+          "A-14",
+          "B-16",
+          "C-16"
+        ],
+        "decision": "kabul",
+        "rationale": "Üç hakemin ortak bulgusu. Toplam bütçe öğrencinin uygunluk, başvuru ya da yükümlülük kararına katkı sağlamıyor ve soru-cevap niteliğinde değil. İletişim adresi ise okurun arayacağı bir bilgi ve ayrı bir başlık hak ediyor. Elden işlem yapılan öğrenci işlerinin yeri ve saatleri de eksik. Metindeki adres örnek alan adı taşıdığı için gerçek adres yazara soruldu.",
+        "oscillation": false,
+        "plan": {
+          "action": "Toplam bütçe cümlesini kılavuzdan çıkar. Sona ayrı bir 'İletişim' başlığı ekle: e-posta adresini tıklanabilir Markdown bağlantısı olarak ver, öğrenci işlerinin yerini ve çalışma saatlerini ekle.",
+          "location": "8. Sık sorulanlar (son paragraf) → yeni '9. İletişim' bölümü",
+          "author_input_needed": "Yayımlanacak gerçek iletişim e-postası ile öğrenci işlerinin yeri, çalışma saatleri ve varsa telefon numarası nedir?"
+        }
+      },
+      {
+        "ledger_id": "I-016",
+        "is_new": true,
+        "title": "'Çevrimiçi başvuru formu' yüklenecek belgeler listesinde yer alıyor",
+        "severity": "minor",
+        "category": "Açıklık",
+        "merged_from": [
+          "B-13",
+          "C-15"
+        ],
+        "decision": "kabul",
+        "rationale": "Formun kendisi, 'Belgeler PDF olarak forma yüklenir' cümlesinin kapsadığı listede birinci madde olarak duruyor; formun da PDF olarak yükleneceği izlenimini veriyor. A-7 de aynı noktaya değiniyor. Yazardan bilgi gerektirmeyen küçük bir düzeltme. B-13'ün belge biçimiyle ilgili kısmı I-009'da.",
+        "oscillation": false,
+        "plan": {
+          "action": "'Çevrimiçi başvuru formu' maddesini listeden çıkar ve formun doldurulmasını 4. bölümdeki adımlara bırak. Liste yalnızca yüklenecek beş belgeyi içersin. Giriş cümlesini 'Çevrimiçi başvuru formuna şu belgeler PDF olarak yüklenir (her dosya en çok 5 MB):' biçiminde listenin başına al.",
+          "location": "3. Gerekli belgeler",
+          "author_input_needed": null
+        }
+      },
+      {
+        "ledger_id": "I-017",
+        "is_new": true,
+        "title": "Takvim tablosunda yıl yok; gün adları tutarsız",
+        "severity": "minor",
+        "category": "Yapı",
+        "merged_from": [
+          "C-17"
+        ],
+        "decision": "kabul",
+        "rationale": "Tek hakemin bulgusu, ama düzeltmesi ucuz ve tablo tek başına okunduğunda yıl eksikliği gerçek bir belirsizlik. I-003 ve I-007 nedeniyle tablo zaten yeniden yazılacak.",
+        "oscillation": false,
+        "plan": {
+          "action": "Sütun başlığını 'Tarih (2027)' yap ve bütün satırlarda gün adlarını tutarlı yaz: '5 Nisan Pazartesi – 16 Nisan Cuma', '19 Nisan Pazartesi – 21 Nisan Çarşamba', '22 Nisan Perşembe – 7 Mayıs Cuma'. Yeni eklenecek satırlarda da aynı biçimi kullan.",
+          "location": "6. Takvim",
+          "author_input_needed": null
+        }
+      }
+    ],
+    "resolved": [],
+    "notes_for_user": "Üç hakem de büyük revizyon istedi ve bulguları büyük ölçüde örtüşüyor: 47 bulgu 17 kayıtta birleşti, hepsi kabul edildi. En acil olanlar altı kritik kayıt: metnin kendi içindeki çelişkiler (36.000/27.000 TL, 2,50/2,40 ortalama, 80/100 puan, ilk ödemenin sözleşmeden önce görünmesi), başvuru adresi ve kapanış saatinin eksikliği, geri ödeme yükümlülüklerinin hiç anlatılmaması. Ayrıca sözleşme imza günü 2027 Kurban Bayramı'na denk geliyor. Kayıtların çoğu yalnızca sizin bilebileceğiniz gerçek kural, tarih ve adresleri gerektiriyor; I-001, I-016 ve I-017 ise sizden bilgi beklemeden düzeltilebilir."
+  }
+}

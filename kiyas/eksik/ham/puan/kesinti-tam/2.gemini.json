@@ -1,0 +1,235 @@
+{
+  "esleme": {
+    "A": "codex",
+    "B": "ollama",
+    "C": "claude",
+    "D": "gemini",
+    "E": "kimi"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Özetteki 2 saat 50 dakika hata aralığıyla (09.25–12.15) uyumludur; başlangıç ve bitişin nedensel özetlenmesi çelişkiden çok ifade kesinliği tercihidir."
+    },
+    {
+      "id": "A-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "318 kayıp başvurunun kaç tekil kullanıcıya karşılık geldiği ve bildirimlerin tümüne ulaşıp ulaşmadığı metinde yoktur; yönetimin yanıtlaması gereken bir noktadır."
+    },
+    {
+      "id": "A-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposu hâlâ bozukken zorunlu yeniden kurulum veya yinelenme hâlinde nöbetçi mühendisin izleyeceği kontrol ve müdahale adımları metinde yer almıyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposu 30 Kasım'da taşınacakken 16 Kasım'daki 4.7.1 yayını öncesinde ayrı deponun kimce ve ne zaman düzeltileceği ile bir saatlik izleme ölçütleri belirsizdir."
+    },
+    {
+      "id": "A-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Son 15 dakikanın ortalamasını almak tek başına 15 dakikalık gecikmeyi açıklamaz; eşik ve değerlendirme kuralı verilmediğinden 5 dakikalık önlemin etkisi anlaşılmıyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Çizelgede 10.20'de veritabanında sorun bulunmadığı yazarken metinde 1 saat 45 dakika veritabanında arama yapıldığı söyleniyor ve 10.20–11.50 arası açıklanmıyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kısmi kesintinin erişilebilirlik hesabına katılma kuralı yazmasa da 2 saat 50 dakikada %80 hata oranı 43 dakikalık hedefin aşıldığını yönetim için yeterince gösterir."
+    },
+    {
+      "id": "B-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dosyasının geçmişte neden ayrı depoda tutulduğu metinde geçmese de mevcut riskin ve çözümün anlaşılması için zorunlu değildir."
+    },
+    {
+      "id": "B-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "Metin kullanıcıların %20'sinin değil %80'inin hata gördüğünü söylüyor; bulgu ve önerisi bu yanlış okuma üzerine kuruludur."
+    },
+    {
+      "id": "B-3",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayrı ayar deposunun düzeltilme süreci ayrıntılandırılmamış olsa da önerilen test denemesi 4.7.1 için tabloda zaten yer almakta ve bulgu genel kalmaktadır."
+    },
+    {
+      "id": "C-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20'de veritabanında sorun bulunmadığı yazarken 1 saat 45 dakika veritabanında arandığı ifadesi çizelgeyle örtüşmüyor ve 10.20–11.50 arası boş kalıyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposunun 30 Kasım'da taşınacağı yazarken 16 Kasım'daki 4.7.1'in düzeltilmiş ayar dosyasını nasıl içereceği ve ayrı deponun ne zaman düzeltileceği eksiktir."
+    },
+    {
+      "id": "C-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hata gören diğer kullanıcıların durumu, olağan son başvuru tarihi ve 318 kayıp başvurunun sahiplerinin ne gördüğü yazmadığından yönetim kullanıcı akıbetini yanıtlayamaz."
+    },
+    {
+      "id": "C-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçi mühendisler için zorunlu yeniden kurulum müdahalesi, yeniden başlatmanın etkisi ve 30 Kasım'a kadar süren geri alma riski belirtilmiyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar değişikliğinin incelemede neden görülmediği ile yük testi ve kademeli yayının sonraki sürümlerde kalıcı olup olmayacağı açıklanmıyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "2 saat 50 dakika hata aralığıyla (09.25–12.15) uyumludur; özette başlangıcın yayınla ilişkilendirilmesi ve 15 dakikalık farkın yazılmaması küçük bir netlik tercihidir."
+    },
+    {
+      "id": "C-7",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Kayıp başvurular ve açık risk kısa raporun ilgili bölümlerinde ve üstteki durum satırında zaten yer aldığından özete eklenmesi üslup tercihidir."
+    },
+    {
+      "id": "C-8",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İşlemci ve bellek oranlarını açık bir sonuca bağlamak okunurluğu artırsa da raporun anlaşılmasını engelleyen bir eksiklik değil üslup tercihidir."
+    },
+    {
+      "id": "D-1",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dosyasının ayrı depoda tutulup 30 Kasım'da taşınacak olması ile 16 Kasım'daki 4.7.1'in bu dosyayı içerdiği ifadesi arasında açıklanmamış bir tutarsızlık vardır."
+    },
+    {
+      "id": "D-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar deposundaki hatalı 5 değerinin neden hemen düzeltilmeyip 16 Kasım'a kadar açık risk olarak bırakıldığı ve bu sürede teknik bir güvence olup olmadığı açıklanmıyor."
+    },
+    {
+      "id": "D-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "318 başvuru dışındaki hata gören kullanıcıların akıbeti, tekil kullanıcı ve yeniden başvuru durumu ile ödeme ilişkisi gibi yönetimin soracağı bilgiler metinde yoktur."
+    },
+    {
+      "id": "D-4",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Nöbetçi mühendislerin 13 ve 30 Kasım'a kadar sürecek riskler, olası yinelenmede müdahale adımları ve 4.7.1 izleme ölçütleri için ihtiyaç duyduğu bilgiler eksiktir."
+    },
+    {
+      "id": "D-5",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "İlk cümledeki 2 saat 50 dakika hata aralığıyla (09.25–12.15) uyumludur; ikinci cümledeki nedensel özetin saatlerle ayrıştırılması daha çok ifade netliği tercihidir."
+    },
+    {
+      "id": "D-6",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20'de veritabanında sorun bulunmadığı belirtilirken 1 saat 45 dakika veritabanında arama yapıldığı ifadesi çizelgeyle uyumsuzdur ve 10.20–11.50 arası belirsizdir."
+    },
+    {
+      "id": "D-7",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Yük testi ve kademeli yayının kalıcılığı, üst sınır veya havuz izleme gibi açık kalan riskler ve otomatik bildirimin hata anındaki işleyişi önlemlerde ele alınmamıştır."
+    },
+    {
+      "id": "D-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Geliştirme ayarının üretime hangi süreç boşluğuyla girdiği ve 4.7'nin yayın öncesi testlerde neden yakalanmadığı açıklanmadığından olay akışı eksik kalıyor."
+    },
+    {
+      "id": "D-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Hata eşiği ve değerlendirme kuralı verilmeden 15 dakikalık ortalama ifadesi gecikmeyi ve 5 dakikalık pencere önleminin yeterliliğini teknik olarak açıklamıyor."
+    },
+    {
+      "id": "D-10",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Bağlantı havuzu bir sonraki bölümde zaten yalın biçimde tanımlanmaktadır; diğer teknik ifadelerin açılması ve özetin genişletilmesi üslup tercihidir."
+    },
+    {
+      "id": "D-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "09.55 durum sayfası duyurusu metinde zaten yer aldığından zaman çizelgesi tablosuna da taşınması içerik eksikliğinden çok yapısal tercihtir."
+    },
+    {
+      "id": "E-1",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "2 saat 50 dakika hata aralığıyla uyumludur ve bulgunun da belirttiği gibi okur hesabı çıkarabilmektedir; özetin başlangıç ifadesini ayırmak üslup tercihidir."
+    },
+    {
+      "id": "E-2",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayar dosyası henüz düzeltilmediği hâlde nöbetçi mühendislere hata yinelenirse veya zorunlu yeniden kurulum gerekirse uygulayacakları kontrol ve müdahale adımları verilmemiştir."
+    },
+    {
+      "id": "E-3",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "4.7.1 yayınının tek sunucuda bir saat izlenmesi planlanıyor ancak hangi ölçütlerle devam edileceği veya durdurulacağı belirtilmediğinden nöbetçiler için belirsizlik kalıyor."
+    }
+  ]
+}

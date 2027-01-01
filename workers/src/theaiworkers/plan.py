@@ -195,9 +195,10 @@ def roller(plan: dict) -> list[tuple[str, dict]]:
     return sonuc
 
 
-def veri_notu(arac: str) -> str:
+def veri_notu(arac: str, cfg: dict) -> str:
+    """Metnin gittiği yer; çağrılar abonelik yerine bir API anahtarından ücretlendirilecekse onu da söyler."""
     sinif = c.ADAPTERS.get(arac)
-    return sinif.info.note() if sinif is not None else arac
+    return sinif.info.note(ek=c.ek_env(cfg, arac)) if sinif is not None else arac
 
 
 def adaptor_girdisi(rol: dict) -> dict:
@@ -308,7 +309,7 @@ def denetle(plan: dict, kok: pathlib.Path, cfg: dict, gorev: dict | None = None)
                               f"{y} runs code during builds or tests; read its patch before applying it."))
     alicilar = []
     for etiket, r in roller_:
-        alicilar.append({"rol": etiket, "arac": r["arac"], "model": r.get("model"), "veri": veri_notu(r["arac"])})
+        alicilar.append({"rol": etiket, "arac": r["arac"], "model": r.get("model"), "veri": veri_notu(r["arac"], cfg)})
     serbest = girdiler(gorev, plan)
     metinler = {y: m for y, m in icerikler.items()}
     for g in serbest:

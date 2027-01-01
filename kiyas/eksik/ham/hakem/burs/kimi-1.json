@@ -1,0 +1,111 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Kılavuzun bölüm yapısı ve temel başvuru bilgileri yararlı; ancak uygunluk koşuluyla SSS yanıtı çelişiyor, üç aylık burs tutarı yanlış hesaplanıyor ve sözleşme ile ilk ödeme tarihleri birbiriyle bağdaşmıyor. Başvuru formuna erişim yolunun ve geri ödeme yükümlülüğünün koşullarının verilmemesi de öğrencinin başka kaynağa başvurmadan işlem yapmasını ve neyi kabul ettiğini anlamasını engelliyor. Bu sorunlar giderilmeden kılavuz yayımlanmamalı.",
+  "strengths": [
+    "Uygunluk, belgeler, başvuru, değerlendirme, takvim ve ödeme konularını ayrı başlıklarda ele alan temel yapı okur açısından kolay izleniyor.",
+    "Belgelerin PDF olarak yükleneceği, dosya başına 5 MB sınırı ve başvuru numarasıyla teyit alınması gibi işlem ayrıntıları yararlı.",
+    "Kontenjanların kendi içinde sıralanması, puan eşitliğinde kullanılacak ölçüt ve yedek liste sayısı açıkça belirtilmiş.",
+    "İki ayrı staj yeri ve yurt dışı stajı gibi özel durumlara SSS bölümünde yer verilmesi ve iletişim adresi eklenmesi olumlu."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "2. Kimler başvurabilir? ve 8. Sık sorulanlar",
+      "quote": "**Ortalamam 2,40. Başvurabilir miyim?** Evet. Ortalama ayrıca puana da etki eder.",
+      "problem": "Bu yanıt, uygunluk koşullarındaki en az 2,50 genel not ortalaması şartıyla doğrudan çelişiyor. Öğrencileri SSS'ye güvenerek başvurmaya yönlendirmek, uygun olmayan öğrencilerin boşuna başvurmasına yol açar.",
+      "suggestion": "SSS yanıtını en az 2,50 koşuluyla uyumlu biçimde değiştirin; örneğin 2,40 ortalamasıyla başvuru yapılamayacağını açıkça belirtin. Bir istisna gerçekten varsa istisnanın kapsamını hem uygunluk listesinde hem SSS'de aynı şekilde tanımlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "4. Nasıl başvurulur?",
+      "quote": "Başvurular 5 Nisan Pazartesi–16 Nisan 2027 Cuma arasında yapılır. Formu gönderdikten sonra e-postayla bir başvuru numarası gelir; numara gelmediyse başvuru alınmamıştır.",
+      "problem": "Bölüm başvuru tarihlerini ve teyit yöntemini veriyor, ancak çevrimiçi formun adresini veya öğrenci bilgi sistemindeki konumunu belirtmiyor. Öğrenci yalnızca bu kılavuzla başvuruyu nereden başlatacağını bilemez.",
+      "suggestion": "Başvuru formunun doğrudan bağlantısını ve gerekiyorsa öğrenci bilgi sistemindeki menü yolunu ekleyin. Formun yalnızca başvuru döneminde açılacağı gibi bir erişim koşulu varsa onu da belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "1. Burs ne kadar?",
+      "quote": "Aylık 9.000 TL'dir ve staj süresince, en çok 3 ay ödenir. Üç ay staj yapan bir öğrenci toplam 36.000 TL alır.",
+      "problem": "Aylık 9.000 TL'nin üç ay ödenmesi 27.000 TL eder; 36.000 TL hesabı yanlıştır. Metnin sonundaki 1.620.000 TL toplam bütçe de 60 öğrenci için kişi başına 27.000 TL hesabını doğruluyor. Yanlış toplam, öğrencinin alacağı destek konusunda yanıltıcıdır.",
+      "suggestion": "Üç aylık toplam tutarı 27.000 TL olarak düzeltin ve kılavuzdaki kişi başına tutar ile toplam bütçe hesaplarını yeniden tutarlılık açısından kontrol edin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "3. Gerekli belgeler",
+      "quote": "Geri ödeme taahhütnamesi (form ekinde; imzalanıp taranır)",
+      "problem": "Öğrenciden geri ödeme taahhütnamesi imzalaması isteniyor, fakat hangi durumlarda geri ödeme doğacağı, geri ödenecek tutarın nasıl hesaplanacağı ve ödeme koşulları kılavuzda açıklanmıyor. Böylece öğrenci bursu kabul ederken temel bir mali yükümlülüğü öğrenemiyor.",
+      "suggestion": "Geri ödemeyi doğuran durumları, tutarın tamamının mı yoksa bir bölümünün mü isteneceğini, hesaplama ve ödeme süresini ve varsa itiraz veya bildirim sürecini kılavuzda özetleyin; taahhütname ekinin erişilebilir bağlantısını da verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "6. Takvim ve 7. Ödeme",
+      "quote": "| 18 Mayıs Salı | Burs sözleşmelerinin öğrenci işlerinde elden imzalanması |\n| 14 Mayıs Cuma | İlk ödeme |",
+      "problem": "İlk ödeme tarihi, sözleşmenin elden imzalanacağı tarihten dört gün önce. Ödeme bölümündeki 'Sözleşme imzalanmadan ödeme başlamaz.' kuralıyla bu takvim uygulanamaz ve öğrenci hangi işlemi ne zaman yapacağını bilemez.",
+      "suggestion": "Sözleşme imzasını ilk ödemeden önceye alın veya ilk ödeme tarihini imza tarihinden sonraya taşıyın. Takvimdeki satırları da işlemlerin gerçekleşme sırasına göre düzenleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk ve eksiksizlik",
+      "location": "5. Değerlendirme",
+      "quote": "Başvurular 100 puan üzerinden değerlendirilir:\n\n- Ailenin gelir durumu: en çok 50 puan\n- Genel not ortalaması: en çok 30 puan",
+      "problem": "Açıklanan iki bileşenin toplamı en fazla 80 puan ediyor; 100 puanlık sistemin kalan 20 puanı açıklanmıyor. Ayrıca gelir ve ortalamanın bu puanlara nasıl dönüştürüldüğü verilmediği için değerlendirme yöntemi okur açısından eksik kalıyor.",
+      "suggestion": "Eksik 20 puanlık bileşeni ve ölçütünü ekleyin ya da toplam puanı 80 olarak düzeltin. Gelir ve genel not ortalaması için kullanılan puanlama tablosunu veya formülü de açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "6. Takvim",
+      "quote": "| 19–21 Nisan | Eksik belge tamamlama |",
+      "problem": "Eksik belge tamamlama için yalnızca tarih aralığı verilmiş. Öğrencinin eksik belgesi olduğunu nasıl öğreneceği, bu hakkın bütün başvuranlara açık olup olmadığı ve tamamlanan belgeleri nereye yükleyeceği belirsiz. Bu eksiklik, uygun bir öğrencinin düzeltme fırsatını kaçırmasına neden olabilir.",
+      "suggestion": "Eksik belge bildiriminin kanalını ve tarihini, kimlerin belge tamamlayabileceğini, kullanılacak form veya yükleme bağlantısını ve tamamlanmayan başvuruların sonucunu açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "3. Gerekli belgeler",
+      "quote": "Ailenin gelir belgesi",
+      "problem": "Zorunlu belgenin adı, eksiksiz başvuru hazırlamak için yeterince açıklayıcı değil. Hangi kurumdan alınacağı, hangi dönemi kapsayacağı ve ailede kimlerin gelirini içereceği belirtilmediğinden öğrenci yanlış veya eksik belge yükleyebilir.",
+      "suggestion": "Kabul edilen gelir belgesi türlerini, belgeyi düzenleyecek kurumu, kapsanması gereken dönemi ve aile kapsamını belirtin. Birden fazla belge türü kabul ediliyorsa bunları örneklerle listeleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "1. Burs ne kadar?",
+      "quote": "Bir aydan kısa kalan süre için ödeme gün sayısına göre hesaplanır.",
+      "problem": "Gün sayısına göre hesaplamanın takvim günüyle mi iş günüyle mi yapılacağı ve ayın kaç gün kabul edileceği belirtilmiyor. Öğrenci kısmi ay için alacağı tutarı kendisi hesaplayamıyor.",
+      "suggestion": "Kısmi ay ödeme formülünü açıkça yazın ve kısa bir sayısal örnek verin; hesaplamada takvim günü mü iş günü mü kullanıldığını belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

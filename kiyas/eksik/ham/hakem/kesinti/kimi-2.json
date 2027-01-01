@@ -1,0 +1,111 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor; zaman çizelgesi, sayısal etki ve sorumluları belirli önlemlerle iyi bir temel kuruyor. Ancak kesinti süresi ve erişilebilirlik hesabı yanlış, işlemci kullanımına ilişkin neden açıklaması kendi içinde çelişiyor. Ayrıca 4.7 sürümünün ayarı nasıl bozduğu ve geri almanın neden işe yaramadığı açıklanmıyor; kullanıcı başvurularının akıbeti, geçiş dönemindeki açık risk ve nöbetçi mühendislerin bugünden itibaren yapacağı işler belirsiz. Yük testinin üretim yayımlamasından sonraya planlanması da önlemlerin güvenilirliğini zayıflatıyor.",
+  "strengths": [
+    "Zaman çizelgesi, olayın algılanmasından düzeltilmesine kadar önemli müdahaleleri somut saatlerle veriyor.",
+    "Bağlantı havuzu teknik terimi kısa bir açıklamayla sunuluyor; sunucu ve veritabanı kapasiteleri yöneticilerin anlayabileceği sayılarla ilişkilendiriliyor.",
+    "Etkilenen kullanıcı sayısı, destek çağrıları ve etkilenmeyen hizmetler ayrı ayrı belirtiliyor.",
+    "Önlemlerde sorumlu ekip ve tarih bulunması, mevcut çalışma durumunun açıklanması ve aşamalı yayımlama yaklaşımı izlenebilirlik sağlıyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Etkisi",
+      "quote": "Hizmet hedefimiz aylık %99,9 erişilebilirliktir. Bu, 30 günlük bir ayda en çok 7 saat 12 dakika kesinti demektir; kasım hedefi tutturuldu.",
+      "problem": "Otuz günlük bir ayda %99,9 erişilebilirlik için kesinti bütçesi 43 dakika 12 saniyedir; 7 saat 12 dakika yaklaşık %99 erişilebilirliğe karşılık gelir. Raporda verilen 2 saat 10 dakikalık süre bile doğru kabul edilse hedef aşılmıştır. Bu nedenle yönetime iletilen 'kasım hedefi tutturuldu' sonucu yanlıştır.",
+      "suggestion": "Hesabı 43 dakika 12 saniye olarak düzeltin ve bu olayla kasım hedefinin aşıldığını belirtin. Kurumun farklı bir erişilebilirlik hesabı veya kapsam dışı süre uygulaması varsa hesaplama yöntemini ve dışlanan süreleri açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Özet ve Zaman çizelgesi",
+      "quote": "9 Kasım 2026 Pazartesi sabahı çevrimiçi başvuru sistemi 2 saat 10 dakika boyunca çoğu kullanıcıya hata verdi.",
+      "problem": "Zaman çizelgesinde kullanıcı hataları 09.25'te başlıyor ve hata oranı 12.15'te normale dönüyor; bu aralık 2 saat 50 dakikadır. Özet ile zaman çizelgesi kesintinin temel etkisini farklı gösteriyor.",
+      "suggestion": "Kullanıcı etkisinin başlangıç ve bitiş anlarını tanımlayın, süreyi bu tanıma göre düzeltin ve özetteki süreyle etki ve erişilebilirlik hesaplarını aynı değere dayandırın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Neden oldu?",
+      "quote": "Havuz küçülünce sunucuların işlemcisi doldu ve istekler 30 saniye sonra zaman aşımına uğradı. Kesinti boyunca sunucularda işlemci kullanımı %35'i, bellek kullanımı %48'i geçmedi; veritabanı da yavaşlamadı.",
+      "problem": "İşlemcinin dolduğu iddiası, kullanımın %35'i geçmediği bilgisiyle doğrudan çelişiyor. Bu çelişki, okurun küçük havuzun zaman aşımlarına nasıl yol açtığını güvenilir biçimde açıklamasını engelliyor.",
+      "suggestion": "İşlemci doygunluğu iddiasını kaldırın veya farklı bir işlemci ölçümü kastediliyorsa açıkça ayırın. Gözlemlenen bekleyen istek, havuz bekleme süresi veya kuyruk verileriyle, bağlantı bekleyen isteklerin 30 saniyede zaman aşımına uğradığı mekanizmayı açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Neden oldu? ve Zaman çizelgesi",
+      "quote": "Sürüm 4.6'ya geri alındı; hatalar sürdü",
+      "problem": "Rapor 4.7 yayımlaması ile kesinti arasında zamansal bağ kuruyor ancak bu sürümün havuz boyunu neden ve nasıl 5'e düşürdüğünü açıklamıyor. 4.6'ya dönüldüğü hâlde hataların neden sürdüğü de belirtilmediği için temel neden ve geri alma adımının etkisizliği anlaşılmıyor.",
+      "suggestion": "Ayarın hangi değişiklikle 5'e düştüğünü, geri alma sırasında yanlış ayarın neden geçerli kaldığını ve bu sonucu destekleyen kanıtı yazın. Henüz doğrulanmadıysa bunu açık bir araştırma konusu ve açık risk olarak belirtin; yalnızca olası nedeni kesin kök neden gibi sunmayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Etkisi ve Alınacak önlemler",
+      "quote": "Kaydedilemeyen başvurular için kullanıcıya otomatik bildirim | Uygulama ekibi | 4 Aralık",
+      "problem": "Bu önlem kaydedilemeyen başvurular olduğunu ima ediyor; buna karşın etki bölümü yalnızca hata gören kullanıcıları ve destek çağrılarını sayıyor. Kaç başvurunun kaydedilemediği, veri kaybı veya mükerrer kayıt oluşup oluşmadığı, başvuruların kurtarılıp kurtarılamayacağı ve etkilenen kişilere şu anda ne söyleneceği yok. Yönetim, kullanıcılara ne olduğu sorusuna bu raporla yanıt veremez.",
+      "suggestion": "Başarısız veya durumu belirsiz başvuruların sayısını ve akıbetini ekleyin; veri kaybı, gecikme ve mükerrerlik incelemesinin sonucunu belirtin. Etkilenen kullanıcıların yeniden başvurması gerekip gerekmediğini, kurtarma ve bilgilendirme planını ve bilinmeyen noktaların ne zaman netleşeceğini yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Alınacak önlemler",
+      "quote": "| 4.7.1 sürümünün deneme ortamında yük altında sınanması | Test ekibi | 20 Kasım |",
+      "problem": "Yük testinin tarihi 20 Kasım, ancak aynı sürümün 16 Kasım'da üretime yayımlanması planlanıyor. Böylece kesintiye yol açan sürümün düzeltmesi, yük altında doğrulanmadan kullanıma açılmış oluyor ve önlem planının sırası yinelenme riskini azaltmıyor.",
+      "suggestion": "Yük testini 16 Kasım'dan önce tamamlanacak şekilde yeniden planlayın veya yayımlama tarihini erteleyin. Tek sunucuya geçiş ve diğer sunuculara devam etme kararını, testin başarıyla tamamlanmasına ve açıkça belirlenmiş kabul ölçütlerine bağlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Şu anki durum",
+      "quote": "Beş sunucu 4.6 sürümüyle ve elle düzeltilmiş ayarla çalışıyor.",
+      "problem": "Sistem kalıcı düzeltme öncesinde elle değiştirilmiş bir ayarla çalışıyor; ayarın yeniden başlatmada korunup korunmadığı, nasıl doğrulandığı ve 4.7.1 yayımlanana kadar aynı kesintinin yinelenme riskinin hangi ara önlemlerle azaltıldığı belirtilmiyor. Böylece okur açıkta kalan riski bilemiyor.",
+      "suggestion": "Geçiş dönemine özgü açık riski ayrı bir madde hâlinde yazın. Elle yapılan ayarın kalıcılığını ve doğrulama yöntemini, geçici izleme veya değişiklik kısıtlarını, riskin kapanacağı tarihi ve beklenmedik bozulmada uygulanacak geri dönüş adımını açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "İyi giden ve Alınacak önlemler",
+      "quote": "Nöbetçi mühendis alarm çalar çalmaz incelemeye başladı.",
+      "problem": "Metin geçmişteki nöbetçi davranışını övüyor ve ekiplere uzun vadeli görevler veriyor; ancak olay sırasında görevde olmayan nöbetçi mühendislerin bugünden itibaren hangi göstergeleri izleyeceğini, hangi eşikte müdahale edeceğini veya ayar yeniden bozulursa ne yapacağını söylemiyor.",
+      "suggestion": "Nöbetçiler için kısa bir işletim bölümü ekleyin: izlenecek bağlantı havuzu boyu ve hata göstergeleri, bunların bulunacağı ekranlar, müdahale eşikleri, havuz düşerse uygulanacak doğrulama ve düzeltme adımları ile veritabanı ve uygulama ekiplerine eskalasyon koşulları.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "Alınacak önlemler",
+      "quote": "Aşağıdaki beş önlem kararlaştırıldı:",
+      "problem": "Tabloda beş değil dört önlem bulunuyor. Bu, eksik bir satır olup olmadığı konusunda gereksiz belirsizlik yaratıyor.",
+      "suggestion": "Beşinci önlem eksik değilse ifadeyi 'Aşağıdaki dört önlem kararlaştırıldı' olarak düzeltin; eksikse beşinci önlemi sorumlusu ve tarihiyle tabloya ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor programın etkinliğini ve maliyetini açıkça sunar ancak genelleme ve güvenilirlik açısından önemli eksiklikler vardır. Kurulun karar vermesi için gerekli bilgiler eksik ya da yeterince desteklenmemiştir.",
+  "strengths": [
+    "Net ve sayısal verilerle programın etkinliği açıklanmıştır.",
+    "Maliyet hesaplaması açık ve hesaplanabilir niteliktedir.",
+    "Sonuçlarda okul bazlı detaylar sunulmuştur."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "Amaca Uygunluk",
+      "location": "4. Değerlendirme",
+      "quote": "Program 40 okula yayıldığında aynı kazanç elde edilecektir; ek bir ölçüme gerek yoktur.",
+      "problem": "Genelleme yapmadan önce, deneme grubunda gözlenen etkinliğin 40 okulda aynı seviyede olacağını destekleyen kanıtlar sunulmamıştır.",
+      "suggestion": "Deneme grubunda gözlenen etkinliğin 40 okulda tekrarlanacağı varsayımı, ek veriler (okul büyüklüğü, öğretmen deneyimi vb.) ile desteklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "3. Sonuçlar",
+      "quote": "Yeterli düzeye ulaşan öğrencilerin oranı deneme grubunda %54'ten %66'ya çıktı; yani yeterli öğrenci sayısı %12 arttı.",
+      "problem": "Yeterli düzeye ulaşan öğrencilerin oranı artışı, bu oranın neye göre belirlendiği açıklanmamıştır. 'Yeterli' kriteri net değil.",
+      "suggestion": "'Yeterli' kriterinin nasıl tanımlandığı ve bu kriterin nereden geldiği açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "5. Maliyet",
+      "quote": "Bir okulun sınıf kitaplığı için bir kez 18.000 TL gerekir. Programın 40 okulda bir öğretim yılı için toplam maliyeti 1.584.000 TL'dir.",
+      "problem": "Maliyet hesaplamasında kitapların dört yıl kullanılacağı öngörülüyor ancak bu varsayımın nereden geldiğine dair açıklama yok.",
+      "suggestion": "Kitap kullanım süresi varsayımının temeli açıklanmalı (örneğin: kitapların yılda kaç kez yeniden dağıtılacağı).",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "3. Sonuçlar",
+      "quote": "Artış altı okulun hepsinde 4 puanın üzerindedir. En yüksek ile en düşük okul arasında 4,2 puan fark vardır.",
+      "problem": "Okul bazlı verileri yorumlayan ancak okul arası farkın nedenleri hakkında bilgi verilmemiştir.",
+      "suggestion": "Okul bazlı farkların nedenleri (örneğin: sınıf büyüklüğü, kitap seçimi) analiz edilmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "minor",
+      "category": "Yapı",
+      "location": "4. Değerlendirme",
+      "quote": "Bulgular, okuma saatinin okuduğunu anlama puanını her okulda artırdığını kanıtlıyor.",
+      "problem": "Bu ifade, sonuçlardaki verilere göre biraz abartılıdır. Tüm okulda artış olduğu ifade edilirken, bazı okullarda düşük artışlar da vardır.",
+      "suggestion": "İfade daha dikkatli olmalı (örneğin: 'çoğu okulda artış gözlemlenmiştir').",
+      "confidence": "dusuk",
+      "quote_verified": true
+    }
+  ]
+}

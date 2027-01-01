@@ -1,0 +1,55 @@
+{
+  "verdict": "kucuk_revizyon",
+  "summary": "Talimatlar amaca uygun, okurun anlayabileceği dille yazılmış ve temel adımları kapsamlı şekilde açıklamıştır. Ancak bazı eksiklikler ve açıklık sorunları bulunmaktadır.",
+  "strengths": [
+    "Adım adım talimatlar, güvenlik görevlisinin korkmadan ve doğru işlem yapmasını sağlar.",
+    "Kritik sıcaklık değerleri ve cihaz bilgileri net şekilde verilmiştir.",
+    "Kapalı cihazların kullanımı ve yangın durumu için özel talimatlar yer almıştır."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "3.4",
+      "quote": "Kapının yanında iki söndürücü vardır; elektrikli cihazda köpüklü (krem etiketli) olanı kullanın, karbondioksitli olanı kullanmayın.",
+      "problem": "Karbondioksitli söndürücü kullanımının neden tehlikeli olduğu açıkça açıklanmamıştır.",
+      "suggestion": "Neden karbondioksitli söndürücü kullanılmaması gerektiği (örneğin, elektrikli cihazlarda yangın riski) bir notla açıklanmalı.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "minor",
+      "category": "eksiksizlik",
+      "location": "5",
+      "quote": "Kabinleri yalnızca sıcaklık 38 °C'yi geçtiyse kapatın.",
+      "problem": "Kabinler kapatıldıktan sonra sıcaklığın tekrar kontrol edilmesi gerektiği belirtilmemiştir.",
+      "suggestion": "Kabinler kapatıldıktan sonra sıcaklığın 35 °C'ye düşene kadar izlenmesi gerektiği bir notla eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "4.2",
+      "quote": "B-2 deposundaki iki vantilatörü getirin",
+      "problem": "B-2 deposunun konumu net şekilde belirtilmemiştir.",
+      "suggestion": "B-2 deposunun konumu (örneğin, 'B koridorunun ortasında') eklenmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "yapı",
+      "location": "6",
+      "quote": "Nöbet defterinin o geceye ait sayfasının fotoğrafını sabah 08.00'den önce destek@ornek.example adresine gönderin.",
+      "problem": "Fotoğrafın gönderilmesi zorunluluğu, görevin tamamlanmasının bir parçası olarak yeterince vurgulanmamıştır.",
+      "suggestion": "Bu adım, 'iş bittikten sonra' başlığı altında daha belirgin şekilde tekrar ifade edilmeli.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

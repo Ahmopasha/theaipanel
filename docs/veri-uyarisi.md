@@ -11,7 +11,7 @@ görev tanımı ve ölçüt, yapılandırmada seçtiğiniz her CLI aracılığı
 | Codex | OpenAI | ABD | |
 | Antigravity | Google | ABD | |
 | Kimi Code | Moonshot AI ya da uluslararası hizmeti işleten kuruluş | Çin (Moonshot AI) | Hangi kuruluşun hizmet verdiğini Kimi'nin gizlilik koşullarında görün. |
-| Claude Code ya da Codex, adresi kurum ağ geçidine yönlendirilmiş | Kurumunuzun belirlediği yer | | Ağ geçidinin metni hangi sağlayıcıya ilettiğini kurumunuzun BT birimine sorun. |
+| Claude Code, adresi kurum ağ geçidine yönlendirilmiş | Kurumunuzun belirlediği yer | | Ağ geçidinin metni hangi sağlayıcıya ilettiğini kurumunuzun BT birimine sorun. |
 | Ollama (yerel model) | Makinenizden çıkmaz | | Panel yalnızca bu bilgisayardaki Ollama adresine izin verir. Modeli Ollama'ya kendiniz indirirsiniz; modelin lisansını indirdiğiniz yerden okuyun. |
 | sahte | Hiçbir yere | | Yalnızca deneme ve demo için. |
 
@@ -20,8 +20,8 @@ tablodaki ülke sütunu yalnızca hizmeti sunan kuruluşu gösterir, verinin kon
 hangi modelin çalıştığını ve metnin başka bir sağlayıcıya iletilip iletilmediğini onların koşullarından kendiniz okuyun.
 
 **Metin yurt dışına çıkmamalıysa:** Paneldeki dört CLI'ın varsayılan sağlayıcılarının hepsi yurt dışındadır (Türkiye'den
-bakıldığında). Aday yol, Claude Code'u ya da Codex'i kurumunuzun yurt içindeki bir ağ geçidine yönlendirmektir; ama
-panel bunun bir güvence olduğunu söyleyemez:
+bakıldığında). İki yol vardır: bütün rolleri yerel modele (Ollama) vermek ya da Claude Code'u kurumunuzun yurt içindeki
+bir ağ geçidine yönlendirmek. Panel ikinci yolun bir güvence olduğunu söyleyemez:
 
 - `theaipanel doctor` yalnızca ortam değişkeninde yazan adresi gösterir; bağlantıyı gözlemlemez. Ağ geçidinin metni
   nereye ilettiğini, nerede işlediğini ve sakladığını göremez.
@@ -34,12 +34,22 @@ Bu bölüm hukuki görüş değildir; kurumunuzun veri politikası ve sağlayıc
 
 ## Sağlayıcı adresi değiştirildiğinde
 
-CLI'lar kabuğunuzdaki ortam değişkenlerini görür:
-`ANTHROPIC_BASE_URL` (Claude Code) ya da `OPENAI_BASE_URL` (Codex) tanımlıysa metin o adrese gider (ör. bir kurum ağ
-geçidi). Panel bu durumda `doctor`, `adapters`, kurulum sihirbazı ve web arayüzünde
+Kabuğunuzda `ANTHROPIC_BASE_URL` tanımlıysa Claude Code'a verilen metin o adrese gider (ör. bir kurum ağ geçidi).
+Panel bu durumda `doctor`, `adapters`, kurulum sihirbazı ve web arayüzünde
 "Metin `<adres>` adresine gönderilir" yazar ve her turun başında bir not basar; turun `round.json` dosyasındaki
 `conditions.endpoints` alanına da kaydeder. Yalnızca adresin ana makinesi gösterilir; adresteki kullanıcı bilgisi, yol
 ve anahtar okunmaz ve yazılmaz. Antigravity ve Kimi Code için adres değişikliği algılanmaz.
+
+**Codex `OPENAI_BASE_URL` değişkenini kullanmaz:** tanımlı olsa da metin o adrese değil OpenAI'a gider (Codex 0.180.0 ile
+denendi). Panelin 0.13.6 ve önceki sürümleri bu durumda yanlış adresi gösteriyordu; `doctor` artık uyarır.
+
+## Abonelik mi, API anahtarı mı?
+
+Panel CLI'ları giriş yaptığınız hesapla (aboneliğinizle) çalıştırır. Kabuğunuzda bir API anahtarı (ör.
+`ANTHROPIC_API_KEY`, `CODEX_API_KEY`) tanımlı olsa da araca verilmez; `doctor` anahtarın kullanılmadığını yazar.
+Anahtarla çalışmak isterseniz yapılandırmaya [`pass_env`](kilavuz.md#yapılandırma) yazarsınız. O zaman çağrıların o
+anahtardan ücretlendirileceği, metin gönderilmeden önceki onay ekranında, her turun başında, Ayarlar'da ve `doctor`
+çıktısında yazar. Yalnızca değişkenin adı gösterilir, değeri hiçbir yerde yazılmaz.
 
 ## Dikkat edilecekler
 

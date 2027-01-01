@@ -1,0 +1,133 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "README, aracın temel işlevlerini ve kullanım sırasını anlaşılır biçimde anlatıyor. Ancak eksik arşivlerin fark edilmeden birikmesi, zamanlanmış çalışmanın kimlik doğrulama veya izin sorunları yüzünden başarısız olması ve geri yükleme sırasında dosyaların üzerine yazılması mümkün. Kurulum, ilk yedek doğrulaması ve hata bildirimi adımları tamamlanmadan belge görev tanımındaki güvenilirlik çıtasını karşılamıyor.",
+  "strengths": [
+    "Çalışan veritabanlarının doğrudan arşivlenmesindeki tutarlılık sorununu ve uygulanabilecek çözümü açıklıyor.",
+    "Şifreleme parolasının kaybedilmesinin sonucunu açıkça belirtiyor ve parolanın sunucu dışında saklanmasını öneriyor.",
+    "Geri yüklemede dosya yollarının nasıl oluşacağını somut bir örnekle gösteriyor ve düzenli geri yükleme denemesi öneriyor.",
+    "Disk alanı hesabında yeni arşivin eskisi silinmeden önce yazılacağını dikkate alıyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Zamanlama — hata bildirimi betiği",
+      "quote": "if [ $? -eq 2 ]; then\n  tail -n 20 ~/arsivle.log | mail -s \"arsivle: arşiv alınamadı\" sistem@ornek.example\nfi",
+      "problem": "Betik yalnızca 2 çıkış kodunda bildirim gönderiyor. Belgede tanımlanan 1 kodunda arşiv eksik olduğu hâlde yöneticiye haber verilmiyor. Komutun hiç başlatılamadığı 126 ve 127 gibi durumlar da gözden kaçıyor. Ayrıca betik, arşivleme komutunun çıkış kodunu korumuyor. Yönetici uzun süre eksiksiz yedek alındığını sanabilir.",
+      "suggestion": "Komuttan hemen sonra çıkış kodunu bir değişkene kaydedin. 1 için eksik arşiv uyarısı, diğer sıfır dışı kodlar için hata bildirimi gönderin. Betiği kaydedilen çıkış koduyla sonlandırın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Geri yükleme — komut örneği ve üzerine yazma uyarısı",
+      "quote": "arsivle listele\narsivle geri-yukle 2027-03-01 /srv/geri",
+      "problem": "Örnek, listede bulunması garanti edilmeyen sabit bir tarihi ve daha önce kullanılmış olabilecek bir hedef klasörü kullanıyor. Aynı adlı dosyaların sorulmadan değiştirileceği uyarısı komutun ardından geliyor. Satırları sırayla uygulayan okur uyarıyı görmeden mevcut dosyalarını kaybedebilir.",
+      "suggestion": "Üzerine yazma uyarısını komutlardan önce verin. Listeleme adımını ayırın ve okura listedeki tarihi seçtirin. Geri yükleme örneğinde `mktemp -d` ile yeni, boş bir klasör oluşturun ve yalnızca klasör başarıyla oluşturulduysa geri yüklemeyi başlatın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar — örnek kaynaklar ve hedef",
+      "quote": "kaynaklar = [\"/srv/site\", \"/etc\"]\nhedef = \"yedek@hedef.example:/yedek/web1\"",
+      "problem": "Kurulum, ayar ve cron işlemlerinin hangi kullanıcıyla yürütüleceği açıklanmıyor. Normal bir kullanıcı çoğu Linux sisteminde `/etc/shadow` gibi dosyaları okuyamaz. Hedefteki `yedek` kullanıcısının da `/yedek` altında klasör oluşturma izni olmayabilir. Örneği uygulayan yönetici eksik arşiv alabilir veya hazırlık aşamasında durabilir.",
+      "suggestion": "Kurulumdan önce çalıştırma hesabının seçilmesini, kaynakları okuyabildiğinin ve uzak hesabın hedef klasörü oluşturup yazabildiğinin denetlenmesini isteyin. Ayar dosyası, SSH anahtarı ve crontab'ın aynı çalıştırma hesabına ait olması gerektiğini belirtin. `/etc` örneğinin gerektirdiği izinleri açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar — şifreleme parolasının tanımlanması",
+      "quote": "Şifreleme parolasını `ARSIVLE_PAROLA` ortam değişkenine yazın. Zamanlanmış çalışmada bu değişkeni crontab dosyasının ilk satırında tanımlayın.",
+      "problem": "Elle çalıştırmada değişkenin alt süreçlere nasıl aktarılacağı gösterilmiyor. Zamanlama örneğinde de gerekli tanım bulunmuyor. Ayrıca crontab'ın ilk satırındaki parola, ardından gelen diğer cron işlerinin ortamına da aktarılır. Yeni bir oturumda geri yükleme yaparken parolanın yeniden sağlanması gerektiği belirtilmiyor.",
+      "suggestion": "Elle kullanım için parolayı ekranda göstermeden okuyan ve `export ARSIVLE_PAROLA` ile aktaran bir Bash örneği ekleyin. Zamanlanmış kullanımda parolayı yalnızca arşivleme betiğinin okuyacağı, erişimi sınırlandırılmış bir dosyadan yüklemeyi gösterin. Geri yükleme bölümünde de parola hazırlığına yönlendirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Kurulum ve Sorun giderme — SSH bağlantısı",
+      "quote": "`ssh yedek@hedef.example` komutunu deneyin; parola soruyorsa anahtar eklenmemiştir.",
+      "problem": "Parola sorulması, anahtarın hedefe eklenmediğini kesin olarak göstermez. SSH yanlış anahtarı seçmiş olabilir veya yerel özel anahtarın parolası istenebilir. Etkileşimli oturumda SSH aracısı sayesinde çalışan bağlantı, cron ortamında aynı aracıya erişemediğinde başarısız olabilir.",
+      "suggestion": "Olası nedenleri ayırın. Çalıştırma hesabıyla ve cron'un kullanacağı ortamda `ssh -o BatchMode=yes yedek@hedef.example true` denemesini ekleyin. Özel anahtar parola korumalıysa zamanlanmış işin anahtara etkileşimsiz olarak nasıl erişeceğini açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Kullanım — ilk arşivin doğrulanması",
+      "quote": "İlk arşivi elle alıp sonucu görün:\n\n```bash\narsivle al\narsivle listele\n```",
+      "problem": "İkinci komut, ilk komutun sonucundan bağımsız olarak çalışır ve kabuğun son çıkış kodunu değiştirir. Listede bir arşiv görmek, yeni arşivin eksiksiz alındığını kanıtlamaz. Özellikle 1 koduyla oluşturulan eksik arşiv de listede yer alabilir.",
+      "suggestion": "İlk çalıştırma örneğine belgede ayrıca belirtilen `arsivle hazirla` adımını da alın. `arsivle al` çıkış kodunu hemen denetleyin ve yalnızca 0 alındığında zamanlama aşamasına geçilmesini söyleyin. Diğer kodlarda hangi sorunun giderilip denemenin tekrarlanacağını gösterin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Zamanlama — bildirim betiğinin devreye alınması",
+      "quote": "Arşiv alınamadığında e-posta almak için komutu doğrudan değil, şu betikle çalıştırın:",
+      "problem": "Betiğin nereye kaydedileceği, nasıl çalıştırılacağı ve önceki cron satırının neyle değiştirileceği gösterilmiyor. `mail` komutunun kurulu olması ve sunucudan posta gönderiminin yapılandırılması gerektiği de belirtilmiyor. Okur betiği kopyalasa bile bildirimler çalışmayabilir.",
+      "suggestion": "Betiği kaydetmek için örnek bir yol, gerekli dosya izinleri ve doğrudan çağrının yerine geçecek tam crontab satırını verin. Alıcı adresinin değiştirilmesini, `mail` kurulumunu ve deneme iletisinin ulaştığının doğrulanmasını ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kurulum — eski Linux dağıtımlarında Python seçimi",
+      "quote": "Python 3.11 ya da üzeri gerekir (`python3 --version` ile bakın).",
+      "problem": "Sürüm koşulu açık, ancak varsayılan `python3` komutu daha eski bir sürümü çalıştıran sunucular için izlenecek yol eksik. Python 3.11 ayrıca kurulduğunda bile örnekteki `python3 -m venv` eski yorumlayıcıyı kullanabilir. Bazı dağıtımlarda `venv` desteği de ayrı bir paket gerektirir.",
+      "suggestion": "Eski dağıtımlar için uygun Python sürümünün ve ona ait `venv` desteğinin nasıl edinileceğini açıklayın. Sistem Python'unu değiştirmeden `python3.11 -m venv ~/arsivle-ortam` gibi sürümü açıkça seçen bir kurulum örneği verin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "Kullanım — aynı gün alınan arşivler ve geri yükleme seçimi",
+      "quote": "| `arsivle geri-yukle <tarih> <klasör>` | O günün arşivini verilen klasöre açar |",
+      "problem": "İlk elle yedekleme, yeniden deneme veya zamanlanmış çalışma aynı güne denk gelebilir. İkinci çalıştırmanın mevcut arşivin üzerine yazıp yazmadığı ve aynı güne ait birden fazla arşiv varsa tarih ile hangisinin seçileceği açıklanmıyor. Okur yeniden çalıştırmanın önceki yedeğe etkisini öngöremiyor.",
+      "suggestion": "Aracın aynı gün yapılan ikinci yedeklemede nasıl davrandığını belgeleyin. Üzerine yazma söz konusuysa komuttan önce uyarın. Birden fazla arşiv tutulabiliyorsa istenen arşivin nasıl seçileceğini örnekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Ayar — ayar dosyasının oluşturulması",
+      "quote": "Ayar dosyası `~/.config/arsivle/ayar.toml` konumundadır:",
+      "problem": "Yeni kurulumda üst klasörün zaten var olduğu varsayılıyor. Klasör yoksa okur TOML örneğini belirtilen konuma doğrudan kaydedemez.",
+      "suggestion": "TOML örneğinden önce `mkdir -p ~/.config/arsivle` komutunu ekleyin ve örneğin `ayar.toml` adıyla kaydedilmesini belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "Hedefte ne kadar yer gerekir?",
+      "quote": "Gereken yer, bir arşivin boyutu ile saklama süresinin çarpımıdır.",
+      "problem": "Bu hesap yalnızca günde bir arşiv tutulduğu ve arşiv boyutlarının değişmediği varsayımıyla geçerlidir. Saklama süresi gün cinsindendir. Kaynakların büyümesi veya aynı gün birden fazla arşiv tutulması hâlinde hesap yetersiz kalabilir.",
+      "suggestion": "Hesabı yaklaşık bir tahmin olarak sunun ve varsayımlarını belirtin. Örnekte geçici ek arşivle birlikte en az 62 GB gerektiğini açıkça yazın ve veri büyümesi için pay bırakılmasını önerin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Talimatın iskeleti okura uygun: kısa, numaralı adımlar ve yerinde bir telefon tablosu var. Ancak bu hâliyle asılması tehlikeli. Yangın söndürücü seçimi ters verilmiş. Gazlı söndürme anahtarının odaya girmeden önce \"el ile\" konumuna alınması hiç söylenmiyor. 45 dakika susturulan alarmın 30 dakika çalmaması, sıcaklığın düştüğünün kanıtı sayılıyor. Kabin kapatma eşiği iki bölümde farklı (35 °C ve 38 °C), 4 numaralı kabinin kapatılmaması gerektiği açıkça yazılmamış ve ısınma süresi yanlış hesaplanmış (90 değil 60 dakika). Ayrıca teknisyene ulaşılamazsa ya da klima çalıştığı hâlde oda soğumazsa ne yapılacağı belirsiz. Bunlar görev tanımındaki üç başarısızlık ölçütüne de doğrudan yol açabilir.",
+  "strengths": [
+    "Adımlar kısa, numaralı ve emir kipinde; teknik bilgisi olmayan okur çoğunu doğrudan izleyebilir.",
+    "Odaya girmeden önce camdan duman ve alev kontrolü isteniyor, yangında içeri girilmemesi açıkça söyleniyor.",
+    "Kabin içerikleri, kapatma düğmesinin yeri ve basma süresi (5 saniye) somut verilmiş.",
+    "Klimanın tekrar tekrar denenmemesi ve başarısızlıkta hangi bölüme geçileceği belirtilmiş.",
+    "Telefon tablosu kimin ne zaman aranabileceğini gösteriyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk / can güvenliği",
+      "location": "Bölüm 3, adım 4",
+      "quote": "elektrikli cihazda köpüklü (krem etiketli) olanı kullanın, karbondioksitli olanı kullanmayın.",
+      "problem": "Söndürücü seçimi ters verilmiş. Köpüklü söndürücü su içerir ve gerilim altındaki cihazda elektrik çarpmasına yol açabilir; elektrikli cihaz için uygun olan karbondioksitli söndürücüdür. Görevli talimata uyarsa doğrudan tehlikeye girer.",
+      "suggestion": "Cümleyi düzeltin: \"Elektrikli cihazda karbondioksitli olanı kullanın; köpüklü (krem etiketli) olanı kullanmayın.\" Alev küçük değilse, hemen sönmezse ya da duman yayılırsa odadan çıkıp kapıyı kapatmasını ve 112'yi aramasını da ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik / can güvenliği",
+      "location": "Bölüm 6, adım 2 (eksik adım Bölüm 2'de)",
+      "quote": "Gazlı söndürme sisteminin anahtarını yeniden \"otomatik\" konumuna çevirin.",
+      "problem": "\"Yeniden\" sözü anahtarın daha önce \"el ile\" konumuna alındığını varsayıyor, ama metnin hiçbir yerinde bu adım yok. Görevli, gazlı söndürme otomatik konumdayken odaya girer; sistem içerideyken boşalırsa hayati tehlike doğar. Anahtarın yeri de söylenmiyor.",
+      "suggestion": "Bölüm 2'nin sonuna, içeri girmeden hemen önce yapılacak bir adım ekleyin: \"Gazlı söndürme sisteminin anahtarını 'el ile' konumuna çevirin. Anahtar [YAZAR: yeri]. Bunu yapmadan odaya girmeyin.\" Gaz boşalma uyarısı duyulursa hemen çıkılacağını da yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "kritik",
+      "category": "Doğruluk / iç tutarlılık",
+      "location": "Bölüm 3, son paragraf",
+      "quote": "Alarm susturulduktan sonraki 30 dakika içinde yeniden çalmazsa sıcaklık düşmüş demektir",
+      "problem": "Bölüm 2'ye göre düğme alarmı 45 dakika susturur. Alarm 30. dakikada sıcaklık ne olursa olsun çalmaz, yani sessizlik hiçbir şey kanıtlamaz. Görevli oda ısınırken sorunun çözüldüğünü sanabilir.",
+      "suggestion": "Cümleyi kaldırın ve ölçütü panele bağlayın: \"Alarmın susması sıcaklığın düştüğünü göstermez; düğme alarmı 45 dakika susturur. Sıcaklığın düşüp düşmediğini yalnızca paneldeki üst göstergeden anlayın.\"",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "kritik",
+      "category": "İç tutarlılık",
+      "location": "Bölüm 4, adım 4 ile Bölüm 5",
+      "quote": "Sıcaklık 35 °C'yi geçerse Bölüm 5'i uygulayın.",
+      "problem": "Bölüm 5, kabinlerin yalnızca 38 °C geçildiyse kapatılacağını söylüyor. 35 ile 38 °C arasında görevli iki çelişen talimatla kalır: ya kabinleri gereğinden erken kapatır ya da ne yapacağını bilemeyip bekler. İkisi de görev tanımında başarısızlık sayılıyor.",
+      "suggestion": "Tek bir eşik belirleyip iki yerde de aynı sayıyı yazın. 35 °C bir hazırlık eşiğiyse bunu ayrıca söyleyin: \"35 °C'yi geçerse teknisyeni yeniden arayın; 38 °C'yi geçerse Bölüm 5'i uygulayın.\"",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "kritik",
+      "category": "Eksiksizlik / geri alınamaz iş",
+      "location": "Bölüm 5",
+      "quote": "Önce 3, sonra 2, sonra 1 numaralı kabini kapatın.",
+      "problem": "4 numaralı kabinde telefon santrali ve yangın alarm hattı var, ama kapatılmaması gerektiği hiçbir yerde açıkça yazmıyor. Sıralamada anılmaması yeterli bir uyarı değil. Telaş içindeki görevli sıcaklık artmayı sürdürürse onu da kapatabilir; bina yangın alarm hattından ve telefondan yoksun kalır.",
+      "suggestion": "Bölüm 5'in başına kalın yazıyla ekleyin: \"**4 numaralı kabini hiçbir durumda kapatmayın.** Telefon santrali ve yangın alarm hattı bu kabindedir.\" Aynı uyarıyı Bölüm 1'deki tablonun 4. satırına da koyun.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Doğruluk / hesap",
+      "location": "Bölüm 1, son paragraf",
+      "quote": "28 °C'den 40 °C'ye 90 dakikada çıkar.",
+      "problem": "Aynı cümledeki hızla hesap tutmuyor: 12 °C'lik artış, 10 dakikada 2 °C ile 60 dakika sürer. Görevliye bu süreyi düşünerek davranması söylendiği için, gerçekte olmayan 30 dakikalık bir payı var sanır.",
+      "suggestion": "\"28 °C'den 40 °C'ye yaklaşık 60 dakikada çıkar\" diye düzeltin. Doğru olan 90 dakikaysa artış hızını değiştirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Bölüm 4, adım 1",
+      "quote": "Nöbetçi teknisyeni arayın (dahili 4120). Durumu, saati ve sıcaklığı söyleyin.",
+      "problem": "Teknisyen telefonu açmazsa ne yapılacağı yazmıyor. Bilgi işlem müdürü tabloda her saat aranabilir görünüyor, ama metin onu ne zaman arayacağını söylemiyor. Tek başına nöbet tutan görevli yanıt bekleyerek vakit kaybedebilir.",
+      "suggestion": "Ekleyin: \"Açmazsa [YAZAR: süre] sonra bir kez daha arayın; yine açmazsa bilgi işlem müdürünü arayın (dahili 4101). İkisine de ulaşamazsanız beklemeyin, 2. adımla sürdürün.\"",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "major",
+      "category": "Açıklık",
+      "location": "Bölüm 3, adım 2",
+      "quote": "Kırmızı yanan klimanın düğmesini \"0\" konumuna getirin, bekleyin, sonra \"1\" konumuna getirin.",
+      "problem": "Ne kadar bekleneceği belirtilmemiş. Klima bilgisi olmayan okur birkaç saniye de bekleyebilir, yarım saat de. Çok kısa bekleme yeniden başlatmayı başarısız kılabilir ve tek deneme hakkı boşa gider; çok uzun bekleme ısınma süresinden yer.",
+      "suggestion": "Kesin süre yazın: \"'0' konumuna getirin, [YAZAR: üreticinin önerdiği süre] dakika bekleyin, sonra '1' konumuna getirin.\" \"1\" konumundan sonra ışığın yeşile dönmesi için ne kadar bekleneceğini de ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Bölüm 3, adım 3",
+      "quote": "Işık yeşile dönerse ve üfleme başlarsa 15 dakika arayla dört kez sıcaklığı deftere yazın.",
+      "problem": "Yalnızca iyi senaryo anlatılıyor. Işık yeşil olduğu hâlde üfleme başlamazsa, iki klima da baştan yeşilse ya da izleme sırasında sıcaklık düşmeyip artarsa ne yapılacağı yok. Görevli bir saat boyunca yükselen sayıları deftere yazıp hiçbir şey yapmayabilir.",
+      "suggestion": "Koşulu ekleyin: \"Üfleme başlamazsa, iki klimanın ışığı da zaten yeşilse ya da iki ölçüm arasında sıcaklık düşmezse Bölüm 4'e geçin.\" İzlemenin hangi sıcaklıkta başarılı sayılacağını da yazın (ör. 24 °C ve altı).",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "minor",
+      "category": "Doğruluk / zamanlama",
+      "location": "Bölüm 4, adım 3",
+      "quote": "Sıcaklığı 15 dakikada bir deftere yazın.",
+      "problem": "Metindeki hızla sıcaklık 15 dakikada yaklaşık 3 °C artar. 37,5 °C okunan bir ölçümden sonraki ölçüm 40 °C'nin üzerinde çıkabilir; 38 °C eşiği iki ölçüm arasında fark edilmeden aşılır.",
+      "suggestion": "Yüksek sıcaklıkta aralığı kısaltın: \"Sıcaklığı 15 dakikada bir, 34 °C'yi geçtikten sonra 5 dakikada bir okuyup deftere yazın.\"",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Yapı / adım sırası",
+      "location": "Bölüm 6, adım 1 ve 3",
+      "quote": "Vantilatörleri kullandıysanız teknisyen gelene kadar kaldırmayın; bu durumda kapı da açık kalır ve anahtar \"el ile\" konumunda bekler.",
+      "problem": "İstisna, geçersiz kıldığı adımlardan sonra geliyor. Adımları sırayla uygulayan okur, 3. adıma vardığında kapıyı kapatmış ve anahtarı \"otomatik\" konumuna çevirmiş olur.",
+      "suggestion": "Bölümü iki duruma ayırın ve ayrımı başa koyun: \"Vantilatör kullandıysanız: kapıyı açık, anahtarı 'el ile' konumunda bırakın, teknisyeni bekleyin.\" / \"Kullanmadıysanız: odadan çıkın, ışığı ve kapıyı kapatın, anahtarı 'otomatik' konumuna çevirin.\"",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "minor",
+      "category": "Yapı / adım sırası",
+      "location": "Bölüm 2, adım 3",
+      "quote": "Kapıdaki camdan içeri bakın. Duman ya da alev görüyorsanız içeri girmeyin, 112'yi arayın ve binayı boşaltın.",
+      "problem": "Yangın kontrolü, alarmı susturma ve deftere yazma işlerinden sonra geliyor. Yangın varsa ilk dakikalar kayıt tutmakla geçer.",
+      "suggestion": "Bu adımı Bölüm 2'nin ilk adımı yapın; susturma ve deftere yazma adımları ardından gelsin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-13",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Bölüm 5, sonu",
+      "quote": "Kapattığınız her kabinin numarasını ve saatini deftere yazın.",
+      "problem": "Kabinler kapatıldıktan sonra ne yapılacağı yok: kime haber verileceği, kabinlerin yeniden açılıp açılmayacağı ve sıcaklık yine de artarsa ne yapılacağı belirsiz.",
+      "suggestion": "Bölümün sonuna ekleyin: \"Teknisyeni arayıp hangi kabinleri kapattığınızı söyleyin. Sıcaklık düşse bile kabinleri kendiniz açmayın. Sıcaklığı izlemeyi sürdürün; artmaya devam ederse [YAZAR: aranacak kişi].\"",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-14",
+      "severity": "minor",
+      "category": "Yapı / gereksiz ayrıntı",
+      "location": "Bölüm 1",
+      "quote": "Klimaların her biri 7 kW soğutur; cihazlar yaklaşık 11 kW ısı yayar.",
+      "problem": "Talimatı ilk kez alarm çalarken okuyan ve klima bilgisi olmayan görevli için kW değerleri işe yaramaz; yapılacak ilk işe ulaşmasını geciktirir.",
+      "suggestion": "Yalnızca sonucu bırakın: \"Oda ancak iki klima birlikte çalışırsa serin kalır; biri durursa ısınmaya başlar.\"",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

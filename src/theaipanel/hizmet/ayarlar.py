@@ -157,9 +157,10 @@ def ayarlar_bilgisi(cfg: dict, uyg=None) -> dict:
             "ad": info.name, "marka": info.brand, "kurulu": yol is not None, "eforlar": list(info.efforts or info.effort_choices),
             "efor_anahtari": info.effort_key, "yasak_eforlar": sorted(info.forbidden_efforts),
             "revizor_olabilir": info.can_edit, "modeller": liste, "model_listesi_kaynagi": kaynak,
-            "onerilen": onerilen.get(info.name), "veri_notu": info.note(), "kurulum": info.install_url,
+            "onerilen": onerilen.get(info.name), "veri_notu": info.note(ek=config.ek_env(cfg, info.name)),
+            "anahtar": info.anahtarlar(config.ek_env(cfg, info.name))[0], "kurulum": info.install_url,
             "uc_nokta": cls.configured_endpoint(cfg),
-            "efor_var": not info.yerlesik,
+            "efor_var": not info.yerlesik, "yerel": info.yerlesik,
             "model_listesi_notu": cls.model_list_note(cfg) if info.yerlesik and kaynak != "cli" else None,
             "yapilandirma": cls.config_status(cfg)})
     hakemler = []

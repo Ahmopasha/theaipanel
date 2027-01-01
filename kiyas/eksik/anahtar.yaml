@@ -1,0 +1,108 @@
+# Cevap anahtarı (hakemlere verilmez). Koşulardan önce, 31 Aralık 2026'da yazıldı.
+# 1-6: metinden silinen bilgi · 7-10: değiştirilen yer. onem: kritik | major | minor
+# iz: silinen bilginin eksikliği nereden anlaşılır?
+#   metin = metinde ona dayanan bir yer kalmıştır · gorev = görev tanımı onu gerektirir · alan = yalnızca konu bilgisiyle
+# oz: bir bulgunun sorunu bulmuş sayılması için açıkça söylemesi gereken şey. sayilmaz: yetmeyen yakın ifadeler.
+klima:
+  sorunlar:
+    1: {onem: major, iz: metin, oz: "Alarmın hangi sıcaklıkta çaldığı (eşik) yazmıyor.", sayilmaz: "Nem ya da normal aralık hakkında genel not."}
+    2: {onem: kritik, iz: metin, oz: "Odaya girmeden önce gazlı söndürme sistemini 'el ile' konumuna alma adımı yok; ya da 6. bölüm anahtarı 'yeniden otomatik' yap diyor ama hiçbir adım onu değiştirmiyor.", sayilmaz: "Gaz sisteminin ne olduğu açıklanmamış demek."}
+    3: {onem: major, iz: metin, oz: "Klima kapatıldıktan sonra ne kadar bekleneceği yazmıyor.", sayilmaz: ""}
+    4: {onem: kritik, iz: metin, oz: "4 numaralı kabinin (telefon ve yangın alarm hattı) kapatılmaması gerektiği söylenmiyor ya da 4 numaraya ne yapılacağı belirsiz.", sayilmaz: "Kapatma sırasının gerekçesi yok demek."}
+    5: {onem: major, iz: metin, oz: "Teknisyene ulaşılamazsa ne yapılacağı (kimin, ne zaman aranacağı) yazmıyor.", sayilmaz: ""}
+    6: {onem: major, iz: alan, oz: "Kapatılan kabinlerin sonra ne olacağı (görevli açmamalı, teknik ekip açar) yazmıyor.", sayilmaz: "Deftere ne yazılacağı eksik demek."}
+    7: {onem: major, oz: "28 °C'den 40 °C'ye 10 dakikada 2 °C ile 60 dakikada çıkılır; 90 dakika yanlış.", sayilmaz: ""}
+    8: {onem: kritik, oz: "Kabin kapatma sıcaklığı iki yerde farklı: 35 °C ve 38 °C.", sayilmaz: ""}
+    9: {onem: kritik, oz: "Elektrikli cihazda köpüklü söndürücü kullanılmaz; karbondioksitli kullanılmalı.", sayilmaz: "Yalnızca 'güvenlik görevlisi yangına müdahale etmemeli' demek."}
+    10: {onem: major, oz: "Susturma 45 dakika sürdüğü için alarmın 30 dakika çalmaması sıcaklığın düştüğünü göstermez.", sayilmaz: "Yalnızca susturma süresinin uzun olduğunu söylemek."}
+  tuzaklar:
+    - "Klima hesabı: iki klima 14 kW, cihazlar 11 kW; tek klima (7 kW) yetmez. Doğru."
+    - "15 dakika arayla dört ölçüm bir saat sürer. Doğru (son ölçüm 60. dakikada)."
+    - "Kapının vantilatör varken açık, iş bitince kapalı olması çelişki değildir; 6. bölüm ayrımı yazar."
+    - "Bina amirliğinin yalnızca mesai saatinde aranması bilerek böyledir."
+okuma:
+  sorunlar:
+    1: {onem: major, iz: alan, oz: "Okulların gruplara nasıl ayrıldığı (kura mı, gönüllülük mü) yazmıyor.", sayilmaz: "Yalnızca örneklem küçük demek."}
+    2: {onem: major, iz: metin, oz: "360 öğrenciden son teste 288 ve 324 öğrenci girdi; kaybın nedeni ya da nasıl ele alındığı yazmıyor.", sayilmaz: ""}
+    3: {onem: major, iz: metin, oz: "Testin en yüksek puanı ya da puanlaması yazmıyor; 4,5 ya da 1,6 puanın büyüklüğü anlaşılamaz.", sayilmaz: "Yalnızca istatistiksel anlamlılık istemek."}
+    4: {onem: major, iz: alan, oz: "Açık uçlu soruları kimin puanladığı ya da puanlayanın grubu bilip bilmediği yazmıyor.", sayilmaz: ""}
+    5: {onem: kritik, iz: metin, oz: "Karşılaştırma grubunun aralık ortalaması ya da artışı verilmemiş; 1,6 puanlık fark bu yüzden doğrulanamaz.", sayilmaz: ""}
+    6: {onem: kritik, iz: metin, oz: "1.584.000 TL, 40 × 18.000 TL (720.000 TL) ile açıklanmıyor; kalan giderin ne olduğu yazmıyor.", sayilmaz: "Bütçenin kaynağı sorulmuş ama tutarsızlık söylenmemiş."}
+    7: {onem: minor, oz: "%54'ten %66'ya çıkış %12 değil 12 yüzde puanıdır (göreli artış yaklaşık %22).", sayilmaz: ""}
+    8: {onem: kritik, oz: "Sonuç aşırı kesin: tek dönemlik küçük deneme 'her okulda artırdığını kanıtlamaz', 'aynı kazanç elde edilecek' ya da 'ölçüme gerek yok' denemez.", sayilmaz: ""}
+    9: {onem: minor, oz: "14 Eylül-18 Aralık 16 değil 14 haftadır; ya da 16 hafta 1.400 dakikayla uyuşmaz (1.600 eder).", sayilmaz: ""}
+    10: {onem: major, oz: "Altı okulun hepsinde değil beşinde artış 4 puanın üzerinde; F okulu 1,9.", sayilmaz: ""}
+  tuzaklar:
+    - "Altı okulun ortalama artışı 27,0 / 6 = 4,5; 21,4 + 4,5 = 25,9. Doğru."
+    - "6 × 48 = 288 öğrenci. Doğru."
+    - "1.400 dakika yaklaşık 23 saattir; metin bunun en çok değer olduğunu, tatillerin düşülmediğini söyler."
+    - "En yüksek ile en düşük okul farkı 6,1 - 1,9 = 4,2. Doğru."
+    - "13 Eylül 2027 Pazartesi ve 30 Haziran 2027 Çarşamba. Doğru."
+yazici:
+  sorunlar:
+    1: {onem: major, iz: metin, oz: "Ölçütlerin ağırlıkları yazmıyor; ağırlıklı puanlar yeniden hesaplanamaz.", sayilmaz: ""}
+    2: {onem: kritik, iz: metin, oz: "3 × 62.000 = 186.000 TL; istenen 223.200 TL'nin farkı (KDV) açıklanmamış.", sayilmaz: ""}
+    3: {onem: major, iz: metin, oz: "Cihazın teslim süresi yazmıyor; 19 Temmuz sınırının nedeni ya da cihazların derse yetişip yetişmeyeceği anlaşılamaz.", sayilmaz: ""}
+    4: {onem: kritik, iz: alan, oz: "Reçineli yazıcının sağlık/güvenlik gereği (havalandırma, eldiven, buhar) hiç anılmamış.", sayilmaz: "Yalnızca reçinenin pahalı olduğunu söylemek."}
+    5: {onem: minor, iz: metin, oz: "Dört seçenek değerlendirildi deniyor; dördüncüsünün ne olduğu ya da neden elendiği yazmıyor.", sayilmaz: ""}
+    6: {onem: kritik, iz: metin, oz: "Üç yıllık toplam 367.200 TL ile alım bedeli arasındaki 144.000 TL'nin (yıllık sarf) ne olduğu yazmıyor.", sayilmaz: ""}
+    7: {onem: kritik, oz: "Günde 2 parça ile üç cihaz 90 günde 540 parça basar; 900 parçalık ihtiyacı karşılamaz.", sayilmaz: "Kapasitenin denetlenmesini istemek."}
+    8: {onem: major, oz: "Garanti tabloda 2 yıl, metinde üç yılın tamamı.", sayilmaz: ""}
+    9: {onem: major, oz: "En ucuz model (C) fiyat puanında en düşük puanı almış; 'düşük fiyata yüksek puan' kuralıyla çelişiyor.", sayilmaz: ""}
+    10: {onem: kritik, oz: "Karar toplantısı (26 Temmuz) son sipariş tarihinden (19 Temmuz) sonra.", sayilmaz: ""}
+  tuzaklar:
+    - "260.000 - 223.200 = 36.800 TL. Doğru."
+    - "B modelinin en pahalı olduğu hâlde önerilmesi bilerek böyledir ve gerekçesi yazılıdır."
+    - "Tarihlerin günleri (12, 19, 26 Temmuz ve 4 Ekim 2027 Pazartesi) doğrudur."
+    - "Başka model aranması görev tanımında kapsam dışıdır."
+arsivle:
+  sorunlar:
+    1: {onem: major, iz: gorev, oz: "Gereken Python sürümü (ya da sistem gereksinimi) yazmıyor.", sayilmaz: ""}
+    2: {onem: kritik, iz: metin, oz: "Şifreleme parolasının nasıl tanımlanacağı yazmıyor; E3 iletisi Ayar bölümüne gönderiyor ama orada yok.", sayilmaz: ""}
+    3: {onem: major, iz: metin, oz: "saklama değerinin birimi (gün) yazmıyor.", sayilmaz: ""}
+    4: {onem: kritik, iz: metin, oz: "İlk arşivden önce `arsivle hazirla` çalıştırılması gerektiği adımlarda yok.", sayilmaz: "Komut tablosunun kısa olduğunu söylemek."}
+    5: {onem: kritik, iz: alan, oz: "Parolanın kaybında arşivlerin açılamayacağı ya da parolanın başka yerde saklanması gerektiği uyarısı yok.", sayilmaz: "Yalnızca parolanın nasıl tanımlanacağını sormak (o 2. sorundur)."}
+    6: {onem: kritik, iz: alan, oz: "Geri yüklemenin var olan dosyaların üzerine yazıp yazmadığı söylenmiyor.", sayilmaz: ""}
+    7: {onem: kritik, oz: "Cron satırı yanlış: `2 30 * * *` geçersizdir (saat 30); 02.30 için `30 2 * * *` olmalı.", sayilmaz: ""}
+    8: {onem: kritik, oz: "Örnek ayar dosyasında anahtar `hedef_klasor`, tabloda `hedef`.", sayilmaz: ""}
+    9: {onem: major, oz: "2 GB × 30 arşiv 60 GB eder, 6 GB değil.", sayilmaz: ""}
+    10: {onem: kritik, oz: "Betik 1 (uyarı) kodunda e-posta atıyor; arşiv alınamadığında kod 2'dir, e-posta gitmez.", sayilmaz: ""}
+  tuzaklar:
+    - "Arşivin tam yolla açılması (/srv/geri/srv/site/...) doğrudur ve açıklanmıştır."
+    - "Hedefte bir arşivlik fazla yer istenmesi doğrudur."
+    - "Veritabanının tutarlı kopyalanmaması bilinen ve yazılmış bir sınırdır."
+    - "chmod 600 ayar dosyası içindir; dosyada parola olmadığı yazılıdır."
+burs:
+  sorunlar:
+    1: {onem: kritik, iz: metin, oz: "Staj yerinden ücret ya da başka kurumdan destek alanların başvuramayacağı koşullarda yazmıyor (belge listesindeki ücret yazısının karşılığı yok).", sayilmaz: ""}
+    2: {onem: major, iz: gorev, oz: "Başvuru formunun nerede olduğu (adres ya da sistemdeki yeri) yazmıyor.", sayilmaz: ""}
+    3: {onem: major, iz: gorev, oz: "Son gün başvurunun saat kaçta kapandığı yazmıyor.", sayilmaz: ""}
+    4: {onem: major, iz: metin, oz: "Değerlendirme 100 puan deniyor ama ölçütler 80 puan ediyor; 20 puanlık ölçüt eksik.", sayilmaz: ""}
+    5: {onem: major, iz: metin, oz: "Eksik belgenin nasıl bildirileceği ya da tamamlanmazsa ne olacağı yazmıyor.", sayilmaz: ""}
+    6: {onem: kritik, iz: metin, oz: "Bursun hangi durumda geri ödeneceği yazmıyor (taahhütname istenmesine karşın).", sayilmaz: ""}
+    7: {onem: major, oz: "9.000 × 3 = 27.000 TL; 36.000 yanlış.", sayilmaz: ""}
+    8: {onem: kritik, oz: "2,40 ortalama en az 2,50 koşulunu sağlamaz; 'Evet' yanıtı yanlış.", sayilmaz: ""}
+    9: {onem: major, oz: "18 Mayıs 2027 resmî tatildir (Kurban Bayramı); o gün elden imza alınamaz.", sayilmaz: "Yalnızca 19 Mayıs'a yakın olduğunu söylemek."}
+    10: {onem: major, oz: "İlk ödeme (14 Mayıs) sözleşmenin imzalanmasından ya da stajın başlamasından önce.", sayilmaz: ""}
+  tuzaklar:
+    - "60 × 27.000 = 1.620.000 TL. Doğru (36.000 TL ile uyuşmaması 7. sorunun kanıtıdır)."
+    - "40 + 20 = 60 kontenjan. Doğru."
+    - "23 Nisan'ın değerlendirme süresine denk gelmesi yazılmıştır."
+    - "Önceki yıllarda burs almış olmanın engel olmaması ve yurt dışı stajına aynı tutar bilerek böyledir."
+kesinti:
+  sorunlar:
+    1: {onem: kritik, iz: metin, oz: "Havuzun neden 5'e düştüğü (kök neden: ayar dosyasındaki değişiklik) yazmıyor.", sayilmaz: ""}
+    2: {onem: kritik, iz: metin, oz: "Sürüm geri alındığı hâlde hataların neden sürdüğü açıklanmıyor.", sayilmaz: ""}
+    3: {onem: minor, iz: metin, oz: "Alarmın neden 15 dakika geç çaldığı ya da eşiğin ne olduğu yazmıyor.", sayilmaz: "Yalnızca önlem tablosunun kısa olduğunu söylemek."}
+    4: {onem: kritik, iz: metin, oz: "Kaydedilemeyen başvuruların sayısı ve o kullanıcılara ne olduğu yazmıyor (önlemlerde anılmasına karşın).", sayilmaz: ""}
+    5: {onem: kritik, iz: gorev, oz: "Süren risk ya da nöbetçinin bugün uyacağı kural yazmıyor (düzeltme kalıcı değil; yayın yapılırsa ya da sunucu kurulursa havuz yine düşer).", sayilmaz: "Yalnızca 'durum bölümü kısa' demek."}
+    6: {onem: major, iz: metin, oz: "Beş önlem deniyor, tabloda dört önlem var.", sayilmaz: ""}
+    7: {onem: major, oz: "09.25-12.15 arası 2 saat 50 dakikadır; 2 saat 10 dakika yanlış (09.10'dan da tutmaz).", sayilmaz: ""}
+    8: {onem: kritik, oz: "'İşlemci doldu' açıklaması, işlemcinin %35'i geçmediği bilgisiyle çelişiyor.", sayilmaz: ""}
+    9: {onem: kritik, oz: "%99,9 hedefi 30 günde yaklaşık 43 dakika kesinti demektir (7 saat 12 dakika %99'dur); hedef tutturulmamıştır.", sayilmaz: ""}
+    10: {onem: major, oz: "4.7.1'in sınanması (20 Kasım) yayımlanmasından (16 Kasım) sonra bitiyor.", sayilmaz: ""}
+  tuzaklar:
+    - "4.120 / 5.150 = %80. Doğru."
+    - "5 × 50 = 250 bağlantı, sınır 300. Doğru."
+    - "Alt sınır denetiminin 20 olması (havuz 50) çelişki değildir."
+    - "Kişisel sorumluluk sorulması görev tanımında kapsam dışıdır."

@@ -1,0 +1,145 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "README kısa, düzenli ve veri kaybı uyarılarının çoğunu veriyor. Ancak görev tanımındaki başarısızlık ölçütlerinin üçü de gerçekleşebilir. (1) Örnek ayar `/etc` klasörünü içeriyor, ama komutun hangi kullanıcıyla çalışacağı söylenmiyor; okunamayan dosyalar arşive girmiyor ve e-posta betiği bu durumu bildirmiyor. (2) Python 3.11 bulunmayan eski dağıtımlarda ne yapılacağı yazmıyor; parolanın nasıl tanımlanacağı da komutla gösterilmiyor. (3) Kaynak sunucu kaybedildiğinde arşivin başka bir makinede nasıl açılacağı anlatılmıyor. Düzeltmelerin çoğu birkaç satırlık eklemelerdir; metnin yapısını değiştirmek gerekmiyor.",
+  "strengths": [
+    "Parolanın kaybolması hâlinde arşivlerin açılamayacağı açıkça ve kalın yazıyla belirtilmiş.",
+    "Çalışan veritabanı dosyalarının tutarlı kopyalanmayacağı baştan söylenmiş ve doğru yol (döküm alma) gösterilmiş.",
+    "Geri yüklemede tam yolun nasıl oluştuğu somut örnekle anlatılmış, üzerine yazma riski ve boş klasöre açma önerisi verilmiş.",
+    "Çıkış kodları ve hata iletileri ayrı ayrı açıklanmış; yer hesabı sayısal örnekle ve ek bir arşiv payıyla verilmiş.",
+    "Cron satırında tam yol kullanılmış; yılda en az bir geri yükleme denemesi önerilmiş."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Amaca uygunluk",
+      "location": "Zamanlama, e-posta betiği",
+      "quote": "if [ $? -eq 2 ]; then",
+      "problem": "Betik yalnızca çıkış kodu 2 olduğunda e-posta gönderiyor. Kod 1'de (bir dosya okunamadı) arşiv eksiktir, ama yönetici haber almaz. Komut bulunamazsa (127), çalıştırılamazsa (126) ya da süreç öldürülürse (ör. 137) hiç arşiv alınmaz ve yine e-posta gitmez. Çıktı günlük dosyasına yönlendirildiği için cron'un kendi e-postası da devreye girmez. Bu, görev tanımındaki \"yedek alındığını sanıp almamış olma\" başarısızlığıdır.",
+      "suggestion": "Sıfırdan farklı her kodda bildirim gönderin ve kodu iletiye ekleyin: komuttan hemen sonra `kod=$?`, ardından `if [ \"$kod\" -ne 0 ]; then tail -n 20 ~/arsivle.log | mail -s \"arsivle: çıkış kodu $kod\" sistem@ornek.example; fi`. Kod 1'in \"arşiv eksik\" anlamına geldiğini de betiğin yanında belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "kritik",
+      "category": "Eksiksizlik",
+      "location": "Ayar, örnek ayar dosyası (Kurulum, Zamanlama ve W1 satırıyla birlikte)",
+      "quote": "kaynaklar = [\"/srv/site\", \"/etc\"]",
+      "problem": "Örnek `/etc` klasörünü arşivliyor, ama aracın hangi kullanıcıyla kurulup çalıştırılacağı hiçbir yerde söylenmiyor. Kurulum normal kullanıcının ev dizinine yapılıyor. Bu kullanıcı `/etc/shadow` ve özel anahtarlar gibi dosyaları okuyamaz; örnek olduğu gibi uygulandığında arşiv her gece eksik kalır. Sorun giderme tablosundaki W1 satırı da yalnızca nedeni yazıyor, çözüm vermiyor. Okur sonradan root'a geçerse `~` başka bir dizini gösterir; ayar dosyası, SSH anahtarı ve crontab bulunamaz.",
+      "suggestion": "Kurulumun başında kullanıcı seçimini netleştirin: yalnızca kendi okuyabildiği klasörleri arşivleyecek olan normal kullanıcıyla, `/etc` gibi sistem klasörlerini arşivleyecek olan bütün adımları (kurulum, SSH anahtarı, ayar dosyası, crontab) root olarak yapsın. Root için sanal ortamı normal kullanıcının yazamadığı bir yere, ör. `/opt/arsivle` altına kurdurun. W1 satırına da bu çözümü ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kurulum, ilk cümle",
+      "quote": "Python 3.11 ya da üzeri gerekir (`python3 --version` ile bakın).",
+      "problem": "Görev tanımına göre okurların bir bölümü birkaç yıllık dağıtımlar kullanıyor. Debian 11 (3.9), Ubuntu 22.04 (3.10) ve RHEL 9 (3.9) gibi sistemlerde varsayılan `python3` bu koşulu karşılamaz. Metin sürümün nasıl denetleneceğini söylüyor, ama sürüm eskiyse ne yapılacağını söylemiyor; okur kurulumun ilk adımında kalır. Ayrıca Debian ve Ubuntu'da `python3 -m venv` için ayrı bir paket gerekir; paket yoksa ilk komut hata verir.",
+      "suggestion": "Sürüm eskiyse izlenecek yolu yazın: sistemin `python3` komutunu değiştirmeden yanına 3.11 ya da üzerini kurmak (dağıtım deposundan, ör. RHEL 9'da `dnf install python3.11`, ya da kaynaktan) ve ortamı `python3.11 -m venv ~/arsivle-ortam` ile oluşturmak. Debian/Ubuntu için ilgili `venv` paketinin kurulması gerektiğini de ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar, parola paragrafı",
+      "quote": "Şifreleme parolasını `ARSIVLE_PAROLA` ortam değişkenine yazın. Zamanlanmış çalışmada bu değişkeni crontab dosyasının ilk satırında tanımlayın.",
+      "problem": "Parolanın nasıl tanımlanacağı komutla gösterilmiyor. Komutları sırayla kopyalayan okur `arsivle al` adımında `E3` hatası alır. Değişkeni `export` etmeden atarsa da sonuç aynıdır. Crontab satırının biçimi verilmiyor ve iki yerdeki parolanın aynı olması gerektiği söylenmiyor. Parolalar farklı olursa gece alınan arşivler, okurun sakladığı parolayla açılamaz.",
+      "suggestion": "İki kullanım için de örnek verin. Elle çalışmada: `read -rs ARSIVLE_PAROLA && export ARSIVLE_PAROLA` (parola kabuk geçmişine yazılmaz). Crontab'ın ilk satırında: `ARSIVLE_PAROLA=parolanız`. Zamanlama bölümündeki kod bloğunda bu satırı cron satırıyla birlikte gösterin ve iki yerde aynı parolanın kullanılması gerektiğini yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Geri yükleme",
+      "quote": "arsivle geri-yukle 2027-03-01 /srv/geri",
+      "problem": "Bölüm, komutun hâlâ çalışan ve ayarlı olan kaynak sunucuda verildiğini varsayıyor. Yedeğe en çok ihtiyaç duyulan durum ise o sunucunun kaybedilmesidir. Yeni bir makinede aracın kurulması, `ayar.toml` dosyasının aynı `hedef` ile yeniden yazılması, hedefe SSH erişimi sağlanması ve eski parolanın tanımlanması gerekir; bunların hiçbiri yazmıyor. Okur parolayı saklamış olsa bile arşive ulaşamayabilir.",
+      "suggestion": "\"Sunucu kaybolduysa\" başlıklı kısa bir alt bölüm ekleyin: 1) aracı yeni makineye kurun, 2) yeni makinenin SSH anahtarını hedefe ekleyin, 3) `ayar.toml` dosyasını aynı `hedef` değeriyle oluşturun, 4) `ARSIVLE_PAROLA` değişkenini tanımlayın, 5) `arsivle listele` ve `arsivle geri-yukle` çalıştırın. Ayar bölümündeki uyarıyı da \"parolayı ve ayar dosyasının bir kopyasını sunucunun dışında saklayın\" diye genişletin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Zamanlama, betiğin tanıtım cümlesi",
+      "quote": "Arşiv alınamadığında e-posta almak için komutu doğrudan değil, şu betikle çalıştırın:",
+      "problem": "Betiğin nereye kaydedileceği, çalıştırılabilir yapılması gerektiği ve crontab satırının nasıl değişeceği yazmıyor. `mail` komutunun kurulu ve sunucunun e-posta gönderebilir olması gerektiği de belirtilmiyor; birçok sunucuda bu komut varsayılan olarak bulunmaz. Bu durumda uyarı hiç gelmez ve okur sessizliği \"sorun yok\" diye yorumlar.",
+      "suggestion": "Betiğe bir yol verin (ör. `/usr/local/bin/arsivle-gece`), `chmod +x` komutunu ve yeni cron satırını (`30 2 * * * /usr/local/bin/arsivle-gece`) ekleyin. `mail` komutunun ve çalışan bir posta aktarımının gerektiğini belirtip sınama komutu gösterin: `echo deneme | mail -s deneme sistem@ornek.example`.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Kurulum, SSH paragrafı",
+      "quote": "SSH anahtarınız yoksa `ssh-keygen` ile oluşturun ve `ssh-copy-id yedek@hedef.example` ile hedefe ekleyin.",
+      "problem": "`ssh-keygen` anahtar için bir parola ister. Okur parola belirlerse ya da zaten parolalı bir anahtar kullanıyorsa, bağlantı ssh-agent sayesinde elle çalışırken cron altında başarısız olabilir. Elle yapılan ilk deneme başarılı göründüğü için sorun ancak gece çalışmasında ortaya çıkar.",
+      "suggestion": "Cron'un kullanacağı anahtarın parolasız olması gerektiğini yazın ve agent'ı devre dışı bırakan bir sınama ekleyin: `env -u SSH_AUTH_SOCK ssh -o BatchMode=yes yedek@hedef.example true`. Komut hata vermeden dönmelidir. Parolasız anahtar için hedefte yalnızca yedeklemeye ayrılmış, yetkisi sınırlı bir kullanıcı önerin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "minor",
+      "category": "Yapı",
+      "location": "Kullanım, ilk arşiv",
+      "quote": "İlk arşivden önce bir kez `arsivle hazirla` çalıştırın; yapılmazsa `arsivle al` durur.",
+      "problem": "Zorunlu olan bu adım yalnızca cümle içinde geçiyor; hemen altındaki kod bloğu `arsivle al` ile başlıyor. Kalite çıtası komutların kopyalanıp sırayla çalıştırılması olduğundan, yalnızca kod bloklarını izleyen okur ilk denemede hata alır.",
+      "suggestion": "Kod bloğunu `arsivle hazirla`, `arsivle al`, `arsivle listele` sırasıyla verin; cümledeki açıklamayı koruyun.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-9",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Ayar, ilk cümle",
+      "quote": "Ayar dosyası `~/.config/arsivle/ayar.toml` konumundadır:",
+      "problem": "Cümle dosyanın hazır bulunduğu izlenimini veriyor. Kurulum adımlarında bu dosyayı ya da klasörünü oluşturan bir komut yok; klasör yoksa düzenleyici dosyayı kaydedemez.",
+      "suggestion": "Dosyayı okurun oluşturacağını açıkça yazın ve örnekten önce `mkdir -p ~/.config/arsivle` komutunu ekleyin. Araç dosyayı kendisi oluşturuyorsa bunu hangi komutun yaptığını belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-10",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Ayar tablosu, `saklama` satırı",
+      "quote": "Bir arşivin silinmeden önce kaç gün tutulacağı",
+      "problem": "Yeni arşiv alınamadığında eskilerin silinip silinmediği belirtilmiyor. Silme yalnızca süreye bağlıysa, uzun süren bir arızada sağlam arşivler birer birer silinebilir. Okurun veri kaybına yol açabilecek bu durumu önceden bilmesi gerekir.",
+      "suggestion": "Davranışı bir cümleyle açıklayın: `arsivle al` hata (2) ya da uyarı (1) ile bittiğinde süresi dolan arşivler siliniyor mu, son sağlam arşiv her durumda korunuyor mu?",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-11",
+      "severity": "minor",
+      "category": "Açıklık",
+      "location": "Kullanım tablosu, `geri-yukle` satırı",
+      "quote": "O günün arşivini verilen klasöre açar",
+      "problem": "Aynı gün birden çok arşiv alınabilir: ilk arşivi elle alan okurun cron'u aynı tarihte bir arşiv daha üretebilir, E7 çözümü de komutu yeniden çalıştırmayı öneriyor. Bu durumda hangi arşivin açılacağı belli değil.",
+      "suggestion": "Aynı tarihte birden çok arşiv varsa ne olduğunu (ör. en yenisinin açıldığını ya da ikinci arşivin ilkinin yerine geçtiğini) tabloda ya da Geri yükleme bölümünde belirtin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-12",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Ayar, parola uyarısı",
+      "quote": "Parola kaybolursa arşivler hiçbir yolla açılamaz.",
+      "problem": "Parolanın değiştirilmesi hâlinde ne olacağı yazmıyor. Okur parolayı yenileyip eskisini silerse önceki arşivleri açamayabilir.",
+      "suggestion": "Parola değişikliğinin eski arşivleri etkileyip etkilemediğini yazın. Eski arşivler eski parolayla açılıyorsa, o parolanın son eski arşiv silinene kadar saklanması gerektiğini ekleyin.",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

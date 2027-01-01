@@ -20,7 +20,7 @@ import re
 import subprocess
 
 from . import __version__
-from .config import PACKAGE_DIR, PROMPTS_DIR, SCHEMAS_DIR, SHIPPED_VERIFIED_FILE, USER_VERIFIED_FILE
+from .config import PACKAGE_DIR, PROMPTS_DIR, SCHEMAS_DIR, SHIPPED_VERIFIED_FILE, USER_VERIFIED_FILE, ek_env
 from .dil import _
 
 VERIFIED_FILE = USER_VERIFIED_FILE      # theaipanel verify buraya yazar
@@ -194,6 +194,23 @@ def endpoints(cfg: dict) -> dict[str, dict]:
     return out
 
 
+def api_keys(cfg: dict) -> dict[str, list[str]]:
+    """Abonelik yerine bir anahtarla çalışacak kullanılan CLI'lar: {cli: [değişken adı]} (değer asla)."""
+    from .adapters import ADAPTERS
+    out = {}
+    for cli in sorted({e.get("adapter") for e in roles(cfg).values() if e.get("adapter")}):
+        cls = ADAPTERS.get(cli)
+        kullanilan = cls.info.anahtarlar(ek_env(cfg, cli))[0] if cls is not None else []
+        if kullanilan:
+            out[cli] = kullanilan
+    return out
+
+
+def api_key_notice(cfg: dict) -> list[str]:
+    from .adapters import ADAPTERS
+    return [_("Not: ", "Note: ") + ADAPTERS[cli].info.anahtar_notu(ek_env(cfg, cli)) for cli in api_keys(cfg)]
+
+
 def endpoint_notice(eps: dict) -> list[str]:
     notlar = []
     for cli, ep in eps.items():
@@ -233,4 +250,5 @@ def snapshot(cfg: dict) -> dict:
         "cli_versions": installed,
         "version_drift": drift(cfg, installed),
         "endpoints": endpoints(cfg),
+        "api_keys": api_keys(cfg),
     }

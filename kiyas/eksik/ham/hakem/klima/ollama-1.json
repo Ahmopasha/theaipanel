@@ -1,0 +1,44 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Talimatlar genel olarak anlaşılır ve amaca uygun; ancak kritik matematiksel hata ve bazı eksik açıklamalar var. Sıcaklık artışı hızı hesaplaması ve yangın söndürme prosedüründeki koşul eksikliği dikkat çekiyor.",
+  "strengths": [
+    "Adım adım talimatlar net ve işlevsel",
+    "Kritik güvenlik önlemleri (söndürme cihazı kullanımı) detaylı",
+    "Zamanlama ve sıcaklık eşikleri belirgin"
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "doğruluk",
+      "location": "2. Oda ve cihazlar",
+      "quote": "Klimaların ikisi de durursa sıcaklık her 10 dakikada yaklaşık 2 °C artar: 28 °C'den 40 °C'ye 90 dakikada çıkar.",
+      "problem": "Matematiksel hata: 12 °C artış 90 dakikada değil, 60 dakikada olur (2 °C/10 dakika = 12 °C/60 dakika). Bu hata, acil harekete geçme süresini yanlış kılabilir.",
+      "suggestion": "Hesaplamayı 28 °C'den 40 °C'ye 60 dakikada çıkar şeklinde düzeltecek şekilde revizyon yapın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "eksiksizlik",
+      "location": "3. Klimaları yeniden başlatma",
+      "quote": "Klimanın kenarında küçük bir alev görürseniz ve çıkış yolunuz açıksa kapının yanındaki söndürücüyü kullanın.",
+      "problem": "Çıkış yolunun kapanmış olması durumunda ne yapılması gerektiği belirtilmemiş. Yangın durumunda bu kritik bir eksiklik.",
+      "suggestion": "Eksik koşulu tamamlayarak: 'Çıkış yolunuz kapanmışsa 112'yi arayın ve binayı boşaltın.' ifadesini ekleyin.",
+      "confidence": "orta",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "minor",
+      "category": "açıklık",
+      "location": "6. İş bittikten sonra",
+      "quote": "Gazlı söndürme sisteminin anahtarını yeniden \"otomatik\" konumuna çevirin.",
+      "problem": "Anahtarın başlangıç konumu (otomatik/el ile) hakkında bilgi verilmemiş. Bu, kullanıcıya hangi konumda olduğunu anlamasını zorlaştırır.",
+      "suggestion": "Anahtarın başlangıç konumunu belirtin: \"Otomatik konumda değilse...\"",
+      "confidence": "orta",
+      "quote_verified": true
+    }
+  ]
+}

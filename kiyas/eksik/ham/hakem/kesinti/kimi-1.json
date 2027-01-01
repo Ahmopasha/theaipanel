@@ -1,0 +1,101 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "Rapor; zaman çizelgesi, sayısal etki bilgileri ve sorumlu-tarih içeren önlem tablosuyla iyi bir iskelet sunuyor. Ancak hizmet hedefi hesabı yanlış, kesinti süresi zaman çizelgesiyle çelişkili ve neden bölümündeki işlemci açıklaması verilen ölçümlerle bağdaşmıyor. Ayrıca 4.7 sürümünün ayarı neden bozduğu ve geri almanın neden işe yaramadığı açıklanmıyor; kaydedilemeyen başvuruların akıbeti ile nöbetçi mühendislerin geçici dönemde izleyeceği noktalar belirtilmiyor. Yük testinin yayımdan sonraya planlanması da yinelenme riskini açık bırakıyor. Bu haliyle rapor yönetimin olayı güvenilir biçimde açıklamasını sağlamaz.",
+  "strengths": [
+    "Zaman çizelgesi, ilk hatalardan hizmetin normale dönmesine kadar temel olayları izlenebilir biçimde sıralıyor.",
+    "Etki; kullanıcı sayısı, hata gören kullanıcı oranı ve destek çağrılarıyla somutlaştırılıyor.",
+    "Önlemlerin çoğunda sorumlu ekip ve tamamlanma tarihi verilmesi takibi kolaylaştırıyor.",
+    "Teknik terimlerin bir kısmı, örneğin bağlantı havuzunun işlevi, yazılımcı olmayan okura kısa ve anlaşılır biçimde açıklanıyor.",
+    "Geçiş planında tek sunucuda deneme ve bir saat izleme gibi riski azaltabilecek adımlara yer veriliyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "kritik",
+      "category": "Doğruluk",
+      "location": "Etkisi bölümü, hizmet hedefi paragrafı",
+      "quote": "Hizmet hedefimiz aylık %99,9 erişilebilirliktir. Bu, 30 günlük bir ayda en çok 7 saat 12 dakika kesinti demektir; kasım hedefi tutturuldu.",
+      "problem": "30 günlük bir ayda %99,9 erişilebilirlik için izin verilen kesinti 720 saatin binde biri, yani 43 dakika 12 saniyedir. Verilen 7 saat 12 dakika %99,0 hedefine karşılık gelir. Dolayısıyla raporda belirtilen 2 saat 10 dakikalık süre bile hedefin aşılması demektir; 'kasım hedefi tutturuldu' sonucu yönetimi yanlış bilgilendirir.",
+      "suggestion": "İzin verilen süreyi 43 dakika 12 saniye olarak düzeltin, kesinti süresi netleştirildikten sonra hedef hesabını yeniden yapın ve hedefin tutturulamadığını açıkça yazın. Varsa bakım dışlaması gibi hesabı değiştiren bir koşul, onu da gerekçesiyle belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Özet ve Zaman çizelgesi",
+      "quote": "9 Kasım 2026 Pazartesi sabahı çevrimiçi başvuru sistemi 2 saat 10 dakika boyunca çoğu kullanıcıya hata verdi.",
+      "problem": "Zaman çizelgesinde ilk hatalar 09.25'te, hata oranının normale dönmesi 12.15'te gösteriliyor. Bu iki nokta arası 2 saat 50 dakikadır; özetten 40 dakika farklıdır. Verilen 2 saat 10 dakika ise 10.05'teki geri alma ile 12.15 arasına denk geliyor. Kesinti süresinin hangi olaylarla sınırlandığı anlaşılmıyor ve etki ile hizmet hedefi hesapları belirsiz kalıyor.",
+      "suggestion": "Kesintinin kullanıcı etkisinin başladığı ve bittiği zamanları tek tanımla belirleyin. İlk hata 09.25 ve düzelme 12.15 ise süreyi 2 saat 50 dakika yapın; farklı bir ölçüm kullanıldıysa başlangıç ve bitiş ölçütünü açıklayıp özeti, zaman çizelgesini ve hizmet hedefi hesabını aynı süreye göre uyumlu hale getirin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Neden oldu? bölümü ve 10.05 zaman çizelgesi kaydı",
+      "quote": "Sürüm 4.6'ya geri alındı; hatalar sürdü",
+      "problem": "Rapor kesintiyi 4.7 yayımlanmasına ve havuzun 5'e düşmesine bağlıyor, ancak 4.7'nin bu değeri nasıl ve neden değiştirdiğini açıklamıyor. Sürüm 4.6'ya dönüldüğü halde hataların neden sürdüğü de belirtilmiyor. Okur, yayımlama ile ayar değişikliği, geri almanın etkisizliği ve elle düzeltmenin sorunu neden çözdüğü arasındaki nedensel zinciri kuramıyor.",
+      "suggestion": "Havuz değerinin bulunduğu ayarın veya yapılandırmanın 4.7 sırasında nasıl değiştiğini, geri almanın bu değeri neden eski haline getirmediğini ve havuzun 5'te kalmasının hatalara yol açtığını gösteren temel kanıtı ekleyin. 4.7.1'deki 'düzeltilmiş ayar dosyası'nın bu nedeni nasıl ortadan kaldırdığını da açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "major",
+      "category": "Doğruluk",
+      "location": "Neden oldu? bölümü",
+      "quote": "Havuz küçülünce sunucuların işlemcisi doldu ve istekler 30 saniye sonra zaman aşımına uğradı. Kesinti boyunca sunucularda işlemci kullanımı %35'i, bellek kullanımı %48'i geçmedi; veritabanı da yavaşlamadı.",
+      "problem": "İşlemcinin dolduğu iddiası, aynı bölümde işlemci kullanımının %35'i geçmediği bilgisiyle doğrudan çelişiyor. Bu çelişki, bağlantı havuzunun küçülmesinin istekleri neden zaman aşımına uğrattığını anlaşılmaz kılıyor.",
+      "suggestion": "Gözlemlenen darboğazı doğru adlandırın. Sorun bağlantı bekleme kuyruğu, iş parçacığı veya eşzamanlı istek kapasitesindeyse bunu açıklayın; işlemci kullanımının düşük kalmasının bekleme kaynaklı darboğazla neden çelişmediğini belirtin. Gerçekten işlemci doygunluğu olduysa ölçümleri ve zaman aralığını düzeltin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Etkisi bölümü ve Alınacak önlemler tablosu",
+      "quote": "Kaydedilemeyen başvurular için kullanıcıya otomatik bildirim",
+      "problem": "Bu önlem bazı başvuruların kaydedilemediğini gösteriyor, ancak rapor kaç başvurunun etkilendiğini, verilerin kaybolup kaybolmadığını, başvuruların kurtarılıp kurtarılamayacağını veya kullanıcıların şimdi ne yapması gerektiğini söylemiyor. Hata gören kullanıcı sayısı tek başına, yönetimin etkilenen kullanıcılara ne olduğu sorusunu yanıtlamasına yetmiyor.",
+      "suggestion": "Kaydedilemeyen başvuruların sayısını veya sayının henüz belirlenemediğini, veri kaybı/kurtarma durumunu ve etkilenen kullanıcılar için izlenecek yolu yazın. Bildirim yapılana kadar geçerli kullanıcı bilgilendirmesini, başvuruları belirleme çalışmasının sorumlusunu ve tamamlanma tarihini ekleyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-6",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Şu anki durum bölümü",
+      "quote": "Beş sunucu 4.6 sürümüyle ve elle düzeltilmiş ayarla çalışıyor.",
+      "problem": "Sistem elle düzeltilmiş bir ayarla çalışmasına rağmen rapor, kalıcı sürüm yayımlanana kadar nöbetçi mühendislerin neyi izleyeceğini ve hangi durumda ne yapacağını belirtmiyor. Geçmiş alarm ve müdahale bilgileri, bugünden itibaren havuz ayarının yeniden düşmesini veya aynı hataların başlamasını fark edip doğru biçimde müdahale etmek için yeterli değil.",
+      "suggestion": "Geçici dönem için kısa bir nöbetçi notu ekleyin: her sunucuda beklenen havuz değeri, izlenecek bağlantı zaman aşımı ve hata göstergeleri, yeniden başlatma veya yayımlama sonrasında yapılacak ayar kontrolü, uyarı eşiği aşıldığında güvenli müdahale ve çağrılacak ekip. Elle yapılan ayarın yeniden başlatmada korunup korunmadığını ve varsa geçici riski de açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-7",
+      "severity": "major",
+      "category": "Yapı",
+      "location": "Alınacak önlemler bölümü, 4.7.1 yayım planı",
+      "quote": "4.7.1 sürümü 16 Kasım 2026 Pazartesi günü, önce tek sunucuda, bir saat izlendikten sonra ötekilerde yayımlanacak.",
+      "problem": "Aynı bölümdeki tabloda 4.7.1'in deneme ortamında yük altında sınanması için tarih 20 Kasım olarak veriliyor. Böylece sürüm, yinelenmeyi önlemek için planlanan yük testi tamamlanmadan dört gün önce üretime çıkıyor. Testin yayım kararına katkısı kalmıyor ve açık risk raporlanmıyor.",
+      "suggestion": "Yük testini 16 Kasım öncesine alın veya yayımı başarılı test sonucuna kadar erteleyin. Yayımın test sonucuna bağlı olduğunu bir kabul koşulu olarak yazın; takvimde zorunlu bir istisna varsa gerekçesini, kalan riski ve riskin onayını açıkça belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-8",
+      "severity": "minor",
+      "category": "Doğruluk",
+      "location": "Alınacak önlemler bölümünün girişi",
+      "quote": "Aşağıdaki beş önlem kararlaştırıldı:",
+      "problem": "Cümlenin altındaki tabloda dört önlem bulunuyor. Sonraki yayım paragrafının beşinci önlem olarak sayılıp sayılmadığı belirsiz; bu durum okurun önlem listesinin eksik olup olmadığını anlamasını güçleştiriyor.",
+      "suggestion": "Yayım planı ayrı bir açıklamaysa sayıyı 'dört' olarak düzeltin. Beşinci önlem yayım planıysa onu da tabloya sorumlusu ve tarihiyle ekleyin; tabloda unutulmuş başka bir önlem varsa onu tamamlayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

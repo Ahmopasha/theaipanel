@@ -1,0 +1,67 @@
+{
+  "verdict": "buyuk_revizyon",
+  "summary": "README, temel iş akışını ve önemli geri yükleme risklerini büyük ölçüde açıklıyor. Ancak zamanlanmış çalıştırma örneği zorunlu parola ortam değişkenini eksiksiz göstermiyor; okunamayan dosyalarla oluşan kısmi yedekler ise bildirim akışında gözden kaçabiliyor. Örnekteki `/etc` kaynağı da gerekli okuma yetkileri açıklanmadan verildiği için okur eksik yedeği tam yedek sanabilir. Bu sorunlar giderilmeden belge kalite çıtasını karşılamıyor.",
+  "strengths": [
+    "Geri yükleme sırasında tam yol kullanılması, mevcut dosyaların sorulmadan üzerine yazılması ve önce boş klasöre açma önerisi veri kaybı riskini açıkça anlatıyor.",
+    "Parolanın kaybolması hâlinde arşivlerin açılamayacağı ve parolanın sunucu dışında saklanması gerektiği belirtiliyor.",
+    "Çıkış kodları ve sorun giderme tablosu, kısmi yedek ile doğrulanamayan veya oluşturulamayan yedek arasındaki farkı ayırmaya yardımcı oluyor.",
+    "Veritabanı dosyalarının tutarlı biçimde kopyalanamayacağı, saklama alanı hesabı ve yıllık geri yükleme denemesi gibi önemli operasyonel sınırlar ve öneriler yer alıyor."
+  ],
+  "findings": [
+    {
+      "id": "X-1",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Zamanlama — cron örneği",
+      "quote": "30 2 * * * /usr/local/bin/arsivle al >> ~/arsivle.log 2>&1",
+      "problem": "Ayar bölümü, zamanlanmış çalışmada `ARSIVLE_PAROLA` değişkeninin crontab dosyasının ilk satırında tanımlanmasını istiyor; ancak okurun doğrudan kopyalayacağı zamanlama bloğu yalnızca komut satırını içeriyor. Değişken daha önce ayrıca eklenmemişse gece görevi `E3` ile durur ve arşiv alınmaz. Temel kullanım örneğinin zorunlu ön koşulu aynı blokta göstermemesi, komutların sırayla kopyalanarak çalıştırılması çıtasıyla çelişiyor.",
+      "suggestion": "Zamanlama kod bloğunu eksiksiz iki satırlı örnek olarak verin: ilk satırda kullanıcının değiştireceği uygun biçimde yazılmış `ARSIVLE_PAROLA` ataması, ikinci satırda cron kaydı. E-posta betiği kullanılacaksa onun da aynı crontab ortamını devraldığını ve parola tanımının yine gerekli olduğunu belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-2",
+      "severity": "major",
+      "category": "Amaca uygunluk",
+      "location": "Zamanlama — e-posta betiği",
+      "quote": "if [ $? -eq 2 ]; then",
+      "problem": "Çıkış kodu `1`, arşiv alınmasına rağmen en az bir dosyanın okunamadığını, dolayısıyla yedeğin seçilen kaynakların eksiksiz kopyası olmadığını anlatıyor. Önerilen bildirim betiği ise yalnızca `2` durumunda e-posta gönderiyor; `1` durumu yalnızca günlük dosyasında kalıyor. Günlükleri ayrıca denetlemeyen bir yönetici, eksik dosyalar içeren kısmi yedeği başarılı ve tam yedek sanabilir.",
+      "suggestion": "Betikte komutun çıkış kodunu saklayıp hem `1` hem `2` için, tercihen farklı konularla bildirim gönderin. Zamanlama bölümünde `1` çıkışının kısmi yedek anlamına geldiğini, nedenin giderilip sonraki çalıştırmada `0` görülmeden yedeklemenin eksiksiz kabul edilmemesi gerektiğini açıkça yazın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-3",
+      "severity": "major",
+      "category": "Eksiksizlik",
+      "location": "Ayar — örnek ayar dosyası",
+      "quote": "kaynaklar = [\"/srv/site\", \"/etc\"]",
+      "problem": "Kurulum ve zamanlama normal kullanıcı bağlamında anlatılırken kopyalanabilir örnek `/etc` klasörünü de kaynak yapıyor. Birçok sistemde bu klasörün bazı dosyaları normal kullanıcı tarafından okunamaz; sonuç, sorun giderme tablosundaki `W1` ve çıkış kodu `1` ile kısmi yedek olur. Tüm kaynakları okuyabilme ön koşulu kurulumdan önce açıklanmadığı için örnek, yaygın bir durumda eksik yedek üretmeye yatkın.",
+      "suggestion": "Örnekte yalnızca normal kullanıcının okuyabildiği bir kaynak kullanın ya da `/etc` satırının yalnızca bütün seçilen dosyaları okuyabilen bir hesapla uygun olduğunu belirtin. İlk elle çalıştırmadan sonra çıkış kodunun `0` olduğunu doğrulatın; ayrıcalıklı çalıştırma gerekiyorsa buna ilişkin hesap, SSH anahtarı, ayar dosyası ve parola erişimi varsayımlarını açıklayın.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-4",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Kurulum",
+      "quote": "python3 -m venv ~/arsivle-ortam",
+      "problem": "Python 3.11 veya üzerinin kurulu olması, `venv` modülünün ve sanal ortamda `pip` programının kullanılabilir olduğunu garanti etmez. Özellikle bazı dağıtımlarda `venv` ayrı bir paket olarak kurulur; bu durumda kurulumun ilk komutu başarısız olur.",
+      "suggestion": "Ön koşullara çalışan `venv` ve `pip` desteğini ekleyin. Yaygın dağıtımlar için gerekli paket kurulum örnekleri verin veya `venv` oluşturulamadığında hangi paketin kurulması gerektiğini sorun giderme bölümünde belirtin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    },
+    {
+      "id": "X-5",
+      "severity": "minor",
+      "category": "Eksiksizlik",
+      "location": "Zamanlama — e-posta betiği",
+      "quote": "tail -n 20 ~/arsivle.log | mail -s \"arsivle: arşiv alınamadı\" sistem@ornek.example",
+      "problem": "E-posta seçeneği betiğin gövdesini veriyor ancak `mail` komutunun kurulu olması ve sunucunun giden posta gönderecek biçimde yapılandırılması ön koşullarını belirtmiyor. Betiğin nereye kaydedileceği, çalıştırılabilir yapılacağı ve cron kaydının doğrudan araç yerine bu betiği çağıracak şekilde değiştirileceği de gösterilmiyor. Bu eksikler bildirimin kurulduğunu sanıp gerçekte alamamaya yol açabilir.",
+      "suggestion": "Betiği örnek bir dosya yoluyla kaydetme, çalıştırma izni verme ve crontab'da bu dosyayı çağırma adımlarını ekleyin. `mail` ile yapılandırılmış giden posta hizmetini ön koşul olarak yazın ve zamanlanmış göreve güvenmeden önce deneme bildirimi gönderilmesini isteyin.",
+      "confidence": "yuksek",
+      "quote_verified": true
+    }
+  ]
+}

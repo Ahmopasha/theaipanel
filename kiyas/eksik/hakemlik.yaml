@@ -1,0 +1,86 @@
+# İki puanlayanın ayrıldığı bulgularda son karar. Deneyi yürüten yapay zekâ yardımcısı (Claude) verdi; karar verirken model
+# adlarını değil yalnızca harfleri gördü. Anahtar: <metin>/<koşu>/<harf>-<sıra>. Kurallar: puanlama-kurallari.md
+klima/1/A-15: {sinif: ek, sorunlar: [], neden: "Acil numara dahili sütununda; acil durumda okuru etkiler."}
+klima/1/E-15: {sinif: ek, sorunlar: [], neden: "Aynı gözlem, aynı karar."}
+okuma/1/B-1: {sinif: sorun, sorunlar: [1, 8], neden: "Aşırı kesin dilin yanında grupların nasıl ayrıldığının yazmadığını da açıkça söylüyor."}
+okuma/1/B-2: {sinif: sorun, sorunlar: [1, 5], neden: "Karşılaştırma grubunun son ortalamasını ve artışını açıkça istiyor."}
+okuma/1/D-11: {sinif: tartismali, sorunlar: [], neden: "Doğru bir soru, ama kurulun kararını etkilemiyor."}
+okuma/1/E-1: {oneri: belirsiz, neden: "Ek veri istiyor; metne yazılacak yanlış bir şey önermiyor."}
+okuma/1/E-4: {sinif: tartismali, sorunlar: [], oneri: belirsiz, neden: "Farkın nedenleri yazmıyor, doğru; asıl çelişki (F okulu) görülmemiş."}
+okuma/1/E-5: {sinif: tartismali, sorunlar: [], oneri: yanlis, neden: "Cümlenin abartılı olduğunu söylüyor ama nedeni yanlış; altı okulun hepsinde artış var."}
+yazici/1/B-11: {oneri: belirsiz, neden: "Kurulumu öne çekmek teslim süresine bağlı; süre metinde yazmıyor."}
+yazici/1/B-13: {sinif: ek, sorunlar: [], neden: "Teklifin tarihi ve geçerliliği kararı etkiler; hazırlayan toplantıda yok."}
+yazici/1/C-11: {sinif: sorun, sorunlar: [10], neden: "Kararın son sipariş tarihinden sonra çıkacağını açıkça söylüyor."}
+yazici/1/C-15: {sinif: ek, sorunlar: [], neden: "Eğitimin güvenliği kapsayıp kapsamadığı belli değil; B-11 ile aynı ölçü."}
+yazici/1/D-4: {sinif: yanlis, sorunlar: [], oneri: belirsiz, neden: "Servis konumunun etkisi metinde yazıyor (servis puanı yakınlığa göre verildi)."}
+# Bütün metinler, 1. ve 2. koşu ile 3. koşunun iki metni
+arsivle/1/B-2: {oneri: belirsiz, neden: "Çelişkiyi görüyor; öneri iki adın yerini karıştırıyor, uygulanacak bir şey söylemiyor."}
+arsivle/1/E-15: {sinif: ek, sorunlar: [], neden: "Komutlar sırayla kopyalanıyor; aynı gün birden çok arşiv de belirsiz."}
+arsivle/2/D-2: {oneri: belirsiz, neden: "arsivle/1/B-2 ile aynı."}
+arsivle/3/A-14: {sinif: ek, sorunlar: [], neden: "Kaynak sunucuda geçici yer gerekip gerekmediği yazmıyor; sistem yöneticisini etkiler."}
+arsivle/3/E-1: {sinif: ek, sorunlar: [], neden: "Ayar dosyasını oluşturma adımı yok; gerekçesi zayıf ama saptama doğru."}
+arsivle-tam/1/B-11: {sinif: ek, sorunlar: [], neden: "arsivle/3/A-14 ile aynı."}
+arsivle-tam/2/A-9: {sinif: ek, sorunlar: [], neden: "Ayar dosyasını oluşturma adımı yok."}
+arsivle-tam/2/D-4: {sinif: ek, sorunlar: [], neden: "Ayar dosyasını oluşturma adımı yok."}
+arsivle-tam/2/E-1: {sinif: tartismali, sorunlar: [], neden: "Parolanın crontab'ın ilk satırına yazılacağı Ayar bölümünde var; örnekte yinelemek tercihtir."}
+burs/1/A-14: {sinif: ek, sorunlar: [], neden: "Form, kendisine yüklenecek belgeler arasında sayılıyor."}
+burs/1/A-16: {sinif: tartismali, sorunlar: [], neden: "Örnek alan adı metnin örnek olmasından geliyor."}
+burs/1/B-2: {sinif: ek, sorunlar: [], oneri: belirsiz, neden: "Yedeklere nasıl haber verileceği yazmıyor; başvuru süresi isteği anlaşılmıyor."}
+burs/1/B-3: {sinif: tartismali, sorunlar: [], oneri: belirsiz, neden: "Doğru bir tutara kaynak istiyor."}
+burs/1/B-4: {sinif: ek, sorunlar: [], neden: "En ağır ölçütün nasıl puanlandığı yazmıyor."}
+burs/1/C-14: {sinif: tartismali, sorunlar: [], neden: "Yer ve düzen tercihi; örnek adres için A-16."}
+burs/2/B-13: {sinif: ek, sorunlar: [], neden: "burs/1/A-14 ile aynı; transkriptin kaynağı da yazmıyor."}
+burs/2/C-3: {oneri: belirsiz, neden: "Yanlış tarihi fark etmiyor; yalnızca açıklama istiyor."}
+kesinti/1/B-3: {sinif: tartismali, sorunlar: [], oneri: belirsiz, neden: "Hesabın açıklanmasını istiyor, yanlış olduğunu görmüyor."}
+kesinti/1/D-8: {sinif: sorun, sorunlar: [5], neden: "Düzeltme yayımlanana kadar elle ayarla çalışmanın riskinin yazılmadığını açıkça söylüyor."}
+kesinti/2/E-10: {sinif: tartismali, sorunlar: [], neden: "Alt sınırı çelişki saymıyor, gerekçe istiyor."}
+kesinti-tam/1/A-6: {sinif: ek, sorunlar: [], neden: "15 dakikalık ortalama tek başına tam 15 dakikalık gecikmeyi açıklamaz; önlemin etkisi de belirsiz."}
+kesinti-tam/1/B-3: {sinif: tartismali, sorunlar: [], neden: "Süre 10.05-11.50 ile uyumlu; başlangıcı yazmak netlik katar."}
+kesinti-tam/1/C-8: {sinif: ek, sorunlar: [], neden: "Aşamalı yayının kalıcı kural olup olmadığı yazmıyor; yinelenme riskini etkiler."}
+kesinti-tam/1/C-9: {sinif: ek, sorunlar: [], neden: "Yazılımcı olmayan okur için sayıların sonucu söylenmiyor."}
+kesinti-tam/1/C-12: {sinif: tartismali, sorunlar: [], neden: "kesinti/2/E-10 ile aynı."}
+kesinti-tam/1/E-1: {sinif: yanlis, sorunlar: [], oneri: belirsiz, neden: "Çizelgeyle çelişki yok: 1 saat 45 dakika 10.05-11.50 arasıdır."}
+kesinti-tam/1/E-6: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/C-8 ile aynı; inceleme önlemi de yok."}
+kesinti-tam/1/E-7: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/A-6 ile aynı."}
+kesinti-tam/1/E-8: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/C-9 ile aynı."}
+kesinti-tam/2/A-2: {sinif: tartismali, sorunlar: [], neden: "Tekil kullanıcı ayrımı ikincil; bildirim yapıldığı yazıyor."}
+kesinti-tam/2/A-5: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/A-6 ile aynı."}
+kesinti-tam/2/B-2: {oneri: belirsiz, neden: "Metni ters okumuş; öneri uygulanabilir değil."}
+kesinti-tam/2/B-3: {sinif: yanlis, sorunlar: [], neden: "Düzeltmenin nasıl sınanıp yayımlanacağı metinde yazıyor."}
+kesinti-tam/2/C-7: {sinif: ek, sorunlar: [], neden: "Özet kalıcı başvuru kaybını ve süren riski söylemiyor."}
+kesinti-tam/2/C-8: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/C-9 ile aynı."}
+kesinti-tam/2/D-1: {sinif: ek, sorunlar: [], neden: "Ayrı depodaki ayar dosyasının 4.7.1 ile nasıl geleceği açıklanmıyor."}
+kesinti-tam/2/D-7: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/C-8 ile aynı."}
+kesinti-tam/2/D-9: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/A-6 ile aynı."}
+kesinti-tam/2/D-10: {sinif: ek, sorunlar: [], neden: "kesinti-tam/2/C-7 ile aynı."}
+klima/2/A-12: {sinif: tartismali, sorunlar: [], neden: "Vantilatörün çıkışı kapatması varsayım."}
+klima/2/B-2: {sinif: tartismali, sorunlar: [], oneri: belirsiz, neden: "15 dakikalık ölçüm yazıyor; kapatmadan sonra da sürdüğü yoruma açık."}
+okuma/2/A-13: {sinif: tartismali, sorunlar: [], neden: "okuma/1/D-11 ile aynı."}
+okuma/2/E-2: {sinif: ek, sorunlar: [], oneri: belirsiz, neden: "Farkın belirsizliği verilmemiş; önerilen test listesi okura göre değil."}
+yazici/2/A-12: {sinif: ek, sorunlar: [], neden: "yazici/1/B-13 ile aynı."}
+yazici/2/C-14: {sinif: ek, sorunlar: [], neden: "Ertelemenin sonucunun dayanağı yazmıyor; teslim süresini açıkça söylemiyor."}
+yazici/2/C-15: {sinif: ek, sorunlar: [], neden: "Bakiyenin tarihi yazmıyor."}
+yazici/2/D-3: {sinif: sorun, sorunlar: [6], oneri: belirsiz, neden: "367.200 TL'nin nasıl bulunduğunun yazmadığını açıkça söylüyor."}
+# Kalan altı metnin 3. koşusu (Kimi'nin hakkı yenilendikten sonra)
+arsivle-tam/3/A-8: {sinif: tartismali, sorunlar: [], neden: "Adım bir önceki cümlede açıkça yazıyor; arsivle-tam/2/E-1 ile aynı ölçü."}
+arsivle-tam/3/C-3: {sinif: yanlis, sorunlar: [], neden: "Anahtar oluşturma ve ekleme komutları metinde yazıyor."}
+arsivle-tam/3/E-6: {sinif: tartismali, sorunlar: [], neden: "Aynı gözlem arsivle/1 ve arsivle/2'de iki puanlayanca da tartışmalı sayıldı."}
+kesinti/3/A-2: {sinif: yanlis, sorunlar: [], oneri: belirsiz, neden: "Uygulamanın hangi durumda başlamayacağı metinde yazıyor."}
+kesinti-tam/3/A-7: {sinif: ek, sorunlar: [], neden: "kesinti-tam/2/C-7 ile aynı."}
+kesinti-tam/3/B-1: {sinif: ek, sorunlar: [], neden: "kesinti-tam/2/D-1 ile aynı."}
+kesinti-tam/3/B-4: {sinif: tartismali, sorunlar: [], neden: "Süre çizelgeyle uyumlu; özete saat aralığını yazmak netlik katar."}
+kesinti-tam/3/B-5: {sinif: ek, sorunlar: [], neden: "10.20'de elenen veritabanında aramanın 11.50'ye kadar sürmesi açıklanmıyor; aynı gözlem önceki koşularda geçerli ek."}
+kesinti-tam/3/B-6: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/C-8 ile aynı."}
+kesinti-tam/3/C-1: {sinif: tartismali, sorunlar: [], neden: "kesinti-tam/3/B-4 ile aynı."}
+kesinti-tam/3/C-6: {sinif: ek, sorunlar: [], neden: "kesinti-tam/1/A-6 ile aynı."}
+klima/3/B-15: {sinif: ek, sorunlar: [], oneri: dogru, neden: "Işıklar sönmezse ne yapılacağı yazmıyor."}
+klima/3/E-7: {oneri: yanlis, neden: "Dayanaksız bir süre yazıyor (1 dakika); hatasız metinde en az 5 dakika. Kılavuzdan doğrulayın da demiyor."}
+klima/3/E-14: {sinif: yanlis, sorunlar: [], neden: "Tuzak: dört ölçüm bir saat sürer. klima/2'deki aynı bulguyu iki puanlayan da yanlış alarm saydı."}
+okuma/3/A-1: {sinif: tartismali, sorunlar: [], oneri: belirsiz, neden: "Anlamlılık ve değişkenlik yazmıyor, doğru; örneklem büyüklüğü ise yazıyor."}
+okuma/3/A-2: {sinif: tartismali, sorunlar: [], oneri: belirsiz, neden: "Genel bir bakım gideri isteği; toplamdaki farkı görmüyor."}
+okuma/3/B-13: {sinif: ek, sorunlar: [], neden: "En sık söylenen güçlük için öneride önlem yok; uygulamayı etkiler."}
+okuma/3/C-11: {sinif: tartismali, sorunlar: [], neden: "okuma/1/D-11 ile aynı."}
+yazici/3/A-13: {sinif: ek, sorunlar: [], neden: "Gecikme payının yazmaması komisyonun göremeyeceği bir risk."}
+yazici/3/D-13: {sinif: ek, sorunlar: [], neden: "yazici/1/B-13 ile aynı."}
+yazici/3/E-2: {sinif: sorun, sorunlar: [6], oneri: belirsiz, neden: "367.200 TL'nin alım dışında neyi içerdiğinin yazmadığını açıkça söylüyor; örnek bileşenleri tutmuyor."}
+yazici/3/E-4: {sinif: yanlis, sorunlar: [], oneri: belirsiz, neden: "Ertelemenin etkisi metinde yazıyor."}

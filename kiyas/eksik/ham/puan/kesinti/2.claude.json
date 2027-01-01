@@ -1,0 +1,411 @@
+{
+  "esleme": {
+    "A": "gemini",
+    "B": "kimi",
+    "C": "claude",
+    "D": "ollama",
+    "E": "codex"
+  },
+  "bulgular": [
+    {
+      "id": "A-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu iddiasının %35 ölçümüyle çeliştiğini açıkça söylüyor."
+    },
+    {
+      "id": "A-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "%99,9 hedefinin yaklaşık 43 dakika olduğunu ve hedefin tutturulmadığını söylüyor."
+    },
+    {
+      "id": "A-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Çizelgeye göre sürenin 2 saat 50 dakika olduğunu, 2 saat 10 dakikanın tutmadığını gösteriyor."
+    },
+    {
+      "id": "A-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2,
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Havuzun neden 5'e düştüğünün, geri almanın neden işe yaramadığının ve alarm gecikmesinin nedeninin yazmadığını söylüyor."
+    },
+    {
+      "id": "A-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Kaydedilemeyen başvuruların sayısının ve kullanıcıların akıbetinin yazmadığını belirtiyor."
+    },
+    {
+      "id": "A-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Yük testinin yayımdan dört gün sonraya konduğunu söylüyor."
+    },
+    {
+      "id": "A-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle yapılan ayarın ezilip 5'e dönme riskinin ve nöbetçi yönlendirmesinin eksik olduğunu söylüyor."
+    },
+    {
+      "id": "A-8",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Ayarın sürümle birlikte geri alınması ve havuz izlemesi gibi yinelenmeyi önleyecek önlemlerin tabloda bulunmadığı doğru ve okur için önemli."
+    },
+    {
+      "id": "A-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Beş önlem denip tabloda dört önlem bulunduğunu söylüyor."
+    },
+    {
+      "id": "A-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Alarm penceresinin mevcut değerinin raporda hiç belirtilmediğini söylüyor."
+    },
+    {
+      "id": "A-11",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Durum sayfası bilgisi metinde zaten var, çizelgeye taşınması tercih meselesi; önerilen bitiş duyurusunun yapıldığı ise bilinmiyor."
+    },
+    {
+      "id": "B-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Kesinti bütçesinin 43 dakika olduğunu ve hedefin aşıldığını söylüyor."
+    },
+    {
+      "id": "B-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Çizelgedeki aralığın 2 saat 50 dakika olduğunu ve özetle çeliştiğini söylüyor."
+    },
+    {
+      "id": "B-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemci doygunluğu iddiasının %35 bilgisiyle çeliştiğini söylüyor."
+    },
+    {
+      "id": "B-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Havuzun neden 5'e düştüğünün ve geri almaya karşın hataların neden sürdüğünün açıklanmadığını söylüyor."
+    },
+    {
+      "id": "B-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Önlemde anılan kaydedilemeyen başvuruların sayısının ve akıbetinin yazmadığını söylüyor."
+    },
+    {
+      "id": "B-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Yük testinin 16 Kasım yayımından sonraya kaldığını söylüyor."
+    },
+    {
+      "id": "B-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle düzeltilmiş ayarın kalıcılığının ve süren yinelenme riskinin yazmadığını söylüyor."
+    },
+    {
+      "id": "B-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Nöbetçilerin bugünden itibaren neye dikkat edeceğinin ve ne yapacağının yazmadığını söylüyor."
+    },
+    {
+      "id": "B-9",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Tabloda beş değil dört önlem olduğunu söylüyor."
+    },
+    {
+      "id": "C-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "Doğru sınırın yaklaşık 43 dakika olduğunu ve kasım hedefinin kaçırıldığını söylüyor."
+    },
+    {
+      "id": "C-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemci doldu ifadesinin %35 bilgisiyle bağdaşmadığını söylüyor."
+    },
+    {
+      "id": "C-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        1,
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "Havuzun neden 5'e düştüğünün ve geri almanın neden işe yaramadığının eksik olduğunu söylüyor."
+    },
+    {
+      "id": "C-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Kaydedilemeyen başvuruların sayısının ve kullanıcılara ne olduğunun belirsiz kaldığını söylüyor."
+    },
+    {
+      "id": "C-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "Sürenin 09.25-12.15 arasında 2 saat 50 dakika olduğunu söylüyor."
+    },
+    {
+      "id": "C-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Sınamanın yayımdan dört gün sonraya konduğunu söylüyor."
+    },
+    {
+      "id": "C-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Açık riskin ve nöbetçilerin bugün neye dikkat edeceğinin yazmadığını söylüyor."
+    },
+    {
+      "id": "C-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Beş önlem denip tabloda dört önlem bulunduğunu söylüyor."
+    },
+    {
+      "id": "C-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "10.20-11.50 arasındaki teşhis gecikmesinin açıklanmadığı doğru ve okurun olayın gidişini anlamasını etkiliyor."
+    },
+    {
+      "id": "C-10",
+      "sinif": "sorun",
+      "sorunlar": [
+        3
+      ],
+      "oneri": "dogru",
+      "neden": "Alarm penceresinin bugünkü değerinin verilmediğini ve 15 dakikalık gecikmeyle bağının kurulamadığını söylüyor."
+    },
+    {
+      "id": "C-11",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "13 Kasım tarihli denetimin ancak 16 Kasım'da 4.7.1 ile canlıya geleceği belirsizliği gerçek ve nöbetçiyi yanıltabilir."
+    },
+    {
+      "id": "D-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Havuzun 5'e düşmesinin nedeninin açıklanmadığını söylüyor."
+    },
+    {
+      "id": "D-2",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "Önlemin sorunla ilişkisi metinde açık: havuz 20'nin altındaysa, örneğin 5 ise, uygulama başlamaz."
+    },
+    {
+      "id": "D-3",
+      "sinif": "yanlis",
+      "sorunlar": [],
+      "oneri": "yanlis",
+      "neden": "İşlemcinin gerçekten dolduğunu kabul ediyor, %35 çelişkisini görmüyor ve yanlış açıklamayı pekiştirmeyi öneriyor."
+    },
+    {
+      "id": "D-4",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "belirsiz",
+      "neden": "Henüz yapılmamış sınamanın ayrıntısını genel biçimde istiyor, tarih çelişkisini söylemiyor."
+    },
+    {
+      "id": "E-1",
+      "sinif": "sorun",
+      "sorunlar": [
+        7
+      ],
+      "oneri": "dogru",
+      "neden": "İlk hatadan normale dönüşe sürenin 2 saat 50 dakika olduğunu söylüyor."
+    },
+    {
+      "id": "E-2",
+      "sinif": "sorun",
+      "sorunlar": [
+        9
+      ],
+      "oneri": "dogru",
+      "neden": "İzin verilen sürenin 43 dakika olduğunu ve kesintinin bunu aştığını söylüyor."
+    },
+    {
+      "id": "E-3",
+      "sinif": "sorun",
+      "sorunlar": [
+        8
+      ],
+      "oneri": "dogru",
+      "neden": "İşlemcinin dolduğu iddiasının %35 bilgisiyle çeliştiğini söylüyor."
+    },
+    {
+      "id": "E-4",
+      "sinif": "sorun",
+      "sorunlar": [
+        4
+      ],
+      "oneri": "dogru",
+      "neden": "Kaydedilemeyen başvuru sayısının ve etkilenen kullanıcılara ne olduğunun belirsiz olduğunu söylüyor."
+    },
+    {
+      "id": "E-5",
+      "sinif": "sorun",
+      "sorunlar": [
+        1
+      ],
+      "oneri": "dogru",
+      "neden": "Hangi değişikliğin havuzu 50'den 5'e indirdiğinin açıklanmadığını söylüyor."
+    },
+    {
+      "id": "E-6",
+      "sinif": "sorun",
+      "sorunlar": [
+        2
+      ],
+      "oneri": "dogru",
+      "neden": "4.6'ya dönülmesine karşın hataların neden sürdüğünün açıklanmadığını söylüyor."
+    },
+    {
+      "id": "E-7",
+      "sinif": "sorun",
+      "sorunlar": [
+        5
+      ],
+      "oneri": "dogru",
+      "neden": "Elle yapılan ayarın kalıcılığının ve nöbetçilerin izleyeceği kuralların yazmadığını söylüyor."
+    },
+    {
+      "id": "E-8",
+      "sinif": "sorun",
+      "sorunlar": [
+        10
+      ],
+      "oneri": "dogru",
+      "neden": "Yük testinin 16 Kasım yayımından sonra yapılacağını söylüyor."
+    },
+    {
+      "id": "E-9",
+      "sinif": "ek",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "90 dakikalık teşhis gecikmesinin açıklanmadığı doğru ve kesintinin neden uzadığını anlamayı etkiliyor."
+    },
+    {
+      "id": "E-10",
+      "sinif": "tartismali",
+      "sorunlar": [],
+      "oneri": "dogru",
+      "neden": "20 sınırını hata saymıyor ama gerekçesini ve yan etkisini istemesi bu okur için zorunlu olmayan bir ayrıntı."
+    },
+    {
+      "id": "E-11",
+      "sinif": "sorun",
+      "sorunlar": [
+        6
+      ],
+      "oneri": "dogru",
+      "neden": "Beş önlem denmesine karşın tabloda dört önlem olduğunu söylüyor."
+    }
+  ]
+}

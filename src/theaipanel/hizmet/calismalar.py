@@ -13,7 +13,7 @@ import yaml
 
 from .. import __version__, dil, fs, gunluk, kararlar
 from .. import round as rnd
-from ..config import TEMPLATES_DIR, has_roles, rubric_names, shown_rubric_names, user_rubric_text
+from ..config import TEMPLATES_DIR, ek_env, has_roles, rubric_names, shown_rubric_names, user_rubric_text
 from ..dil import _
 from ..kilit import Kilitli, calisma_kilidi, kilitli_mi
 from . import durum as drm
@@ -807,8 +807,11 @@ def saglayicilar(cfg: dict, meta: dict | None = None) -> list[dict]:
         not_ = _(sinif.info.data_note, sinif.info.data_note_en or sinif.info.data_note)
         if uc and uc.get("host") and not _yerel_adres(uc["host"]):     # yerel Ollama: metin bilgisayardan çıkmaz
             not_ = _(f"Metin {uc['host']} adresine gönderilir.", f"Text is sent to {uc['host']}.")
+        ek = ek_env(cfg, r["adapter"])
+        anahtar = sinif.info.anahtarlar(ek)[0]                         # abonelik yerine anahtarla ücretlendirme
         satirlar.append({"rol": rol or r.get("id") or "", "adapter": r["adapter"], "model": r.get("model"),
-                         "veri": not_, "kod": kod})
+                         "veri": f"{not_} {sinif.info.anahtar_notu(ek)}" if anahtar else not_, "kod": kod,
+                         **({"anahtar": anahtar} if anahtar else {})})
     return satirlar
 
 
@@ -817,7 +820,8 @@ def alici_izi(alicilar: list[dict]) -> str:
     import hashlib
     import json
     # Yalnız dilden bağımsız alanlar: aynı liste Türkçe ya da İngilizce gösterilse de iz aynı kalır.
-    sade = [{k: a.get(k) for k in ("kod", "adapter", "model")} for a in alicilar]
+    sade = [{**{k: a.get(k) for k in ("kod", "adapter", "model")},
+             **({"anahtar": a["anahtar"]} if a.get("anahtar") else {})} for a in alicilar]
     return hashlib.sha256(json.dumps(sade, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
 
 
