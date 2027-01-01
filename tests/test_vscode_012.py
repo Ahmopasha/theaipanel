@@ -432,7 +432,7 @@ class TestPaketleme(unittest.TestCase):
         from theaipanel import __version__ as panel
         from theaiworkers import __version__ as workers
         self.assertIn('"theaipanel>=0.14.0,<1"', (KOK / "workers" / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(panel, "0.14.0")
+        self.assertEqual(panel, "0.14.1")
         self.assertEqual(workers, "0.1.5")
 
 

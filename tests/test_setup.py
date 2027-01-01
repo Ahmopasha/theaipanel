@@ -14,7 +14,7 @@ from theaipanel import cli, config, setup
 from theaipanel.adapters import ADAPTERS, base, catalog, make_adapter
 
 
-CLAUDE_MODEL = "claude-opus-5-5"
+CLAUDE_MODEL = "claude-opus-5-6"
 CODEX_MODEL = "gpt-6.2-sol"
 AGY_MODEL = "gemini-4-neon-high"
 KIMI_MODEL = "kimi-code/k3.1-pro"

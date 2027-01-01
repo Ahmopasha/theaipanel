@@ -4,6 +4,21 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [0.14.1] - 2027-01-01
+
+Kurulum sihirbazının önerdiği model ve Ayarlar'daki model listeleri güncellendi. TheAIWorkers değişmedi (0.1.5).
+
+### Değişti
+- **Kurulum sihirbazı Claude için artık Claude Opus 5.6 öneriyor** (önce Opus 5.5). Claude Code 2.1.354 ya da daha yenisi
+  gerekir; eskiyse Claude isteği reddeder, `claude update` ile güncelleyin. Var olan ayarlarınız değişmez; yeni öneri
+  yalnızca `theaipanel setup` çalıştırıldığında kullanılır.
+- Ayarlar'daki Claude listesine Opus 5.6 ile Sonnet 5.6, Codex listesine GPT-6.3 Astra ile GPT-6.1 Terra eklendi. Codex
+  önerisi GPT-6.2 Sol olarak kaldı: GPT-6.3 Astra her hesapta açık değil. Hesabınızda varsa listeden seçebilirsiniz.
+
+### Testler
+- Yayın betiğinin testleri, betiğin gerektirdiği `tarfile` süzgeci olmayan Python'larda (GitHub'ın macOS'taki 3.10.11'i)
+  atlanır; önceden hata veriyordu.
+
 ## [0.14.0] - 2027-01-01
 
 Yalıtım: Codex çağrılarına kişisel bağlam girmiyor, her araç yalnızca kendi ortam değişkenlerini görüyor ve API anahtarı

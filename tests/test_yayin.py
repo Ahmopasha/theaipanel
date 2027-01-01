@@ -4,6 +4,7 @@ import io
 import pathlib
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -22,6 +23,7 @@ def git(repo, *args):
     subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, timeout=60)
 
 
+@unittest.skipUnless(hasattr(tarfile, "data_filter"), "betik Python 3.10.12+ ister (GitHub'ın macOS 3.10'u 3.10.11)")
 class TestYayinHazirla(unittest.TestCase):
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="panel-yayin-"))
