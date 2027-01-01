@@ -6,6 +6,7 @@ import { kodluMetin, markdown } from "./markdown.js";
 import { belirtecVar, belirteciAl, istek, kirliTaslaklar, sayfaYenileyiciyiAyarla, taslakOku, taslakSil, taslakYaz } from "./temel.js";
 import { alan, calismaYolu, durumAnahtari, durumRozeti, eylemCalistir, olcutSecici, onayPenceresi, onayliGonderim, panoyaKopyala, secici, tarih, turBilgisi, veriKorumaliBasla } from "./ortak.js";
 import { kararFormu } from "./karar.js";
+import { secimCubugu } from "./secim.js";
 import { bastanSonaPaneli, sonTaslakDuzenleyici } from "./son-taslak.js";
 import { dosyaIndir, performansKutusu, performansSayfasi } from "./performans.js";
 import { ayarAlani, ayarFormu, calismaAyarSayfasi } from "./ayar.js";
@@ -226,7 +227,8 @@ async function copSayfasi(signal) {
   return sayfa;
 }
 
-function sekmeler(veri, secili, degisti) {
+// secimleEkle: karar adımında Metin sekmesinde seçilen parçayla kullanıcının kendi maddesini ekler.
+function sekmeler(veri, secili, degisti, secimleEkle) {
   const bolum = oge("section", null, "panel belgeler");
   const cubuk = oge("div", null, "sekmeler");
   cubuk.setAttribute("role", "tablist");
@@ -299,6 +301,10 @@ function sekmeler(veri, secili, degisti) {
       const ayrinti = oge("details", null, "ayrintili-rapor");
       ayrinti.append(oge("summary", yazi("ayrintili_rapor")), markdown(veri.ozet_ayrinti_md ?? veri.ozet_md));
       icerik.replaceChildren(markdown(veri.ozet_kisa_md), ayrinti);
+    } else if (anahtar === "metin" && veri.metin && secimleEkle) {
+      const {kutu, metin} = secimCubugu(veri.metin, secimleEkle);
+      metin.append(markdown(veri.metin));
+      icerik.replaceChildren(kutu);
     } else {
       icerik.replaceChildren(markdown(veri[anahtar]));
     }
@@ -440,6 +446,16 @@ const EYLEM_BEKLEME_ETIKETLERI = {
   bitir: "bitiriliyor",
 };
 
+// Yalnızca biten çalışmada: ilk izlenim formunun bağlantısı. Kullanıcı tıklamadıkça hiçbir şey açılmaz ya da gitmez.
+function ilkIzlenimSatiri(adres) {
+  const satir = oge("p", yazi("ilk_izlenim") + " ", "ikincil-metin ilk-izlenim");
+  const bag = baglanti(yazi("ilk_izlenim_baglanti"), adres);
+  bag.target = "_blank";
+  bag.rel = "noopener noreferrer";
+  satir.append(bag, " " + yazi("ilk_izlenim_notu"));
+  return satir;
+}
+
 async function calismaSayfasi(ad, signal) {
   const api = "/api/calisma/" + encodeURIComponent(ad);
   const bolum = oge("div");
@@ -486,6 +502,7 @@ async function calismaSayfasi(ad, signal) {
 
     const govde = document.createDocumentFragment();
     let eylemAlanlari = null;
+    let secimleEkle = null;
     // Son kabulde önce bütünün farkı: karar düğmeleri onun altında durur.
     if (veri.durum === "son_kabul" && typeof veri.bastan_sona_fark === "string") {
       govde.append(bastanSonaPaneli(veri.bastan_sona_fark));
@@ -503,8 +520,10 @@ async function calismaSayfasi(ad, signal) {
           throw hata;
         }
       }
-      govde.append(kararFormu(veri.kararlar, veri.editor_md, kaydet, iseBasla, veri.durum !== "kapida",
-        "karar:" + ad));
+      const form = kararFormu(veri.kararlar, veri.editor_md, kaydet, iseBasla, veri.durum !== "kapida",
+        "karar:" + ad, veri.metin);
+      secimleEkle = form.secimleEkle;
+      govde.append(form);
     } else if (Object.hasOwn(DURUM_EYLEMLERI, veri.durum)) {
       const alanlar = oge("fieldset", null, "eylemler");
       eylemAlanlari = alanlar;
@@ -541,7 +560,8 @@ async function calismaSayfasi(ad, signal) {
       govde.append(performansKutusu(api + "/performans", "kim-ne-yapti-" + ad, performansAcik,
         (acik) => { performansAcik = acik; }, signal));
     }
-    govde.append(sekmeler(veri, seciliSekme, (sekme) => { seciliSekme = sekme; }));
+    govde.append(sekmeler(veri, seciliSekme, (sekme) => { seciliSekme = sekme; }, secimleEkle));
+    if (veri.durum === "bitti" && veri.ilk_izlenim) govde.append(ilkIzlenimSatiri(veri.ilk_izlenim));
     icerik.replaceChildren(govde);
   }
 

@@ -1169,6 +1169,7 @@ h2[tabindex="-1"]:focus {
 
 .belge-araclari {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--bosluk-sm);
   margin-top: var(--bosluk-sm);
@@ -1200,6 +1201,46 @@ h2[tabindex="-1"]:focus {
 
 .sekme-icerigi .duz-metin {
   white-space: pre-wrap;
+}
+
+/* Kendi maddesinin yerini metinden seçme: Metin sekmesinin altında kalan çubuk ve karttaki metin alanı. */
+.metinden-secme > .ikincil-metin {
+  margin-bottom: var(--bosluk-md);
+}
+
+.secim-cubugu {
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--bosluk-md);
+  padding-block: var(--bosluk-sm);
+  border-top: 1px solid var(--kenar);
+  background: var(--yuzey);
+}
+
+.secim-cubugu .eylemler {
+  margin-top: var(--bosluk-sm);
+}
+
+.secim-onizleme {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+.metin-secici-govdesi {
+  margin-top: var(--bosluk-sm);
+}
+
+.metin-secici-govdesi > * + * {
+  margin-top: var(--bosluk-sm);
+}
+
+.metin-secici textarea {
+  inline-size: 100%;
+  max-inline-size: none;
+  font: var(--mono-boyutu)/var(--mono-satiri) var(--mono-ailesi);
 }
 
 /* Kim ne yaptı */

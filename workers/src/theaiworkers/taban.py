@@ -6,7 +6,7 @@ GEREKEN_CEKIRDEK = 1
 try:
     from theaipanel import cekirdek as c
 except ImportError as e:          # panel yok ya da 0.11.1'den eski (çekirdek yok)
-    raise SystemExit("theaiworkers, theaipanel 0.14.0 ya da daha yenisini gerektirir: pipx install theaipanel "
+    raise SystemExit("theaiworkers, theaipanel 0.15.0 ya da daha yenisini gerektirir: pipx install theaipanel "
                      f"(ayrıntı: {e})") from e
 
 if getattr(c, "CEKIRDEK_SURUMU", None) != GEREKEN_CEKIRDEK:
@@ -16,13 +16,13 @@ if getattr(c, "CEKIRDEK_SURUMU", None) != GEREKEN_CEKIRDEK:
 
 def _yeni_panel() -> bool:
     kod = getattr(getattr(c, "hazir_satiri", None), "__code__", None)
-    return hasattr(c, "Urun") and hasattr(c, "guncelle") and hasattr(c, "ek_env") and kod is not None and "baslik" in kod.co_varnames
+    return hasattr(c, "Urun") and hasattr(c, "guncelle") and hasattr(c, "gorunmez") and hasattr(c, "ilk_izlenim") and kod is not None and "baslik" in kod.co_varnames
 
 
 if not _yeni_panel():
-    # çekirdek 1 ama 0.14.0'dan eski panel: ek_env (anahtarla ücretlendirme notu), güncelleme ya da VS Code onay sekmesinin hazır
-    # satırı yok
-    raise SystemExit(f"theaiworkers, theaipanel 0.14.0 ya da daha yenisini gerektirir; kurulu panel "
+    # çekirdek 1 ama 0.15.0'dan eski panel: görünmez karakter denetimi, ilk izlenim satırı, güncelleme ya da VS Code
+    # onay sekmesinin hazır satırı yok
+    raise SystemExit(f"theaiworkers, theaipanel 0.15.0 ya da daha yenisini gerektirir; kurulu panel "
                      f"{getattr(c, 'PANEL_SURUMU', '?')}. Güncelleyin: pipx upgrade theaipanel")
 
 _ = c._

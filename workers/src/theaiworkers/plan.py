@@ -9,6 +9,7 @@ pahalı olabilecek nokta; kullanıcı bilerek onaylayabilir).
       - id: B1
         baslik: kısa ad
         aciklama: işçinin yapacağı iş
+        olcut: bölüm ne olunca bitti sayılır  # kısa bitiş ölçütü; eski planlarda yoktur, yoksa yalnız uyarılır
         dosyalar: [src/paket/modul.py]       # bölümün değiştirebileceği dosyalar (yeni dosya da olabilir)
         riskler: [bilinen tuzaklar]           # isteğe bağlı
     ekip:
@@ -33,6 +34,7 @@ YOLLAR = ("a", "b", "c")
 ROL_ALANLARI = ("arac", "model", "gorev", "effort", "reasoning_effort")
 _BOLUM_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,15}$")
 MAX_BOLUM = 12
+MAX_OLCUT = 500                    # bir bölümün "bu olunca bitti" ölçütü (karakter)
 UYARI_BOLUM = 8                    # bundan çok bölüm: maliyet uyarısı
 MAX_ISTEM = 400 * 1024             # bir işçiye giden dosyaların toplamı (bayt)
 MAX_METIN = 8000                   # bir açıklama ya da görev tanımı (karakter)
@@ -123,8 +125,12 @@ def duzenle(ham) -> dict:
                 h.append(f"{alan}: {e}")
         if not dosyalar:
             h.append(_(f"{alan}: en az bir dosya gerekli", f"{alan}: at least one file is required"))
+        olcut = _metin(b.get("olcut"), f"{alan}.olcut", h, zorunlu=False)
+        if olcut and len(olcut) > MAX_OLCUT:
+            h.append(_(f"{alan}.olcut çok uzun (en çok {MAX_OLCUT} karakter): kısa bir bitiş ölçütü yazın",
+                       f"{alan}.olcut is too long (max {MAX_OLCUT}): write a short completion criterion"))
         bolumler.append({"id": bid, "baslik": _metin(b.get("baslik"), f"{alan}.baslik", h),
-                         "aciklama": _metin(b.get("aciklama"), f"{alan}.aciklama", h),
+                         "aciklama": _metin(b.get("aciklama"), f"{alan}.aciklama", h), "olcut": olcut,
                          "dosyalar": sorted(set(dosyalar)), "riskler": _liste(b.get("riskler"), f"{alan}.riskler", h)})
     kimlikler = [b["id"] for b in bolumler if b["id"]]
     for k in sorted({k for k in kimlikler if kimlikler.count(k) > 1}):
@@ -217,8 +223,8 @@ def tahmini_cagri(plan: dict) -> dict:
 
 
 def girdiler(gorev: dict | None, plan: dict) -> list[dict]:
-    """Modellere giden serbest metinler ve kimin aldığı: görev tanımı, bölüm başlığı/açıklaması/riskleri, rollerin
-    görev tanımları. Veri taraması ve Kapı 1 ekranı bu listeyi kullanır; istemler (istemler.py) aynı alanlardan
+    """Modellere giden serbest metinler ve kimin aldığı: görev tanımı, bölüm başlığı/açıklaması/ölçütü/riskleri,
+    rollerin görev tanımları. Veri taraması ve Kapı 1 ekranı bu listeyi kullanır; istemler (istemler.py) aynı alanlardan
     kurulur. Dosya içerikleri ayrıca (dosya adlarıyla) taranır."""
     danisman = plan["ekip"].get("danisman")
     dan = [_("danışman", "advisor")] if danisman else []
@@ -233,7 +239,10 @@ def girdiler(gorev: dict | None, plan: dict) -> list[dict]:
             liste.append({"ad": _("görev tanımı", "task text"), "alicilar": sorted(set(etiket.values())) + dan,
                           "metin": metin})
     for b in plan["bolumler"]:
-        parca = [b["baslik"] or "", b["aciklama"] or ""] + [f"- {x}" for x in b["riskler"]]
+        parca = [b["baslik"] or "", b["aciklama"] or ""]
+        if b.get("olcut"):
+            parca.append(_(f"Bu olunca bitti: {b['olcut']}", f"Done when: {b['olcut']}"))
+        parca += [f"- {x}" for x in b["riskler"]]
         liste.append({"ad": _(f"{b['id']} açıklaması", f"{b['id']} text"), "alicilar": [etiket[b["id"]]] + dan,
                       "metin": "\n".join(x for x in parca if x)})
     for r in plan["ekip"]["isciler"]:
@@ -272,6 +281,12 @@ def denetle(plan: dict, kok: pathlib.Path, cfg: dict, gorev: dict | None = None)
                              "Bölümü ikiye ayırın.",
                              f"{b['id']}: the files are too large for one worker ({toplam} bytes; limit {MAX_ISTEM}). "
                              "Split the section."))
+    olcutsuz = [b["id"] for b in plan["bolumler"] if not b.get("olcut")]
+    if olcutsuz:
+        uyarilar.append(_(f"Bitiş ölçütü yok ({', '.join(olcutsuz)}): bölümün ne olunca bitti sayılacağını kısaca "
+                          "yazın (olcut); yoksa danışman bölümün tamamlanıp tamamlanmadığını söyleyemez.",
+                          f"No completion criterion ({', '.join(olcutsuz)}): say briefly when the section counts as "
+                          "done (olcut); without it the advisor cannot say whether it is complete."))
     if len(plan["bolumler"]) > UYARI_BOLUM:
         uyarilar.append(_(f"{len(plan['bolumler'])} bölüm: her biri ayrı model çağrısı; maliyet ve süre artar.",
                           f"{len(plan['bolumler'])} sections: each is a separate model call; cost and time grow."))
@@ -315,7 +330,17 @@ def denetle(plan: dict, kok: pathlib.Path, cfg: dict, gorev: dict | None = None)
     for g in serbest:
         metinler[g["ad"]] = g["metin"]
     return {"hatalar": hatalar, "uyarilar": uyarilar, "dosyalar": dosyalar, "alicilar": alicilar,
-            "girdiler": serbest, "veri": c.veri_taramasi(metinler, cfg), "tahmini_cagri": tahmini_cagri(plan)}
+            "girdiler": serbest, "veri": c.veri_taramasi(metinler, cfg), "gorunmez": c.gorunmez.tara(metinler),
+            "tahmini_cagri": tahmini_cagri(plan)}
+
+
+def gorunmez_ekrani(bulgular: list[dict] | None) -> list[str]:
+    """Onay ekranlarındaki görünmez karakter uyarısı (bulgu yoksa boş)."""
+    if not bulgular:
+        return []
+    return ["", c.gorunmez.baslik()] + [f"  {x}" for x in c.gorunmez.satirlar(bulgular)] + [
+        f"  {c.gorunmez.aciklama()}", _("  Onaylarsanız metin bu karakterlerle birlikte, olduğu gibi gönderilir.",
+                                        "  If you approve, the text is sent as it is, with these characters.")]
 
 
 def ekran(gorev: dict, plan: dict, denetim: dict) -> str:
@@ -329,8 +354,12 @@ def ekran(gorev: dict, plan: dict, denetim: dict) -> str:
         r = isci(plan, b["id"])
         s.append(f"  {b['id']} · {b['baslik']} → {r['arac']}{' / ' + r['model'] if r.get('model') else ''}")
         s.append(_(f"     dosyalar: {', '.join(b['dosyalar'])}", f"     files: {', '.join(b['dosyalar'])}"))
+        s.append(_(f"     bu olunca bitti: {b.get('olcut') or '(yazılmadı)'}",
+                   f"     done when: {b.get('olcut') or '(not given)'}"))
         for risk in b["riskler"]:
             s.append(_(f"     risk: {risk}", f"     risk: {risk}"))
+    s.append(_("  (Bir bölümü ya da ölçütünü değiştirmek isterseniz onaylamayın; planı düzeltip yeniden verin.)",
+               "  (To change a section or its criterion, do not approve; edit the plan and submit it again.)"))
     s += ["", _("Kim ne alır:", "Who receives what:")]
     for a in denetim["alicilar"]:
         s.append(f"  {a['rol']}: {a['arac']}{' / ' + a['model'] if a.get('model') else ''}. {a['veri']}")
@@ -347,6 +376,7 @@ def ekran(gorev: dict, plan: dict, denetim: dict) -> str:
         s += ["", _("Riskler ve uyarılar:", "Risks and warnings:")]
         s += [f"  - {x}" for x in plan.get("riskler") or []]
         s += [f"  - {x}" for x in denetim["uyarilar"]]
+    s += gorunmez_ekrani(denetim.get("gorunmez"))
     if denetim["veri"]:
         s += ["", _("VERİ KORUMA: aşağıdaki satırlar korunan veri olabilir; onaylarsanız gönderilir:",
                     "DATA GUARD: these lines may be protected data; if you approve they are sent:")]

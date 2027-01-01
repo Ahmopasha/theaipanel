@@ -76,6 +76,7 @@ export async function istek(url, {method = "GET", body, signal} = {}) {
     throw Object.assign(new Error(mesaj), {
       durum: yanit.status, kod, satirlar: veri?.satirlar, alan: veri?.alan, alicilar: veri?.alicilar,
       alicilarIzi: veri?.alicilar_izi, imza: veri?.imza, degisen: veri?.degisen,
+      gorunmezSatirlar: veri?.gorunmez_satirlar, gorunmezIzi: veri?.gorunmez_izi,
     });
   }
   return veri;

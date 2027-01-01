@@ -42,7 +42,7 @@ jobs:
         working-directory: vscode
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run denetle
       - run: npm test
       - run: node --check ortak/kopru-istemci.js

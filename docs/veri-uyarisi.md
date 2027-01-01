@@ -51,6 +51,21 @@ Anahtarla çalışmak isterseniz yapılandırmaya [`pass_env`](kilavuz.md#yapıl
 anahtardan ücretlendirileceği, metin gönderilmeden önceki onay ekranında, her turun başında, Ayarlar'da ve `doctor`
 çıktısında yazar. Yalnızca değişkenin adı gösterilir, değeri hiçbir yerde yazılmaz.
 
+## Görünmez karakterler
+
+Bir metinde ekranda görünmeyen ama modellerin okuduğu karakterler bulunabilir: sıfır genişlikli boşluklar, yazının
+yönünü değiştiren karakterler, gizli etiket karakterleri. Çoğu zaman kopyalarken istemeden gelirler; içlerine gizli bir
+yönerge de saklanmış olabilir. Panel metni göndermeden önce bunları arar ve bulursa kaç tane olduğunu, adlarını ve satır
+numaralarını gösterip sorar. Devam edebilir ya da durup metni temizleyebilirsiniz; panel metninizi kendiliğinden
+değiştirmez. Onay yalnızca gösterilen metin içindir: metin değişirse yeniden sorulur.
+
+- Metin, görev tanımı, kendi ölçütünüz ve kararlarınıza yazdıklarınız denetlenir. TheAIWorkers'ta görev metni, plan ve
+  modellere giden dosyalar denetlenir; uyarı plan onayında ve her gönderim onayında görünür.
+- Olağan kullanımlar uyarı vermez: dosya başındaki BOM, birleşik emojiler, Arapça, Farsça ve Hint dillerindeki
+  birleştirme karakterleri, bölünmez boşluk.
+- Komut satırında `--yes` bu uyarıyı da onaylanmış sayar; uyarı yine yazdırılır.
+- Uyarı çıkmaması metnin güvenli olduğunu göstermez: görünür yazıyla verilmiş bir yönergeyi panel aramaz.
+
 ## Dikkat edilecekler
 
 - Her sağlayıcının veri saklama, eğitimde kullanma ve otomatik (başsız) kullanım koşulları farklıdır ve aboneliğinize

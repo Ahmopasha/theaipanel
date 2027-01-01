@@ -231,12 +231,13 @@ değerler:
 seçenekler:
   -h, --help            bu yardımı gösterir
   --brief dosya         yalnızca bir metin dosyası verdiyseniz: görev tanımı dosyası
-  --rubric ölçüt        değerlendirme ölçütünün adı (ör. genel; sizin ölçütleriniz:
-                        ~/.config/theaipanel/olcutler/)
+  --rubric ölçüt        değerlendirme ölçütünün adı: genel (her tür metin), akademik (makale, tez bölümü),
+                        teknik-rehber (rehber, README) ya da kendi ölçütünüz
+                        (~/.config/theaipanel/olcutler/)
   --max-rounds sayı     en çok kaç tur yapılacağı. Verilmezse: ayar dosyası
   --gate {manual,auto}  karar adımı: manual (siz karar verirsiniz) ya da auto (otomatik). Verilmezse: ayar
                         dosyası
-  --yes                 veri koruması uyarısını onaylanmış sayar
+  --yes                 veri koruması ve görünmez karakter uyarılarını onaylanmış sayar
   --allow-sleep         panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
 
 
@@ -263,7 +264,8 @@ seçenekler:
                        artar)
   --accept-all         karar adımında editörün planındaki, kararı boş kalan bütün maddeleri kabul eder;
                        verdiğiniz retler korunur (bu olmadan kararı boş madde varken hiçbir şey uygulanmaz)
-  --yes                doğrulama turunda son taslağın veri koruması uyarısını onaylanmış sayar
+  --yes                doğrulama turunda son taslağın veri koruması ve görünmez karakter uyarılarını
+                       onaylanmış sayar
   --allow-sleep        panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
 
 
@@ -281,7 +283,7 @@ seçenekler:
   -h, --help      bu yardımı gösterir
   --reason metin  bu sürümün neden yazıldığı (çalışma kaydına yazılır)
   --confirm       farkı gösterir ve sormadan kaydeder
-  --yes           veri koruması uyarısını onaylanmış sayar
+  --yes           veri koruması ve görünmez karakter uyarılarını onaylanmış sayar
 
 
 ====================================================================================================
@@ -356,7 +358,7 @@ seçenekler:
   --on           bu çalışmada açar: panelin sonunda, son kabulden önce bir kez çalışır
   --off          bu çalışmada kapatır
   --now          son (ya da güncel) metin üzerinde hemen bir kez çalışır
-  --yes          veri koruması uyarısını onaylanmış sayar (--now ile)
+  --yes          veri koruması ve görünmez karakter uyarılarını onaylanmış sayar (--now ile)
   --allow-sleep  panel çalışırken bilgisayarın uyumasına izin verir (varsayılan: uyumaz)
 
 

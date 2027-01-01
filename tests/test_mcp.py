@@ -276,6 +276,40 @@ class TestMcp(unittest.TestCase):
         self.bekle(i, ad)
         self.assertTrue((self.works / ad / "tur-02").exists())
 
+    def test_hidden_characters_are_asked_about_in_the_window_before_sending(self):
+        (self.proje / "taslak.md").write_text("Çay\u200b demlenir.\nSu\U000e0041 ısınır.\n", encoding="utf-8")
+        i = self.istemci()
+        ad = self.yeni(i)
+        self.assertEqual(i.sorular, [], "klasör açılırken bir şey gönderilmez, sorulmaz")
+
+        def politika(soru):                                   # gönderimi onaylar, görünmez karakterlerde vazgeçer
+            return hayir(soru) if "GÖRÜNMEZ" in soru["params"]["message"] else evet(soru)
+        i.politika = politika
+        hata, s = i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertTrue(hata)
+        self.assertIn("did not confirm", s)
+        self.assertFalse((self.works / ad / "run.json").exists())
+        mesaj = i.sorular[-1]["params"]["message"]
+        self.assertIn("metin: 2 görünmez karakter", mesaj)    # pencere kişiye: Türkçe
+        self.assertIn("(U+200B) · satır 1", mesaj)
+        self.assertIn("gizli etiket karakteri", mesaj)
+        i.politika = evet
+        hata, s = i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertFalse(hata, s)
+        self.bekle(i, ad)
+
+    def test_first_impression_line_comes_once_after_the_work_is_finished(self):
+        i = self.istemci()
+        ad, b = self.baslamis(i)
+        self.assertNotIn("ilk_izlenim", b)
+        hata, s = i.arac("panel_finish", work=ad)
+        self.assertFalse(hata, s)
+        b = self.bekle(i, ad)
+        self.assertEqual(b["durum"], "bitti")
+        self.assertIn("template=ilk-izlenim.yml", b["ilk_izlenim"])
+        self.assertNotIn("ilk_izlenim", i.arac("panel_work", work=ad)[1], "bir kez söylenir")
+        self.assertEqual(self.acilan, [], "tarayıcı açılmaz")
+
     def baslamis(self, i):
         """Tur 1 kapıda bekleyen çalışma."""
         ad = self.yeni(i)

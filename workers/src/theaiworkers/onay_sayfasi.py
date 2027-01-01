@@ -33,11 +33,12 @@ HTML = """<!DOCTYPE html>
 <title>TheAIWorkers · onaylar</title><link rel="stylesheet" href="/stil.css"></head>
 <body><main><h1>TheAIWorkers · onaylar</h1>
 <p class="not">Panel kod ya da test çalıştırmaz, commit ve push yapmaz. Onay verdiğiniz ekran değişirse işlem yapılmaz.</p>
+<p id="son" class="not" role="status"></p>
 <div id="liste">Yükleniyor…</div></main><script src="/app.js"></script></body></html>
 """
 
 CSS = """body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f7f7f5;color:#1d1d1b}
-main{max-width:860px;margin:0 auto;padding:24px}h1{font-size:20px}.not{color:#555}
+main{max-width:860px;margin:0 auto;padding:24px}h1{font-size:20px}#son{white-space:pre-wrap;overflow-wrap:anywhere}#son:empty{display:none}.not{color:#555}
 .kart{background:#fff;border:1px solid #ddd;border-radius:10px;padding:16px;margin:16px 0}
 pre{white-space:pre-wrap;word-break:break-word;background:#f2f2ef;padding:12px;border-radius:6px;font-size:13px}
 button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #888;background:#fff;margin-right:8px;cursor:pointer}
@@ -59,6 +60,7 @@ const t = (() => {
   try { return sessionStorage.getItem("theaiworkers-belirtec") || ""; } catch (e) { return ""; }
 })();
 const liste = document.getElementById("liste");
+const son = document.getElementById("son");      // biten uygulamanın iletisi: liste yenilenince de kalır
 async function api(yol, govde) {
   const r = await fetch(yol, {method: govde ? "POST" : "GET", headers: Object.assign({"X-Theaiworkers-Belirtec": t},
     govde ? {"Content-Type": "application/json"} : {}), body: govde ? JSON.stringify(govde) : undefined});
@@ -73,7 +75,8 @@ function kart(o) {
   const d = document.createElement("div"); d.className = "durum";
   const evet = document.createElement("button"); evet.className = "ana"; evet.textContent = o.dugme;
   evet.onclick = async () => { evet.disabled = true; d.textContent = "İşleniyor…";
-    try { const v = await api("/api/onayla", {gorev: o.gorev, tur: o.tur, iz: o.iz}); d.textContent = v.mesaj; }
+    try { const v = await api("/api/onayla", {gorev: o.gorev, tur: o.tur, iz: o.iz}); d.textContent = v.mesaj;
+      if (o.tur === "uygula") son.textContent = o.gorev + ": " + v.mesaj; }
     catch (e) { d.textContent = "Yapılmadı: " + e.message; }
     setTimeout(yukle, 1500); };
   k.appendChild(evet);
@@ -206,7 +209,8 @@ class Uygulama:
             except c.Kilitli as e:
                 raise c.HizmetHatasi(c.HataTuru.CAKISMA, "Görev başka bir işte.") from e
             return "Onaylandı; arka planda başladı."
-        return {"plan": "Ekip planı onaylandı.", "uygula": "Dosyalar yazıldı. Testleri şimdi siz çalıştırın.",
+        return {"plan": "Ekip planı onaylandı.",
+                "uygula": "Dosyalar yazıldı. Testleri şimdi siz çalıştırın.\n" + c.ilk_izlenim.satir(),
                 "geri_al": sonuc.get("mesaj", "Geri alındı.") if isinstance(sonuc, dict) else "Geri alındı."}.get(
             tur, "Onaylandı.")
 
@@ -302,6 +306,9 @@ class _Sunucu(http.server.ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
     address_family = socket.AF_INET
+    # Tarayıcı dosyaları aynı anda 6 bağlantıyla ister; varsayılan 5'lik sıra dolunca macOS bağlantıyı sıfırlar ve sayfa
+    # yarım açılır.
+    request_queue_size = 128
 
 
 def kur(cfg: dict, isler=None, bekleyen: Bekleyenler | None = None, port: int = 0):

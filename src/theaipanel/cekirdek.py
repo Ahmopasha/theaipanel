@@ -6,14 +6,15 @@ değişir ya da kalkarsa CEKIRDEK_SURUMU artırılır; kardeş ürün açılış
 artırmaz (eski kardeş ürün onu kullanmaz); yeni adı kullanan kardeş ürün, paket bağımlılığının alt sınırıyla o adı
 getiren panel sürümünü ister (theaiworkers 0.1.1: theaipanel>=0.11.2; theaiworkers 0.1.2: theaipanel>=0.12.0;
 theaiworkers 0.1.3: theaipanel>=0.12.1, hazir_satiri'nin baslik parametresi için; theaiworkers 0.1.4:
-theaipanel>=0.12.2, guncelle için; theaiworkers 0.1.5: theaipanel>=0.14.0, ek_env için).
+theaipanel>=0.12.2, guncelle için; theaiworkers 0.1.5: theaipanel>=0.14.0, ek_env için; theaiworkers 0.1.6:
+theaipanel>=0.15.0, gorunmez ve ilk_izlenim için).
 
 Panelin kendi davranışını değiştirmez: bu modül yalnızca var olanları bir araya toplar.
 """
 from __future__ import annotations
 
 from . import __version__ as PANEL_SURUMU
-from . import gunluk, kullanim
+from . import gorunmez, gunluk, ilk_izlenim, kullanim
 from .adapters import ADAPTERS, catalog, make_adapter
 from .adapters.base import CallResult, FailureKind, call_with_retry
 from .config import arac_yollarini_hazirla, ek_env, expand, load_config, user_config_dir
@@ -55,6 +56,8 @@ __all__ = [
     "vscode", "hazir_satiri", "ebeveyni_izle",
     # 0.12.2: pazar yerindeki araçları tek komutla güncelleme (theaiworkers update)
     "guncelle",
+    # 0.15.0: görünmez karakter denetimi ve iş bitince gösterilen ilk izlenim satırı
+    "gorunmez", "ilk_izlenim",
 ]
 
 

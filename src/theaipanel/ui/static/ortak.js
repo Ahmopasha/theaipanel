@@ -34,20 +34,41 @@ export function tarih(iso) {
   return sonuc;
 }
 
-// Doğrulama turu düzenlenen son taslağı modellere gönderir: sunucu yeniden tarar; korunan desen bulursa satırları
-// gösterip kullanıcıya sorulur, onaylanırsa aynı istek onayla yeniden gönderilir.
+// Gönderilecek içerikle ilgili soru: görünmez karakterler (onay, uyarılan metnin izidir) ya da veri koruma.
+// Dönüş: {satirlar, soru, onay, ek} (soru ve onay sözlük anahtarı; ek: onay verilince isteğe eklenecek alan) ya da
+// bu hata bir içerik sorusu değilse null. Aynı soru onayla birlikte yeniden gelirse de null: hata olarak gösterilir.
+export function icerikSorusu(hata, body) {
+  if (hata.durum !== 422) return null;
+  if (hata.kod === "gorunmez_karakter_onay" && hata.gorunmezIzi && body?.gorunmez_onay !== hata.gorunmezIzi) {
+    return {satirlar: hata.gorunmezSatirlar ?? [], soru: "gorunmez_soru", onay: "gorunmez_gonder",
+      ek: {gorunmez_onay: hata.gorunmezIzi}};
+  }
+  if (hata.kod === "veri_koruma_onay" && !body?.onay) {
+    return {satirlar: korunanSatirlar(hata), soru: "veri_onay_soru", onay: "veri_onay", ek: {onay: true}};
+  }
+  return null;
+}
+
+function korunanSatirlar(hata) {
+  return Object.entries(hata.satirlar ?? {})
+    .filter(([, numaralar]) => Array.isArray(numaralar) && numaralar.length)
+    .map(([ad, numaralar]) => (Object.hasOwn(T[dil], ad) ? yazi(ad) : ad) + " — " + numaralar.join(", "));
+}
+
+// Devam etme ve doğrulama turu düzenlenmiş metni modellere gönderebilir: sunucu yeniden tarar; bir şey bulursa
+// satırları gösterip kullanıcıya sorulur, onaylanırsa aynı istek onayla yeniden gönderilir.
 export async function veriKorumaliBasla(iseBasla, eylem, body) {
-  try {
-    return await iseBasla(eylem, body);
-  } catch (hata) {
-    if (hata.durum !== 422 || hata.kod !== "veri_koruma_onay" || body.onay) throw hata;
-    const satirlar = Object.entries(hata.satirlar ?? {})
-      .filter(([, numaralar]) => Array.isArray(numaralar) && numaralar.length)
-      .map(([ad, numaralar]) => ad + " — " + numaralar.join(", "));
-    const secim = await onayPenceresi([hata.message, ...satirlar, "", yazi("veri_onay_soru")].join("\n"),
-      [["veri_onay", "birincil"], ["vazgec"]]);
-    if (secim !== "veri_onay") return;
-    return await iseBasla(eylem, {...body, onay: true});
+  for (;;) {
+    try {
+      return await iseBasla(eylem, body);
+    } catch (hata) {
+      const soru = icerikSorusu(hata, body);
+      if (!soru) throw hata;
+      const secim = await onayPenceresi([hata.message, ...soru.satirlar, "", yazi(soru.soru)].join("\n"),
+        [[soru.onay, "birincil"], ["vazgec"]]);
+      if (secim !== soru.onay) return;
+      body = {...body, ...soru.ek};
+    }
   }
 }
 
@@ -142,7 +163,10 @@ export function secici(degerler, deger, etiketle = (v) => v) {
 
 export function olcutSecici(olcutler) {
   const varsayilan = "genel";
-  const olcut = secici(olcutler, olcutler.includes(varsayilan) ? varsayilan : olcutler[0]);
+  // Paketle gelen ölçütlerin yanında hangi metin için oldukları yazar; kullanıcının kendi ölçütü adıyla görünür.
+  const etiket = (ad) => "olcut_" + ad.replaceAll("-", "_");
+  const olcut = secici(olcutler, olcutler.includes(varsayilan) ? varsayilan : olcutler[0],
+    (ad) => (Object.hasOwn(T[dil], etiket(ad)) ? yazi(etiket(ad)) : ad));
   olcut.required = true;
   return olcut;
 }
@@ -256,20 +280,15 @@ export function onayliGonderim(form, alanlar, hataKutusu) {
           panel.hidden = false;
           return;
         }
-        const onaylanabilir = hata.kod === "veri_koruma_onay";
-        if (hata.durum !== 422 || (!onaylanabilir && hata.kod !== "veri_koruma_engel")) throw hata;
-        const satirlar = [];
-        for (const [ad, numaralar] of Object.entries(hata.satirlar ?? {})) {
-          if (!Array.isArray(numaralar) || !numaralar.length) continue;
-          const baslik = Object.hasOwn(T[dil], ad) ? yazi(ad) : ad;
-          satirlar.push(baslik + " — " + numaralar.join(", "));
+        const icerik = icerikSorusu(hata, body);
+        if (!icerik) {
+          const satirlar = korunanSatirlar(hata);
+          throw satirlar.length ? new Error([hata.message, ...satirlar].join("\n")) : hata;
         }
-        const aciklama = [hata.message, ...satirlar].join("\n");
-        if (!onaylanabilir || body.onay) throw new Error(aciklama);
-        bekleyenOnay = {tus, bekleme, eylem, govde: body, ek: imzali(hata, {onay: true})};
-        mesaj.textContent = aciklama;
-        soru.textContent = yazi("veri_onay_soru");
-        etiket.firstElementChild.nextSibling.textContent = yazi("veri_onay");
+        bekleyenOnay = {tus, bekleme, eylem, govde: body, ek: imzali(hata, icerik.ek)};
+        mesaj.textContent = [hata.message, ...icerik.satirlar].join("\n");
+        soru.textContent = yazi(icerik.soru);
+        etiket.firstElementChild.nextSibling.textContent = yazi(icerik.onay);
         panel.hidden = false;
       }
     });

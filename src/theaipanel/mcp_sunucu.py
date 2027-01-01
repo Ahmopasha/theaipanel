@@ -46,7 +46,7 @@ import urllib.parse
 
 from . import __version__
 from .asama import Asama, oku as oku_asama
-from . import dil
+from . import dil, ilk_izlenim
 from .config import rubric_names
 from .dil import _, kisi
 
@@ -181,6 +181,7 @@ class Sunucu:
         self._iptal: set[str] = set()
         self._kapi_kilitleri: dict[str, threading.Lock] = {}
         self._kapi_genel = threading.Lock()
+        self._izlenim_bekleyen: set[str] = set()      # bu oturumda bitirilen, ilk izlenim satırı gösterilmemiş çalışmalar
         self._kararlar: dict[str, tuple[int, str]] = {}     # çalışma → (tur, kullanıcının kaydettiği decisions.yaml özeti)
         self._kapandi = False
         self._ui = None                                     # pencere açılamayınca başlatılan web arayüzü
@@ -657,6 +658,38 @@ class Sunucu:
                 raise OSError("düzenli dosya değil")
             return f.read(MAX_TASLAK + 1)
 
+    def _icerik_onayli(self, govde: dict, ne: str, islem):
+        """islem(govde). Sunucu içerik için onay isterse (görünmez karakterler, veri koruma) kullanıcıya sorulur ve
+        işlem onayla yeniden yapılır. Her soru en çok bir kez sorulur; görünmez karakter onayı uyarılan içeriğin
+        izidir: içerik bu arada değişirse işlem durur."""
+        from .hizmet.hatalar import HizmetHatasi
+        while True:
+            try:
+                return islem(govde)
+            except HizmetHatasi as e:
+                hata = e
+            ek = self._icerik_onayi(hata, govde, ne)
+            if ek is None:
+                raise hata
+            govde = {**govde, **ek}
+
+    def _icerik_onayi(self, e, govde: dict, ne: str) -> dict | None:
+        """İçerik sorusuysa kullanıcıya sorar ve isteğe eklenecek onayı döndürür; başka bir hataysa None."""
+        kod = e.ek.get("kod")
+        if kod == "gorunmez_karakter_onay" and not govde.get("gorunmez_onay"):
+            from . import gorunmez
+            from .hizmet.calismalar import belge_adlari
+            with dil.kisi_icin():
+                metin = "\n".join([gorunmez.baslik(), *gorunmez.satirlar(e.ek["gorunmez"], belge_adlari()),
+                                   gorunmez.aciklama()])
+            self.onayla(f"{metin}\n" + kisi("Metin bu karakterlerle birlikte, olduğu gibi gönderilsin mi?",
+                                            "Send the text as it is, with these characters?"), kisi("Gönder", "Send"))
+            return {"gorunmez_onay": e.ek["gorunmez_izi"]}
+        if kod == "veri_koruma_onay" and not govde.get("onay"):
+            self._koruma_onayi(e, ne)
+            return {"onay": True}
+        return None
+
     def _koruma_onayi(self, e, ne: str) -> None:
         satirlar = "; ".join(f"{k}: {', '.join(str(n) for n in v[:20])}" for k, v in (e.ek.get("satirlar") or {}).items())
         self.onayla(kisi(f"Veri koruma: {ne} içinde korunan desenler var (satırlar: {satirlar}). Yine de gönderilsin mi?",
@@ -667,13 +700,8 @@ class Sunucu:
         from .hizmet import calismalar as hz
         metin, uzanti = self._taslak(a.get("draft_path"))
         govde = {"ad": a.get("name"), "metin": metin, "brief": a.get("brief") or "", "uzanti": uzanti}
-        try:
-            _k, sonuc = hz.yeni_calisma(govde, self.cfg, self.isler)
-        except hz.HizmetHatasi as e:
-            if e.ek.get("kod") != "veri_koruma_onay":
-                raise
-            self._koruma_onayi(e, kisi("taslak ya da görev tanımı", "the draft or brief"))
-            _k, sonuc = hz.yeni_calisma({**govde, "onay": True}, self.cfg, self.isler)
+        _k, sonuc = self._icerik_onayli(govde, kisi("taslak ya da görev tanımı", "the draft or brief"),
+                                        lambda g: hz.yeni_calisma(g, self.cfg, self.isler))
         sonuc["klasor"] = str(hz.calisma_yolu(sonuc["ad"]))
         return sonuc
 
@@ -694,7 +722,12 @@ class Sunucu:
         from .hizmet import calismalar as hz
         b = hz.calisma(a.get("work"), self.isler)
         i = b.get("is")
-        return {"ad": b["ad"], "durum": b["durum"], "tur": b["tur"], "max_tur": b.get("max_tur"),
+        # Bitirme arka planda yapılır: ilk izlenim satırı, bu oturumda bitirilen çalışmanın bittiği ilk yanıtta bir kez.
+        izlenim = {}
+        if b["durum"] == "bitti" and b["ad"] in self._izlenim_bekleyen:
+            self._izlenim_bekleyen.discard(b["ad"])
+            izlenim = {"ilk_izlenim": ilk_izlenim.satir()}
+        return {**izlenim, "ad": b["ad"], "durum": b["durum"], "tur": b["tur"], "max_tur": b.get("max_tur"),
                 "mesaj": b.get("mesaj"), "klasor": str(hz.calisma_yolu(b["ad"])),
                 "is": ({"tur": i["tur"], "durum": i["durum"], "son_satirlar": i["satirlar"][-MAX_SATIR:]} if i else None),
                 "kararlar": b.get("kararlar"), "editor_md": _kisalt(b.get("editor_md")),
@@ -726,14 +759,14 @@ class Sunucu:
             # Onay, pencerede gösterilen alıcı listesine bağlıdır: soru açıkken hakem eklenir ya da çıkarılırsa
             # güncel listeyle yeniden sorulur; liste iş kilidi altında bir kez daha karşılaştırılır.
             govde = {"olcut": olcut, "imza": imza, "gonderim_onayi": iz}
-            for _deneme in range(4):
+            for _deneme in range(5):
                 try:
                     return hz.baslat(ad, govde, cfg, self.isler)
                 except hz.HizmetHatasi as e:
                     kod = e.ek.get("kod")
-                    if kod == "veri_koruma_onay" and not govde.get("onay"):
-                        self._koruma_onayi(e, kisi("metin, görev tanımı ya da ölçüt", "the text, brief or rubric"))
-                        govde = {**govde, "onay": True}
+                    ek = self._icerik_onayi(e, govde, kisi("metin, görev tanımı ya da ölçüt", "the text, brief or rubric"))
+                    if ek is not None:
+                        govde = {**govde, **ek}
                     elif kod == "gonderim_onayi":
                         with dil.kisi_icin():
                             kosul = hz.gonderim_kosullari(hz.calisma_cfg(cfg, run_dir))
@@ -857,15 +890,13 @@ class Sunucu:
                 govde["user_items"] = onceki + [{x: m[x] for x in ("action", "location", "title", "severity", "note")
                                                  if m.get(x)} for m in secilen]
             try:
-                sonuc = hz.kararlari_kaydet(ad, govde, self.cfg, self.isler)
+                sonuc = self._icerik_onayli(govde, kisi("kararlar", "the decisions"),
+                                            lambda g: hz.kararlari_kaydet(ad, g, self.cfg, self.isler))
             except hz.HizmetHatasi as e:
                 if e.ek.get("kod") == "degisti":
                     raise ValueError(_("kararlar soru açıkken değişti; kaydedilmedi",
                                        "the decisions changed while the question was open; not saved")) from None
-                if e.ek.get("kod") != "veri_koruma_onay":
-                    raise
-                self._koruma_onayi(e, kisi("kararlar", "the decisions"))
-                sonuc = hz.kararlari_kaydet(ad, {**govde, "onay": True}, self.cfg, self.isler)
+                raise
             # Özet, kayıt kilidi altında yazılan içerikten: sonradan araya giren değişiklik onaylanmış sayılmaz.
             self._kararlar[ad] = (kararlar["round"], sonuc.get("sha256") or "")
             return sonuc
@@ -953,15 +984,10 @@ class Sunucu:
                 raise Onaysiz(degisti)
             # İş kilidi alındıktan sonra bir kez daha: araya giren arayüz ya da komut satırı değişikliği uygulanmaz.
             govde = {"retry_reviewers": tekrar, "beklenen_iz": iz}
-            try:
-                return hz.devam(ad, govde, self.cfg, self.isler,
-                                on_kosul=lambda: None if self._kapi_durumu(ad) == once else degisti)
-            except hz.HizmetHatasi as e:
-                if e.ek.get("kod") != "veri_koruma_onay":
-                    raise
-                self._koruma_onayi(e, kisi("kararlar", "the decisions"))
-                return hz.devam(ad, {**govde, "onay": True}, self.cfg, self.isler,
-                                on_kosul=lambda: None if self._kapi_durumu(ad) == once else degisti)
+            return self._icerik_onayli(govde, kisi("kararlar", "the decisions"),
+                                       lambda g: hz.devam(ad, g, self.cfg, self.isler,
+                                                          on_kosul=lambda: None if self._kapi_durumu(ad) == once
+                                                          else degisti))
 
     def _a_panel_finish(self, a: dict) -> dict:
         from .holdout import current_final_draft
@@ -989,8 +1015,10 @@ class Sunucu:
                 return current_final_draft(run_dir) == taslak and sha256(taslak) == ozet
             if not ayni() or hz.iz_farki(iz, hz.islem_izi(run_dir, self.cfg)):
                 raise Onaysiz(degisti)
-            return hz.bitir(ad, self.cfg, self.isler, on_kosul=lambda: None if ayni() else degisti,
-                            govde={"niyet": niyet, "beklenen_iz": iz})
+            sonuc = hz.bitir(ad, self.cfg, self.isler, on_kosul=lambda: None if ayni() else degisti,
+                             govde={"niyet": niyet, "beklenen_iz": iz})
+            self._izlenim_bekleyen.add(ad)
+            return sonuc
 
 
 def _arac(ad: str, aciklama: str, ozellikler: dict | None = None, zorunlu: list[str] | None = None,
@@ -1024,10 +1052,15 @@ ARACLAR = [
            "brief": {"type": "string", "description": "the filled brief (markdown)"}},
           ["name", "draft_path", "brief"]),
     _arac("panel_work", "State of a work: status, message, current job and its last log lines, the open gate items "
-          "(kararlar) and the editor report. Poll this while a job runs.", _IS, ["work"], salt_okunur=True),
+          "(kararlar) and the editor report. Poll this while a job runs. Once, after panel_finish has completed, it "
+          "also returns ilk_izlenim: show that line to the user as plain text; never open the link yourself.",
+          _IS, ["work"], salt_okunur=True),
     _arac("panel_start_review", "Start round 1 in the background (gate is always manual). The panel itself asks the "
           "user to confirm sending the text to the providers.",
-          {**_IS, "rubric": {"type": "string", "description": "rubric name, e.g. general"}}, ["work", "rubric"]),
+          {**_IS, "rubric": {"type": "string", "description":
+                                                   "rubric name from panel_status: general (default, any text), akademik (article, thesis "
+                                                   "chapter), teknik-rehber (guide, README, how-to) or the user's own. Use another rubric "
+                                                   "than general only if the user chose it"}}, ["work", "rubric"]),
     _arac("panel_decide", "Propose gate decisions from what the user told you. The panel shows them to the user as a "
           "form; what the user picks there is saved, not your proposal. Do not call it before asking the user.",
           {**_IS, "plan": {"type": "array", "items": {**_MADDE, "properties": {
@@ -1040,7 +1073,8 @@ ARACLAR = [
                "required": ["action"]}}}, ["work"]),
     _arac("panel_continue", "Run the next step in the background. At a gate it only applies decisions the user made "
           "in the panel_decide dialog of this session. The panel asks the user to confirm.", {**_IS, "retry_reviewers": {"type": "boolean"}}, ["work"]),
-    _arac("panel_finish", "Final acceptance. The panel asks the user to confirm.", _IS, ["work"]),
+    _arac("panel_finish", "Final acceptance. The panel asks the user to confirm. Finishing runs in the background: "
+          "read the result with panel_work.", _IS, ["work"]),
 ]
 
 

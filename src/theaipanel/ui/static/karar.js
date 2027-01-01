@@ -2,6 +2,7 @@
 import { T } from "./metinler.js";
 import { bildirim, dil, dugme, oge, yazi } from "./dom.js";
 import { BASLIK, kodluMetin } from "./markdown.js";
+import { metinSecici } from "./secim.js";
 import { kirliTaslaklar, taslakOku, taslakSil, taslakYaz } from "./temel.js";
 import { alan, eylemCalistir, metinDoldur, metinSatiri, onayPenceresi, onayliGonderim, onemler, secici } from "./ortak.js";
 
@@ -44,7 +45,8 @@ export function maddeyeGit(kart) {
 }
 
 // digerleri: bu karar adımındaki bütün maddeler (kimlik → {madde, kart}); kartlar arası bağlantılar için.
-export function kararKarti(madde, kaldir, digerleri) {
+// metin: turun metni; kullanıcının kendi maddesinde yer bu metinden seçilebilir.
+export function kararKarti(madde, kaldir, digerleri, metin) {
   const kart = oge("article", null, "madde");
   kart.tabIndex = -1;                       // kısayollar ve kartlar arası bağlantılar karta odaklanır
   const kimlik = maddeKimligi(madde);
@@ -69,10 +71,11 @@ export function kararKarti(madde, kaldir, digerleri) {
   const oneriSatiri = madde.oneri ? oge("p", yazi(madde.oneri === "ret" ? "editor_onerisi_ret" : "editor_onerisi_kabul"), "madde-aciklamasi oneri") : null;
   if (oneriSatiri) kart.append(oneriSatiri);
 
-  // Sade görünüm: yapılacak iş ve kabul/ret. Yer, önem, not ve tekrar bağı "Gelişmiş" bölümünde.
+  // Sade görünüm: yapılacak iş ve kabul/ret. Yer, önem, not ve tekrar bağı "Gelişmiş" bölümünde. Kullanıcının
+  // kendi maddesinde yer de sade görünümdedir: düzeltici nereye bakacağını yalnızca oradan öğrenir.
   const alanlar = oge("div", null, "madde-alanlari");
   const gelismis = oge("details", null, "gelismis");
-  gelismis.append(oge("summary", yazi("gelismis")));
+  gelismis.append(oge("summary", yazi(kaldir ? "gelismis_kendi" : "gelismis")));
   const gelismisAlanlar = oge("div", null, "madde-alanlari");
   gelismis.append(gelismisAlanlar);
   function bagla(anahtar, giris, sinif, degisti = () => {}, yer = alanlar) {
@@ -103,7 +106,13 @@ export function kararKarti(madde, kaldir, digerleri) {
   const action = metinGirisi("action", true, "tam-genislik");
   action.required = Boolean(kaldir);
   if (!kaldir && madde.author_question) metinGirisi("author_input", true, "tam-genislik");
-  metinGirisi("location", false, null, undefined, gelismisAlanlar);
+  if (kaldir) {
+    const yer = metinGirisi("location", false, "tam-genislik");
+    if (metin) alanlar.append(metinSecici(metin, (secilen) => {
+      madde.location = yer.value = secilen;
+      yer.focus();
+    }));
+  } else metinGirisi("location", false, null, undefined, gelismisAlanlar);
   const secenekler = onemler.includes(madde.severity) ? onemler : ["", ...onemler];
   const onem = secici(secenekler, madde.severity ?? "", (v) => v ? yazi(v) : "—");
   function onemGoster() {
@@ -310,7 +319,7 @@ export function kullaniciMaddeleriniBirlestir(guncel, taslaktaki) {
   return sonuc;
 }
 
-export function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi) {
+export function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, taslakAdi, metin) {
   let belge;
   const gerekceler = raporGerekceleri(rapor);
   const form = oge("form", null, "panel kararlar");
@@ -441,18 +450,26 @@ export function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, ta
 
   const kullaniciKartlari = oge("div", null, "kullanici-kartlari");
   const kullaniciBaslik = oge("h3", yazi("user_items"));
-  const ekleTus = dugme("madde_ekle", () => {
-    const madde = {action: "", severity: "minor"};
+  const ekleTus = dugme("madde_ekle", () => maddeEkle());
+  function maddeEkle(yer) {
+    const madde = {action: "", severity: "minor", ...(yer ? {location: yer} : {})};
     belge.user_items.push(madde);
     kartEkle(madde).querySelector("[name=action]").focus();
-  });
+  }
+  // Metin sekmesindeki seçimle eklenen madde. Form kapalıyken (taslak çakışması, kayıt sürerken) eklenmez.
+  form.secimleEkle = (yer) => {
+    if (alanlar.disabled) return false;
+    maddeEkle(yer);
+    kararDegisti();
+    return true;
+  };
   function kartEkle(madde) {
     const kart = kararKarti(madde, () => {
       belge.user_items.splice(belge.user_items.indexOf(madde), 1);
       kartDizisi.splice(kartDizisi.indexOf(kart), 1);
       kart.remove();
       ekleTus.focus();
-    }, digerleri);
+    }, digerleri, metin);
     kartDizisi.push(kart);
     kart.ilgiliGuncelle();
     kullaniciKartlari.append(kart);
@@ -551,7 +568,8 @@ export function kararFormu(kararlar, rapor, kaydet, iseBasla, aciklarlaBitir, ta
       kararDegisti();
     }
   });
-  alanlar.append(kartlar, kullaniciBaslik, kullaniciKartlari, ekleTus, eylemler);
+  alanlar.append(kartlar, kullaniciBaslik, oge("p", yazi("user_items_aciklamasi"), "bolum-aciklamasi"), kullaniciKartlari,
+    ekleTus, eylemler);
   form.append(oge("h2", yazi("karar_kapisi")), bildirimler, ...(cakismaKutusu ? [cakismaKutusu] : []), alanlar);
   const gonder = onayliGonderim(form, alanlar, hataKutusu);
   form.addEventListener("submit", (olay) => {

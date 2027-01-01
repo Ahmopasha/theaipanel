@@ -65,7 +65,8 @@ code --install-extension ahmopasha.theaiworkers
    (TheAIWorkers). İptal ederseniz aynı komut kaldığı yerden sürdürür.
 6. **Yamayı fark görünümünde göster:** her dosya VS Code'un yan yana fark görünümünde. Sol taraf plan onayındaki hâl,
    sağ taraf işçilerin önerisi; ikisi de salt okunurdur (görev klasöründeki kopyalar düzenlenip onay bozulmasın).
-   Danışmanın risk notları ayrıca açılır.
+   "Danışmanın notları" düğmesi risk notlarını, yedi risk türünün hesabını ve bölüm ölçütlerini açar (danışmanın
+   kendi beyanıdır, kanıt değildir).
 
 Panel kod ya da test çalıştırmaz, commit ve push yapmaz. Testleri ve commit'i siz yaparsınız.
 

@@ -7,8 +7,15 @@ veri koruma, kullanım kaydı, MCP sunucusu) kullanır.
 - **Kod çalıştırmaz.** İşçiler araç kullanamaz; dosyaların içeriği istemde gider, yanıt olarak dosyaların tam yeni
   hâli gelir. Panel test çalıştırmaz, commit ve push yapmaz. Testleri siz ya da masaüstü programınız kendi kum
   havuzunda çalıştırır.
-- **İki onay kapısı.** Kapı 1: ekip planı (bölümler, roller, modeller, görev tanımları, riskler, tahmini çağrı
-  sayısı). Kapı 2: yama ve risk notları; uygulayın, bir bölümü notla düzelttirin ya da reddedin.
+- **İki onay kapısı.** Kapı 1: ekip planı (bölümler, her bölümün "bu olunca bitti" ölçütü, roller, modeller, görev
+  tanımları, riskler, tahmini çağrı sayısı). Kapı 2: yama ve danışmanın notları; uygulayın, bir bölümü notla düzelttirin
+  ya da reddedin.
+- **Danışman hesap verir.** Danışman yedi risk türünün her biri için (dosya silme, ağ, gizli bilgi, kod çalıştırma,
+  kapsam dışı değişiklik, gereksiz değişiklik, hata) "bulundu", "baktı, bulmadı" ya da "bakamadı" der ve her bölümün ölçütünün
+  karşılanıp karşılanmadığını yazar. Eksik bıraktığı tür varsa yanıtı geçersiz sayılır ve yeniden istenir. Bu,
+  danışmanın kendi beyanıdır, kanıt değildir: yamayı yine siz okuyun ve testleri çalıştırın.
+- **Görünmez karakter uyarısı.** Görev metninde, planda ya da modellere gidecek dosyalarda ekranda görünmeyen ama modellerin
+  okuduğu karakterler varsa onay ekranı adlarını, sayısını ve satırlarını yazar.
 - **Onay gösterilene bağlıdır.** Onaydan sonra plan, dosyalar ya da yama değiştiyse işlem yapılmaz.
 - **Depoya yalnız uygulamada yazılır.** Plandaki dosyalardan biri (yamada değişmeyen ama işçiye gösterilen dosyalar
   dahil) plan onaylandıktan sonra çalışma ağacında değiştiyse hiçbir dosya yazılmaz. Yazılan içerik, onay
@@ -26,7 +33,7 @@ veri koruma, kullanım kaydı, MCP sunucusu) kullanır.
 pipx install theaiworkers
 ```
 
-theaipanel 0.14.0 ya da daha yenisi gerekir; birlikte kurulur. Güncellemek için `theaiworkers update` (ya da
+theaipanel 0.15.0 ya da daha yenisi gerekir; birlikte kurulur. Güncellemek için `theaiworkers update` (ya da
 `theaipanel update`; ikisi aynı işi yapar): iki paketi, eklentileri ve `integrate` kopyalarını birlikte günceller. İki paketin uyumunu panelin çekirdek sürümü (`CEKIRDEK_SURUMU`) belirler: uyumsuz bir panelle `theaiworkers` açılışta durur ve ikisini birlikte güncellemenizi söyler.
 
 Beceri Agensi'de de ücretsiz listeleniyor: [TheAIWorkers: Multi-Model Code Team](https://www.agensi.io/skills/theaiworkers-multi-model-code-team) (program ayrıca kurulur).
@@ -76,11 +83,13 @@ bolumler:
     baslik: Giriş denetimi
     aciklama: Boş parolada açık bir hata ver.
     dosyalar: [src/giris.py]
+    olcut: Boş parola girilince açık bir hata iletisi çıkar.      # bu olunca bitti (isteğe bağlı, önerilir)
     riskler: [Eski istemciler boş parolayı "misafir" sayıyor olabilir]
   - id: B2
     baslik: Test
     aciklama: Boş parola için test yaz.
     dosyalar: [tests/test_giris.py]
+    olcut: Boş parolanın reddedildiğini denetleyen bir test var.
 ekip:
   isciler:
     - {arac: codex, gorev: Python geliştiricisi, bolumler: [B1, B2]}

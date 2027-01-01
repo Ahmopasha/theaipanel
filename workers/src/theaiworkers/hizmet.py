@@ -280,6 +280,7 @@ def sonuc(cfg: dict, ad: str) -> dict:
     return {"ad": v["ad"], "asama": v["asama"], "yama": metin, "yama_dosyasi": str(d / "sonuc.patch"),
             "yama_ozeti": v["sonuc"].get("yama_ozeti"), "yama_boyu": len(metin),
             "dosyalar": v["sonuc"].get("dosyalar"), "danisman": v["sonuc"].get("danisman"),
+            "danisman_metni": "\n".join(danisman_metni(v["sonuc"].get("danisman"), v.get("plan"))),
             "raporlar": {b: s.get("rapor") for b, s in v["bolum_durumu"].items()},
             "test_onerisi": (v.get("plan") or {}).get("test_onerisi"),
             "testler": _("Testler çalıştırılmadı.", "No tests were run.")}
@@ -327,22 +328,22 @@ def bol_hazirla(cfg: dict, ad: str, yonetici, iz: str | None = None):
 
     def hesap():
         icerik = _icerikler(kok, v["dosyalar"])
-        veri = c.veri_taramasi({**{y: m for y, m in icerik.items() if m},
-                                "gorev": f"{v.get('baslik') or ''}\n{v.get('aciklama') or ''}"}, cfg)
+        metinler = {**{y: m for y, m in icerik.items() if m}, "gorev": _gorev_metni(v)}
+        veri = c.veri_taramasi(metinler, cfg)
         izi = _iz("bol", rol, {y: depo.ozet(m) for y, m in icerik.items()}, v.get("baslik"), v.get("aciklama"), veri)
-        return icerik, veri, izi
+        return icerik, metinler, veri, izi
 
-    icerik, veri, izi = hesap()
+    _icerik, metinler, veri, izi = hesap()
     if iz != izi:
         _onay_iste("bol", _kisiye(lambda: _gonderim_ekrani(cfg,
             _("Yönetici işi bölümlere ayıracak.", "The manager will split the job."), [(_("yönetici", "manager"), rol)],
             _(f"Görev tanımı ve şu dosyalar: {', '.join(v['dosyalar'])}", f"The task text and these files: {', '.join(v['dosyalar'])}"),
-            veri)), izi)
+            veri, metinler)), izi)
 
     def is_(out) -> int:
         v2 = gorev.oku(d)
         _asama(v2, "taslak", "plan_bekliyor")
-        icerik2, _veri, izi2 = hesap()
+        icerik2, _metinler, _veri, izi2 = hesap()
         if izi2 != iz:
             _degisti(_("görev ya da dosyalar", "the task or the files"))
 
@@ -374,12 +375,21 @@ def with_lock_write(d: pathlib.Path, degistir) -> dict:
     return v
 
 
-def _gonderim_ekrani(cfg: dict, baslik: str, roller: list[tuple[str, dict]], ne: str, veri: list[dict]) -> str:
+def _gorev_metni(v: dict) -> str:
+    return f"{v.get('baslik') or ''}\n{v.get('aciklama') or ''}"
+
+
+def _gonderim_ekrani(cfg: dict, baslik: str, roller: list[tuple[str, dict]], ne: str, veri: list[dict],
+                     metinler: dict[str, str]) -> str:
+    """metinler: gönderilecek metinler (ad → içerik). Görünmez karakter uyarısı bunlardan üretilir; çağıranın izi de
+    aynı içeriklere bağlıdır, yani onay tam olarak uyarılan metni kapsar."""
     s = [baslik, "", _("Kim ne alır:", "Who receives what:")]
     for etiket, r in roller:
         model = f" / {r['model']}" if r.get("model") else ""
         s.append(f"  {etiket}: {r['arac']}{model}. {planlar.veri_notu(r['arac'], cfg)}")
     s.append(f"  {ne}")
+    s += planlar.gorunmez_ekrani(c.gorunmez.tara({_("görev tanımı", "task text") if ad == "gorev" else ad: m
+                                                  for ad, m in metinler.items()}))
     if veri:
         s += ["", _("VERİ KORUMA: aşağıdaki satırlar korunan veri olabilir; onaylarsanız gönderilir:",
                     "DATA GUARD: these lines may be protected data; if you approve they are sent:")]
@@ -422,14 +432,16 @@ def plan_incele_hazirla(cfg: dict, ad: str, iz: str | None = None):
     if not rol:
         raise hata(H.GECERSIZ_ISTEK, _("planda yönetici yok", "the plan has no manager"))
     metin = json.dumps(v["plan"], ensure_ascii=False, indent=1)
-    veri = c.veri_taramasi({"plan": metin, "gorev": f"{v.get('baslik') or ''}\n{v.get('aciklama') or ''}"}, cfg)
-    izi = _iz("incele", v["plan_ozeti"], v.get("aciklama"), veri)
+    metinler = {"plan": metin, "gorev": _gorev_metni(v)}
+    veri = c.veri_taramasi(metinler, cfg)
+    izi = _iz("incele", v["plan_ozeti"], v.get("baslik"), v.get("aciklama"), veri)
     if iz != izi:
         _onay_iste("incele", _kisiye(lambda: _gonderim_ekrani(cfg,
             _("Yönetici planı inceleyip riskleri yazacak.", "The manager will review the plan and list risks."),
             [(_("yönetici", "manager"), rol)],
             _("Görev tanımı ve plan (bölümler, roller, görev tanımları). Dosya içerikleri gönderilmez.",
-              "The task text and the plan (sections, roles, role texts). No file contents are sent."), veri)), izi)
+              "The task text and the plan (sections, roles, role texts). No file contents are sent."), veri,
+            metinler)), izi)
 
     def is_(out) -> int:
         v2 = gorev.oku(d)
@@ -518,6 +530,36 @@ def _isci_dogrulayici(bolum: dict):
     return dogrula
 
 
+def _danisman_dogrulayici(plan: dict):
+    """Danışman her risk türü için tam bir kez hesap vermeli ve kendi risk listesiyle çelişmemeli; bitiş ölçütü olan
+    her bölüm için de bir kez görüş bildirmeli. Eksik ya da çelişkili yanıt geçersizdir (olağan yeniden deneme)."""
+    olcutlu = [b["id"] for b in plan["bolumler"] if b.get("olcut")]
+
+    def say(kayitlar, alan: str, beklenen: list[str], ad: str) -> str | None:
+        gelen = [k[alan] for k in kayitlar]
+        sorunlu = [x for x in beklenen if gelen.count(x) != 1] + sorted(set(gelen) - set(beklenen))
+        if sorunlu:
+            return _(f"{ad}: her biri tam bir kez olmalı; eksik, yinelenen ya da bilinmeyen: {', '.join(sorunlu)}",
+                     f"{ad}: each must appear exactly once; missing, repeated or unknown: {', '.join(sorunlu)}")
+        notsuz = [k[alan] for k in kayitlar if not k["not"].strip()]
+        if notsuz:
+            return _(f"{ad}: not boş: {', '.join(notsuz)}", f"{ad}: empty note: {', '.join(notsuz)}")
+        return None
+
+    def dogrula(veri) -> str | None:
+        engel = say(veri["tur_hesabi"], "tur", istemler.HESAP_TURLERI, "tur_hesabi") \
+            or say(veri["olcutler"], "bolum", olcutlu, "olcutler")
+        if engel:
+            return engel
+        listede = {r["tur"] for r in veri["riskler"]}
+        celiski = [k["tur"] for k in veri["tur_hesabi"] if k["sonuc"] == "bulunmadi" and k["tur"] in listede]
+        if celiski:
+            return _(f"tur_hesabi bulunmadi diyor ama riskler listesinde kayıt var: {', '.join(celiski)}",
+                     f"tur_hesabi says bulunmadi but riskler lists an entry: {', '.join(celiski)}")
+        return None
+    return dogrula
+
+
 def _calistir(cfg: dict, d: pathlib.Path, out) -> int:
     """Kilit çağıranda. Biten bölümler yeniden çağrılmaz; yarıda kalırsa aynı komut kaldığı yerden sürer."""
     v = gorev.oku(d)
@@ -577,7 +619,7 @@ def _calistir(cfg: dict, d: pathlib.Path, out) -> int:
     if rol and metin:
         try:
             danisman = _cagir(cfg, d, rol, "danisman", istemler.danisman(v, p, rol, metin), istemler.DANISMAN_SEMASI,
-                              None, "danisman", out)
+                              _danisman_dogrulayici(p), "danisman", out)
         except ModelHatasi as e:
             danisman = {"hata": str(e)[:500]}
             out(_(f"UYARI: danışman notu alınamadı: {e}", f"WARNING: no advisor notes: {e}"))
@@ -615,7 +657,7 @@ def duzelt_hazirla(cfg: dict, ad: str, bolum_id: str, not_: str, iz: str | None 
             _(f"{bolum_id} bölümü notunuzla yeniden yapılacak; ardından danışman yeni yamayı okuyacak.",
               f"Section {bolum_id} will be redone with your note; then the advisor reads the new patch."), roller,
             _(f"İşçiye: bölümün önceki önerisi ve notunuz: {not_[:300]}", f"To the worker: the previous proposal and your note: {not_[:300]}"),
-            veri)), izi)
+            veri, {_("notunuz", "your note"): not_})), izi)
 
     def is_(out) -> int:
         v2 = gorev.oku(d)
@@ -668,6 +710,59 @@ def yama_kesik_dosyalar(metin: str, uzunluk: int) -> list[str]:
     return sorted(set(yarim + kalan))
 
 
+def _tur_adi(tur: str) -> str:
+    return {"dosya_silme": _("dosya silme ya da üzerine yazma", "deleting or overwriting files"),
+            "ag": _("ağa veri gönderme", "sending data over the network"),
+            "gizli_bilgi": _("gizli bilgi ya da anahtar okuma", "reading secrets or keys"),
+            "kod_calistirma": _("kod ya da komut çalıştırma", "running code or commands"),
+            "kapsam_disi": _("görevle ilgisiz değişiklik", "changes unrelated to the task"),
+            "gereksiz": _("gereksiz ya da pahalı iş", "unnecessary or costly work"),
+            "hata": _("olası hata", "likely bugs")}.get(tur, tur)
+
+
+def _kisa(metin: str, n: int = 200) -> str:
+    tek = " ".join(str(metin).split())
+    return tek if len(tek) <= n else tek[:n].rsplit(" ", 1)[0] + "…"
+
+
+def danisman_metni(dn: dict | None, plan: dict | None) -> list[str]:
+    """Danışmanın söyledikleri, düz satırlar olarak: risk notları, risk türlerinin tek tek hesabı ve bölümlerin bitiş
+    ölçütleri. Pencere, onay sayfası ve komut satırı aynı metni gösterir. Eski sonuçlarda olmayan alanlar atlanır."""
+    if dn is None:
+        return [_("Danışman yok: risk notu yok.", "No advisor: no risk notes.")]
+    if dn.get("hata"):
+        return [_(f"Danışman notu alınamadı: {dn['hata']}", f"No advisor notes: {dn['hata']}")]
+    satirlar = [_("Danışmanın risk notları:", "The advisor's risk notes:")]
+    sira = {"yuksek": 0, "orta": 1, "dusuk": 2}
+    for r in sorted(dn["riskler"], key=lambda r: sira.get(r["ciddiyet"], 3)):
+        satirlar.append(f"  [{r['ciddiyet']}] {r.get('dosya') or '-'} · {r['tur']}: {r['aciklama']}")
+    if not dn["riskler"]:
+        satirlar.append(_("  (danışman risk yazmadı)", "  (the advisor listed no risk)"))
+    if dn.get("ozet"):
+        satirlar.append(f"  {dn['ozet']}")
+    if dn.get("tur_hesabi"):
+        sonuclar = {"bulundu": _("buldu", "found"), "bulunmadi": _("baktı, bulmadı", "looked, not found"),
+                    "bakilamadi": _("BAKAMADI", "COULD NOT CHECK")}
+        satirlar += ["", _("Danışman neye baktı:", "What the advisor checked:")]
+        sirali = sorted(dn["tur_hesabi"], key=lambda k: istemler.HESAP_TURLERI.index(k["tur"]))
+        satirlar += [f"  {_tur_adi(k['tur'])}: {sonuclar.get(k['sonuc'], k['sonuc'])} · {_kisa(k['not'])}" for k in sirali]
+    if dn.get("olcutler"):
+        durumlar = {"karsilaniyor": _("karşılanmış görünüyor", "appears met"),
+                    "karsilanmiyor": _("KARŞILANMAMIŞ görünüyor", "appears NOT met"),
+                    "anlasilamadi": _("anlaşılamadı", "cannot tell")}
+        olcut = {b["id"]: b.get("olcut") for b in (plan or {}).get("bolumler") or []}
+        satirlar += ["", _("Bölümler bitmiş mi (bitiş ölçütüne göre):", "Are the sections done (by their criterion):")]
+        for k in dn["olcutler"]:
+            satirlar.append(f"  {k['bolum']} · {_kisa(olcut.get(k['bolum']) or '-')}: "
+                            f"{durumlar.get(k['durum'], k['durum'])} · {_kisa(k['not'])}")
+    if dn.get("tur_hesabi") or dn.get("olcutler"):
+        satirlar.append(_("  Bunlar danışman modelin kendi beyanıdır, kanıt değildir: yamayı yalnızca okudu, hiçbir şey "
+                          "çalıştırmadı.",
+                          "  This is the advisor model's own statement, not proof: it only read the patch and ran "
+                          "nothing."))
+    return satirlar
+
+
 def _uygulama_ekrani(d: pathlib.Path, v: dict) -> str:
     s = v["sonuc"]
     satirlar = [_(f"Görev: {v.get('baslik')}", f"Task: {v.get('baslik')}"),
@@ -683,21 +778,7 @@ def _uygulama_ekrani(d: pathlib.Path, v: dict) -> str:
     satirlar.append(_("Değişecek dosyalar:", "Files to change:"))
     for f in s["dosyalar"]:
         satirlar.append(f"  {f['yol']}  +{f['eklenen']} -{f['silinen']}" + (_("  (yeni)", "  (new)") if f["yeni"] else ""))
-    dn = s.get("danisman")
-    satirlar.append("")
-    if dn is None:
-        satirlar.append(_("Danışman yok: risk notu yok.", "No advisor: no risk notes."))
-    elif dn.get("hata"):
-        satirlar.append(_(f"Danışman notu alınamadı: {dn['hata']}", f"No advisor notes: {dn['hata']}"))
-    else:
-        satirlar.append(_("Danışmanın risk notları:", "The advisor's risk notes:"))
-        sira = {"yuksek": 0, "orta": 1, "dusuk": 2}
-        for r in sorted(dn["riskler"], key=lambda r: sira.get(r["ciddiyet"], 3)):
-            satirlar.append(f"  [{r['ciddiyet']}] {r.get('dosya') or '-'} · {r['tur']}: {r['aciklama']}")
-        if not dn["riskler"]:
-            satirlar.append(_("  (risk bulunmadı)", "  (no risk found)"))
-        if dn.get("ozet"):
-            satirlar.append(f"  {dn['ozet']}")
+    satirlar += [""] + danisman_metni(s.get("danisman"), v.get("plan"))
     oneri = (v.get("plan") or {}).get("test_onerisi")
     satirlar += ["", _("Testler çalıştırılmadı. Uygulamadan önce yamayı ayrı bir kopyada deneyebilirsiniz:",
                        "No tests were run. Before applying you can try the patch in a separate copy:"),
@@ -784,6 +865,7 @@ def uygula(cfg: dict, ad: str, iz: str | None = None) -> dict:
     sonuc_ = durum(cfg, ad)
     sonuc_["mesaj"] = _("Yama çalışma ağacına yazıldı. Testleri şimdi siz çalıştırın; commit'i siz yapın.",
                         "The patch is in the working tree. Run the tests now; commit yourself.")
+    sonuc_["ilk_izlenim"] = c.ilk_izlenim.satir()
     return sonuc_
 
 

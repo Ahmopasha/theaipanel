@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 
 STATIK = pathlib.Path(__file__).resolve().parents[1] / "src" / "theaipanel" / "ui" / "static"
 # Arayüz betiği tarayıcının kendi ES modülleri (derleme adımı yok); bağımlılık sırasıyla.
-MODULLER = ("metinler.js", "dom.js", "markdown.js", "temel.js", "ortak.js", "karar.js", "son-taslak.js", "performans.js",
+MODULLER = ("metinler.js", "dom.js", "markdown.js", "temel.js", "ortak.js", "secim.js", "karar.js", "son-taslak.js", "performans.js",
             "ayar.js", "yerel.js", "app.js")
 DOSYALAR = ("index.html", "style.css") + MODULLER
 NODE = shutil.which("node")
@@ -63,6 +63,7 @@ class Dugum {
   removeAttribute(ad) { this.nitelikler.delete(ad); }
   querySelector(secici) {
     if (/^[a-z0-9]+$/.test(secici)) return dugumBul(this, (dugum) => dugum.tur === secici);
+    if (secici.startsWith("[name=")) return dugumBul(this, (dugum) => dugum.name === secici.slice(6, -1));
     assert.equal(secici, "button[type=submit]");
     return dugumBul(this, (dugum) => dugum.tur === "button" && dugum.type === "submit");
   }
@@ -432,6 +433,63 @@ class TestUiIstemci(unittest.TestCase):
           assert.equal(sayac.hidden, false);
           const bos = kararFormu({round: 1, plan: [], ask: [], user_items: []}, "", async () => ({}), async () => {}, false, null);
           assert.equal(dugumBul(bos, (d) => d.className === "karar-sayaci").hidden, true);
+        """)
+
+    def test_olcut_secici_genel_secili_gelir_ve_paket_olcutlerini_aciklar(self):
+        self.javascript_calistir("""
+          const olcut = olcutSecici(["akademik", "genel", "kurum", "teknik-rehber"]);
+          assert.equal(olcut.value, "genel");
+          assert.deepEqual(olcut.children.map((s) => s.value), ["akademik", "genel", "kurum", "teknik-rehber"]);
+          assert.deepEqual(olcut.children.map((s) => s.textContent), [yazi("olcut_akademik"), yazi("olcut_genel"),
+            "kurum", yazi("olcut_teknik_rehber")]);
+        """)
+
+    def test_kendi_maddesinin_yeri_metinden_secilir_ve_taslaga_yazilir(self):
+        self.javascript_calistir("""
+          globalThis.setTimeout = (is_) => { is_(); return 0; };
+          const depo = new Map();
+          sessionStorage.setItem = (ad, deger) => depo.set(ad, deger);
+          sessionStorage.getItem = (ad) => depo.get(ad) ?? null;
+          sessionStorage.removeItem = (ad) => depo.delete(ad);
+          globalThis.localStorage = sessionStorage;
+          const metin = "Çay **iyi** demlenir.\\nSu kaynar.";
+          const kararlar = {round: 1, sha256: "x", plan: [], ask: [], user_items: []};
+          const form = kararFormu(kararlar, "", async (body) => ({kararlar: body}), async () => {}, false, "karar:a", metin);
+          const tusBul = (kok, ad) => dugumBul(kok, (d) => d.tur === "button" && d.textContent === yazi(ad));
+          await tusBul(form, "madde_ekle").tetikle("click");
+          const kart = form.kartDizisi()[0];
+          const yer = alaniBul(kart, "location");
+          assert.equal(dugumBul(kart, (d) => d.className === "gelismis").children.some((c) => dugumBul(c, (d) => d === yer)), false,
+            "kendi maddesinde yer, kapalı bölümde değil");
+          yer.value = "elle yazılan yer";                       // elle yazmak her zaman mümkün
+          await yer.tetikle("input");
+          assert.equal(kart.madde.location, "elle yazılan yer");
+          await tusBul(kart, "metinden_sec").tetikle("click");
+          const alan_ = alaniBul(kart, "secilecek_metin");
+          assert.equal(alan_.value, metin);
+          const govde = dugumBul(kart, (d) => d.className === "metin-secici-govdesi");
+          assert.equal(govde.hidden, false);
+          alan_.selectionStart = alan_.selectionEnd = 3;        // seçim yok: yer değişmez
+          await tusBul(kart, "secileni_yaz").tetikle("click");
+          assert.equal(yer.value, "elle yazılan yer");
+          assert.equal(dugumBul(govde, (d) => d.className === "hata").textContent, yazi("secim_bos"));
+          [alan_.selectionStart, alan_.selectionEnd] = [6, 20];
+          await tusBul(kart, "secileni_yaz").tetikle("click");
+          assert.equal(yer.value, "«iyi demlenir»");
+          assert.equal(kart.madde.location, "«iyi demlenir»");
+          assert.equal(govde.hidden, true);
+          const taslak = () => taslakOku("karar:a").user_items;
+          assert.deepEqual(taslak(), [{action: "", location: "«iyi demlenir»", severity: "minor"}]);
+          // Metin sekmesinden: yeni madde yeriyle birlikte eklenir, taslağa yazılır; form kapalıyken eklenmez.
+          assert.equal(form.secimleEkle("«Su kaynar.»"), true);
+          assert.deepEqual(taslak().map((m) => m.location), ["«iyi demlenir»", "«Su kaynar.»"]);
+          dugumBul(form, (d) => d.tur === "fieldset").disabled = true;
+          assert.equal(form.secimleEkle("«x»"), false);
+          assert.equal(taslak().length, 2);
+          // Editörün maddesinde seçici yok; yer eskisi gibi Gelişmiş bölümünde.
+          const plan = kararKarti({id: "P-01", title: "t", action: "a", location: "y"}, undefined, undefined, metin);
+          assert.equal(tusBul(plan, "metinden_sec"), undefined);
+          assert.ok(alaniBul(dugumBul(plan, (d) => d.className === "gelismis"), "location"));
         """)
 
     def test_belirtec_akisi_kaynakta_var(self):

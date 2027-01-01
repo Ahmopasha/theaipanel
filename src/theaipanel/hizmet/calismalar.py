@@ -166,6 +166,9 @@ def calisma(ad: str, isler, cfg: dict | None = None) -> dict:
         bilgi["kararlar"] = None
         bilgi["mesaj"] = _("Bu çalışma şu an başka bir yerde (or. komut satırında) çalışıyor.",
                            "This work is running elsewhere right now (e.g. in the command line).")
+    if bilgi["durum"] == "bitti":
+        from ..ilk_izlenim import ADRES
+        bilgi["ilk_izlenim"] = ADRES          # web'in bitiş ekranındaki bağlantı
     return bilgi
 
 
@@ -191,14 +194,39 @@ def performans_hepsi() -> dict:
 
 
 # --- veri koruma ----------------------------------------------------------------------------
-def veri_korumasi(cfg: dict, belgeler: dict[str, str], onay, **ek) -> bool:
-    """Komut satırındaki onay sorusunun karşılığı. Önce bütün belgelerde engelleyici tablo satırları; sonra korunan
-    desenler bütün belgeler için birlikte raporlanır (onay hepsini kapsar). Eşleşen metin yanıtta tekrarlanmaz.
-    ek: hata yanıtına eklenecek alanlar (ör. onayın bağlı olduğu içerik özeti). Onay gerektiyse (ve verildiyse) True."""
+def belge_adlari() -> dict[str, str]:
+    """Denetlenen belgelerin kullanıcıya gösterilen adları (bilinmeyen ad olduğu gibi gösterilir)."""
+    return {"metin": _("metin", "text"), "brief": _("görev tanımı", "brief"), "kararlar": _("kararlar", "decisions")}
+
+
+def gorunmez_korumasi(belgeler: dict[str, str], onay, **ek) -> bool:
+    """Görünmez karakter uyarısı (gorunmez.py). onay: uyarıyla birlikte verilen iz; başka bir metin için verilmiş
+    onay ya da düz `true` sayılmaz. Uyarı gerektiyse (ve bu içerik için onaylandıysa) True."""
+    from .. import gorunmez
+    bulgular = gorunmez.tara(belgeler)
+    if not bulgular:
+        return False
+    izi = gorunmez.iz(belgeler, bulgular)
+    if onay != izi:
+        raise HizmetHatasi(HataTuru.ISLENEMEZ, gorunmez.baslik(), kod="gorunmez_karakter_onay", gorunmez=bulgular,
+                           gorunmez_satirlar=[*gorunmez.satirlar(bulgular, belge_adlari()), gorunmez.aciklama()],
+                           gorunmez_izi=izi, **ek)
+    return True
+
+
+def veri_korumasi(cfg: dict, belgeler: dict[str, str], govde: dict, *, gonderiliyor: bool = True, **ek) -> bool:
+    """Gönderimden önceki içerik denetimi; komut satırındaki onay sorularının karşılığı. govde.gorunmez_onay:
+    görünmez karakter uyarısının onayı; govde.onay: veri korumanın onayı. Veri korumada önce bütün belgelerde
+    engelleyici tablo satırları; sonra korunan desenler bütün belgeler için birlikte raporlanır (onay hepsini kapsar).
+    Eşleşen metin yanıtta tekrarlanmaz. gonderiliyor=False (yalnızca çalışma klasörü açılıyor): görünmez karakter
+    uyarısı incelemeyi başlatırken, gönderim onayıyla birlikte sorulur. ek: hata yanıtına eklenecek alanlar (ör.
+    onayın bağlı olduğu içerik özeti). Onay gerektiyse (ve verildiyse) True."""
     from ..guard import scan, yalniz_yerel
+    onay = govde.get("onay")
+    gorunmez_onaylandi = gonderiliyor and gorunmez_korumasi(belgeler, govde.get("gorunmez_onay"), **ek)
     koruma = cfg.get("data_guard") or {}
     if not koruma.get("enabled", True) or yalniz_yerel(cfg):     # bütün roller yerel: metin bilgisayardan çıkmaz
-        return False
+        return gorunmez_onaylandi
     raporlar = {ad: scan(icerik or "", koruma.get("patterns") or []) for ad, icerik in belgeler.items()}
     # Korunan desenler ve kimlik tablosuna benzeyen satırlar (ör. müşteri numaraları) birlikte gösterilir; ikisi de
     # açık onayla gönderilebilir (sıradan bir sayı tablosu da bu kurala uyabilir).
@@ -213,7 +241,7 @@ def veri_korumasi(cfg: dict, belgeler: dict[str, str], onay, **ek) -> bool:
                                "data guard: protected patterns or identifier-table-like lines found; confirm to send"
                                if tablo else "data guard: protected patterns found; confirm to send"),
                         kod="veri_koruma_onay", satirlar=isaret, **ek)
-    return bool(isaret)          # True: onay gerekti ve verildi
+    return bool(isaret) or gorunmez_onaylandi          # True: onay gerekti ve verildi
 
 
 def _liste(deger, ad: str) -> list:
@@ -327,7 +355,7 @@ def kararlari_kaydet(ad: str, govde: dict, cfg: dict, isler) -> dict:
             if "user_items" in govde:
                 doc["user_items"] = _kullanici_maddeleri(govde.get("user_items"))
             # Sağlayıcılara gidecek serbest metinler (notlar, yazar bilgisi, kendi maddeleri) de taranır.
-            onay_gerekti = veri_korumasi(cfg, {"kararlar": kararlar.serbest_metin(doc)}, govde.get("onay"))
+            onay_gerekti = veri_korumasi(cfg, {"kararlar": kararlar.serbest_metin(doc)}, govde)
             yeni = kararlar.yaz_metni(baslik, doc)
 
             # Yazmadan önce belgenin tamamı doğrulanır (saf işlev; dosya yazılmaz).
@@ -611,7 +639,7 @@ def karar_dosyasi(run_dir: pathlib.Path) -> pathlib.Path | None:
     return yol if yol is not None and yol.is_file() and not yol.is_symlink() else None
 
 
-def karar_veri_korumasi(run_dir: pathlib.Path, cfg: dict, onay) -> str | None:
+def karar_veri_korumasi(run_dir: pathlib.Path, cfg: dict, govde: dict) -> str | None:
     """Devam etmeden önce karar dosyasındaki serbest metinler (eylem, not, yazar bilgisi, kendi maddeleri) taranır:
     dosya terminalde ya da başka bir yerde düzenlenmiş olabilir. Bu içerik daha önce onaylandıysa (aynı özet)
     yeniden sorulmaz. Taranan içeriğin özetini döndürür (iş kilidi altında yeniden karşılaştırılır)."""
@@ -627,7 +655,7 @@ def karar_veri_korumasi(run_dir: pathlib.Path, cfg: dict, onay) -> str | None:
         doc = kararlar.metinden(ham.decode("utf-8"), yol)
     except (kararlar.GateError, UnicodeDecodeError):
         return ozet                       # bozuk dosya: continue kendi iletisiyle durur, hiçbir şey gönderilmez
-    if veri_korumasi(cfg, {"kararlar": kararlar.serbest_metin(doc)}, onay, kararlar_sha256=ozet):
+    if veri_korumasi(cfg, {"kararlar": kararlar.serbest_metin(doc)}, govde, kararlar_sha256=ozet):
         rnd.update_round_meta(yol.parent, veri_onayi={"decisions_sha256": ozet})
     return ozet
 
@@ -651,7 +679,7 @@ def devam(ad: str, govde: dict, cfg: dict, isler, on_kosul=None) -> dict:
     kosullar = [on_kosul, _iz_kosulu(run_dir, genel, govde.get("beklenen_iz"))]
     # Karar dosyasındaki serbest metin de gönderilmeden önce taranır (dosya terminalde düzenlenmiş olabilir);
     # iş kilidi altında taranan içerikle aynı olmalı.
-    taranan_k = karar_veri_korumasi(run_dir, cfg, govde.get("onay"))
+    taranan_k = karar_veri_korumasi(run_dir, cfg, govde)
     if taranan_k is not None:
         kosullar.append(lambda: None if _karar_dosyasi_ozeti(run_dir) == taranan_k else _(
             "Kararlar tarandıktan sonra değişti; devam edilmedi. Tekrar deneyin.",
@@ -671,7 +699,7 @@ def devam(ad: str, govde: dict, cfg: dict, isler, on_kosul=None) -> dict:
         beklenen_t = govde.get("beklenen_sha256")
         if isinstance(beklenen_t, str) and beklenen_t != taranan:
             raise HizmetHatasi(HataTuru.CAKISMA, _(*_DEGISTI), kod="degisti")
-        veri_korumasi(cfg, {_("son taslak", "final draft"): ham.decode("utf-8")}, govde.get("onay"))
+        veri_korumasi(cfg, {_("son taslak", "final draft"): ham.decode("utf-8")}, govde)
         kosullar.append(lambda: None if _son_taslak_ozeti(run_dir) == taranan else
                         _("Son taslak tarandıktan sonra değişti; doğrulama turu açılmadı. Tekrar deneyin.",
                           "The final draft changed after it was scanned; the verification round did not start. "
@@ -901,7 +929,7 @@ def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
     # Web'de onaylar (veri koruma, alıcılar) bir imzaya bağlı gelmeli: imzasız onay bu içerik için verilmiş sayılmaz.
     if beklenen is None and isinstance(govde.get("gonderim_onayi"), str):
         govde = {k: v for k, v in govde.items() if k not in ("onay", "gonderim_onayi")}
-    veri_korumasi(cfg, {"metin": metin, "brief": brief, **user_rubric_text(olcut)}, govde.get("onay"), imza=imza)
+    veri_korumasi(cfg, {"metin": metin, "brief": brief, **user_rubric_text(olcut)}, govde, imza=imza)
     try:
         gonderim_onayi(cfg, govde)
     except HizmetHatasi as e:
@@ -1018,7 +1046,7 @@ def yeni_calisma(govde: dict, cfg: dict, isler) -> tuple[int, dict]:
     olcut_belgesi = {}
     if baslat_mi and user_rubric_text(olcut):
         olcut_belgesi = {next(iter(user_rubric_text(olcut))): olcut_metni}
-    veri_korumasi(cfg, {"metin": metin, "brief": brief, **olcut_belgesi}, govde.get("onay"), imza=imza)
+    veri_korumasi(cfg, {"metin": metin, "brief": brief, **olcut_belgesi}, govde, gonderiliyor=baslat_mi, imza=imza)
     if baslat_mi:
         try:
             gonderim_onayi(cfg, govde)

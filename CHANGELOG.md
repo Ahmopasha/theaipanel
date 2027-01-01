@@ -4,6 +4,48 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [0.15.0] - 2027-01-01
+
+Metniniz gönderilmeden önce görünmez karakterler için uyarı, iki yeni ölçüt ve kendi maddenizin yerini metinde seçerek
+gösterme. TheAIWorkers 0.1.6 ile danışman her risk türü için hesap verir, her bölümün bir bitiş ölçütü olur;
+theaipanel 0.15.0 ister.
+
+### Eklendi
+- **Görünmez karakter uyarısı** (panel ve TheAIWorkers): metinde ekranda görünmeyen ama modellerin okuduğu karakterler
+  varsa (sıfır genişlikli boşluk, yön karakteri, gizli etiket) gönderimden önce kaç tane olduğu, adları ve satırları
+  gösterilip sorulur. Metniniz kendiliğinden değiştirilmez; onay yalnızca gösterilen metin içindir. Emoji, dosya
+  başındaki BOM, Arapça ve Hint dillerindeki birleştirme karakterleri ve bölünmez boşluk uyarı vermez. Ayrıntı:
+  [docs/veri-uyarisi.md](docs/veri-uyarisi.md#görünmez-karakterler).
+- **İki yeni ölçüt:** `akademik` (makale, bildiri, tez bölümü) ve `teknik-rehber` (rehber, README, adım adım anlatım).
+  Web arayüzünde, komut satırında (`--rubric`) ve ajan araçlarında seçilir. Siz seçmedikçe `genel` kullanılır. Aynı adda
+  kendi ölçütünüz varsa sizinki geçerlidir.
+- **Kendi maddenizin yerini metinden seçme:** karar adımında Metin sekmesinde bir parça seçip "Bu parçayla madde ekle"
+  deyin ya da maddede "Yeri metinden seç" düğmesini kullanın (fare, dokunma, klavye). Parça, metinde birebir bulunan bir
+  alıntı olarak yazılır. Yeri elle yazmak eskisi gibi mümkündür; kendi maddenizde Yer alanı artık Gelişmiş bölümünde değil,
+  doğrudan görünür.
+- **İlk izlenim formu:** çalışma bitince (TheAIWorkers'ta yama uygulanınca) GitHub'daki tek soruluk formun adresi bir
+  satırda yazar. Hiçbir veri gönderilmez, tarayıcı açılmaz; başka adımda görünmez.
+- **TheAIWorkers 0.1.6: danışman hesap verir.** Danışman yedi risk türünün her biri için "bulundu", "baktı, bulmadı" ya da
+  "bakamadı" der ve kısa bir not yazar. Bir türü atlarsa ya da risk yazdığı türe "bulmadı" derse yanıtı geçersiz sayılır,
+  yeniden istenir. Yama onayında her yerde görünür (pencere, onay sayfası, `theaiworkers show`, VS Code eklentisi 0.1.2);
+  danışmanın kendi beyanıdır, kanıt değildir.
+- **TheAIWorkers 0.1.6: her bölüme "bu olunca bitti" ölçütü** (`olcut`). Yönetici model önerir, plan onayında görür ve
+  planı düzelterek değiştirirsiniz; işçi ölçütü alır, danışman karşılanıp karşılanmadığını yazar. Ölçütsüz eski planlar
+  çalışmaya devam eder.
+
+### Değişti
+- **Claude yanıtı biçimiyle birlikte istenir:** Claude Code'a yanıtın JSON şeması da verilir (`--json-schema`); biçimi
+  bozuk yanıtlar azalsın diye. Panelin kendi denetimi ve yeniden denemesi sürer. Bu seçeneği bilmeyen eski Claude Code
+  sürümleri eskisi gibi çalışır.
+- Komut satırında `--yes`, görünmez karakter uyarısını da onaylanmış sayar (uyarı yine yazdırılır).
+- VS Code eklentilerinin yayın ve test iş akışları npm paketlerini kurulum betikleri olmadan kurar
+  (`npm ci --ignore-scripts`).
+
+### Düzeltildi
+- **Web arayüzü seyrek olarak yarım açılıyordu** (sayfayı yenileyince düzeliyordu): yerel sunucu, tarayıcının aynı anda
+  açtığı bağlantıların hepsini sıraya alamıyordu. TheAIWorkers'ın onay sayfasında da düzeltildi.
+- Telefon genişliğinde "Kopyala" düğmesinin yazısı ikiye bölünüyordu.
+
 ## [0.14.1] - 2027-01-01
 
 Kurulum sihirbazının önerdiği model ve Ayarlar'daki model listeleri güncellendi. TheAIWorkers değişmedi (0.1.5).

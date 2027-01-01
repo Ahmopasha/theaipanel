@@ -10,9 +10,14 @@
   Editörün planındaki maddeler seçili gelmez: her birini kabul ya da ret yapın ya da "Kalan N öneriyi kabul et"
   düğmesine basın (yalnızca seçmediğiniz maddelere uygulanır, verdiğiniz retler korunur); seçmediğiniz madde varken
   "Kaydet ve devam et" çalışmaz. Uzun öneriler kutuda bütünüyle görünür. "Kendi maddeni ekle" ile kendi
-  maddenizi yazarsınız. Arka planda `decisions.yaml` yazılır ve `theaipanel continue` ile aynı işlem çalışır.
+  maddenizi yazarsınız; yerini elle yazabilir ya da metinde seçerek gösterebilirsiniz (aşağıda). Arka planda `decisions.yaml` yazılır ve `theaipanel continue` ile aynı işlem çalışır.
   "Açık maddelerle bitir" çalışmayı bu turun planını uygulamadan, son taslakla bitirir (`theaipanel finish` ile aynı);
   olağan karar adımında önce sorar.
+- **Maddenin yerini metinden seçme:** "Çalışma belgeleri" bölümünün Metin sekmesinde ilgili parçayı fareyle ya da
+  parmağınızla seçin; altta çıkan "Bu parçayla madde ekle" düğmesi yeni bir madde açar ve parçayı «alıntı» olarak yerine
+  yazar. Açık bir maddede "Yeri metinden seç" düğmesi aynı işi yapar ve klavyeyle de çalışır (ok tuşları ve Shift;
+  Safari'de düğmelere Option+Tab ile geçilir). Uzun bir seçimin yalnızca başı ve sonu yazılır. Editörün maddelerinde yer
+  eskisi gibi "Gelişmiş" bölümündedir.
 - **Kartlar arası bağlantı:** bir madde başka bir maddeye bağlıysa (tekrar bağı ya da metninde geçen `I-003` gibi
   bir numara) kartın altında "İlgili maddeler" satırı çıkar. Satırdaki düğme öteki kartın o anki kararını gösterir
   (kabul, ret, karar yok) ve basınca o karta götürür.
@@ -39,8 +44,11 @@
   doldurun, ölçütü seçin. Word belgesi bu bilgisayardaki panelde Markdown'a çevrilip metin kutusuna yazılır; resimler,
   dipnotlar, yorumlar ve üstbilgi alınmaz, bu yüzden devam etmeden önce metne göz atın. En büyük belge 8 MB'tır
   (VS Code sekmesinde yaklaşık 3 MB).
-  İkinci adımda yalnızca bu çalışmanın ayarlarını seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara
+  Ölçüt listesinde `genel` seçili gelir; makale ve tez bölümü için `akademik`, rehber ve README için `teknik-rehber`
+  vardır. İkinci adımda yalnızca bu çalışmanın ayarlarını seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara
   gideceği gösterilir; onaydan sonra metni ya da ayarları değiştirirseniz onay yeniden sorulur.
+  Metinde ekranda görünmeyen karakterler varsa bu da sorulur: kaç tane, hangileri, hangi satırlarda
+  ([ayrıntı](veri-uyarisi.md#görünmez-karakterler)).
 - **Ayarlar (çalışmanın):** bir çalışmanın sayfasındaki Ayarlar bağlantısı yalnızca o çalışmanın hakemlerini, editörünü,
   düzelticisini, bağımsız hakemini, modellerini, çaba düzeylerini, tur sayısını ve karar modunu açar. Sayfanın
   başındaki **hazır ayarlar** formu tek tıkla doldurur: Tek hakem (kısa ve basit metinler, en çok 2 tur), Hızlı

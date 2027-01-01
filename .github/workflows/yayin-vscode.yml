@@ -50,7 +50,7 @@ jobs:
           case "$surum" in *-*) echo "On surum yayimlanmaz: $surum"; exit 1;; esac
           echo "eklenti=$eklenti" >> "$GITHUB_OUTPUT"
           echo "dosya=$eklenti-$surum.vsix" >> "$GITHUB_OUTPUT"
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run denetle
       - run: npm test
       # Gercek VS Code icindeki sinama (npm run test:vscode) ekran istedigi icin Mac'te, etiketten once kosulur.
@@ -77,7 +77,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "22"
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: vsix
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "22"
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: vsix

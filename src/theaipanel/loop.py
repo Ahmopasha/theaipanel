@@ -12,7 +12,7 @@ from .asama import Asama
 from .adapters import call_with_retry, make_adapter
 from .brief import brief_path, pending_version, sync_brief_copies, word_limit_for_round
 from .dil import _, deger, istem
-from .cikti import yonerge
+from .cikti import Yonerge, yonerge
 from .config import gosterim_yolu
 from .fark import birlesik_fark, fark_metni
 from .gitops import commit_path
@@ -1058,6 +1058,8 @@ def finish(run_dir: pathlib.Path, final_draft: pathlib.Path, reason: str, cfg: d
         out(_("\nHakem geri bildirimi:", "\nReviewer feedback:"))
         for line in silent_reviewer_lines(silent):
             out(line if line.startswith("- ") else "  " + line)
+    from . import ilk_izlenim
+    out(Yonerge("\n" + ilk_izlenim.satir()))           # web ve MCP kendi bitiş ekranında gösterir
 
 
 def kapi_celiskisi(run_dir: pathlib.Path, meta: dict) -> list[str]:

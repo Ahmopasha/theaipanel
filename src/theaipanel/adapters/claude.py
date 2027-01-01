@@ -8,13 +8,27 @@ edit=True (revizör): yalnızca Read/Edit, --restricted (dosya araçları çalı
 klasörüyle sınırlı), dontAsk + çağrı klasöründeki dosyalara özel izin kuralları
 → yalnızca o dosyalar okunup düzenlenebilir; yeni dosya oluşturulamaz
 (Faz 3'te doğrulandı).
+--json-schema: JSON beklenen çağrılarda yanıtın şeması CLI'a da verilir. CLI yanıtı şemaya göre kendisi denetler
+ve uymazsa modele düzelttirir; sonuç zarfın `structured_output` alanında gelir. Dosya ya da komut aracı açmaz.
+Seçeneği tanımayan eski sürümde çağrı seçeneksiz, eskisi gibi yapılır.
 """
 from __future__ import annotations
 
 import json
+import pathlib
 import subprocess
 
-from .base import Adapter, AdapterInfo, Invocation
+from .base import Adapter, AdapterInfo, FailureKind, Invocation, TurluHata
+
+SEMA_SECENEGI = "--json-schema"
+# CLI'ın kendi denemeleri bitti, yanıt şemaya uymadı (code.claude.com/docs → structured outputs).
+SEMAYA_UYMADI = "error_max_structured_output_retries"
+
+
+def cli_semasi(sema: dict) -> str:
+    """Şemanın CLI'a verilen kopyası. Claude Code şemayı draft-07 ile okur ve `$schema` satırı daha yeni bir sürüm
+    bildirirse hiç başlamaz; şemalarımız iki sürümde de aynı anlama gelen kuralları kullandığı için satır çıkarılır."""
+    return json.dumps({k: v for k, v in sema.items() if k != "$schema"}, ensure_ascii=False, separators=(",", ":"))
 
 
 class ClaudeAdapter(Adapter):
@@ -38,6 +52,31 @@ class ClaudeAdapter(Adapter):
         auth_args=("auth", "status"), models_args=None,
     )
     name = info.name
+    _semasiz = False          # CLI şemayı kabul etmedi ya da yanıtı ona uyduramadı: sonraki çağrılar seçeneksiz
+
+    def _sema_kullan(self) -> bool:
+        return self.yanit_semasi is not None and not self._semasiz and not self.options.get("edit")
+
+    def run(self, prompt_text, timeout, **secenekler):
+        semali = self._sema_kullan()
+        sonuc = super().run(prompt_text, timeout, **secenekler)
+        if semali and not sonuc.ok and self._secenek_reddedildi(sonuc):
+            # Seçeneği tanımayan (eski) ya da şemayı okuyamayan sürüm modeli hiç çağırmadan çıkar: aynı çağrı
+            # seçeneksiz yapılır, kullanım hakkı iki kez harcanmaz.
+            self._semasiz = True
+            sonuc = super().run(prompt_text, timeout, **secenekler)
+        return sonuc
+
+    @staticmethod
+    def _secenek_reddedildi(sonuc) -> bool:
+        if not sonuc.exit_code:
+            return False
+        try:
+            stdout = pathlib.Path(sonuc.stdout_path).read_text(encoding="utf-8", errors="replace")
+            stderr = pathlib.Path(sonuc.stderr_path).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return False
+        return not stdout.strip() and SEMA_SECENEGI in stderr
 
     @classmethod
     def login_status(cls, bin_path: str) -> bool | None:
@@ -64,6 +103,8 @@ class ClaudeAdapter(Adapter):
             argv += ["--model", self.model]
         if self.options.get("effort"):
             argv += ["--effort", self.options["effort"]]
+        if self._sema_kullan():
+            argv += [SEMA_SECENEGI, cli_semasi(self.yanit_semasi)]
         if self.options.get("edit"):
             names = sorted(p.name for p in call_dir.iterdir() if p.is_file())
             rules = [f"{tool}(./{name})" for name in names for tool in ("Read", "Edit")]
@@ -80,9 +121,14 @@ class ClaudeAdapter(Adapter):
             data = json.loads(stdout)
         except json.JSONDecodeError:
             return stdout, None, None, f"claude JSON çıktısı okunamadı (çıkış {exit_code})"
-        text = data.get("result") or ""
+        # Şemalı çağrının yanıtı ayrı alandadır; alan yoksa (eski sürüm, şemasız çağrı) metin eskisi gibi okunur.
+        yapili = data.get("structured_output")
+        text = json.dumps(yapili, ensure_ascii=False) if isinstance(yapili, dict) else data.get("result") or ""
         error = None
-        if data.get("is_error") or data.get("subtype") != "success":
+        if data.get("subtype") == SEMAYA_UYMADI:
+            self._semasiz = True                  # sonraki deneme eski yoldan: aynı engele ikinci kez takılmasın
+            error = TurluHata("claude yanıtı istenen JSON biçimine uyduramadı", FailureKind.FORMAT)
+        elif data.get("is_error") or data.get("subtype") != "success":
             error = f"claude hata: {data.get('subtype')} {data.get('api_error_status') or ''} {text[:200]}".strip()
         # modelUsage, CLI'ın kendi yan çağrılarını da içerir (ör. kısa bir Haiku çağrısı) ve
         # sırası garanti değildir. Config'teki model listedeyse o, değilse en çok çıktı üreten.

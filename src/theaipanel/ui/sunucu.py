@@ -315,6 +315,9 @@ class _Sunucu(http.server.ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
     address_family = socket.AF_INET
+    # Tarayıcı dosyaları aynı anda 6 bağlantıyla ister; varsayılan 5'lik sıra dolunca macOS bağlantıyı sıfırlar ve sayfa
+    # yarım açılır.
+    request_queue_size = 128
 
 
 def kur(cfg: dict, port: int = 0, belirtec: str | None = None, config_yolu=None) -> tuple[_Sunucu, Uygulama]:

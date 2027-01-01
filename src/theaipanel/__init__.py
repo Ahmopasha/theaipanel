@@ -1,2 +1,2 @@
 """The AI Panel: kendi CLI aboneliklerinizle çalışan çok modelli hakem paneli."""
-__version__ = "0.14.1"
+__version__ = "0.15.0"

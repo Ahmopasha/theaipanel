@@ -233,7 +233,12 @@ Köşeler: düğme ve alan `sm`, kart/madde `md`, panel `lg`; rozetler `pill`. B
   düğmeler altta `lg` boşlukla; ilk düğme odaklıdır. Ekrana sığmayan pencere kendi içinde kayar. Derinlik kuralı için yukarıdaki Elevation bölümüne bakın.
 - **Gelişmiş bölümü (karar kartı):** sade kartta yalnızca yapılacak iş ve kabul/ret görünür; yer, önem, not ve tekrar
   bağı kapalı bir `<details>` içindedir ("Gelişmiş: …"). Gerekmedikçe açılmaz; açılınca alanlar kartın içinde, aynı
-  ızgarada durur.
+  ızgarada durur. Kullanıcının kendi maddesinde yer sade görünümdedir; Gelişmiş bölümünde yalnızca önem ve not kalır.
+- **Metinden seçme (kendi maddesinin yeri):** iki yol, aynı sonuç. Metin sekmesinde parça seçilince panelin altına
+  yapışan `.secim-cubugu` çıkar: üstte ince çizgi, yüzey zemini, seçilen parça (en çok üç satır, rolü `status`), altında
+  ikincil iki düğme. Seçim ekrandan kalksa da (dokunmatikte düğmeye dokunmak kaldırır) son parça çubukta durur. Kartta
+  "Yeri metinden seç" düğmesi (`aria-expanded`) metnin kaynağını mono bir alanda açar: imleç görünür, yazılamaz,
+  dokununca ekran klavyesi çıkmaz. Yazılan yer `«alıntı»` biçimindedir ve metinde birebir bulunur.
 - **Son taslak düzenleyici:** son kabulden önce taslağı düzenleme paneli. Önce açıklama, dosya yolu ve [YAZAR] notu
   sayacı; düzenleme düğmeyle açılır. Metin alanı mono, tam genişlik; altında Kaydet (birincil), Sonraki [YAZAR] notuna
   git, Vazgeç. Kaydedilmemiş metin tarayıcıda taslak olarak saklanır.

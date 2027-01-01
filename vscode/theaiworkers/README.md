@@ -23,7 +23,7 @@ Panel kod ya da test çalıştırmaz, commit ve push yapmaz. İki onay kapısı 
 3. **Kapı 1:** yan çubuktaki **Onaylar** düğmesi onay sayfasını VS Code sekmesinde açar. Planı orada onaylarsınız.
 4. **Çalıştır:** onaylı planın işçileri ve danışmanı çalışır; ilerleme bildirimde, ayrıntı Çıktı panelinde.
 5. **Yamayı göster:** önerilen değişiklik VS Code'un fark görünümünde açılır. Sol taraf plan onayındaki hâl, sağ
-   taraf işçilerin önerisi; ikisi de salt okunurdur. Danışmanın risk notları ayrıca gösterilir.
+   taraf işçilerin önerisi; ikisi de salt okunurdur. Danışmanın notları ayrıca gösterilir.
 6. **Kapı 2:** Onaylar sekmesinde "Dosyaları çalışma ağacına yaz". Testleri ve commit'i siz yaparsınız.
 
 ## Güvenlik

@@ -63,8 +63,9 @@ ARACLAR = [
     c.mcp_araci("workers_plan", "Step II: save the team plan (sections and team) and get the rule-based check: errors "
                 "(must be fixed), warnings (risky, unnecessary or costly points) and the estimated number of calls. "
                 "Show the user the returned screen and talk the warnings through before asking for approval. Plan "
-                "format: {yol: a|b|c, bolumler: [{id, baslik, aciklama, dosyalar, riskler}], ekip: {yonetici?, "
-                "isciler: [{arac, model, gorev, bolumler}], danisman?}, riskler, test_onerisi}. Uses no quota.",
+                "format: {yol: a|b|c, bolumler: [{id, baslik, aciklama, olcut, dosyalar, riskler}], ekip: {yonetici?, "
+                "isciler: [{arac, model, gorev, bolumler}], danisman?}, riskler, test_onerisi}. olcut is a short "
+                "completion criterion per section (\"done when ...\"): propose one, let the user change it. Uses no quota.",
                 {**_GOREV, "plan": {"type": "object"}}, ["task", "plan"]),
     c.mcp_araci("workers_review", "Path a: the manager model reviews the user's own plan for risks, pitfalls, "
                 "unnecessary or costly choices. The server asks the user to confirm. Runs in the background.",
@@ -74,7 +75,10 @@ ARACLAR = [
                 _GOREV, ["task"]),
     c.mcp_araci("workers_run", "Run the approved plan in the background: one isolated worker per section, then the "
                 "advisor reads the patch. No code or tests are run. Resumes where it stopped.", _GOREV, ["task"]),
-    c.mcp_araci("workers_result", "The patch (unified diff), the advisor's risk notes and the workers' reports. "
+    c.mcp_araci("workers_result", "The patch (unified diff), the advisor's notes and the workers' reports. "
+                "danisman_metni is what the user sees at gate 2: the risks, each risk type accounted for (found / "
+                "looked, not found / could not check) and whether each section appears to meet its criterion. It is "
+                "the advisor's own statement, not proof: say so. "
                 "A long patch is cut: then kesildi is true, kesilen_dosyalar lists the files not fully shown and the "
                 "full patch is in yama_dosyasi on the user's disk; tell the user. Tell the user that no tests were "
                 "run. Uses no quota.", _GOREV, ["task"], salt_okunur=True),
@@ -83,7 +87,8 @@ ARACLAR = [
                 {**_GOREV, "section": {"type": "string"}, "note": {"type": "string", "description": "the user's words"}},
                 ["task", "section", "note"]),
     c.mcp_araci("workers_apply", "Gate 2, apply: the server shows the changed files and risk notes and asks the user. "
-                "On approval the files are written to the working tree. No commit, no push, no tests.",
+                "On approval the files are written to the working tree. No commit, no push, no tests. When done it "
+                "returns ilk_izlenim: show that line to the user as plain text; never open the link yourself.",
                 _GOREV, ["task"]),
     c.mcp_araci("workers_rollback", "After an apply stopped half way: restore the files it wrote to their state at "
                 "plan approval (files the user changed by hand since are left alone). The server shows the list and "

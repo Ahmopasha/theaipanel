@@ -7,12 +7,16 @@ bir müşteri kodu, "gizli"). Paket hiçbir deseni varsayılan olarak içermez.
 - Çok sayıda kimlik içeren tablo/CSV benzeri satırlar varsa (ör. müşteri numaraları) bunlar da gösterilir ve
   açık onay istenir; sıradan bir sayı tablosu da bu kurala uyabilir, karar kullanıcınındır.
 - Bütün roller bu bilgisayardaki yerel modeldeyse (Ollama) metin bilgisayardan çıkmaz; denetim yapılmaz.
+
+Görünmez karakter uyarısı (gorunmez.py) bundan ayrıdır: veri koruma kapalıyken ve yerel modelde de sorulur, çünkü
+konu verinin nereye gittiği değil, modelin kullanıcının görmediği bir şeyi okumasıdır.
 """
 from __future__ import annotations
 
 import dataclasses
 import re
 
+from . import gorunmez
 from .dil import _
 
 # Tablo/CSV benzeri bir satır: ayraçla bölünmüş ve en az bir uzun sayısal alan.
@@ -75,9 +79,41 @@ def maskele(satir: str, patterns: list[str] | None = None, uzunluk: int = 160) -
     return satir if len(satir) <= uzunluk else satir[:uzunluk] + "…"
 
 
+def _gorunmez_sor(texts: dict[str, str], assume_yes: bool, ask, out) -> bool:
+    bulgular = gorunmez.tara(texts)
+    if not bulgular:
+        return True
+    out(gorunmez.baslik())
+    for satir in gorunmez.satirlar(bulgular):
+        out(f"  {satir}")
+    out(gorunmez.aciklama())
+    if assume_yes:
+        out(_("  (--yes verildi, devam ediliyor)", "  (--yes supplied, continuing)"))
+        return True
+    answer = ask(_("Metin bu karakterlerle birlikte, olduğu gibi gönderilsin mi? [evet/HAYIR] ",
+                   "Send the text as it is, with these characters? [yes/NO] "))
+    return answer.strip().lower() in ("evet", "e", "yes", "y")
+
+
 def check_inputs(texts: dict[str, str], cfg: dict, *, assume_yes: bool = False,
-                 ask=input, out=print) -> bool:
-    """True → devam edilebilir. texts: {etiket: metin}."""
+                 ask=input, out=print, yeniden_oku=None) -> bool:
+    """True → devam edilebilir. texts: {etiket: metin}. yeniden_oku: verilirse, soru sorulduktan sonra metinler bir
+    kez daha okunur; soru açıkken değişen metin onaylanmış sayılmaz."""
+    soruldu = []
+
+    def sor(soru: str) -> str:
+        soruldu.append(soru)
+        return ask(soru)
+    if not _gorunmez_sor(texts, assume_yes, sor, out) or not _veri_sor(texts, cfg, assume_yes, sor, out):
+        return False
+    if soruldu and yeniden_oku is not None and yeniden_oku() != texts:
+        out(_("Metin siz yanıtlarken değişti; onay geçersiz. Komutu yeniden çalıştırın.",
+              "The text changed while you were answering; the confirmation is void. Run the command again."))
+        return False
+    return True
+
+
+def _veri_sor(texts: dict[str, str], cfg: dict, assume_yes: bool, ask, out) -> bool:
     guard = cfg.get("data_guard") or {}
     if not guard.get("enabled", True) or yalniz_yerel(cfg):
         return True

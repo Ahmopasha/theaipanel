@@ -12,7 +12,7 @@ const kok = dirname(fileURLToPath(import.meta.url));
 const ortak = {bundle: true, platform: "node", format: "cjs", target: "node20", sourcemap: false, logLevel: "warning"};
 
 if (process.argv.includes("--test")) {
-  for (const ad of ["komut", "kopru", "sunucu"]) {
+  for (const ad of ["komut", "kopru", "sunucu", "danisman"]) {
     await esbuild.build({...ortak, entryPoints: [join(kok, "ortak", ad + ".ts")], outfile: join(kok, "build", "test", ad + ".cjs")});
   }
 } else {

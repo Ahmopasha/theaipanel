@@ -220,6 +220,9 @@ class Invocation:
 class Adapter:
     name = "base"
     info: ClassVar[AdapterInfo]
+    # Bu çağrıdan beklenen JSON'un şeması (call_with_retry yazar; yoksa None). CLI'ın kendi biçim seçeneği olan
+    # adaptör bunu kullanabilir; yanıtı panel her durumda kendisi de denetler.
+    yanit_semasi: dict | None = None
 
     def __init__(self, bin_path: str | None, model: str | None = None,
                  isolation_root: str | None = None, **options):
@@ -619,6 +622,7 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
             break
         attempt += 1
         had_note = bool(note)
+        current.yanit_semasi = schema
         try:
             result = current.run(prompt_text + note, timeout, raw_dir=raw_dir, label=f"{label}.try{attempt}",
                                  files=files, keep_workdir=keep_workdir)
@@ -646,7 +650,9 @@ def call_with_retry(adapter: Adapter, prompt_text: str, timeout: float, *, schem
                 result.data = data
         elif not result.ok:
             outcome = classify_failure(result.error, result.failure)
-            if outcome == FORMAT:            # metin revizörü: yeni denemede yeni işaretler gelir, not onları söyler
+            if outcome == FORMAT and schema is not None:       # CLI kendi biçim denetiminde şemaya uyduramadı
+                note = retry_note(result.error)
+            elif outcome == FORMAT:          # metin revizörü: yeni denemede yeni işaretler gelir, not onları söyler
                 from ..dil import istem
                 note = retry_note(result.error + istem(" (bu denemedeki yeni işaret satırlarını kullan)",
                                                        " (use the new marker lines from this attempt)"))

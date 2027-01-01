@@ -71,6 +71,13 @@ def calismalari_hazirla(python: str, ortam: dict, kok: pathlib.Path) -> dict:
         'user_items:\n  - action: "«Sunucu günde yaklaşık 40 GB yeni veri üretir.» cümlesine verinin nereden '
         'geldiğini ekle."\n    location: "Kapasite"')), encoding="utf-8")
     komut(python, ortam, "continue", adlar["son-kabul"])
+    # Başlatılınca görünmez karakter uyarısı açılan metin: sıfır genişlikli boşluk, yön karakteri ve gizli etiketler.
+    metin = kok / "calismalar" / adlar["hazirlik"] / "metin.md"
+    satirlar = metin.read_text(encoding="utf-8").splitlines()
+    dolu = [i for i, satir in enumerate(satirlar) if satir.strip()]
+    satirlar[dolu[1]] += "\u200b"
+    satirlar[dolu[2]] += "\u202e\u202c" + "".join(chr(0xE0000 + ord(h)) for h in "gizli")
+    metin.write_text("\n".join(satirlar) + "\n", encoding="utf-8")
     komut(python, ortam, "archive", adlar["arsivdeki"])
     komut(python, ortam, "delete", adlar["silinen"], "--yes")
     return adlar
@@ -106,7 +113,24 @@ def ekranlar(adlar: dict) -> list[tuple[str, str, str | None]]:
         ("07-arsiv", "#/arsiv", None),
         ("08-cop-kutusu", "#/cop", None),
         ("09-acilir-pencere", "#/cop", "pencere"),
+        ("10-gorunmez-karakter", "#/calisma/" + adlar["hazirlik"], "gorunmez"),
+        ("11-metinden-secme", "#/calisma/" + adlar["karar-adimi"], "secim"),
+        ("12-kendi-maddesi", "#/calisma/" + adlar["karar-adimi"], "secici"),
     ]
+
+
+def metinde_sec(sayfa) -> None:
+    """Metin sekmesindeki ilk uzun paragrafın bir parçasını seçer (fareyle sürüklemenin yaptığı seçim)."""
+    sayfa.locator("[data-belge=metin]").click()
+    sayfa.evaluate("""() => {
+      const p = [...document.querySelectorAll(".metinden-secme .markdown > p")].find((x) => x.textContent.length > 80);
+      const dugum = document.createTreeWalker(p, NodeFilter.SHOW_TEXT).nextNode();
+      const metin = dugum.textContent;
+      const son = metin.indexOf(" ", 50);
+      document.getSelection().setBaseAndExtent(dugum, 0, dugum, son < 0 ? metin.length : son);
+      p.scrollIntoView({block: "center"});
+    }""")
+    sayfa.wait_for_selector(".secim-cubugu:not([hidden])")
 
 
 def cek(adres: str, adlar: dict, cikti: pathlib.Path, cihazlar: list[str], temalar: list[str], olcek: float) -> list:
@@ -140,6 +164,21 @@ def cek(adres: str, adlar: dict, cikti: pathlib.Path, cihazlar: list[str], temal
                         sayfa.locator(".cop-satiri button.tehlike-ikincil, .calisma-satiri button.tehlike-ikincil")\
                             .first.click()
                         sayfa.wait_for_selector(".pencere")
+                        tam = False
+                    elif is_ == "gorunmez":
+                        sayfa.locator("form button[type=submit]").first.click()
+                        sayfa.wait_for_selector(".veri-onayi:not([hidden])")
+                        tam = False
+                    elif is_ == "secim":
+                        metinde_sec(sayfa)
+                        tam = False
+                    elif is_ == "secici":
+                        metinde_sec(sayfa)
+                        sayfa.locator(".secim-cubugu button").first.click()
+                        kart = sayfa.locator(".kullanici-kartlari .madde").last
+                        kart.get_by_text("Yeri metinden seç").click()
+                        kart.scroll_into_view_if_needed()
+                        kart.evaluate("(k) => k.scrollIntoView({block: 'end'})")
                         tam = False
                     hedef = cikti / f"{cihaz}-{tema}" / f"{ad}.png"
                     hedef.parent.mkdir(parents=True, exist_ok=True)

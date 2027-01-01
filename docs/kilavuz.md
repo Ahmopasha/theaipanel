@@ -71,7 +71,7 @@ Arayüzde bir çalışma baştan sona şöyle yürür:
 |---|---|
 | 1. **Yeni çalışma** | Metni yapıştırın ya da dosyadan yükleyin (.md, .txt, .tex ya da Word .docx), görev tanımını (amaç, okur, kalite çıtası) doldurun, ölçütü seçin. İkinci adımda yalnızca bu çalışmaya ait ayarları (hakemler, editör, düzeltici, tur sayısı) seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara gideceği gösterilir ve onayınız istenir. |
 | 2. **Turlar** | İş arka planda yürür, ilerlemesi canlı görünür. Sayfadan ayrılabilirsiniz; iş sürer. |
-| 3. **Karar adımı** | Editörün her maddesi bir karttır. Kabul ya da ret verir, isterseniz yapılacak işi düzenler, not ya da kendi maddenizi eklersiniz. Klavyeyle de yapılır: `j` ve `k` ile gezinir, `a` ile kabul, `r` ile ret verirsiniz (`?` bütün kısayolları gösterir). "Kaydet ve devam et" sonraki turu başlatır. |
+| 3. **Karar adımı** | Editörün her maddesi bir karttır. Kabul ya da ret verir, isterseniz yapılacak işi düzenler, not ya da kendi maddenizi eklersiniz (yerini metinde seçerek gösterebilirsiniz). Klavyeyle de yapılır: `j` ve `k` ile gezinir, `a` ile kabul, `r` ile ret verirsiniz (`?` bütün kısayolları gösterir). "Kaydet ve devam et" sonraki turu başlatır. |
 | 4. **Son kabul** | Durma kuralı sağlanınca son taslağı okursunuz. İsterseniz "Son taslağı düzenle" ile tarayıcıda düzeltirsiniz (ör. `[YAZAR: ...]` notlarını ve boş `[YAZAR]` alanlarını doldurursunuz), sonra "Son kabulü ver" dersiniz. |
 | 5. **Son metin** | Biten çalışmanın sayfası "Son metin" sekmesiyle açılır; dosyanın yeri yazar, "Kopyala" ile alınır ya da "Word olarak indir (.docx)" ile Word belgesi olarak indirilir. |
 
@@ -342,7 +342,16 @@ ile başka bir ayar dosyası kullanabilir.
 - **Sizin yapılandırmanız** `~/.config/theaipanel/config.yaml` (Windows'ta `%APPDATA%\theaipanel\config.yaml`;
   `THEAIPANEL_HOME` ile değiştirilebilir). Yazdığınız değerler varsayılanların üzerine geçer.
 - CLI yolları yazılmazsa PATH'te aranır. Çalışmalar `works_dir` klasöründe durur (varsayılan `~/theaipanel-calismalar`).
-- Kendi ölçütlerinizi `~/.config/theaipanel/olcutler/<ad>.md` olarak ekleyebilirsiniz.
+- **Ölçüt**, hakemlerin metne hangi sorularla bakacağını söyler. Siz başkasını seçmedikçe `genel` kullanılır:
+
+  | Ölçüt | Hangi metin için |
+  |---|---|
+  | `genel` | her tür açıklayıcı metin |
+  | `akademik` | makale, bildiri, tez bölümü: sav ve kanıt, yöntem, kaynaklar, sınırlılıklar |
+  | `teknik-rehber` | kurulum ve kullanım rehberi, README, adım adım anlatım: adımlar, ön koşullar, beklenen sonuç, geri dönüş |
+
+  Kendi ölçütlerinizi `~/.config/theaipanel/olcutler/<ad>.md` olarak ekleyebilirsiniz; aynı adı taşıyan dosyanız
+  paketteki ölçütün yerine geçer.
 - **Hakem görevi:** Bir hakem genel inceleme yerine yalnızca **Türkçe yazım ve noktalama** kurallarını (TDK Yazım
   Kılavuzu) denetleyebilir. Ayarlar'da hakemin **Görevi** alanından seçilir ya da ayar dosyasında hakeme
   `gorev: imla` yazılır. Bu hakemin bulguları da öteki hakemlerinkiyle birlikte editöre gider.

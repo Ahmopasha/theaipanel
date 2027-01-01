@@ -5,7 +5,7 @@ her eklentiye kendi kopyasını koyar. Kullanıcı belgesi: [docs/vscode.md](../
 
 ```bash
 cd vscode
-npm ci                 # geliştirme araçları (esbuild, TypeScript, VS Code türleri, sınama ve paketleme araçları)
+npm ci --ignore-scripts   # geliştirme araçları (esbuild, TypeScript, VS Code türleri, sınama ve paketleme araçları)
 npm run denetle        # TypeScript tür denetimi
 npm test               # birim sınamaları (VS Code gerekmez)
 npm run test:vscode    # gerçek VS Code içinde sınama (kurulu VS Code; yoksa indirir). Python: ../.venv
@@ -18,6 +18,8 @@ Her eklenti kendi etiketiyle yayımlanır: `eklenti-theaipanel-v<sürüm>` ya da
 (sürüm, eklentinin `package.json` dosyasındakiyle aynı olmalı). Etiket push edilince
 `.github/workflows/yayin-vscode.yml` eklentiyi derler, sınar, paketler; VS Code Marketplace'e ve Open VSX'e yükler.
 Gerçek VS Code içindeki sınama (`npm run test:vscode`) ekran istediği için etiketten önce Mac'te koşulur.
+İş akışları paketleri `--ignore-scripts` ile kurar: bir bağımlılığın kurulum betiği, yayın yetkisi olan işte çalışmaz.
+`esbuild`, `vsce` ve `ovsx` bu betikler olmadan çalışır; yalnızca `vsce`'nin imza araçları (kullanılmıyor) çalışmaz.
 
 Kimlik doğrulama anahtarsızdır (Trusted Publishing, GitHub OIDC): depoda mağaza anahtarı tutulmaz. Marketplace'te
 publisher'ın **Trusted Publishing** sekmesine ve open-vsx.org'da **Settings > Trusted Publishers** sayfasına bu depo,

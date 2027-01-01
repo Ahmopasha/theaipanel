@@ -260,11 +260,12 @@ def _ayristirici() -> argparse.ArgumentParser:
                    help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü (içinde metin ve brief.md olur) ya da incelenecek metnin dosyası")
     p.add_argument("--brief", metavar="dosya", help="yalnızca bir metin dosyası verdiyseniz: görev tanımı dosyası")
     p.add_argument("--rubric", dest="rubric", required=True, metavar="ölçüt",
-                   help="değerlendirme ölçütünün adı (ör. genel; sizin ölçütleriniz: ~/.config/theaipanel/olcutler/)")
+                   help="değerlendirme ölçütünün adı: genel (her tür metin), akademik (makale, tez bölümü), teknik-rehber "
+                        "(rehber, README) ya da kendi ölçütünüz (~/.config/theaipanel/olcutler/)")
     p.add_argument("--max-rounds", type=int, metavar="sayı", help="en çok kaç tur yapılacağı. Verilmezse: ayar dosyası")
     p.add_argument("--gate", choices=["manual", "auto"],
                    help="karar adımı: manual (siz karar verirsiniz) ya da auto (otomatik). Verilmezse: ayar dosyası")
-    p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar")
+    p.add_argument("--yes", action="store_true", help="veri koruması ve görünmez karakter uyarılarını onaylanmış sayar")
 
     p = sub.add_parser("continue", help="karar adımındaki kararlarınızı uygular ve sonraki turu çalıştırır")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
@@ -283,7 +284,8 @@ def _ayristirici() -> argparse.ArgumentParser:
                    help="karar adımında editörün planındaki, kararı boş kalan bütün maddeleri kabul eder; "
                         "verdiğiniz retler korunur (bu olmadan kararı boş madde varken hiçbir şey uygulanmaz)")
     p.add_argument("--yes", action="store_true",
-                   help="doğrulama turunda son taslağın veri koruması uyarısını onaylanmış sayar")
+                   help="doğrulama turunda son taslağın veri koruması ve görünmez karakter uyarılarını onaylanmış "
+                        "sayar")
 
     p = sub.add_parser("brief", help="çalışmanın görev tanımını yeni bir sürümle günceller (eski sürüm saklanır)")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
@@ -291,7 +293,7 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--reason", dest="gerekce", required=True, metavar="metin",
                    help="bu sürümün neden yazıldığı (çalışma kaydına yazılır)")
     p.add_argument("--confirm", dest="onayla", action="store_true", help="farkı gösterir ve sormadan kaydeder")
-    p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar")
+    p.add_argument("--yes", action="store_true", help="veri koruması ve görünmez karakter uyarılarını onaylanmış sayar")
 
     p = sub.add_parser("finish", help="son kabulü verir ya da çalışmayı açık maddelerle bitirir")
     p.add_argument("run", metavar="çalışma", help="çalışmanın adı (kısa adı da olur: yedek) ya da klasörü")
@@ -321,7 +323,7 @@ def _ayristirici() -> argparse.ArgumentParser:
                    help="bu çalışmada açar: panelin sonunda, son kabulden önce bir kez çalışır")
     g.add_argument("--off", dest="kapat", action="store_true", help="bu çalışmada kapatır")
     g.add_argument("--now", dest="simdi", action="store_true", help="son (ya da güncel) metin üzerinde hemen bir kez çalışır")
-    p.add_argument("--yes", action="store_true", help="veri koruması uyarısını onaylanmış sayar (--now ile)")
+    p.add_argument("--yes", action="store_true", help="veri koruması ve görünmez karakter uyarılarını onaylanmış sayar (--now ile)")
 
     p = sub.add_parser("verify", help="yapay zekâ araçlarının gerçek testlerini çalıştırır; geçerse kurulu sürümleri "
                                       "doğrulanmış olarak kaydeder (kullanım hakkı harcar; yalnızca kaynak depodan "
@@ -710,10 +712,10 @@ def _komut(args, cfg) -> int:
             return 2
         if args.command == "continue":
             if args.dogrulama_turu and not _son_taslak_gonderilebilir(run_dir, cfg, args.yes):
-                print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
+                print(_("Durduruldu; hiçbir şey gönderilmedi.", "Stopped; nothing was sent."))
                 return 3                  # review, brief ve holdout ile aynı: veri koruma reddi kod 3
             if not _kararlar_gonderilebilir(run_dir, cfg, args.yes):
-                print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
+                print(_("Durduruldu; hiçbir şey gönderilmedi.", "Stopped; nothing was sent."))
                 return 3
             # --sinir-asimi: sınır yüzünden çağrılmamış hakemler de yeniden çağrılır.
             return continue_run(run_dir, cfg, retry_reviewers=args.retry_reviewers or args.sinir_asimi,
@@ -756,8 +758,10 @@ def _son_taslak_gonderilebilir(run_dir: pathlib.Path, cfg: dict, evet: bool) -> 
     yol = run_dir / bekleyen["final_draft"]
     if not yol.is_file():
         return True
-    return check_inputs({yol.name: yol.read_text(encoding="utf-8")}, work_config(cfg, run_dir), assume_yes=evet,
-                        ask=lambda soru: input(soru))
+    def oku() -> dict[str, str]:
+        return {yol.name: yol.read_text(encoding="utf-8")}
+    return check_inputs(oku(), work_config(cfg, run_dir), assume_yes=evet, ask=lambda soru: input(soru),
+                        yeniden_oku=oku)
 
 
 def _kararlar_gonderilebilir(run_dir: pathlib.Path, cfg: dict, evet: bool) -> bool:
@@ -784,8 +788,9 @@ def _kararlar_gonderilebilir(run_dir: pathlib.Path, cfg: dict, evet: bool) -> bo
     metin = kararlar.serbest_metin(doc)
     if not metin.strip():
         return True
-    return check_inputs({f"{yol.parent.name}/{yol.name}": metin}, work_config(cfg, run_dir), assume_yes=evet,
-                        ask=lambda soru: input(soru))
+    ad = f"{yol.parent.name}/{yol.name}"
+    return check_inputs({ad: metin}, work_config(cfg, run_dir), assume_yes=evet, ask=lambda soru: input(soru),
+                        yeniden_oku=lambda: {ad: metin} if yol.read_bytes() == ham else None)
 
 
 def _gunluk_ozeti(run_dir: pathlib.Path, son: int = 10) -> None:
@@ -1063,9 +1068,11 @@ def cmd_holdout(args, cfg) -> int:
         from .guard import check_inputs
         final_draft = ho.current_final_draft(run_dir)
         # Son taslak bağımsız hakeme gider; son kabulde elle düzenlenmiş olabilir: önce veri korumasından geçer.
-        if not check_inputs({final_draft.name: final_draft.read_text(encoding="utf-8")}, work_config(cfg, run_dir),
-                            assume_yes=getattr(args, "yes", False), ask=lambda soru: input(soru)):
-            print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
+        def oku() -> dict[str, str]:
+            return {final_draft.name: final_draft.read_text(encoding="utf-8")}
+        if not check_inputs(oku(), work_config(cfg, run_dir), assume_yes=getattr(args, "yes", False),
+                            ask=lambda soru: input(soru), yeniden_oku=oku):
+            print(_("Durduruldu; hiçbir şey gönderilmedi.", "Stopped; nothing was sent."))
             return 3
         rec = ho.run_holdout(run_dir, final_draft, cfg)
         if rec is None:          # kullanım sınırı yüzünden çağrı yapılmadı
@@ -1169,7 +1176,7 @@ def cmd_new(args) -> int:
                 f"{rel}/cevap-anahtari.md (the fake adapter only shows the flow)."))
         return 0
     print(_(f"  {step}. {rel}/brief.md'yi doldurun (amaç, okur, kalite çıtası, başarısızlık ölçütleri, teslim, uzunluk sınırı).", f"  {step}. Fill in {rel}/brief.md (purpose, reader, quality bar, failure criteria, delivery, length limit)."))
-    print(_(f"  {step + 1}. theaipanel review {rel} --rubric <ölçüt>   (ölçütler: {rubrics})", f"  {step + 1}. theaipanel review {rel} --rubric <rubric>   (rubrics: {rubrics})"))
+    print(_(f"  {step + 1}. theaipanel review {rel} --rubric <ölçüt>   (ölçütler: {rubrics}; kararsızsanız genel)", f"  {step + 1}. theaipanel review {rel} --rubric <rubric>   (rubrics: {rubrics}; genel if unsure)"))
     return 0
 
 
@@ -1255,8 +1262,11 @@ def cmd_brief(args, cfg) -> int:
     if not new.is_file():
         print(_(f"dosya yok: {new}", f"no such file: {new}"))
         return 2
-    if not check_inputs({new.name: new.read_text(encoding="utf-8")}, cfg, assume_yes=args.yes):
-        print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
+
+    def oku() -> dict[str, str]:
+        return {new.name: new.read_text(encoding="utf-8")}
+    if not check_inputs(oku(), cfg, assume_yes=args.yes, yeniden_oku=oku):
+        print(_("Durduruldu; hiçbir şey gönderilmedi.", "Stopped; nothing was sent."))
         return 3
 
     def confirm(question: str) -> bool:
@@ -1322,11 +1332,12 @@ def cmd_review(args, cfg) -> int:
 
     # Girdiler dosya adına göre değil görevine göre ayrılır: taslak ile görev tanımı aynı adı taşısa da
     # (ör. taslak/not.md ve gorev/not.md) biri ötekini ezip taramadan kaçamaz.
-    texts = {_(f"metin ({draft.name})", f"text ({draft.name})"): draft.read_text(encoding="utf-8"),
-             _(f"görev tanımı ({brief.name})", f"brief ({brief.name})"): brief.read_text(encoding="utf-8"),
-             **user_rubric_text(args.rubric)}
-    if not check_inputs(texts, cfg, assume_yes=args.yes):
-        print(_("Durduruldu (veri koruma).", "Stopped (data guard)."))
+    def oku() -> dict[str, str]:
+        return {_(f"metin ({draft.name})", f"text ({draft.name})"): draft.read_text(encoding="utf-8"),
+                _(f"görev tanımı ({brief.name})", f"brief ({brief.name})"): brief.read_text(encoding="utf-8"),
+                **user_rubric_text(args.rubric)}
+    if not check_inputs(oku(), cfg, assume_yes=args.yes, yeniden_oku=oku):
+        print(_("Durduruldu; hiçbir şey gönderilmedi.", "Stopped; nothing was sent."))
         return 3
     from .hizmet.calismalar import calisma_baglami, ilk_turu_baslat
 

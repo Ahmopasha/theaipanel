@@ -16,6 +16,7 @@ import {
   altSurecOrtami, ArayuzSekmesi, bilgiBelgeleriniKaydet, bilgiGoster, calismaKlasoru, durumCubugu, KomutDenetimi, kurulumAdimlariniGoster,
   mcpSunucusunuTanit, SekmeKaynagi, Urun,
 } from "../../ortak/vsortak";
+import {Danisman, danismanBelgesi} from "../../ortak/danisman";
 
 export const URUN: Urun = {
   ad: "theaiworkers",
@@ -420,7 +421,7 @@ export function activate(ctx: vscode.ExtensionContext): WorkersApi {
     if (kod === 0) {
       const goster = "Yamayı göster";
       const onay = "Onaylar";
-      const s = await vscode.window.showInformationMessage("Ekip bitirdi. Yamayı ve risk notlarını okuyun; testler " +
+      const s = await vscode.window.showInformationMessage("Ekip bitirdi. Yamayı ve danışmanın notlarını okuyun; testler " +
         "çalıştırılmadı.", goster, onay);
       if (s === goster) await yamayiGoster(gorev);
       else if (s === onay) await sekmeyiAc();
@@ -438,8 +439,7 @@ export function activate(ctx: vscode.ExtensionContext): WorkersApi {
       const s = await komutCalistir(["show", gorev.ad, "--json"]);
       if (s.kod !== 0) throw new Error(s.hata.trim() || "sonuç okunamadı");
       const v = JSON.parse(s.cikti) as {yama_dosyasi: string; dosyalar?: Array<{yol: string; eklenen: number; silinen: number;
-        yeni?: boolean}>; danisman?: {hata?: string; riskler?: Array<{ciddiyet: string; dosya?: string; tur: string;
-        aciklama: string}>}};
+        yeni?: boolean}>; danisman?: Danisman | null; danisman_metni?: string};
       const durum = await gorevDurumu(gorev.ad);
       if (!agac.klasor) await agac.oku();
       const gorevKlasoru = path.dirname(v.yama_dosyasi);
@@ -460,19 +460,16 @@ export function activate(ctx: vscode.ExtensionContext): WorkersApi {
         const [, a, b] = ucluler[0];
         await vscode.commands.executeCommand("vscode.diff", a, b, `${baslik} · ${dosyalar[0].yol}`);
       }
-      const riskler = v.danisman && !v.danisman.hata ? v.danisman.riskler || [] : [];
+      const danisman = danismanBelgesi(gorev.ad, v);
       const ozet = dosyalar.map((f) => `${f.yol} (+${f.eklenen} −${f.silinen}${f.yeni ? ", yeni" : ""})`).join(", ");
       const onay = "Onaylar";
-      const notlar = "Risk notları";
-      const secenekler = gorev.asama === "sonuc_hazir" ? (riskler.length ? [onay, notlar] : [onay]) : riskler.length ? [notlar] : [];
+      const notlar = "Danışmanın notları";
+      const secenekler = [...(gorev.asama === "sonuc_hazir" ? [onay] : []), ...(danisman ? [notlar] : [])];
       const sec = await vscode.window.showInformationMessage(
         `Önerilen değişiklik: ${ozet}. Sol taraf plan onayındaki hâl, sağ taraf işçilerin önerisi. Testler çalıştırılmadı.` +
         (gorev.asama === "sonuc_hazir" ? " Uygulamak için Kapı 2 onayı gerekir." : ""), ...secenekler);
       if (sec === onay) await sekmeyiAc();
-      else if (sec === notlar) {
-        await bilgiGoster(`riskler-${gorev.ad}`, `# Danışmanın risk notları · ${gorev.ad}\n\n` + riskler.map((r) =>
-          `- **${r.ciddiyet}** · ${r.dosya || "-"} · ${r.tur}: ${r.aciklama}`).join("\n") + "\n");
-      }
+      else if (sec === notlar) await bilgiGoster(`danisman-${gorev.ad}`, danisman);
     } catch (e) {
       await hataGoster("Yama gösterilemedi", e);
     }

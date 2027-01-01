@@ -55,6 +55,10 @@ Kimi desktop app.
   the outside providers and say which roles stay local. Before each `continue`, run `theaipanel doctor` again; if a provider changed, ask again.
   If the panel's data guard stops with a warning, show the whole warning to the user. `--yes` confirms every
   data-guard warning of that command; pass it only after the user has seen the warning and said yes.
+- **Invisible characters.** The panel may also stop with `GÖRÜNMEZ KARAKTER`: the text holds characters nobody sees on
+  screen but the models read (zero-width, direction or hidden tag characters). Show the user the whole warning with the
+  line numbers; such characters usually come from copying but can hide an instruction. `--yes` confirms this warning
+  too. Do not remove them from the user's text unless the user asks.
 - **Commands you may run:** `doctor`, `adapters`, `new`, `review --gate manual`, `continue`, `status`, `report`, and
   `finish` after the user's acceptance. Run `brief`, `holdout` and `preflight` only when the user asks for that
   command; `preflight` and `holdout --now` use quota. Never run `init`, `setup`, `verify` or `update`, and never
@@ -81,7 +85,9 @@ Kimi desktop app.
 3. **Brief:** `brief.md` in the work folder is a template. Ask the user for the purpose, the reader, the quality bar
    (what an excellent result looks like), failure criteria, delivery (where the text goes, in what format) and an
    optional word limit. Write their answers into `brief.md`; do not invent them.
-4. **Rubric:** `general` (or `genel`) fits most texts. The user may name their own rubric.
+4. **Rubric:** `general` (or `genel`) fits most texts and is the default. For an article or thesis chapter you may
+   suggest `akademik`; for a guide, README or how-to, `teknik-rehber`. Say what it is for and let the user choose:
+   never switch the rubric on your own. The user may also name their own rubric.
 5. **Round 1:** `theaipanel review <work> --rubric <rubric> --gate manual`. It stops at the decision gate.
 6. **Gate:** read `tur-NN/editor.md` (findings and the editor's plan) and `tur-NN/decisions.yaml` (the instructions are
    in its header comments). Summarise for the user, item by item, named as in the rule above (`P-01 · I-003`,
@@ -101,6 +107,8 @@ Kimi desktop app.
 7. **Next round:** `theaipanel continue <work>`. Repeat step 6 at each gate.
 8. **Finish:** when the panel says it is waiting for final acceptance, show the user `theaipanel status <work>` and ask.
    Run `theaipanel finish <work>` only after the user accepts. The final text is `son-metin.<ext>` in the work folder.
+   Once the work is finished the panel gives one line about its first-impression form (`ilk_izlenim` in `panel_work`, or
+   the last line of `finish`). Pass it on once, as plain text: never open the link or fill in the form yourself.
 9. **Who did what:** if the user asks how each model did, use `panel_report` (or `theaipanel report <work>`; `--all`
    for every work). It reads only the work's records and uses no quota. Show its table as it is; the counts are the
    user's own decisions, so do not rank or judge the models yourself. The shareable image (PNG) is in the

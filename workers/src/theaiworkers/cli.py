@@ -317,6 +317,8 @@ def _komut(a, cfg: dict, girdi) -> int:
             for b in oneri["bolumler"]:
                 print(f"{b['id']} · {b['baslik']}: {', '.join(b['dosyalar'])}")
                 print(f"   {b['aciklama']}")
+                if b.get("olcut"):
+                    print(_(f"   bu olunca bitti: {b['olcut']}", f"   done when: {b['olcut']}"))
                 for r in b.get("riskler") or []:
                     print(_(f"   risk: {r}", f"   risk: {r}"))
             for r in oneri.get("riskler") or []:
@@ -362,11 +364,7 @@ def _komut(a, cfg: dict, girdi) -> int:
             _yaz(s)
             return 0
         print(s["yama"] or _("(yama boş)", "(empty patch)"))
-        dn = s.get("danisman")
-        if dn and not dn.get("hata"):
-            print(_("Danışmanın risk notları:", "Advisor's risk notes:"))
-            for r in dn["riskler"]:
-                print(f"  [{r['ciddiyet']}] {r.get('dosya') or '-'} · {r['tur']}: {r['aciklama']}")
+        print(s["danisman_metni"])
         for b, r in (s.get("raporlar") or {}).items():
             print(f"{b}: {r}")
         print(s["testler"])
@@ -377,6 +375,7 @@ def _komut(a, cfg: dict, girdi) -> int:
     if k == "apply":
         v = _onayli(lambda iz: hizmet.uygula(cfg, a.task, iz), girdi)
         print(v["mesaj"])
+        print(v["ilk_izlenim"])
         return 0
     if k == "rollback":
         v = _onayli(lambda iz: hizmet.geri_al(cfg, a.task, iz), girdi)

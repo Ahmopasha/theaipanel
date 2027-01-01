@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 from theaipanel.adapters import FakeAdapter
-from theaiworkers import depo, gorev, hizmet, plan as planlar, yama
+from theaiworkers import depo, gorev, hizmet, istemler, plan as planlar, yama
 from theaiworkers.taban import c
 
 
@@ -40,8 +40,20 @@ def _plan(danisman: bool = True) -> dict:
 ISCI_A = json.dumps({"dosyalar": [{"yol": "src/a.py", "icerik": "def topla(x, y):\n    return x + y\n"}],
                      "rapor": "işaret düzeltildi"})
 ISCI_B = json.dumps({"dosyalar": [{"yol": "src/b.py", "icerik": "ISIM = 'bb'\n"}], "rapor": "ad değişti"})
-DANISMAN = json.dumps({"riskler": [{"dosya": "src/a.py", "tur": "hata", "ciddiyet": "dusuk",
-                                    "aciklama": "test yok"}], "ozet": "küçük değişiklik"})
+
+
+def _danisman(riskler=None, hesap=None, olcutler=()) -> str:
+    """Danışman yanıtı: yedi risk türünün hepsi için hesap (riski yazılan tür "bulundu"), istenirse değişiklikle."""
+    riskler = [{"dosya": "src/a.py", "tur": "hata", "ciddiyet": "dusuk", "aciklama": "test yok"}] \
+        if riskler is None else riskler
+    sonuc = {t: "bulundu" if any(r["tur"] == t for r in riskler) else "bulunmadi" for t in istemler.HESAP_TURLERI}
+    sonuc.update(hesap or {})
+    return json.dumps({"riskler": riskler, "ozet": "küçük değişiklik",
+                       "tur_hesabi": [{"tur": t, "sonuc": s, "not": f"{t} için bakıldı"} for t, s in sonuc.items() if s],
+                       "olcutler": [{"bolum": b, "durum": d, "not": "yamadan okundu"} for b, d in olcutler]})
+
+
+DANISMAN = _danisman()
 
 
 class _Taban(unittest.TestCase):
@@ -269,14 +281,15 @@ class TestAkis(_Taban):
     def test_split_proposal_needs_approval_and_is_recorded(self):
         v = hizmet.yeni(self.cfg, "bol", "İş", "açıklama", str(self.kok), ["src/a.py", "src/b.py"])
         self.yanitlar["yonetici"] = [json.dumps({"bolumler": [
-            {"id": "B1", "baslik": "a", "aciklama": "a", "dosyalar": ["src/a.py"], "riskler": ["işaret"]}],
-            "riskler": []})]
+            {"id": "B1", "baslik": "a", "aciklama": "a", "olcut": "topla(1, 2) 3 döndürür", "dosyalar": ["src/a.py"],
+             "riskler": ["işaret"]}], "riskler": []})]
         with self.assertRaises(c.HizmetHatasi) as e:
             hizmet.bol_hazirla(self.cfg, v["ad"], {"arac": "sahte", "model": "yonetici"}, None)
         self.assertIn("Görev tanımı ve şu dosyalar", e.exception.ek["ekran"])
         d, is_ = hizmet.bol_hazirla(self.cfg, v["ad"], {"arac": "sahte", "model": "yonetici"}, e.exception.ek["iz"])
         self.assertEqual(hizmet.kilitle_calistir(d, is_, out=lambda *a: None), 0)
-        self.assertEqual(hizmet.durum(self.cfg, v["ad"])["bolum_onerisi"]["bolumler"][0]["riskler"], ["işaret"])
+        oneri = hizmet.durum(self.cfg, v["ad"])["bolum_onerisi"]["bolumler"][0]
+        self.assertEqual((oneri["riskler"], oneri["olcut"]), (["işaret"], "topla(1, 2) 3 döndürür"))
 
     def test_new_file_in_a_section(self):
         p = _plan()
@@ -289,6 +302,187 @@ class TestAkis(_Taban):
         self.assertIn("new file mode", hizmet.sonuc(self.cfg, ad)["yama"])
         self.onayli(lambda iz: hizmet.uygula(self.cfg, ad, iz))
         self.assertEqual((self.kok / "src" / "yeni.py").read_text(), "Y = 1")
+
+
+def _olcutlu_plan() -> dict:
+    p = _plan()
+    p["bolumler"][0]["olcut"] = "topla(1, 2) 3 döndürür"
+    p["bolumler"][1]["olcut"] = "ISIM değeri 'bb'"
+    return p
+
+
+class TestDanismanHesabi(_Taban):
+    """Danışman her risk türü için hesap verir, her bölümün bitiş ölçütü için görüş bildirir (kanıt değil, beyan)."""
+
+    def _sonuc(self, *yanitlar, plan=None) -> tuple[dict, str]:
+        self.yanitlar["danisman"] = list(yanitlar)
+        ad = self.gorev_ac(plan)
+        self.onayli(lambda iz: hizmet.plan_onayla(self.cfg, ad, iz))
+        self.assertEqual(self.calistir(ad), 0)
+        with self.assertRaises(c.HizmetHatasi) as e:
+            hizmet.uygula(self.cfg, ad, None)
+        return hizmet.sonuc(self.cfg, ad), e.exception.ek["ekran"]
+
+    def test_every_type_is_shown_at_gate_two_as_a_statement(self):
+        s, ekran = self._sonuc(_danisman(hesap={"ag": "bakilamadi"}))
+        self.assertEqual(len(s["danisman"]["tur_hesabi"]), 7)
+        self.assertIn("olası hata: buldu", ekran)
+        self.assertIn("dosya silme ya da üzerine yazma: baktı, bulmadı · dosya_silme için bakıldı", ekran)
+        self.assertIn("ağa veri gönderme: BAKAMADI", ekran)
+        self.assertIn("kanıt değildir", ekran)
+        self.assertIn(s["danisman_metni"], ekran)            # komut satırı ve MCP aynı metni gösterir
+
+    def test_invalid_accounts_are_rejected(self):
+        dogrula = hizmet._danisman_dogrulayici(planlar.duzenle(_olcutlu_plan()))
+        olcut = [("B1", "karsilaniyor"), ("B2", "anlasilamadi")]
+        iyi = json.loads(_danisman(olcutler=olcut))
+        self.assertIsNone(dogrula(iyi))
+        kotuler = {
+            "eksik tür": json.loads(_danisman(hesap={"ag": None}, olcutler=olcut)),
+            "çelişki": json.loads(_danisman(hesap={"hata": "bulunmadi"}, olcutler=olcut)),
+            "yinelenen tür": {**iyi, "tur_hesabi": iyi["tur_hesabi"] + iyi["tur_hesabi"][:1]},
+            "boş not": {**iyi, "tur_hesabi": [{**k, "not": " "} for k in iyi["tur_hesabi"]]},
+            "eksik ölçüt": json.loads(_danisman(olcutler=olcut[:1])),
+            "bilinmeyen bölüm": json.loads(_danisman(olcutler=olcut + [("B9", "karsilaniyor")])),
+        }
+        for ad, veri in kotuler.items():
+            with self.subTest(ad=ad):
+                self.assertTrue(dogrula(veri))
+
+    def test_invalid_account_goes_through_the_usual_retry_then_is_reported(self):
+        eksik = _danisman(hesap={"ag": None})
+        s, ekran = self._sonuc(eksik)                         # iki deneme de eksik
+        self.assertIn("tur_hesabi", s["danisman"]["hata"])
+        self.assertIn("Danışman notu alınamadı", ekran)
+
+    def test_prompt_names_the_criteria_and_old_plans_have_none(self):
+        v = {"baslik": "T", "aciklama": ""}
+        yeni = istemler.danisman(v, planlar.duzenle(_olcutlu_plan()), {}, "yama")
+        self.assertIn("topla(1, 2) 3 döndürür", yeni)
+        self.assertIn("B1, B2", yeni)
+        eski_plan = planlar.duzenle(_plan())
+        for b in eski_plan["bolumler"]:
+            del b["olcut"]                                    # 0.1.5 ile kaydedilmiş plan
+        self.assertIn("olcutler boş liste", istemler.danisman(v, eski_plan, {}, "yama"))
+
+    def test_result_saved_by_an_older_version_still_shows(self):
+        s, _ekran = self._sonuc(DANISMAN)
+        ad = s["ad"]
+        d = gorev.klasor(self.cfg, ad)
+        v = gorev.oku(d)
+        v["sonuc"]["danisman"] = {"riskler": [], "ozet": "eski"}
+        gorev.yaz(d, v)
+        metin = hizmet.sonuc(self.cfg, ad)["danisman_metni"]
+        self.assertIn("eski", metin)
+        self.assertNotIn("neye baktı", metin)
+
+
+class TestBitisOlcutu(_Taban):
+    def test_criterion_reaches_the_approval_screen_the_worker_and_the_advisor(self):
+        self.yanitlar["danisman"] = [_danisman(olcutler=[("B1", "karsilaniyor"), ("B2", "karsilanmiyor")])]
+        istemler_, asil = [], c.call_with_retry
+        ad = self.gorev_ac(_olcutlu_plan())
+        with self.assertRaises(c.HizmetHatasi) as e:
+            hizmet.plan_onayla(self.cfg, ad, None)
+        self.assertIn("bu olunca bitti: topla(1, 2) 3 döndürür", e.exception.ek["ekran"])
+        self.assertIn("planı düzeltip yeniden verin", e.exception.ek["ekran"])
+        hizmet.plan_onayla(self.cfg, ad, e.exception.ek["iz"])
+        with mock.patch.object(c, "call_with_retry", side_effect=lambda a, m, *x, **k: (istemler_.append(m),
+                                                                                        asil(a, m, *x, **k))[1]):
+            self.assertEqual(self.calistir(ad), 0)
+        self.assertIn("bitti sayılır: topla(1, 2) 3 döndürür", istemler_[0])
+        self.assertNotIn("ISIM değeri", istemler_[0])         # işçi yalnız kendi bölümünün ölçütünü alır
+        self.assertIn("Bu olunca bitti: ISIM değeri 'bb'", istemler_[2])
+        metin = hizmet.sonuc(self.cfg, ad)["danisman_metni"]
+        self.assertIn("B1 · topla(1, 2) 3 döndürür: karşılanmış görünüyor", metin)
+        self.assertIn("B2 · ISIM değeri 'bb': KARŞILANMAMIŞ görünüyor", metin)
+
+    def test_changing_the_criterion_voids_the_approval_screen(self):
+        ad = self.gorev_ac(_olcutlu_plan())
+        with self.assertRaises(c.HizmetHatasi) as e:
+            hizmet.plan_onayla(self.cfg, ad, None)
+        p = _olcutlu_plan()
+        p["bolumler"][0]["olcut"] = "topla(2, 2) 4 döndürür"
+        hizmet.plan_kaydet(self.cfg, ad, p)
+        with self.assertRaises(c.HizmetHatasi) as e2:
+            hizmet.plan_onayla(self.cfg, ad, e.exception.ek["iz"])
+        self.assertIn("topla(2, 2) 4 döndürür", e2.exception.ek["ekran"])
+
+    def test_plan_without_criterion_loads_with_a_warning_and_old_saved_plan_runs(self):
+        p = planlar.duzenle(_plan())
+        d = planlar.denetle(p, self.kok, self.cfg)
+        self.assertEqual(d["hatalar"], [])
+        self.assertTrue(any("Bitiş ölçütü yok (B1, B2)" in u for u in d["uyarilar"]))
+        ad = self.gorev_ac()
+        klasor = gorev.klasor(self.cfg, ad)
+        v = gorev.oku(klasor)
+        for b in v["plan"]["bolumler"]:
+            del b["olcut"]                                    # 0.1.5'in kaydettiği plan: alan hiç yok
+        v["plan_ozeti"] = planlar.ozet(v["plan"])
+        for k in ("gorunmez",):
+            v["denetim"].pop(k)
+        gorev.yaz(klasor, v)
+        self.onayli(lambda iz: hizmet.plan_onayla(self.cfg, ad, iz))
+        self.assertEqual(self.calistir(ad), 0)
+        self.assertEqual(hizmet.durum(self.cfg, ad)["asama"], "sonuc_hazir")
+
+    def test_too_long_criterion_is_an_error(self):
+        p = _olcutlu_plan()
+        p["bolumler"][0]["olcut"] = "x" * 501
+        with self.assertRaises(planlar.PlanHatasi):
+            planlar.duzenle(p)
+
+
+class TestGorunmezKarakter(_Taban):
+    """Modele giden görev metni, dosyalar, plan ve not: görünmez karakter varsa onay ekranında söylenir."""
+
+    def _ekran(self, islem) -> str:
+        with self.assertRaises(c.HizmetHatasi) as e:
+            islem(None)
+        return e.exception.ek["ekran"]
+
+    def test_files_and_task_text_are_reported_before_approval(self):
+        (self.kok / "src" / "a.py").write_text("def topla(x, y):\n    return x - y  # \u202egizli\u202c\n", encoding="utf-8")
+        v = hizmet.yeni(self.cfg, "g", "Baş\u200blık", "açıklama", str(self.kok), ["src/a.py"])
+        ekran = self._ekran(lambda iz: hizmet.bol_hazirla(self.cfg, v["ad"], {"arac": "sahte"}, iz))
+        self.assertIn("GÖRÜNMEZ KARAKTER", ekran)
+        self.assertIn("src/a.py: 2 görünmez karakter", ekran)
+        self.assertIn("(U+202E) · satır 2", ekran)
+        self.assertIn("görev tanımı: 1 görünmez karakter", ekran)
+        hizmet.plan_kaydet(self.cfg, v["ad"], _plan())
+        ekran = self._ekran(lambda iz: hizmet.plan_onayla(self.cfg, v["ad"], iz))
+        self.assertIn("src/a.py: 2 görünmez karakter", ekran)
+        self.assertIn("olduğu gibi gönderilir", ekran)
+
+    def test_consent_covers_only_the_warned_content(self):
+        ad = self.gorev_ac()
+        with self.assertRaises(c.HizmetHatasi) as e:
+            hizmet.plan_onayla(self.cfg, ad, None)
+        self.assertNotIn("GÖRÜNMEZ", e.exception.ek["ekran"])
+        (self.kok / "src" / "a.py").write_text("x = 1\u200b\n", encoding="utf-8")
+        with self.assertRaises(c.HizmetHatasi) as e2:
+            hizmet.plan_onayla(self.cfg, ad, e.exception.ek["iz"])
+        self.assertIn("GÖRÜNMEZ", e2.exception.ek["ekran"])
+
+    def test_revision_note_is_checked_even_with_the_data_guard_off(self):
+        self.cfg["data_guard"] = {"enabled": False}
+        ad = self.gorev_ac()
+        self.onayli(lambda iz: hizmet.plan_onayla(self.cfg, ad, iz))
+        self.calistir(ad)
+        ekran = self._ekran(lambda iz: hizmet.duzelt_hazirla(self.cfg, ad, "B1", "böyle\U000e0041 yap", iz))
+        self.assertIn("gizli etiket karakteri", ekran)
+
+
+class TestIlkIzlenim(_Taban):
+    def test_line_appears_only_after_the_patch_is_applied(self):
+        ad = self.gorev_ac()
+        v = self.onayli(lambda iz: hizmet.plan_onayla(self.cfg, ad, iz))
+        self.assertNotIn("ilk_izlenim", v)
+        self.calistir(ad)
+        v = self.onayli(lambda iz: hizmet.uygula(self.cfg, ad, iz))
+        self.assertIn("template=ilk-izlenim.yml", v["ilk_izlenim"])
+        self.assertIn("GitHub hesabı gerekir", v["ilk_izlenim"])
+        self.assertNotIn("ilk_izlenim", hizmet.durum(self.cfg, ad))
 
 
 class TestYama(unittest.TestCase):
