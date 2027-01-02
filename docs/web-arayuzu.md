@@ -44,8 +44,8 @@
   doldurun, ölçütü seçin. Word belgesi bu bilgisayardaki panelde Markdown'a çevrilip metin kutusuna yazılır; resimler,
   dipnotlar, yorumlar ve üstbilgi alınmaz, bu yüzden devam etmeden önce metne göz atın. En büyük belge 8 MB'tır
   (VS Code sekmesinde yaklaşık 3 MB).
-  Ölçüt listesinde `genel` seçili gelir; makale ve tez bölümü için `akademik`, rehber ve README için `teknik-rehber`
-  vardır. İkinci adımda yalnızca bu çalışmanın ayarlarını seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara
+  Ölçüt listesinde `genel` seçili gelir; makale ve tez bölümü için `akademik`, rehber ve README için `teknik-rehber`,
+  gönderi ve blog yazısının robot yazmış gibi durup durmadığına bakmak için `robot-izi` vardır. İkinci adımda yalnızca bu çalışmanın ayarlarını seçersiniz. Metin ilk kez gönderilmeden önce hangi sağlayıcılara
   gideceği gösterilir; onaydan sonra metni ya da ayarları değiştirirseniz onay yeniden sorulur.
   Metinde ekranda görünmeyen karakterler varsa bu da sorulur: kaç tane, hangileri, hangi satırlarda
   ([ayrıntı](veri-uyarisi.md#görünmez-karakterler)).

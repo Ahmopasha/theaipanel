@@ -349,6 +349,11 @@ ile başka bir ayar dosyası kullanabilir.
   | `genel` | her tür açıklayıcı metin |
   | `akademik` | makale, bildiri, tez bölümü: sav ve kanıt, yöntem, kaynaklar, sınırlılıklar |
   | `teknik-rehber` | kurulum ve kullanım rehberi, README, adım adım anlatım: adımlar, ön koşullar, beklenen sonuç, geri dönüş |
+  | `robot-izi` | gönderi, blog yazısı, duyuru, önsöz: metin robot yazmış gibi mi duruyor? |
+
+  `robot-izi` anlatıma bakar, doğruluk denetimi yapmaz; bilgisi önemli bir metni önce `genel` ile inceletin. Metni
+  kimin yazdığını söylemez, yapay zekâ dedektörü değildir. Görev tanımına kendi yazdığınız bir iki paragrafı örnek diye
+  koyarsanız hakemler sesinizi ona göre tanır. Bu ölçütün ne kadar işe yaradığı henüz ölçülmedi.
 
   Kendi ölçütlerinizi `~/.config/theaipanel/olcutler/<ad>.md` olarak ekleyebilirsiniz; aynı adı taşıyan dosyanız
   paketteki ölçütün yerine geçer.

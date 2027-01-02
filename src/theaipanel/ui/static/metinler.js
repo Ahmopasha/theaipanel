@@ -297,6 +297,7 @@ export const T = {
     olcut_genel: "genel — her tür metin",
     olcut_akademik: "akademik — makale, tez bölümü",
     olcut_teknik_rehber: "teknik-rehber — rehber, README, anlatım",
+    olcut_robot_izi: "robot-izi — robot yazmış gibi mi?",
     baslat: "Oluşturunca ilk turu başlat",
     ilk_tur: "İlk tur",
     ilk_turu_baslat: "1. turu başlat",

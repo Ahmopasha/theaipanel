@@ -437,11 +437,11 @@ class TestUiIstemci(unittest.TestCase):
 
     def test_olcut_secici_genel_secili_gelir_ve_paket_olcutlerini_aciklar(self):
         self.javascript_calistir("""
-          const olcut = olcutSecici(["akademik", "genel", "kurum", "teknik-rehber"]);
+          const olcut = olcutSecici(["akademik", "genel", "kurum", "robot-izi", "teknik-rehber"]);
           assert.equal(olcut.value, "genel");
-          assert.deepEqual(olcut.children.map((s) => s.value), ["akademik", "genel", "kurum", "teknik-rehber"]);
+          assert.deepEqual(olcut.children.map((s) => s.value), ["akademik", "genel", "kurum", "robot-izi", "teknik-rehber"]);
           assert.deepEqual(olcut.children.map((s) => s.textContent), [yazi("olcut_akademik"), yazi("olcut_genel"),
-            "kurum", yazi("olcut_teknik_rehber")]);
+            "kurum", yazi("olcut_robot_izi"), yazi("olcut_teknik_rehber")]);
         """)
 
     def test_kendi_maddesinin_yeri_metinden_secilir_ve_taslaga_yazilir(self):

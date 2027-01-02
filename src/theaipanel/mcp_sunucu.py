@@ -1061,8 +1061,9 @@ ARACLAR = [
           "user to confirm sending the text to the providers.",
           {**_IS, "rubric": {"type": "string", "description":
                                                    "rubric name from panel_status: general (default, any text), akademik (article, thesis "
-                                                   "chapter), teknik-rehber (guide, README, how-to) or the user's own. Use another rubric "
-                                                   "than general only if the user chose it"}}, ["work", "rubric"]),
+                                                   "chapter), teknik-rehber (guide, README, how-to), robot-izi (post, blog, announcement: "
+                                                   "does it read as if a robot wrote it?) or the user's own. Use another rubric than "
+                                                   "general only if the user chose it"}}, ["work", "rubric"]),
     _arac("panel_decide", "Propose gate decisions from what the user told you. The panel shows them to the user as a "
           "form; what the user picks there is saved, not your proposal. Do not call it before asking the user.",
           {**_IS, "plan": {"type": "array", "items": {**_MADDE, "properties": {

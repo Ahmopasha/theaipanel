@@ -86,8 +86,9 @@ Kimi desktop app.
    (what an excellent result looks like), failure criteria, delivery (where the text goes, in what format) and an
    optional word limit. Write their answers into `brief.md`; do not invent them.
 4. **Rubric:** `general` (or `genel`) fits most texts and is the default. For an article or thesis chapter you may
-   suggest `akademik`; for a guide, README or how-to, `teknik-rehber`. Say what it is for and let the user choose:
-   never switch the rubric on your own. The user may also name their own rubric.
+   suggest `akademik`; for a guide, README or how-to, `teknik-rehber`; for a post, blog article or announcement that
+   should not sound machine-written, `robot-izi` (it looks at the wording, not the facts). Say what it is for and let
+   the user choose: never switch the rubric on your own. The user may also name their own rubric.
 5. **Round 1:** `theaipanel review <work> --rubric <rubric> --gate manual`. It stops at the decision gate.
 6. **Gate:** read `tur-NN/editor.md` (findings and the editor's plan) and `tur-NN/decisions.yaml` (the instructions are
    in its header comments). Summarise for the user, item by item, named as in the rule above (`P-01 · I-003`,

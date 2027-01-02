@@ -70,7 +70,7 @@ Sonra kendi metninizle:
 ```bash
 theaipanel new rapor --text taslak.md      # Word belgesi de olur: --text taslak.docx (Markdown'a çevrilir)
 # brief.md'yi doldurun: amaç, okur, kalite çıtası, başarısızlık ölçütleri, teslim, isteğe bağlı uzunluk sınırı
-theaipanel review rapor --rubric genel     # makale için akademik, rehber ya da README için teknik-rehber
+theaipanel review rapor --rubric genel     # makale: akademik · rehber, README: teknik-rehber · gönderi, blog: robot-izi
 ```
 
 ### Görev tanımını iyi yazmak

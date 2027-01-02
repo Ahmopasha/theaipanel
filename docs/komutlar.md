@@ -232,8 +232,8 @@ seçenekler:
   -h, --help            bu yardımı gösterir
   --brief dosya         yalnızca bir metin dosyası verdiyseniz: görev tanımı dosyası
   --rubric ölçüt        değerlendirme ölçütünün adı: genel (her tür metin), akademik (makale, tez bölümü),
-                        teknik-rehber (rehber, README) ya da kendi ölçütünüz
-                        (~/.config/theaipanel/olcutler/)
+                        teknik-rehber (rehber, README), robot-izi (gönderi, blog yazısı: robot yazmış gibi
+                        mi?) ya da kendi ölçütünüz (~/.config/theaipanel/olcutler/)
   --max-rounds sayı     en çok kaç tur yapılacağı. Verilmezse: ayar dosyası
   --gate {manual,auto}  karar adımı: manual (siz karar verirsiniz) ya da auto (otomatik). Verilmezse: ayar
                         dosyası

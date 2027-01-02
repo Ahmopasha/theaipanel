@@ -276,7 +276,8 @@ def _ayristirici() -> argparse.ArgumentParser:
     p.add_argument("--brief", metavar="dosya", help="yalnızca bir metin dosyası verdiyseniz: görev tanımı dosyası")
     p.add_argument("--rubric", dest="rubric", required=True, metavar="ölçüt",
                    help="değerlendirme ölçütünün adı: genel (her tür metin), akademik (makale, tez bölümü), teknik-rehber "
-                        "(rehber, README) ya da kendi ölçütünüz (~/.config/theaipanel/olcutler/)")
+                        "(rehber, README), robot-izi (gönderi, blog yazısı: robot yazmış gibi mi?) ya da kendi ölçütünüz "
+                        "(~/.config/theaipanel/olcutler/)")
     p.add_argument("--max-rounds", type=int, metavar="sayı", help="en çok kaç tur yapılacağı. Verilmezse: ayar dosyası")
     p.add_argument("--gate", choices=["manual", "auto"],
                    help="karar adımı: manual (siz karar verirsiniz) ya da auto (otomatik). Verilmezse: ayar dosyası")

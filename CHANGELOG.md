@@ -21,6 +21,12 @@ Yayından önce gerçek uygulamayı bozmaya çalışan denemelerin bulduğu hata
 - Web arayüzünün sınırını (2 MB) aşan metinde ileti sınırı ve uzun metnin nasıl açılacağını söyler.
 
 ### Eklendi
+- **Yeni ölçüt `robot-izi`:** gönderi, blog yazısı ve duyuru gibi metinlerde "robot yazmış gibi mi duruyor?" sorusuna
+  bakar: süslü kuruluşlar, şişirme, çeviri kokusu, tekdüze ritim, sohbet kalıntısı. Metni kimin yazdığını söylemez;
+  yazarın sesini ve metindeki bilgileri korur. Varsayılan yine `genel`. Ne kadar işe yaradığı henüz ölçülmedi. Fikir
+  [blader/humanizer](https://github.com/blader/humanizer) deposundan; metin ondan alınmadı, Türkçe için yazıldı.
+- **Ölçümün kayıtları panelde açılır:** `python scripts/kiyas_ac.py klima`, eksik bilgi ölçümündeki gerçek raporları ve
+  editör planını karar adımında gösterir. Model çağırmaz, ayarlarınıza ve çalışmalarınıza dokunmaz.
 - **Doldurulmamış görev tanımı uyarısı:** görev tanımı şablonun aynısıysa gönderimden önce söylenir (web, terminal, ajan
   araçları). Göndermeyi engellemez.
 

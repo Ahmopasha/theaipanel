@@ -338,7 +338,8 @@ def rubric_dirs() -> list[pathlib.Path]:
 
 
 # Paket ölçütlerinin İngilizce adları: aynı ölçütün Türkçesine gider.
-RUBRIC_ALIASES = {"general": "genel", "academic": "akademik", "technical-guide": "teknik-rehber"}
+RUBRIC_ALIASES = {"general": "genel", "academic": "akademik", "technical-guide": "teknik-rehber",
+                  "natural-voice": "robot-izi"}
 
 
 def find_rubric(name: str) -> pathlib.Path | None:

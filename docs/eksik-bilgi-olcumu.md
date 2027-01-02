@@ -198,6 +198,13 @@ için (model çağrılmaz):
 python kiyas/eksik/sonuc.py
 ```
 
+Raporların ve editör planının panelin karar adımında nasıl göründüğüne bakmak için (model çağrılmaz; `klima` yerine
+öteki metinlerin adı da yazılabilir):
+
+```bash
+python scripts/kiyas_ac.py klima
+```
+
 Ölçümü kendi aboneliklerinizle yinelemek kullanım hakkı harcar; önce kaç çağrı yapılacağını gösterir, `--evet` demeden
 başlamaz:
 

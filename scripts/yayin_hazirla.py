@@ -148,6 +148,7 @@ def wheel_denetle(kok: pathlib.Path) -> list[str]:
     gerekli = [*statik, "theaipanel/veri/varsayilanlar.yaml", "theaipanel/veri/istemler/reviewer.md",
                "theaipanel/veri/semalar/review.json", "theaipanel/veri/olcutler/genel.md",
                "theaipanel/veri/olcutler/akademik.md", "theaipanel/veri/olcutler/teknik-rehber.md",
+               "theaipanel/veri/olcutler/robot-izi.md",
                "theaipanel/veri/sablonlar/brief.md", "theaipanel/veri/ornekler/vitrin/metin.md",
                "theaipanel/veri/ornekler/config-sahte.yaml", "theaipanel/veri/dogrulanmis-surumler.json",
                "theaipanel/veri/onerilen-modeller.yaml", "theaipanel/veri/ornekler/vitrin/cevap-anahtari.md"]

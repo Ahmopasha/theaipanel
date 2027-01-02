@@ -11,7 +11,7 @@ from theaipanel import cli, config
 from tests.test_ui_sunucu import SunucuTabani
 
 KOK = pathlib.Path(__file__).resolve().parents[1]
-PAKET = ("akademik", "genel", "teknik-rehber")
+PAKET = ("akademik", "genel", "robot-izi", "teknik-rehber")
 
 
 class Olcutler(unittest.TestCase):
@@ -29,9 +29,21 @@ class Olcutler(unittest.TestCase):
                 self.assertIn("kapsam dışı saydığı şeyleri eksik sayma", metin)
 
     def test_english_names_lead_to_the_same_files(self):
-        for ad, hedef in (("general", "genel"), ("academic", "akademik"), ("technical-guide", "teknik-rehber")):
+        for ad, hedef in (("general", "genel"), ("academic", "akademik"), ("technical-guide", "teknik-rehber"),
+                          ("natural-voice", "robot-izi")):
             self.assertEqual(config.find_rubric(ad), config.find_rubric(hedef))
             self.assertNotIn(ad, config.shown_rubric_names())
+
+    def test_robot_izi_judges_the_wording_and_never_who_wrote_it(self):
+        metin = " ".join((config.RUBRICS_DIR / "robot-izi.md").read_text(encoding="utf-8").split())
+        for kural in ("Metni kimin ya da neyin yazdığına karar verme",         # yapay zekâ dedektörü değildir
+                      "Somut ayrıntı eksikse uydurma",
+                      "Anlamı, sayıları, adları, kesinlik derecesini",
+                      "Yazarın kendi sesini koru",
+                      "tek bir iz tek başına bulgu değildir"):
+            self.assertIn(kural, metin)
+        kilavuz = (KOK / "docs" / "kilavuz.md").read_text(encoding="utf-8")
+        self.assertIn("yapay zekâ dedektörü değildir", kilavuz)
 
     def test_users_own_rubric_with_the_same_name_wins(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -46,12 +58,13 @@ class Olcutler(unittest.TestCase):
             metin = " ".join((KOK / yol).read_text(encoding="utf-8").split())
             self.assertIn("`akademik`", metin)
             self.assertIn("`teknik-rehber`", metin)
+            self.assertIn("`robot-izi`", metin)
             self.assertIn("never switch the rubric on your own", metin)
 
 
 class Secim(SunucuTabani):
     def test_every_surface_offers_them_and_the_chosen_one_is_recorded(self):
-        self.assertEqual(self.istek("GET", "/api/olcutler")[1]["olcutler"][:3], list(PAKET))
+        self.assertEqual(self.istek("GET", "/api/olcutler")[1]["olcutler"][:len(PAKET)], list(PAKET))
         ad = self.istek("POST", "/api/calismalar", {"ad": "tez", "metin": "Çay.\n", "brief": "# B\n"})[1]["ad"]
         cikti = io.StringIO()
         with contextlib.redirect_stdout(cikti):

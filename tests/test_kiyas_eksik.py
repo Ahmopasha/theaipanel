@@ -1,7 +1,10 @@
 """Eksik bilgi kıyası (kiyas/eksik): örnekler kaynağıyla aynı, anahtar eksiksiz, tablolar doğru hesaplanıyor. Model çağrılmaz."""
 import importlib.util
 import json
+import os
 import pathlib
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -70,6 +73,25 @@ class TestKiyasEksik(unittest.TestCase):
         metin = sayfa.read_text(encoding="utf-8")
         self.assertEqual(metin.count("<!-- tablo:"), len(sonuc.tablolar(c)))
         self.assertEqual(sonuc.belgeye_yaz(sayfa, c), metin)
+
+    def test_recorded_answers_open_at_the_decision_step_without_any_model(self):
+        """scripts/kiyas_ac.py: gerçek raporlar ve plan, panelin kendi koduyla karar adımına gelir; araç aranmaz."""
+        kok = KOK.parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            kod = ("import importlib.util, json, pathlib, sys\n"
+                   "s = importlib.util.spec_from_file_location('kiyas_ac', sys.argv[1]); m = importlib.util.module_from_spec(s)\n"
+                   "s.loader.exec_module(m); c, _ = m.calismayi_kur('klima', 'claude', pathlib.Path(sys.argv[2])); print(c)")
+            ortam = {**os.environ, "PATH": "/nonexistent", "PYTHONPATH": str(kok / "src"),
+                     "THEAIPANEL_HOME": str(pathlib.Path(tmp) / "ayarlar")}
+            sonuc = subprocess.run([sys.executable, "-c", kod, str(kok / "scripts" / "kiyas_ac.py"), tmp], env=ortam,
+                                   capture_output=True, text=True, timeout=60)
+            self.assertEqual(sonuc.returncode, 0, sonuc.stderr)
+            tur = pathlib.Path(sonuc.stdout.strip().splitlines()[-1]) / "tur-01"
+            kararlar = yaml.safe_load((tur / "decisions.yaml").read_text(encoding="utf-8"))
+            self.assertIn("I-003", [m["ledger_id"] for m in kararlar["plan"]])
+            esleme = json.loads((tur / "mapping.json").read_text(encoding="utf-8"))
+            self.assertEqual({h: k["adapter"] for h, k in esleme.items()}, {"A": "agy", "B": "claude", "C": "codex"})
+            self.assertTrue((tur / "editor.md").exists())
 
 
 if __name__ == "__main__":
