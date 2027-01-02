@@ -9,6 +9,7 @@ Güvenlik (ekip/gorevler/012-013-web-arayuzu.md, "Ek" bölümü dahil):
 """
 from __future__ import annotations
 
+import contextlib
 import hmac
 import http.server
 import json
@@ -29,6 +30,7 @@ from . import api
 
 STATIK = pathlib.Path(__file__).resolve().parent / "static"
 BELIRTEC_BASLIGI = "X-Theaipanel-Belirtec"
+ATILACAK_GOVDE = 64 * 1024 * 1024      # sınırı aşan istekte en çok bu kadarı okunup atılır
 GUVENLIK_BASLIKLARI = {
     "Content-Security-Policy": ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
                                 "font-src 'self'; "
@@ -140,7 +142,20 @@ class Isleyici(http.server.BaseHTTPRequestHandler):
         if uzunluk < 0:
             raise api.ApiHatasi(400, _("geçersiz uzunluk", "invalid length"))
         if uzunluk > (sinir or api.MAX_GOVDE):
-            raise api.ApiHatasi(413, _("istek çok büyük", "request too large"))
+            # Gövde okunup atılır: okunmadan yanıt verilirse bağlantı kopar ve tarayıcı bu iletiyi göremez.
+            # Gövdeyi göndermeyen istemci beklenmez.
+            kalan = min(uzunluk, ATILACAK_GOVDE)
+            self.close_connection = True
+            self.connection.settimeout(2)
+            with contextlib.suppress(OSError):
+                while kalan > 0 and (parca := self.rfile.read(min(kalan, 1024 * 1024))):
+                    kalan -= len(parca)
+            mb = (sinir or api.MAX_GOVDE) // (1024 * 1024)
+            raise api.ApiHatasi(413, _(
+                f"Gönderilen içerik çok büyük: web arayüzü en çok {mb} MB kabul eder. Daha uzun bir metni terminalde "
+                f"açabilirsiniz: theaipanel new <ad> --text <dosya>",
+                f"The content is too large: the web interface accepts at most {mb} MB. You can open a longer text in "
+                f"the terminal: theaipanel new <name> --text <file>"))
         if uzunluk == 0:
             return {}
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):

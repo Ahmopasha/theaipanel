@@ -675,6 +675,25 @@ class TestUiIstemci(unittest.TestCase):
           }
         """)
 
+    def test_yarida_kalan_turda_devam_dugmesi_var(self):
+        self.javascript_calistir("""
+          globalThis.requestAnimationFrame = () => {};
+          let gonderilen;
+          const calisma = {ad: "ornek", durum: "yarim", mesaj: "Tur 1 yarıda kaldı", islem_izi: {durum: "yarim"}};
+          globalThis.fetch = async (url, {method, body}) => {
+            if (method === "POST") {
+              gonderilen = [url, JSON.parse(body)];
+              return {ok: false, status: 500, json: async () => ({hata: "x"})};
+            }
+            return {ok: true, json: async () => calisma};
+          };
+          const sayfa = await calismaSayfasi("ornek", new AbortController().signal);
+          assert.equal(dugumBul(sayfa, (d) => d.className === "rozet durum-yarim").textContent, "Yarıda kaldı");
+          const tus = dugumBul(sayfa, (d) => d.tur === "button" && d.textContent === yazi("devam_et"));
+          await tus.tetikle("click");
+          assert.deepEqual(gonderilen, ["/api/calisma/ornek/devam", {beklenen_iz: {durum: "yarim"}}]);
+        """)
+
     def test_nasil_sayfasi_paralel_adimlar_ve_tek_birincil_eylem_gosterir(self):
         self.javascript_calistir("""
           for (const etkinDil of ["tr"]) {

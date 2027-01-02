@@ -10,7 +10,7 @@ import yaml
 from ..dil import _
 
 DURUMLAR = ("hazirlik", "kapida", "hakem_eksik", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor", "kisaltma",
-            "son_denetim", "son_kabul", "bitti", "calisiyor", "bilinmiyor")
+            "son_denetim", "son_kabul", "bitti", "calisiyor", "yarim", "bilinmiyor")
 # Çalışmanın aşaması (asama.Asama) → arayüzdeki durum adı. Bitiş kısaltması arayüzde kısaltmayla aynı adımdır.
 _ARAYUZ_ADI = {"bitis_kisaltmasi": "kisaltma"}
 
@@ -91,7 +91,33 @@ def durum(run_dir: pathlib.Path, is_calisiyor: bool = False) -> str:
     rd = run_dir / f"tur-{n:02d}"
     if n and (rd / "editor.json").is_file() and (rd / "decisions.yaml").is_file() and not (rd / "revision.md").exists():
         return "kapida"
-    return "bilinmiyor"
+    return "yarim" if etkin_tur(run_dir) else "bilinmiyor"
+
+
+def etkin_tur(run_dir: pathlib.Path) -> int:
+    """Taslağı yazılmış en son tur (loop.latest_round ile aynı kural); yoksa 0. Devam edince iş bu turdan sürer."""
+    n = son_tur(run_dir)
+    while n > 0 and not any((run_dir / f"tur-{n:02d}").glob("draft.*")):
+        n -= 1
+    return n
+
+
+def _yarim_mesaji(run_dir: pathlib.Path) -> str:
+    """Tur bitmeden durmuş (program ya da bilgisayar kapandı, Ctrl+C, editör yanıt vermedi): nerede kaldığı."""
+    n = etkin_tur(run_dir)
+    rd = run_dir / f"tur-{n:02d}"
+    if not (rd / "mapping.json").exists():
+        nerede = _("hakemlerin incelemesi bitmedi", "the reviewers did not finish")
+    elif not (rd / "editor.json").exists():
+        nerede = _("editör raporunu tamamlamadı", "the editor did not finish its report")
+    elif not (rd / "decisions.yaml").exists():
+        nerede = _("karar adımı hazırlanamadı", "the decision step was not prepared")
+    else:
+        nerede = _("kararlarınız metne uygulanırken durdu", "it stopped while applying your decisions")
+    return _(f"Tur {n} yarıda kaldı: {nerede}. Devam ederseniz kaldığı yerden sürer; yanıtı gelmiş hakemler yeniden "
+             f"çağrılmaz.",
+             f"Round {n} was interrupted: {nerede}. If you continue, it resumes where it stopped; reviewers that "
+             f"already answered are not called again.")
 
 
 _BITIS_NEDENI = {
@@ -153,6 +179,8 @@ def _hakem_eksik_mesaji(meta: dict) -> str:
 
 def mesaj(d: str, run_dir: pathlib.Path) -> str:
     n = son_tur(run_dir)
+    if d == "yarim":
+        return _yarim_mesaji(run_dir)
     if d in ("son_kabul", "hakem_eksik"):
         meta = _json(run_dir / "run.json", {}) or {}
         return _son_kabul_mesaji(meta) if d == "son_kabul" else _hakem_eksik_mesaji(meta)
@@ -174,8 +202,10 @@ def mesaj(d: str, run_dir: pathlib.Path) -> str:
                          "it; no new review round starts."),
         "bitti": _("Çalışma bitti. Son metin hazır.", "The work is finished. The final text is ready."),
         "calisiyor": _("Arka planda çalışıyor...", "Running in the background..."),
-        "bilinmiyor": _("Durum belirlenemedi; komut satırından `theaipanel status` ile bakın.",
-                        "The state could not be determined; check with `theaipanel status`."),
+        "bilinmiyor": _("Çalışmanın tur dosyaları bulunamadı; panel bu çalışmayı sürdüremez. Metninizle yeni bir "
+                        "çalışma açın.",
+                        "The work's round files are missing, so the panel cannot continue it. Start a new work with "
+                        "your text."),
     }
     return metinler[d]
 

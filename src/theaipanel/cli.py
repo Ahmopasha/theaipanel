@@ -18,6 +18,7 @@ from .setup import run_setup
 
 # İngilizce eşanlamlılar: alt komutlar ve ön ayar adları.
 # Komut ve seçenek adları İngilizcedir. Eski Türkçe adlar gizli takma ad olarak çalışmaya devam eder (yardımda görünmez).
+KESILDI = 130            # Ctrl+C ile durdurulan komutun çıkış kodu (kabukların kullandığı değer)
 COMMAND_ALIASES = {"verify": "dogrula", "adapters": "adaptorler", "beceri": "skill", "integrate": "entegre"}
 # İngilizce ad → koddaki iç ad
 ESKI_KOMUTLAR = {"dogrula": "verify", "adaptorler": "adapters", "beceri": "skill", "entegre": "integrate"}
@@ -179,6 +180,20 @@ def tam_yardim(parser: argparse.ArgumentParser) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Giriş noktası: Ctrl+C ve yanıtlanamayan soru hata dökümü değil, kısa bir iletiyle biter."""
+    try:
+        return _calistir(argv)
+    except KeyboardInterrupt:
+        print("\n" + _("Durduruldu.", "Stopped."))
+        return KESILDI
+    except EOFError:
+        print("\n" + _("Soru yanıtlanamadı (girdi kapalı); komut durdu. Komutu bir terminalde çalıştırın.",
+                       "The question could not be answered (input is closed), so the command stopped. Run it in a "
+                       "terminal."))
+        return 3
+
+
+def _calistir(argv: list[str] | None) -> int:
     _choose_language(argv)
     parser = _ayristirici()
     argv = _config_one_al(_eski_adlari_cevir(list(sys.argv[1:] if argv is None else argv)))
@@ -672,6 +687,22 @@ def _kilitle(args, cfg) -> int:
     except CalismaAyariBozuk as e:
         print(e)
         return 2
+    except KeyboardInterrupt:
+        return _kesildi(args, run_dir)
+
+
+def _kesildi(args, run_dir: pathlib.Path) -> int:
+    """Ctrl+C: ne olduğu ve nasıl sürdürüleceği. Yanıtı gelmiş hakemler ve kararlar diskte kayıtlıdır."""
+    if args.command not in ("review", "continue", "finish"):
+        raise KeyboardInterrupt
+    if (run_dir / "run.json").exists():
+        print("\n" + _(f"Durduruldu. Yanıtı gelmiş hakemler ve kararlarınız kayıtlı. Kaldığı yerden sürdürmek için: "
+                       f"theaipanel continue {run_dir.name}",
+                       f"Stopped. Reviewers that already answered and your decisions are saved. To resume: "
+                       f"theaipanel continue {run_dir.name}"))
+    else:
+        print("\n" + _("Durduruldu; hiçbir şey gönderilmedi.", "Stopped; nothing was sent."))
+    return KESILDI
 
 
 def _komut(args, cfg) -> int:
@@ -1133,8 +1164,10 @@ def cmd_new(args) -> int:
                     f"documents (.docx); save a PDF or an old .doc file as one of these first."))
             return 2
         try:
-            if word_sonucu is None:
-                src.read_text(encoding="utf-8")
+            if word_sonucu is None and not src.read_text(encoding="utf-8").strip():
+                print(_(f"dosya boş: {src.name}. İçinde incelenecek metin yok; çalışma açılmadı.",
+                        f"the file is empty: {src.name}. There is no text to review; no work was created."))
+                return 2
         except (OSError, UnicodeDecodeError):
             print(_(f"dosya UTF-8 düz metin olarak okunamadı: {src.name}",
                     f"the file could not be read as UTF-8 plain text: {src.name}"))
@@ -1336,10 +1369,16 @@ def cmd_review(args, cfg) -> int:
         return {_(f"metin ({draft.name})", f"text ({draft.name})"): draft.read_text(encoding="utf-8"),
                 _(f"görev tanımı ({brief.name})", f"brief ({brief.name})"): brief.read_text(encoding="utf-8"),
                 **user_rubric_text(args.rubric)}
+    if not draft.read_text(encoding="utf-8").strip():
+        print(_(f"metin boş: {_rel(draft)}. Metninizi bu dosyaya yazıp yeniden çalıştırın; hiçbir şey gönderilmedi.",
+                f"the text is empty: {_rel(draft)}. Write your text in this file and run again; nothing was sent."))
+        return 2
+    from .hizmet.calismalar import calisma_baglami, doldurulmamis_brief_notu, ilk_turu_baslat
+    if not_ := doldurulmamis_brief_notu(brief.read_text(encoding="utf-8")):
+        print(not_)
     if not check_inputs(oku(), cfg, assume_yes=args.yes, yeniden_oku=oku):
         print(_("Durduruldu; hiçbir şey gönderilmedi.", "Stopped; nothing was sent."))
         return 3
-    from .hizmet.calismalar import calisma_baglami, ilk_turu_baslat
 
     def baslat(hedef_klasor, cfg) -> int:
         print(_(f"Çalışma: {_rel(hedef_klasor)}", f"Work: {_rel(hedef_klasor)}"))
@@ -1363,6 +1402,8 @@ def cmd_review(args, cfg) -> int:
         print(_(f"Bu çalışma şu an başka bir yerde çalışıyor: {work.name}",
                 f"This work is running elsewhere right now: {work.name}"))
         return 2
+    except KeyboardInterrupt:
+        return _kesildi(args, work)
 
 
 

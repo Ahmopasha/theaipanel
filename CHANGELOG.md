@@ -4,6 +4,26 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/). Sürüm numaraları [Se
 0.12.3.x sürümleri dört sayılıdır: iki dış incelemenin ardından adım adım çıkan bir dizi (PyPI için geçerli sürüm
 numaraları). 0.12.4 ile üç sayılı düzene dönüldü.
 
+## [Yayımlanmadı]
+
+Yayından önce gerçek uygulamayı bozmaya çalışan denemelerin bulduğu hatalar düzeltildi. Ürünün neye hayır dediği
+([PRODUCT.md](PRODUCT.md)) ve neyi kimden koruduğu ([SECURITY.md](SECURITY.md)) yazıldı.
+
+### Düzeltildi
+- **Yarıda kesilen inceleme web arayüzünden sürdürülür.** Hakemler ya da editör çalışırken program ya da bilgisayar
+  kapanırsa sayfa "Durum belirlenemedi" diyordu ve düğme yoktu. Artık "Yarıda kaldı" yazar, nerede kaldığını söyler ve
+  "Devam et" düğmesi çıkar; yanıtı gelmiş hakemler yeniden çağrılmaz. `theaipanel status` da aynı bilgiyi verir.
+- **Ctrl+C süren model çağrılarını da durdurur.** Önceden paralel çalışan hakemler bitene kadar sürüyor, bir kez daha
+  deneniyordu (boşa kullanım hakkı) ve ekrana Python hata dökümü basılıyordu. Artık hemen durur ve nasıl
+  sürdüreceğinizi yazar.
+- **Boş metin** terminalde de reddedilir (`new`, `review`); önceden model çağrıları başlıyordu.
+- Girdisi kapalı bir ortamda sorulan onay sorusu "hayır" sayılır; önceden hata dökümüyle bitiyordu.
+- Web arayüzünün sınırını (2 MB) aşan metinde ileti sınırı ve uzun metnin nasıl açılacağını söyler.
+
+### Eklendi
+- **Doldurulmamış görev tanımı uyarısı:** görev tanımı şablonun aynısıysa gönderimden önce söylenir (web, terminal, ajan
+  araçları). Göndermeyi engellemez.
+
 ## [0.15.0] - 2027-01-01
 
 Metniniz gönderilmeden önce görünmez karakterler için uyarı, iki yeni ölçüt ve kendi maddenizin yerini metinde seçerek

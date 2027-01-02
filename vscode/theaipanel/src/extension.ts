@@ -33,10 +33,11 @@ export const DURUMLAR: Record<string, string> = {
   bitti: "Bitti",
   calisiyor: "Çalışıyor",
   hata: "Hata",
+  yarim: "Yarıda kaldı",
   bilinmiyor: "Bilinmiyor",
 };
 const SIZI_BEKLIYOR = new Set(["kapida", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor", "kisaltma", "son_kabul",
-  "hakem_eksik"]);
+  "hakem_eksik", "yarim"]);
 
 /** Web arayüzünün "Yeni çalışma" taslağını sakladığı anahtar (ui/static/app.js: TASLAK_ONEKI + "yeni"). */
 export const YENI_TASLAK_ANAHTARI = "theaipanel-taslak:yeni";

@@ -14,6 +14,7 @@ import string
 import time
 
 from .adapters import call_with_retry, make_adapter
+from .adapters.base import kesilince_durdur
 from .brief import brief_path, word_limit_for_round
 from .config import find_rubric
 from .dil import _, istem
@@ -402,7 +403,7 @@ def _call_reviewers(rd: pathlib.Path, assigned: dict, prompts: dict, document: s
             label=label + (tags or {}).get(label, ""), fallback=fallback)
 
     mapping = {}
-    with concurrent.futures.ThreadPoolExecutor(len(assigned)) as pool:
+    with concurrent.futures.ThreadPoolExecutor(len(assigned)) as pool, kesilince_durdur():
         # Her hakem kendi bağlam kopyasıyla: kullanım kaydı ve sınırlar (kullanim.py) iş parçacığına geçsin.
         futures = [pool.submit(contextvars.copy_context().run, one, lb) for lb in assigned]
         for fut in concurrent.futures.as_completed(futures):

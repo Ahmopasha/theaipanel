@@ -9,7 +9,8 @@ dist/
 yayin/
 ekip/calisma/
 ekip/kayitlar/
-.claude/
+.claude/*
+!.claude/skills/
 ekip/dis/
 node_modules/
 *.vsix

@@ -628,13 +628,16 @@ def _iz_kosulu(run_dir: pathlib.Path, genel_cfg: dict, beklenen):
 
 
 def karar_dosyasi(run_dir: pathlib.Path) -> pathlib.Path | None:
-    """Devam edince uygulanacak karar dosyası (karar adımı, karar bekleme, yazar bilgisi, kısaltma kararı)."""
+    """Devam edince uygulanacak karar dosyası (karar adımı, karar bekleme, yazar bilgisi, kısaltma kararı,
+    yarıda kalan uygulama)."""
     d = drm.durum(run_dir)
     n = drm.karar_turu(run_dir, d) if d in drm.KARAR_DURUMLARI else None
     if d == "kisaltma":
         from ..asama import Asama, oku
         a, bilgi = oku(rnd.load_run(run_dir))
         n = (bilgi or {}).get("round") if a == Asama.KISALTMA else None
+    if d == "yarim":                      # kararlar uygulanırken kesildiyse devam edince aynı dosya yeniden okunur
+        n = drm.etkin_tur(run_dir)
     yol = run_dir / f"tur-{n:02d}" / "decisions.yaml" if n else None
     return yol if yol is not None and yol.is_file() and not yol.is_symlink() else None
 
@@ -879,7 +882,17 @@ def cagri_tahmini(cfg: dict) -> str:
         return tahmin.metin(cfg, None)
 
 
-def gonderim_onayi(cfg: dict, govde: dict) -> None:
+def doldurulmamis_brief_notu(brief: str) -> str | None:
+    """Görev tanımı paketteki şablonun aynısıysa (boşluk farkı sayılmaz) kullanıcıya gösterilecek uyarı; engellemez."""
+    if brief.split() != brief_sablonu()["brief"].split():
+        return None
+    return _("UYARI: görev tanımı doldurulmamış; şablondaki açıklamalar olduğu gibi gönderilecek. Hakemler metnin "
+             "amacını ve okurunu bilmeden değerlendirir.",
+             "WARNING: the brief is not filled in; the template's instructions will be sent as they are. The reviewers "
+             "will not know the purpose or the reader of the text.")
+
+
+def gonderim_onayi(cfg: dict, govde: dict, brief: str = "") -> None:
     """İlk gönderimden önce açık onay: metin, brief ve ölçüt hangi sağlayıcılara gidecek, kullanıcı görüp onaylar.
     Onay isteğin kendisinde taşınır: web arayüzü onaya sunulan listenin izini (`alici_izi`) gönderir; liste o
     arada değiştiyse (hakem eklendi, silindi, rol değişti) güncel listeyle yeniden sorulur. İç çağrılar ve MCP
@@ -899,6 +912,8 @@ def gonderim_onayi(cfg: dict, govde: dict) -> None:
                   "görev tanımı ve ölçüt artık şu rollere gönderilecek:",
                   f"The roles, the gate mode or the round limit changed after you confirmed.\n{kosul}\nThe text, "
                   "brief and rubric will now be sent to these roles:")
+    if not_ := doldurulmamis_brief_notu(brief):
+        mesaj = f"{not_}\n{mesaj}"
     raise HizmetHatasi(HataTuru.ISLENEMEZ, mesaj, kod="gonderim_onayi", alicilar=alicilar, alicilar_izi=iz,
                        gate=cfg.get("gate"), max_rounds=cfg.get("max_rounds"))
 
@@ -920,6 +935,11 @@ def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
         raise HizmetHatasi(HataTuru.ISLENEMEZ, "; ".join(rol_hatalari(cfg)), kod="ayar_hatasi")
     govde = govde if isinstance(govde, dict) else {}
     _t, metin, brief, imza = _ozet(run_dir, olcut)
+    if not metin.strip():
+        raise HizmetHatasi(HataTuru.ISLENEMEZ, _(f"metin boş: {_t.name}. Metninizi çalışma klasöründeki bu dosyaya yazıp "
+                                                 f"yeniden deneyin; hiçbir şey gönderilmedi.",
+                                                 f"the text is empty: {_t.name}. Write your text in this file in the work "
+                                                 f"folder and try again; nothing was sent."))
     beklenen = govde.get("imza")
     if beklenen is not None and beklenen != imza:     # onay, gösterilen içeriğe bağlı (web ve MCP)
         raise HizmetHatasi(HataTuru.CAKISMA, _("metin, görev tanımı ya da ölçüt onaydan sonra değişti; başlatılmadı. "
@@ -931,7 +951,7 @@ def baslat(ad: str, govde: dict, cfg: dict, isler) -> dict:
         govde = {k: v for k, v in govde.items() if k not in ("onay", "gonderim_onayi")}
     veri_korumasi(cfg, {"metin": metin, "brief": brief, **user_rubric_text(olcut)}, govde, imza=imza)
     try:
-        gonderim_onayi(cfg, govde)
+        gonderim_onayi(cfg, govde, brief)
     except HizmetHatasi as e:
         e.ek["imza"] = imza
         raise
@@ -1049,7 +1069,7 @@ def yeni_calisma(govde: dict, cfg: dict, isler) -> tuple[int, dict]:
     veri_korumasi(cfg, {"metin": metin, "brief": brief, **olcut_belgesi}, govde, gonderiliyor=baslat_mi, imza=imza)
     if baslat_mi:
         try:
-            gonderim_onayi(cfg, govde)
+            gonderim_onayi(cfg, govde, brief)
         except HizmetHatasi as e:
             e.ek["imza"] = imza
             raise

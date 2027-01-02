@@ -14,7 +14,7 @@ import yaml
 
 from theaipanel import uygulama
 from theaipanel import dil, mcp_sunucu
-from theaipanel.config import EXAMPLES_DIR, load_config
+from theaipanel.config import EXAMPLES_DIR, TEMPLATES_DIR, load_config
 from theaipanel.mcp_sunucu import ARACLAR, Sunucu
 
 
@@ -209,6 +209,15 @@ class TestMcp(unittest.TestCase):
         self.assertIn("did not confirm", s)
         self.assertFalse((self.works / ad / "run.json").exists())
         self.assertIn("sağlayıcılara", i.sorular[-1]["params"]["message"])   # pencere kişiye: Türkçe
+
+    def test_start_window_warns_about_an_unfilled_brief(self):
+        i = self.istemci()
+        ad = self.yeni(i)
+        i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertNotIn("doldurulmamış", i.sorular[-1]["params"]["message"])
+        (self.works / ad / "brief.md").write_text((TEMPLATES_DIR / "brief.md").read_text(encoding="utf-8"), encoding="utf-8")
+        i.arac("panel_start_review", work=ad, rubric="general")
+        self.assertIn("UYARI: görev tanımı doldurulmamış", i.sorular[-1]["params"]["message"])
 
     def test_start_window_lists_the_works_own_providers(self):
         # Genel ayar sahte (metin makineden çıkmaz); çalışmanın kendi ayarında bir Codex hakemi var. Onay penceresi

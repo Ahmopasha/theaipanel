@@ -71,7 +71,11 @@ def kisa_ozet(run_dir: pathlib.Path) -> list[str]:
     lines: list[str] = []
     try:
         from .hizmet import durum as drm
-        lines.append(f"- **{_('Durum', 'Status')}:** {drm.mesaj(drm.durum(run_dir), run_dir)}")
+        from .kilit import kilitli_mi
+        d = drm.durum(run_dir)
+        if d == "yarim" and kilitli_mi(run_dir):       # başka bir pencerede sürüyor: yarıda kalmış değil
+            d = "calisiyor"
+        lines.append(f"- **{_('Durum', 'Status')}:** {drm.mesaj(d, run_dir)}")
     except Exception:           # özet yalnızca bilgidir: durum okunamazsa öteki satırlar yine yazılır
         pass
     biten = sum(1 for _n, rd in rounds if (rd / "editor.json").exists())
@@ -192,10 +196,17 @@ def write_summary(run_dir: pathlib.Path) -> str:
                        f"item or edit its action in {path}, then run `theaipanel continue {run_dir.name}`. "
                        f"To finish with open items, run `theaipanel finish {run_dir.name}`."))
     else:
+        from .hizmet import durum as drm
         rounds = _rounds(run_dir)
         n = rounds[-1][0] if rounds else 1
-        lines.append(_(f"**Durum:** devam ediyor — tur {n} karar adımında (`theaipanel continue {run_dir.name}`)",
-                       f"**Status:** in progress — round {n} awaiting decisions (`theaipanel continue {run_dir.name}`)"))
+        if drm.durum(run_dir) == "yarim":
+            lines.append(_(f"**Durum:** tur {drm.etkin_tur(run_dir)} tamamlanmadı; yarıda kaldıysa sürdürmek için "
+                           f"`theaipanel continue {run_dir.name}`",
+                           f"**Status:** round {drm.etkin_tur(run_dir)} is not finished; if it was interrupted, resume "
+                           f"with `theaipanel continue {run_dir.name}`"))
+        else:
+            lines.append(_(f"**Durum:** devam ediyor — tur {n} karar adımında (`theaipanel continue {run_dir.name}`)",
+                           f"**Status:** in progress — round {n} awaiting decisions (`theaipanel continue {run_dir.name}`)"))
     limit = meta.get("word_limit")
     versions = meta.get("brief_versions") or []
     brief = ""

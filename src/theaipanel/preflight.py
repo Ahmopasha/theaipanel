@@ -8,7 +8,7 @@ import time
 
 from . import surec
 from .adapters import ADAPTERS, make_adapter
-from .adapters.base import parse_model_list
+from .adapters.base import kesilince_durdur, parse_model_list
 from .dil import _, istem
 
 PROMPT = "Sadece TAMAM yaz."
@@ -73,7 +73,7 @@ def check_one(name: str, entry: dict, cfg: dict, raw_dir: pathlib.Path, timeout:
 def run_preflight(cfg: dict, timeout: float = 180) -> bool:
     raw_dir = pathlib.Path(cfg["isolation_root"]).parent / "preflight" / time.strftime("%Y%m%d-%H%M%S")
     items = targets(cfg)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=len(items) or 1) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(items) or 1) as pool, kesilince_durdur():
         rows = list(pool.map(lambda it: check_one(*it, cfg, raw_dir, timeout), items))
     print(f"{_('rol', 'role'):<10} {_('araç', 'adapter'):<8} {'model':<22} {_('çaba düzeyi', 'effort'):<6} "
           f"{_('durum', 'status'):<6} {_('süre', 'time'):>7}  {_('ayrıntı', 'detail')}")

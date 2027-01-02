@@ -747,6 +747,8 @@ class Sunucu:
             iz = hz.gonderim_izi(calisma_cfg)    # ve bu alıcılara, karar moduna ve tur sınırına
             with dil.kisi_icin():
                 kosul = hz.gonderim_kosullari(calisma_cfg)
+                if uyari := hz.doldurulmamis_brief_notu(brief):
+                    kosul = f"{uyari}\n{kosul}"
             self.onayla(kisi(f"'{ad}' çalışması '{olcut}' ölçütüyle incelemeye gönderilecek.\n"
                           f"Metin: {taslak.name}, {len(metin.split())} sözcük; görev tanımı {len(brief.split())} sözcük "
                           f"(özet {imza[:12]}).\n{kosul}\n{self._veri_metni(kisiye=True, run_dir=run_dir)}\nMetin, görev tanımı ve ölçüt bu sağlayıcılara gider; "

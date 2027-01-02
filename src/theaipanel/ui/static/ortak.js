@@ -4,7 +4,7 @@ import { dil, dugme, dugmeBekliyor, oge, yazi } from "./dom.js";
 
 export const durumlar = [
   "hazirlik", "kapida", "hakem_eksik", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor",
-  "kisaltma", "son_denetim", "son_kabul", "bitti", "calisiyor", "hata", "bilinmiyor",
+  "kisaltma", "son_denetim", "son_kabul", "bitti", "calisiyor", "hata", "yarim", "bilinmiyor",
 ];
 export const onemler = ["kritik", "major", "minor"];
 

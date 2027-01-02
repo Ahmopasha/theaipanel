@@ -103,7 +103,11 @@ def check_inputs(texts: dict[str, str], cfg: dict, *, assume_yes: bool = False,
 
     def sor(soru: str) -> str:
         soruldu.append(soru)
-        return ask(soru)
+        try:
+            return ask(soru)
+        except EOFError:                  # girdi kapalı (ör. başka bir programdan çalıştırıldı): yanıt yok, onay yok
+            out("")
+            return ""
     if not _gorunmez_sor(texts, assume_yes, sor, out) or not _veri_sor(texts, cfg, assume_yes, sor, out):
         return False
     if soruldu and yeniden_oku is not None and yeniden_oku() != texts:

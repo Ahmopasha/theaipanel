@@ -126,6 +126,7 @@ export const T = {
     bitti: "Bitti",
     calisiyor: "Çalışıyor",
     hata: "Hata",
+    yarim: "Yarıda kaldı",
     bilinmiyor: "Bilinmiyor",
     karar_kapisi: "Karar adımı",
     plan: "Editörün planı",

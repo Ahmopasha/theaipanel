@@ -421,12 +421,13 @@ const DURUM_EYLEMLERI = {
   hakem_eksik: [["eksik_hakemler", "devam", {retry_reviewers: true}],
                 ["gelenlerle_surdur", "devam", {partial_reviewers: true}]],
   son_denetim: [["devam_et", "devam"]],
+  yarim: [["devam_et", "devam"]],
   son_kabul: [["son_kabul_ver", "bitir"], ["dogrulama", "devam", {verify_round: true}]],
 };
 
 // Kullanıcıdan karar bekleyen durumlar: bu durumlardan birine girilince açılır pencere çıkar.
 const KARAR_DURUMLARI = ["kapida", "hakem_eksik", "karar_bekliyor", "yazar_bilgisi", "brief_bekliyor", "kisaltma",
-  "son_kabul"];
+  "son_kabul", "yarim"];
 
 async function kararPenceresi(veri) {
   if (document.querySelector(".pencere-arkasi")) return;

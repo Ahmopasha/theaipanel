@@ -6,6 +6,7 @@ bir dosyadan verilir (EOF'ta kapanır); stdin kullanılmıyorsa /dev/null.
 """
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import enum
 import os
@@ -15,6 +16,7 @@ import secrets
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from contextvars import ContextVar
 from typing import ClassVar, Literal
@@ -730,6 +732,25 @@ def check_isolation_root(root: pathlib.Path) -> None:
             raise RuntimeError(f"yalıtım kökü bir git deposunun içinde: {d}")
 
 
+class CagriKesildi(BaseException):
+    """Kullanıcı Ctrl+C ile durdurdu: çağrı yeniden denenmez (bu yüzden Exception değil)."""
+
+
+_DURDUR = threading.Event()
+
+
+@contextlib.contextmanager
+def kesilince_durdur():
+    """Paralel çağrılar için. Ctrl+C yalnızca ana iş parçacığına gelir; havuzdaki çağrılar ondan habersiz bitene
+    kadar sürer ve yeniden denenirdi (boşa kullanım). Kesilince süren süreçler `_spawn` içinde sonlandırılır."""
+    _DURDUR.clear()
+    try:
+        yield
+    except KeyboardInterrupt:
+        _DURDUR.set()
+        raise
+
+
 CIKTI_SINIRI = 32 * 1024 * 1024      # bir çağrının stdout + stderr toplamı (bayt)
 CIKTI_DENETIM_ARALIGI = 0.25         # saniye
 
@@ -742,6 +763,8 @@ def _okunan(yol: pathlib.Path) -> str:
 
 def _spawn(argv, cwd, stdin_path, stdout_path, stderr_path, timeout, extra_env=None, ortam=None):
     """(exit_code, timed_out, duration, spawn_error). ortam: arac_env çıktısı (yoksa yalnızca ortak değişkenler)."""
+    if _DURDUR.is_set():
+        raise CagriKesildi
     t0 = time.monotonic()
     stdin = open(stdin_path, "rb") if stdin_path else subprocess.DEVNULL
     try:
@@ -760,6 +783,8 @@ def _spawn(argv, cwd, stdin_path, stdout_path, stderr_path, timeout, extra_env=N
                     except subprocess.TimeoutExpired:
                         if time.monotonic() >= son:
                             raise
+                    if _DURDUR.is_set():
+                        raise CagriKesildi
                     # Kontrolden çıkan bir CLI diski doldurmasın: çıktı sınırı aşılınca süreç durdurulur.
                     if os.fstat(out.fileno()).st_size + os.fstat(err.fileno()).st_size > CIKTI_SINIRI:
                         kill_tree(proc)
